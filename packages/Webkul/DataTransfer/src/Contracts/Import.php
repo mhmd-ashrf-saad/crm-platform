@@ -2,4 +2,9 @@
 
 namespace Webkul\DataTransfer\Contracts;
 
-interface Import {}
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+interface Import
+{
+    public function batches(): HasMany;
+}

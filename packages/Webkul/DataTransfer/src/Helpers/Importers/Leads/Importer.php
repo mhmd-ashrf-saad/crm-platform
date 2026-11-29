@@ -480,17 +480,7 @@ class Importer extends AbstractImporter
              * persisted separately via saveAttributeValues(). Only the native columns are written
              * to the leads table here.
              */
-            $native = Arr::only($rowData, $this->getEntityColumns());
-
-            if (isset($rowData['id'])) {
-                $leads['update'][$rowData['id']] = $native;
-            } else {
-                $leads['insert'][$rowData['title']] = [
-                    ...Arr::except($native, ['id']),
-                    'created_at' => $rowData['created_at'] ?? now(),
-                    'updated_at' => $rowData['updated_at'] ?? now(),
-                ];
-            }
+            $this->prepareLeads($rowData, $leads);
 
             $this->prepareAttributeValues($rowData, $attributeValues);
         }
@@ -532,6 +522,53 @@ class Importer extends AbstractImporter
         $this->saveAttributeValues($attributeValues);
 
         return true;
+    }
+
+    /** Decide whether one row creates or updates a lead. Writes nothing. */
+    public function prepareLeads(array $rowData, array &$leads): void
+    {
+        $native = Arr::only($rowData, $this->getEntityColumns());
+
+        if (isset($rowData['id'])) {
+            $leads['update'][$rowData['id']] = $native;
+
+            return;
+        }
+
+        $leads['insert'][$rowData['title']] = [
+            ...Arr::except($native, ['id']),
+            'created_at' => $rowData['created_at'] ?? now(),
+            'updated_at' => $rowData['updated_at'] ?? now(),
+        ];
+    }
+
+    /** Count what this batch would create, update or delete. Writes nothing. */
+    public function dryRunBatch(ImportBatchContract $batch): array
+    {
+        $this->leadsStorage->load(Arr::pluck($batch->data, 'title'));
+
+        if ($batch->import->action == Import::ACTION_DELETE) {
+            $matched = [];
+
+            foreach ($batch->data as $rowData) {
+                if ($this->isTitleExist($rowData['title'])) {
+                    $matched[$rowData['title']] = true;
+                }
+            }
+
+            return ['deleted' => count($matched)];
+        }
+
+        $leads = [];
+
+        foreach ($batch->data as $rowData) {
+            $this->prepareLeads($rowData, $leads);
+        }
+
+        return [
+            'created' => count($leads['insert'] ?? []),
+            'updated' => count($leads['update'] ?? []),
+        ];
     }
 
     /**

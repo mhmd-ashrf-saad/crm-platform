@@ -98,11 +98,7 @@ class Import
      */
     protected ImportContract $import;
 
-    /**
-     * Error helper instance.
-     *
-     * @var Error
-     */
+    /** @var AbstractImporter */
     protected $typeImporter;
 
     /**
@@ -613,5 +609,20 @@ class Import
     public function isIndexingRequired(): bool
     {
         return $this->getTypeImporter()->isIndexingRequired();
+    }
+
+    /** Report what a real run would create, update and delete, writing no entity. */
+    public function dryRun(): array
+    {
+        $summary = $this->getTypeImporter()->dryRun();
+
+        $import = $this->importRepository->update([
+            'dry_run_summary' => $summary,
+            'dry_run_at' => now(),
+        ], $this->import->id);
+
+        $this->setImport($import);
+
+        return $summary;
     }
 }

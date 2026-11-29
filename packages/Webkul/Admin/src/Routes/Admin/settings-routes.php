@@ -388,6 +388,8 @@ Route::prefix('settings')->group(function () {
 
             Route::get('validate/{id}', 'validateImport')->name('admin.settings.data_transfer.imports.validate');
 
+            Route::get('dry-run/{id}', 'dryRun')->name('admin.settings.data_transfer.imports.dry_run');
+
             Route::get('start/{id}', 'start')->name('admin.settings.data_transfer.imports.start');
 
             Route::get('link/{id}', 'link')->name('admin.settings.data_transfer.imports.link');

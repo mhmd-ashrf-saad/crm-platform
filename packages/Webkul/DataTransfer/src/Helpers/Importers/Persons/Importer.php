@@ -306,6 +306,49 @@ class Importer extends AbstractImporter
         return true;
     }
 
+    /** Count what this batch would create, update or delete. Writes nothing. */
+    public function dryRunBatch(ImportBatchContract $batch): array
+    {
+        $this->personStorage->load($this->batchEmails($batch));
+
+        if ($batch->import->action == Import::ACTION_DELETE) {
+            $matched = [];
+
+            foreach ($batch->data as $rowData) {
+                foreach ($this->parsedRowData($rowData)['emails'] as $email) {
+                    if ($this->isEmailExist($email['value'])) {
+                        $matched[$this->personStorage->get($email['value'])] = true;
+                    }
+                }
+            }
+
+            return ['deleted' => count($matched)];
+        }
+
+        $persons = [];
+
+        foreach ($batch->data as $rowData) {
+            $this->preparePersons($rowData, $persons);
+        }
+
+        return [
+            'created' => count($persons['insert'] ?? []),
+            'updated' => count($persons['update'] ?? []),
+        ];
+    }
+
+    /** The first email of every row in the batch, the key the person storage is loaded on. */
+    protected function batchEmails(ImportBatchContract $batch): array
+    {
+        return collect(Arr::pluck($batch->data, 'emails'))
+            ->map(function ($emails) {
+                foreach (json_decode($emails, true) as $email) {
+                    return $email['value'];
+                }
+            })
+            ->toArray();
+    }
+
     /**
      * Delete persons from current batch.
      */
@@ -314,16 +357,7 @@ class Importer extends AbstractImporter
         /**
          * Load person storage with batch emails.
          */
-        $emails = collect(Arr::pluck($batch->data, 'emails'))
-            ->map(function ($emails) {
-                $emails = json_decode($emails, true);
-
-                foreach ($emails as $email) {
-                    return $email['value'];
-                }
-            });
-
-        $this->personStorage->load($emails->toArray());
+        $this->personStorage->load($this->batchEmails($batch));
 
         $idsToDelete = [];
 
@@ -356,16 +390,7 @@ class Importer extends AbstractImporter
         /**
          * Load person storage with batch email.
          */
-        $emails = collect(Arr::pluck($batch->data, 'emails'))
-            ->map(function ($emails) {
-                $emails = json_decode($emails, true);
-
-                foreach ($emails as $email) {
-                    return $email['value'];
-                }
-            });
-
-        $this->personStorage->load($emails->toArray());
+        $this->personStorage->load($this->batchEmails($batch));
 
         $persons = [];
 

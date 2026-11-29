@@ -323,6 +323,33 @@ class ImportController extends Controller
         ]);
     }
 
+    /** Report what the import would create, update and delete without writing anything. */
+    public function dryRun(int $id): JsonResponse
+    {
+        $import = $this->importRepository->findOrFail($id);
+
+        if (! $import->processed_rows_count) {
+            return new JsonResponse([
+                'message' => trans('admin::app.settings.data-transfer.imports.nothing-to-import'),
+            ], 400);
+        }
+
+        if ($import->state != Import::STATE_VALIDATED) {
+            return new JsonResponse([
+                'message' => trans('admin::app.settings.data-transfer.imports.dry-run-only-after-validation'),
+            ], 400);
+        }
+
+        $summary = $this->importHelper
+            ->setImport($import)
+            ->dryRun();
+
+        return new JsonResponse([
+            'summary' => $summary,
+            'import' => $this->importHelper->getImport()->unsetRelations(),
+        ]);
+    }
+
     /**
      * Store a newly created resource in storage.
      */

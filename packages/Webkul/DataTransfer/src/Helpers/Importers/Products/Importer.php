@@ -209,6 +209,35 @@ class Importer extends AbstractImporter
         return true;
     }
 
+    /** Count what this batch would create, update or delete. Writes nothing. */
+    public function dryRunBatch(ImportBatchContract $batch): array
+    {
+        $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
+
+        if ($batch->import->action == Import::ACTION_DELETE) {
+            $matched = [];
+
+            foreach ($batch->data as $rowData) {
+                if ($this->isSKUExist($rowData['sku'])) {
+                    $matched[$rowData['sku']] = true;
+                }
+            }
+
+            return ['deleted' => count($matched)];
+        }
+
+        $products = [];
+
+        foreach ($batch->data as $rowData) {
+            $this->prepareProducts($rowData, $products);
+        }
+
+        return [
+            'created' => count($products['insert'] ?? []),
+            'updated' => count($products['update'] ?? []),
+        ];
+    }
+
     /**
      * Delete products from current batch.
      */

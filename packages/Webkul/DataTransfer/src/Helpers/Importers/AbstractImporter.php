@@ -152,6 +152,9 @@ abstract class AbstractImporter
      */
     abstract public function importBatch(ImportBatchContract $importBatchContract): bool;
 
+    /** Count the figures one batch would produce, without writing anything. */
+    abstract public function dryRunBatch(ImportBatchContract $importBatchContract): array;
+
     /**
      * Initialize Product error messages.
      */
@@ -549,5 +552,24 @@ abstract class AbstractImporter
         }
 
         return $this->indexingRequired;
+    }
+
+    /** What a real run would create, update and delete, leaving every entity untouched. */
+    public function dryRun(): array
+    {
+        $summary = [
+            'created' => 0,
+            'updated' => 0,
+            'deleted' => 0,
+            'skipped' => (int) $this->import->invalid_rows_count,
+        ];
+
+        foreach ($this->importBatchRepository->findWhere(['import_id' => $this->import->id]) as $batch) {
+            foreach ($this->dryRunBatch($batch) as $figure => $count) {
+                $summary[$figure] += $count;
+            }
+        }
+
+        return $summary;
     }
 }
