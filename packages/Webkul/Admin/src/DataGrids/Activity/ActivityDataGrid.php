@@ -241,4 +241,9 @@ class ActivityDataGrid extends DataGrid
             ],
         ]);
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'activities.export';
+    }
 }

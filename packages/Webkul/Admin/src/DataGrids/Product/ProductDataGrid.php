@@ -174,4 +174,9 @@ class ProductDataGrid extends DataGrid
             ]);
         }
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'products.export';
+    }
 }

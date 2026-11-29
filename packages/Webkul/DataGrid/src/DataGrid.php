@@ -113,6 +113,11 @@ abstract class DataGrid
      */
     public function prepareMassActions() {}
 
+    public function getExportPermissionKey(): ?string
+    {
+        return null;
+    }
+
     /**
      * Get columns.
      */
@@ -441,6 +446,13 @@ abstract class DataGrid
      */
     protected function processExportRequest(array $requestedParams): void
     {
+        $exportPermissionKey = $this->getExportPermissionKey();
+
+        // bouncer()->allow() reads role->permissions directly, null for an `all` role, and throws.
+        if ($exportPermissionKey && ! bouncer()->hasPermission($exportPermissionKey)) {
+            abort(401, 'This action is unauthorized');
+        }
+
         $this->dispatchEvent('process_request.export.before', $this);
 
         $this->setExportFile($requestedParams['format'] ?? 'csv');

@@ -1,5 +1,6 @@
 <?php
 
+// `*.export` route names sit outside the admin tree, or the unmapped-route ancestor fallback grants them admin.<module>.* access.
 return [
     [
         'key' => 'dashboard',
@@ -37,6 +38,11 @@ return [
         'route' => ['admin.leads.delete', 'admin.leads.mass_delete'],
         'sort' => 4,
     ], [
+        'key' => 'leads.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.leads',
+        'sort' => 5,
+    ], [
         'key' => 'quotes',
         'name' => 'admin::app.acl.quotes',
         'route' => 'admin.quotes.index',
@@ -71,6 +77,11 @@ return [
         'name' => 'admin::app.acl.delete',
         'route' => ['admin.quotes.delete', 'admin.quotes.mass_delete'],
         'sort' => 4,
+    ], [
+        'key' => 'quotes.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.quotes',
+        'sort' => 5,
     ], [
         'key' => 'mail',
         'name' => 'admin::app.acl.mail',
@@ -147,6 +158,11 @@ return [
         'route' => ['admin.activities.delete', 'admin.activities.mass_delete'],
         'sort' => 3,
     ], [
+        'key' => 'activities.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.activities',
+        'sort' => 4,
+    ], [
         'key' => 'contacts',
         'name' => 'admin::app.acl.contacts',
         'route' => 'admin.contacts.users.index',
@@ -187,6 +203,11 @@ return [
         'route' => 'admin.contacts.persons.view',
         'sort' => 5,
     ], [
+        'key' => 'contacts.persons.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.contacts.persons',
+        'sort' => 7,
+    ], [
         'key' => 'contacts.organizations',
         'name' => 'admin::app.acl.organizations',
         'route' => 'admin.contacts.organizations.index',
@@ -211,6 +232,11 @@ return [
         'name' => 'admin::app.acl.delete',
         'route' => ['admin.contacts.organizations.delete', 'admin.contacts.organizations.mass_delete'],
         'sort' => 3,
+    ], [
+        'key' => 'contacts.organizations.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.contacts.organizations',
+        'sort' => 4,
     ], [
         'key' => 'products',
         'name' => 'admin::app.acl.products',
@@ -241,6 +267,11 @@ return [
         'name' => 'admin::app.acl.view',
         'route' => 'admin.products.view',
         'sort' => 3,
+    ], [
+        'key' => 'products.export',
+        'name' => 'admin::app.acl.export',
+        'route' => 'export.products',
+        'sort' => 4,
     ], [
         'key' => 'settings',
         'name' => 'admin::app.acl.settings',
