@@ -160,13 +160,46 @@ class DatabaseManager
         }
     }
 
-    /**
-     * Drop all the tables and migrate in the database
-     *
-     * @return void|string
-     */
+    /** Why `migrate:fresh` must not run here: one fence shared with the CLI, measuring data, not names. */
+    public function destructiveMigrationProblem(bool $discardExistingData = false, ?string $connection = null): ?string
+    {
+        if ($discardExistingData) {
+            return null;
+        }
+
+        $populated = $this->isInstalled();
+
+        $completed = $this->isInstallationCompleted();
+
+        if (! $populated && ! $completed) {
+            return null;
+        }
+
+        return sprintf(
+            'Refusing to wipe "%s": it already holds an installed application (%s). Nothing has been migrated. Pass --discard-existing-data only if that data is disposable.',
+            $this->connectionDatabaseName($connection),
+            $populated ? 'administrator rows present' : 'installation.completed recorded'
+        );
+    }
+
+    private function connectionDatabaseName(?string $connection): string
+    {
+        try {
+            return (string) DB::connection($connection)->getDatabaseName();
+        } catch (Exception $e) {
+            $connection ??= config('database.default');
+
+            return (string) config("database.connections.{$connection}.database");
+        }
+    }
+
     public function migration()
     {
+        /** A marker file can be lost by a deploy; the data a wipe would destroy cannot. */
+        if ($problem = $this->destructiveMigrationProblem()) {
+            return response()->json(['error' => $problem], 409);
+        }
+
         try {
             Artisan::call('migrate:fresh');
 

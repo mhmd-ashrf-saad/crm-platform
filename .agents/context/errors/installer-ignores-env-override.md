@@ -88,9 +88,32 @@ gone for good.
   keep their table and row counts. No test in it touches either of those.
 - Not covered by the fix, still true of the command: it rotates `APP_KEY` via
   `key:generate` (the guard runs before it, so a refused run leaves the key
-  alone), and the web installer's own `migrate:fresh` step
-  (`DatabaseManager::migration()`) is fenced by `CanInstall` rather than by these
-  checks.
+  alone).
+
+## 7. The web half — fixed 2026-11-29 (`crm-rkf`)
+
+- The same destructive call, with a weaker precondition. `migrate:fresh` was
+  reached through `DatabaseManager::migration()` from the installer's
+  `run-migration` endpoint, and the only thing standing in front of it was
+  `CanInstall`, which admits the request whenever the gitignored
+  `storage/installed` marker is missing. A deploy that does not carry `storage/`
+  reopens the wizard on a populated database.
+- The fence is now where the wipe is: `DatabaseManager::destructiveMigrationProblem()`
+  refuses when the connection reports `installation.completed` or holds
+  administrator rows, and `migration()` returns `{"error": …}` with status 409
+  instead of calling `migrate:fresh`. `Installer::destructiveTargetProblem()`
+  delegates its data half to the same method, so the CLI and the browser cannot
+  drift into two dialects. There is no opt-in on the web path — discarding data
+  stays a CLI decision.
+- The gap that mattered was the in-progress file: `isInstallationComplete()` is
+  false while `storage/installing` exists, so an abandoned installation left the
+  wizard admitted on a database that already held an administrator. The new
+  fence does not consult that file.
+- Evidence: `tests/Feature/Security/InstallerWebMigrationFenceTest.php`. Each
+  test creates its own `krayin_rkf_scratch_<8 hex>` database through the
+  container as root, asserts the name against that pattern before any
+  destructive call, and drops it in a `finally` block; `krayin` and the suite's
+  database are only ever counted.
 
 ## Related
 
