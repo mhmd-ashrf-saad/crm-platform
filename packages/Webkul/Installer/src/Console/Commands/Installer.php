@@ -559,33 +559,7 @@ class Installer extends Command
             );
         }
 
-        if ($discardExistingData) {
-            return null;
-        }
-
-        $database = app(DatabaseManager::class);
-
-        try {
-            $populated = $database->isInstalled();
-
-            $completed = $database->isInstallationCompleted();
-        } catch (Throwable $e) {
-            return sprintf(
-                'Refusing to install: could not tell whether "%s" already holds data (%s). Nothing has been migrated.',
-                $target,
-                $e->getMessage()
-            );
-        }
-
-        if ($populated || $completed) {
-            return sprintf(
-                'Refusing to wipe "%s": it already holds an installed application (%s). Nothing has been migrated. Pass --discard-existing-data only if that data is disposable.',
-                $target,
-                $populated ? 'administrator rows present' : 'installation.completed recorded'
-            );
-        }
-
-        return null;
+        return app(DatabaseManager::class)->destructiveMigrationProblem($discardExistingData, $connection);
     }
 
     /**
