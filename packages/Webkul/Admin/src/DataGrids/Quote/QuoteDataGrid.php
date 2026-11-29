@@ -246,4 +246,9 @@ class QuoteDataGrid extends DataGrid
             ]);
         }
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'quotes.export';
+    }
 }

@@ -119,4 +119,9 @@ class OrganizationDataGrid extends DataGrid
             ]);
         }
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'contacts.organizations.export';
+    }
 }

@@ -415,4 +415,9 @@ class LeadDataGrid extends DataGrid
             ])->toArray(),
         ]);
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'leads.export';
+    }
 }

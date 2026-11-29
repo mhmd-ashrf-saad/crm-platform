@@ -237,4 +237,9 @@ class PersonDataGrid extends DataGrid
             ]);
         }
     }
+
+    public function getExportPermissionKey(): ?string
+    {
+        return 'contacts.persons.export';
+    }
 }

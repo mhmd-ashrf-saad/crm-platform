@@ -227,11 +227,21 @@ Reviewed because it is the first thing a buyer's reviewer asks about.
 
 ### F11 — Authorisation coverage — **medium, real gaps**
 
-- **Mass delete and export are not ACL-guarded** on leads, quotes, products,
-  organizations and activities. Only persons check the permission
-  (`docs/client-guide/_internal/facts.md` §7.7, with file and line references for
-  each datagrid). Any user who can open the grid can mass-delete from it. That is
-  a data-destruction path available to the lowest-privileged role.
+- **Mass delete is ACL-guarded; export now is too.** Export had no permission of
+  its own: it is a query flag (`?export=1&format=csv|xls|xlsx`) on the grid's own
+  index route, so all 25 datagrid controllers answered it and a forged request
+  reached modules whose blades never draw the button. Each of the six client-data
+  grids — leads, persons, organizations, quotes, products, activities — now
+  declares `getExportPermissionKey()`, and `DataGrid::processExportRequest()`
+  refuses with a 401 when the role lacks `leads.export`,
+  `contacts.persons.export`, `contacts.organizations.export`, `quotes.export`,
+  `products.export` or `activities.export` (`packages/Webkul/DataGrid/src/
+  DataGrid.php`). The remaining grids declare nothing and keep exporting freely.
+  A `custom` role that already held a module's view key was granted that module's
+  export key by `2026_11_29_000000_grant_export_permissions_to_custom_roles.php`,
+  so nobody lost a working export; an `all` role never consults the list. Mass
+  delete was guarded the same way in `a43f9545` (`crm-3ef`).
+  `tests/Feature/Security/ExportPermissionTest.php` pins all of it.
 - **One ACL key gates the whole configuration tree** (`configuration`), so there is
   no way to give someone the language setting and nothing else (§2).
 - **Two working screens have no menu entry and no ACL key** — Google Contacts and
@@ -346,9 +356,10 @@ to run, in this order, followed by the verification in §5.
 
 The engineering findings are tracked as **crm-1ra** (the dependency sweep),
 **crm-50q** (headers and the session cookie), **crm-epc** (the `file`-attribute
-upload whitelist) and **crm-3ef** (ACL coverage on mass delete and export). The
-items that need a commercial or legal decision rather than a code change are
-D24 and D25 in [decisions-to-confirm.md](decisions-to-confirm.md).
+upload whitelist), **crm-3ef** (mass-delete ACL coverage) and **crm-hb1** (export
+ACL coverage). The items that need a commercial or legal decision rather than a
+code change are D24 and D25 in
+[decisions-to-confirm.md](decisions-to-confirm.md).
 
 | # | Finding | Command | Target |
 | --- | --- | --- | --- |
@@ -361,7 +372,7 @@ D24 and D25 in [decisions-to-confirm.md](decisions-to-confirm.md).
 | 7 | F8 cookie | `SESSION_SECURE_COOKIE=true` in `deploy/.env.deploy.example` and the existing instance's `.env`; restart the container | `deploy/**` and the instance |
 | 8 | F9 example env | a warning that `.env.example` is not a deploy template | `README.md` — another lane |
 | 9 | F12 uploads | add an extension whitelist to the `file` attribute validation | `packages/**` — core-ish, needs its own bead |
-| 10 | F11 ACL gaps | guard mass delete/export on leads, quotes, products, organizations, activities | `packages/**` — needs its own bead |
+| 10 | F11 ACL gaps | mass delete guarded in `a43f9545` (`crm-3ef`); export guarded by a per-grid `getExportPermissionKey()` in `DataGrid::processExportRequest()` with six new `*.export` keys (`crm-hb1`) | done on `packages/**` for both halves |
 | 11 | F14 API | do not add an `api` guard until F1 is patched; disable `/sanctum/csrf-cookie` until an API ships | `config/` |
 | 12 | F16 backups | encrypt the dump set, or separate `APP_KEY` from the snapshot; record the retention window | operator action |
 | 13 | F17 demo admin | rotate the password on the demo instance | operator action |
