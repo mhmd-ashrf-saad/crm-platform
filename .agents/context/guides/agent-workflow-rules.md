@@ -1,4 +1,4 @@
-<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.1 | Updated: 2026-11-02 -->
+<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.2 | Updated: 2026-11-29 -->
 
 # Agent Workflow Rules
 
@@ -65,6 +65,14 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
   [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md).
 - **Never** run the installer (`krayin-crm:install`) against an instance holding
   data — it runs `migrate:fresh` and rotates `APP_KEY`.
+
+## Search before grep
+
+This checkout is codegraph-indexed. Refresh the index, then ask the graph before
+reading files or grepping: it returns verbatim source plus the blast radius in one
+call. The sync command, the pinned version and the surfaces it cannot answer for
+(`Makefile` targets, `scripts/*.sh`, config) live in
+[codegraph-index.md](codegraph-index.md).
 
 ## How to prove work
 

@@ -1,4 +1,4 @@
-<!-- Context: quick-start.md | Priority: critical | Version: 1.0 | Updated: 2026-10-16 -->
+<!-- Context: quick-start.md | Priority: critical | Version: 1.1 | Updated: 2026-11-29 -->
 
 # Quick Start
 
@@ -37,5 +37,6 @@ make serve / make stop
 - Live vs test database, backup, reset → [operations/database.md](operations/database.md)
 - Pest and the double-env trap → [guides/testing.md](guides/testing.md)
 - Beads, workflow rules, proving work → [guides/agent-workflow-rules.md](guides/agent-workflow-rules.md)
+- Codegraph index, sync command, its blind spots → [guides/codegraph-index.md](guides/codegraph-index.md)
 - Past failures and their checks → [errors/lands-from-experience.md](errors/lands-from-experience.md)
 - Rebrand scope and attribution → [guides/rebrand-boundary.md](guides/rebrand-boundary.md)
