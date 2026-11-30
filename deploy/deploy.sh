@@ -24,11 +24,11 @@
 #      deploy: a failed deploy that needs a restore is not the moment to
 #      discover the dump is missing.
 #   5. git checkout the tag, rebuild the image only when the image inputs
-#      changed, docker compose up -d, then force-recreate the one container whose
-#      definition cannot express the change: `app` when its image moved, `web`
-#      when the bind-mounted nginx.conf content moved (a single-file bind mount
+#      changed, docker compose up -d, then force-recreate the containers whose
+#      definition cannot express the change: `app` and `worker` when the image
+#      moved, and `web` when the bind-mounted nginx.conf content moved (a bind mount
 #      pins an inode, so `up -d` cannot see it -- see ensure_web_conf_current).
-#   6. Health gate: HTTP 200 from HEALTH_URL and all three containers running,
+#   6. Health gate: HTTP 200 from HEALTH_URL and every container in CONTAINERS,
 #      polled, bounded -- then a second gate that the running `web` container
 #      really serves THIS tag's deploy/docker/nginx.conf, because a stale nginx
 #      config answers the same 200 (bead crm-bed).
@@ -107,6 +107,7 @@ TAG_PREFIX="deploy-"
 DB_CONTAINER="sijilna-db"
 APP_CONTAINER="sijilna-app"
 WEB_CONTAINER="sijilna-web"
+WORKER_CONTAINER="sijilna-worker"
 IMAGE="sijilna-app"
 # The nginx server block: the file in the checkout, and the path it is bind-mounted
 # to inside `web` by deploy/docker-compose.yml. Both are used by
@@ -123,7 +124,7 @@ WEB_IMAGE="nginx:alpine"
 # `sijilna-app:latest` garbage-collects the image it replaced, so holding the
 # previous image by ID alone does not survive long enough to roll back to.
 PREV_IMAGE_REF="$IMAGE:pre-deploy"
-CONTAINERS="sijilna-db sijilna-app sijilna-web"
+CONTAINERS="sijilna-db sijilna-app sijilna-worker sijilna-web"
 
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3102/admin/login}"
 HEALTH_ATTEMPTS="${HEALTH_ATTEMPTS:-60}"
@@ -490,7 +491,7 @@ refuse_instance_identity_keys() {
 
     die "$(printf '%s\n    %s\n    %s\n    %s' \
         "instance-identity key(s) present in the live deployment, refusing to deploy: $report" \
-        "Those keys re-resolve the compose project, container names, image, data volume and published port in deploy/docker-compose.yml. The live instance is defined by their ABSENCE (project sijilna, containers sijilna-db/sijilna-app/sijilna-web, image sijilna-app, volume sijilna-db-data, port 3102); with them set, 'up -d' would create a second stack on a new EMPTY volume beside the real one." \
+        "Those keys re-resolve the compose project, container names, image, data volume and published port in deploy/docker-compose.yml. The live instance is defined by their ABSENCE (project sijilna, containers sijilna-db/sijilna-app/sijilna-worker/sijilna-web, image sijilna-app, volume sijilna-db-data, port 3102); with them set, 'up -d' would create a second stack on a new EMPTY volume beside the real one." \
         "NOTHING was fetched, checked out, built, dumped or restarted. Comment out or delete the keys named above, then run again. A second instance keeps its own SIJILNA_* keys in its OWN checkout (deploy/provision-instance.sh); they must never reach /opt/sijilna/app/.env." \
         "There is no flag that skips this check, and none should be added -- see deploy/README.md, 'Second instance'.")"
 }
@@ -710,10 +711,11 @@ containers_ok() {
 }
 
 wait_healthy() {
-    local label="$1" attempt
+    local label="$1" attempt count
     for ((attempt = 1; attempt <= HEALTH_ATTEMPTS; attempt++)); do
         if health_probe && containers_ok; then
-            log "health: $label OK on probe ${attempt}/${HEALTH_ATTEMPTS} (HTTP 200 from $HEALTH_URL, three containers running)"
+            count="$(wc -w <<< "$CONTAINERS")"
+            log "health: $label OK on probe ${attempt}/${HEALTH_ATTEMPTS} (HTTP 200 from $HEALTH_URL, $count containers running)"
             return 0
         fi
         if ((attempt < HEALTH_ATTEMPTS)); then
@@ -726,7 +728,7 @@ wait_healthy() {
 
 # ------------------------------------------------------------------ the deploy
 #
-# Make the app container actually run `sijilna-app:latest`.
+# Make the app and worker containers actually run `sijilna-app:latest`.
 #
 # `up -d` alone is not enough to make a rebuilt image take effect here. This host
 # runs Docker 29 on the containerd image store: compose records the image a
@@ -740,22 +742,27 @@ wait_healthy() {
 # So compare the two image IDs and replace the container explicitly when they
 # disagree. --no-deps keeps the database and nginx out of it, so only the app
 # restarts: about four seconds of 502 through the tunnel, measured.
-ensure_app_on_latest() {
-    local running_image target_image
-    running_image="$(docker inspect -f '{{.Image}}' "$APP_CONTAINER" 2>/dev/null || true)"
+ensure_on_latest() {
+    local container="$1" service="$2" running_image target_image
+    running_image="$(docker inspect -f '{{.Image}}' "$container" 2>/dev/null || true)"
     target_image="$(docker image inspect -f '{{.Id}}' "$IMAGE:latest" 2>/dev/null || true)"
     if [[ -z "$running_image" || -z "$target_image" ]]; then
-        log "compose: cannot compare the running image with $IMAGE:latest - leaving the stack as it is"
+        log "compose: cannot compare $container with $IMAGE:latest - leaving the stack as it is"
         return 0
     fi
     if [[ "$running_image" == "$target_image" ]]; then
-        log "compose: $APP_CONTAINER is already on $IMAGE:latest"
+        log "compose: $container is already on $IMAGE:latest"
         return 0
     fi
-    log "compose: $APP_CONTAINER runs ${running_image#sha256:} but $IMAGE:latest is ${target_image#sha256:} - recreating the app container"
-    compose up -d --force-recreate --no-deps app || return 1
+    log "compose: $container runs ${running_image#sha256:} but $IMAGE:latest is ${target_image#sha256:} - recreating it"
+    compose up -d --force-recreate --no-deps "$service" || return 1
     return 0
 }
+
+ensure_app_on_latest() { ensure_on_latest "$APP_CONTAINER" app; }
+
+# The worker runs the same image, so it goes stale in exactly the same way.
+ensure_worker_on_latest() { ensure_on_latest "$WORKER_CONTAINER" worker; }
 
 # ------------------------------------------------- served nginx configuration
 #
@@ -916,6 +923,7 @@ deploy_forward() {
     compose up -d || return 1
     STACK_TOUCHED=1
     ensure_app_on_latest || return 1
+    ensure_worker_on_latest || return 1
     # `up -d` above cannot see this one: the web service's definition is unchanged
     # when only nginx.conf's CONTENT changed, and the single-file bind mount still
     # points at the inode the previous container was created with. See the comment
@@ -955,10 +963,10 @@ rollback() {
         # The failed deploy ran migrate --force at container start, so the schema
         # moved forward. The old code can answer against it for a moment, but the
         # pre-deploy dump is the state that was known good, so take the schema
-        # back with it. Stopping the two request-serving containers first keeps
+        # back with it. Stopping app, web and worker first keeps
         # the site from answering against a half-restored schema.
-        log "rollback: this deploy added migrations - stopping app/web to restore the dump"
-        compose stop app web || true
+        log "rollback: this deploy added migrations - stopping app/web/worker to restore the dump"
+        compose stop app web worker || true
     fi
 
     log "rollback: compose up -d"
@@ -966,6 +974,7 @@ rollback() {
     # Same containerd-store caveat as deploy_forward: moving `latest` back is not
     # enough, the container has to be replaced onto it.
     ensure_app_on_latest || { log "rollback: could not move the app container back"; return 1; }
+    ensure_worker_on_latest || { log "rollback: could not move the worker container back"; return 1; }
 
     # And the same inode caveat as deploy_forward, in reverse: the `git checkout`
     # above rewrote the bind-mount source, so without this the `web` container would
@@ -977,8 +986,8 @@ rollback() {
 
     if ((MIGRATIONS_ADDED == 1)); then
         if [[ -n "$DUMP_FILE" ]] && restore_database "$DUMP_FILE"; then
-            log "rollback: restarting app on the restored schema"
-            compose restart app || { log "rollback: restart failed"; return 1; }
+            log "rollback: restarting app and worker on the restored schema"
+            compose restart app worker || { log "rollback: restart failed"; return 1; }
         else
             log "rollback: COULD NOT RESTORE $DUMP_FILE - the schema is new and the code is old"
             return 1

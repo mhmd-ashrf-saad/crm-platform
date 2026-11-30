@@ -1,0 +1,17 @@
+# sijilna-schedule.timer -- activates sijilna-schedule.service once a minute.
+# @CHECKOUT@ is /opt/sijilna/app on the live instance; see deploy/README.md.
+
+[Unit]
+Description=Sijilna CRM scheduler tick every minute
+Documentation=file:@CHECKOUT@/deploy/README.md
+
+[Timer]
+# Interval from the last activation, not a calendar expression that can stack:
+# systemd will not start the unit while the previous tick is still running.
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=1s
+Unit=sijilna-schedule.service
+
+[Install]
+WantedBy=timers.target

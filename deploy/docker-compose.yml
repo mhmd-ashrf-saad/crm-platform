@@ -2,8 +2,8 @@
 #
 #   docker compose -f deploy/docker-compose.yml up -d --build
 #
-# Three services on one private network: nginx (`web`) serving static files and
-# proxying PHP to `app` (PHP-FPM), and `db` (MySQL 8.4) with a named volume.
+# Four services on one private network: nginx (`web`), `app` (PHP-FPM),
+# `worker` (queue:work) and `db` (MySQL 8.4) with a named volume.
 #
 # Only `web` publishes a port, and it is bound to loopback: Cloudflare Tunnel
 # reaches 127.0.0.1:3102 and routes https://crm.mohamedlabs.com to it. Binding
@@ -126,6 +126,49 @@ services:
       - ../storage:/var/www/html/storage
     expose:
       - '9000'
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/docker/php.Dockerfile
+    image: ${SIJILNA_IMAGE:-sijilna-app}:latest
+    # Derived from the project so a second instance's worker cannot collide.
+    container_name: ${SIJILNA_PROJECT:-sijilna}-worker
+    # Both overridden: the image ENTRYPOINT runs migrate --force, and with no
+    # storage/installed marker the installer's migrate:fresh.
+    entrypoint: ['php']
+    command:
+      - artisan
+      - queue:work
+      - database
+      - --queue=default
+      - --sleep=3
+      # --tries=1: a retry re-sends the mail; it does not recover it.
+      - --tries=1
+      # Under the 90s retry_after, so the queue never re-delivers a live job.
+      - --timeout=60
+      # Under the 256M php limit, so the worker stops itself, not the kernel.
+      - --memory=192
+      - --max-time=3600
+    # 33:33 is www-data, so the log lines it appends stay writable by PHP-FPM.
+    user: '33:33'
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../.env:/var/www/html/.env:ro
+      - ../storage:/var/www/html/storage
+    # Over --timeout=60: Docker's 10s default would SIGKILL a job mid-send.
+    stop_grace_period: 70s
+    healthcheck:
+      # grep is in the image, pgrep/ps are not; PID 1 is the worker itself.
+      test: ['CMD-SHELL', "grep -aq 'queue:work' /proc/1/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
 
   web:
