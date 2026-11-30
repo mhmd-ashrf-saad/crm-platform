@@ -1,4 +1,4 @@
-<!-- Context: navigation.md | Priority: critical | Version: 1.0 | Updated: 2026-10-20 -->
+<!-- Context: navigation.md | Priority: critical | Version: 1.1 | Updated: 2026-11-30 -->
 
 # Context Navigation
 
@@ -13,7 +13,7 @@ authoritative.
 | -------- | ------- | ----- |
 | [operations/](operations/navigation.md) | How this checkout is provisioned, served, stored, reset and branded; where the live homelab demo runs | environment-and-deployment, deployment-homelab, provisioning, database, demo-dataset, brand |
 | [guides/](guides/navigation.md) | Rules an agent must follow while working here | testing, agent-workflow-rules, rebrand-boundary |
-| [errors/](errors/navigation.md) | Failures that actually happened here, and how to detect each | lands-from-experience |
+| [errors/](errors/navigation.md) | Failures that actually happened here, and how to detect each | lands-from-experience, installer-ignores-env-override, shared-evidence-directory-deleted, artisan-as-root-breaks-storage, observability-alert-traps |
 
 ## Entry points
 

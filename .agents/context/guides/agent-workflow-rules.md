@@ -1,4 +1,4 @@
-<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.2 | Updated: 2026-11-29 -->
+<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.3 | Updated: 2026-11-30 -->
 
 # Agent Workflow Rules
 
@@ -63,8 +63,16 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
   shell that ran it. Use `make stop`.
 - **Never** "fix" permissions or line endings on this NTFS mount; see
   [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md).
+- **Never** push to `main` to "see if CI passes". A green push auto-tags
+  `deploy-<sha7>` and the homelab deploys it within three minutes, so a push is
+  a production deploy, not a save. Have both local gates green first — see
+  [../operations/deployment-homelab.md](../operations/deployment-homelab.md).
 - **Never** run the installer (`krayin-crm:install`) against an instance holding
   data — it runs `migrate:fresh` and rotates `APP_KEY`.
+- **Never** run artisan as root in a container. On the homelab that leaves
+  root-owned directories under `storage/` and then every uid-33 artisan command
+  fails; see
+  [../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md).
 
 ## Search before grep
 
@@ -83,9 +91,20 @@ be reproducible by a command:
   `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/admin/login`
 - Log in for real when the change touches auth or the admin UI; a rendered page
   is not a working session.
-- Run the suite: `make test`.
+- Run the suite the way CI runs it: `vendor/bin/pest --parallel`, plus the
+  locale spec (`npx playwright test tests/lang/lang.spec.ts` in
+  `packages/Webkul/Admin/tests/e2e-pw`). `make test` alone is sequential and has
+  shipped red CI repeatedly — see [testing.md](testing.md).
 - Count rows, not just tables: `make db-shell` then `SELECT COUNT(*) FROM users;`
 - `make status` bundles the HTTP, table-count and container checks.
+
+## Tooling gates on your own writing
+
+`pi-clean-comments` runs in `gate` mode with `threshold: 2` and no agent bypass.
+A subagent cannot author a block comment longer than two lines: it is stripped on
+write, silently, so the edit looks applied and the rationale is gone. Write the
+one-line version. To restore a longer comment that already exists, copy it out of
+the base commit rather than retyping it.
 
 ## Related
 

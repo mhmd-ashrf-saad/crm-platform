@@ -1,4 +1,4 @@
-<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.0 | Updated: 2026-10-20 -->
+<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.1 | Updated: 2026-11-30 -->
 
 # Homelab Deployment
 
@@ -14,7 +14,7 @@ deployment of Sijilna on the user's homelab, public at
 | Host | the homelab desktop (WSL2 Ubuntu, RAM capped at 4 GB), reached as `ssh homelab` |
 | Checkout | `/opt/sijilna/app`, `main`, commit `7e8e64af` |
 | Stack file | `/opt/sijilna/app/deploy/docker-compose.yml`, compose project `sijilna` |
-| Env file | `/opt/sijilna/app/.env`, owned by **uid 33 (www-data)**, mode `600`; `deploy/.env` is a symlink to it |
+| Env file | `/opt/sijilna/app/.env`, readable by uid 33 — `mohamed:www-data 640` as measured 2026-11-30; `deploy/.env` is a symlink to it |
 | Database volume | named volume `sijilna-db-data` — never a bind mount to `storage/` |
 
 This is a *different machine* from the one this checkout lives on. Nothing here
@@ -89,10 +89,13 @@ had booted fine from the container environment (`env_file` injects the same
 keys), which is why the database connected while the installer died — a healthy
 DB with a restart-looping app is this bug, not a database problem.
 
-Fix, host-side and one-time:
-`sudo chown 33:33 /opt/sijilna/app/.env`, keeping mode `600`. Do not widen it to
-`644`; the file holds `APP_KEY` and the database passwords. The entrypoint
-cannot repair this itself — the mount is read-only.
+Fix, host-side and one-time: make the file readable by uid 33 and closed to
+everyone else. `sudo chown 33:33 /opt/sijilna/app/.env` with mode `600` and
+`mohamed:www-data` with mode `640` both satisfy that; the second is what the
+deploy runbook documents and what the instance runs today (measured 2026-11-30,
+after it had drifted to `1000:1000`). Never widen to `644`: the file holds
+`APP_KEY` and the database passwords. The entrypoint cannot repair this itself —
+the mount is read-only.
 
 ## PDF export failing under the Arabic locale
 
@@ -137,6 +140,33 @@ pre-deploy dump when migrations were added) if the gate fails.
 A red `main` produces no tag, so an undeployed commit is the pipeline working.
 Runbook and drill measurements: `deploy/README.md`. State is
 `/opt/sijilna/deployed-tag`; the log is `/var/log/sijilna-deploy.log`.
+
+A transient `HTTP/2 429` from `codeload.github.com` fails a shard's
+`composer install` and reads like a code failure in the summary. Re-run the
+failed jobs (`gh run rerun <run-id> --failed`) instead of chasing it; the tag is
+published once every check on the commit is green.
+
+## Health endpoint and error tracking
+
+Since `deploy-2e6f411` (2026-11-30) `/up` is a dependency check, not a boot test:
+`App\Listeners\CheckDependencies` throws when the database cannot answer a
+statement, or the queue backend its configured driver names is unreachable.
+Probe it as uid 33 — a root-run probe leaves root-owned cache directories (see
+[../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md)).
+
+Sentry is live: DSN in `/opt/sijilna/app/.env` only, `environment` from `APP_ENV`,
+`release` `sijilna-crm@<KRAYIN_VERSION>`, trace sampling `0.1` in production,
+profiling off. Health failures are deliberately not reported (see
+[../errors/observability-alert-traps.md](../errors/observability-alert-traps.md)).
+**Monitor 11 still polls `/admin/login`, not `/up`**, so a dependency failure is
+only visible once a page breaks.
+
+## Queue readiness
+
+The image carries no `pcntl`, so a `queue:work` process cannot handle `SIGTERM`,
+enforce `--timeout` or recover a hung job: `docker stop` waits out its grace
+period and kills it mid-job. Add `pcntl` to `deploy/docker/php.Dockerfile`
+before deploying any worker; the rest of that design is in `crm-86i`.
 
 ## Open risks
 

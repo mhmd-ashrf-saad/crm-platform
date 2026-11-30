@@ -1,4 +1,4 @@
-<!-- Context: guides/testing.md | Priority: high | Version: 1.0 | Updated: 2026-10-16 -->
+<!-- Context: guides/testing.md | Priority: high | Version: 1.1 | Updated: 2026-11-30 -->
 
 # Testing
 
@@ -27,10 +27,45 @@ test-db` refuses for the same cached-config reason, before it creates or migrate
 anything — otherwise it would create, migrate and seed whatever database the
 cache names while its guards read `phpunit.xml`.
 
-Current result on this machine (2026-10-16): `make test` exits **0**,
-`207 deprecated, 1 passed (412 assertions)`. "Deprecated" is Pest's marker for
-tests that trigger framework deprecation notices; it is not a failure. Exit
-code is what matters.
+Current result on this machine (2026-11-30): `make test` exits **0**,
+`352 passed (1195 assertions)`, zero deprecations. "Deprecated" was Pest's marker
+for tests that trigger framework deprecation notices — the old baseline read
+`290 deprecated, 11 passed` because `config/database.php` passed
+`PDO::MYSQL_ATTR_SSL_CA` into the options array, which PHP 8.5 deprecates. That
+is fixed, and `phpunit.xml` still sets no `failOnDeprecation`, so a regression
+would be quiet again. Exit code is what matters; deprecation count is worth
+reading.
+
+## `make test` is not the CI gate
+
+CI runs `vendor/bin/pest --parallel` (`.github/workflows/ci.yml`). `make test` is
+sequential on this machine's PHP, so a green `make test` has shipped a red CI
+more than once. Three ways that happens:
+
+- **Parallel clones are migrated, never seeded.** Each worker gets
+  `{db}_test_{token}`, cloned from the template and only `migrate`d
+  (`TestDatabases::ensureSchemaIsUpToDate`) — no `db:seed`. `getDefaultAdmin()`
+  therefore creates a user whose id is the table's `AUTO_INCREMENT` value, and
+  InnoDB does not roll that back inside `DatabaseTransactions`. Never put a
+  literal seeded id in a fixture: interpolate `getDefaultAdmin()->id`, and call
+  `securityTestPipeline()` when a page needs a default pipeline.
+- **PHP version moves constants.** `PDO::MYSQL_ATTR_SSL_CA` is `1008` on 8.5 and
+  `1009` before it, and `symfony/polyfill-php84` defines `Pdo\Mysql` on PHP < 8.4
+  by aliasing that same constant. Derive an option key from the constants at
+  runtime; never hardcode either number in a test.
+- **Locale parity is a gate.**
+  `packages/Webkul/Admin/tests/e2e-pw/tests/lang/lang.spec.ts` holds every locale
+  to English key-for-key. A new `en` key needs translations for `es, fa, ja, ko,
+  pt_BR, tr, vi, zh_CN`, or a line in the spec's `UNTRANSLATED_KEYS` allowance —
+  `fallback_locale` is `en`, so those locales then render English rather than a
+  raw key.
+
+Before pushing, run both: `vendor/bin/pest --parallel`, and from
+`packages/Webkul/Admin/tests/e2e-pw`,
+`npx playwright test tests/lang/lang.spec.ts`. Its `globalSetup`
+(`fixtures/pinUiLocale.ts`) writes `core_config` on a running instance, so point
+it at an instance already serving the locale (`E2E_UI_LOCALE=ar`) unless you mean
+to change it.
 
 ## The double-env pin
 

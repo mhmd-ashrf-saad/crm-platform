@@ -1,4 +1,4 @@
-<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 1.8 | Updated: 2026-11-09 -->
+<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 1.9 | Updated: 2026-11-30 -->
 
 # Rebrand Boundary
 
@@ -98,9 +98,13 @@ both `en`/`ar` lang files — each in `CHANGELOG.md`. Undo is not part of this c
 the SDK's v4 removes its own error and exception listeners and leaves unhandled exceptions to the
 framework, so this one line is the only thing that puts them in Sentry. A service provider cannot wrap
 `withExceptions()` — it is called while the application is being configured, before any provider boots.
+The same block registers `$exceptions->dontReport(UnhealthyDependency::class)`, so a health probe's own
+failure stays out of error tracking; a 60-second poll would otherwise file thousands of events.
 `packages/Webkul/Marketing/src/Providers/MarketingServiceProvider.php` gains `->sentryMonitor()` on the
-daily `campaign:process` schedule, the same hook `routes/console.php` carries for `inbound-emails:process`:
-the schedule is registered inside the provider, so the macro has to be called there. `Health` itself lives
+daily `campaign:process` schedule: the schedule is registered inside the provider, so the macro has to be
+called there. `routes/console.php` deliberately carries **no** monitor on `inbound-emails:process`, which
+exits 1 by design under the sendgrid driver (`crm-lob`) — see
+[../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
 
 ### Why the locale values are edited in place
