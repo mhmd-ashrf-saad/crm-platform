@@ -84,20 +84,12 @@ trait Sanitizer
             $sanitizedContent = $sanitizer->sanitize($svgContent);
 
             if ($sanitizedContent === false) {
-                $patterns = [
-                    '/<script\b[^>]*>(.*?)<\/script>/is',
-                    '/\bon\w+\s*=\s*["\'][^"\']*["\']/i',
-                    '/javascript\s*:/i',
-                    '/data\s*:[^,]*base64/i',
-                ];
+                $issues = json_encode($sanitizer->getXmlIssues(), JSON_UNESCAPED_SLASHES);
 
-                $sanitizedContent = $svgContent;
+                // 1.x returns false for input it will not vouch for: drop the upload rather than store a regex-scrubbed copy of what it refused.
+                logger()->warning("Rejected unsanitizable SVG upload at [{$path}]: {$issues}");
 
-                foreach ($patterns as $pattern) {
-                    $sanitizedContent = preg_replace($pattern, '', $sanitizedContent);
-                }
-
-                Storage::put($path, $sanitizedContent);
+                Storage::delete($path);
 
                 return;
             }
@@ -106,7 +98,7 @@ trait Sanitizer
 
             Storage::put($path, $sanitizedContent);
         } catch (Exception $e) {
-            report($e->getMessage());
+            logger()->error($e->getMessage(), ['exception' => $e]);
 
             Storage::delete($path);
         }
