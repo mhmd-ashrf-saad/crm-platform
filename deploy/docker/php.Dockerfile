@@ -31,6 +31,8 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 #                outright without it
 #   gd        -- mpdf and phpspreadsheet (PDF exports, Excel import/export)
 #   intl      -- NumberFormatter for currency formatting in Webkul\Core
+#   pcntl     -- SIGTERM handling for `queue:work`; without it a worker ignores
+#                the stop signal, `--timeout` never fires and a hung job is forever
 #   pdo_mysql -- the MySQL driver; the base image ships mysqlnd but no PDO driver
 #   zip       -- phpspreadsheet and webklex/php-imap
 #
@@ -52,6 +54,7 @@ RUN set -eux; \
         calendar \
         gd \
         intl \
+        pcntl \
         pdo_mysql \
         zip; \
     rm -rf /var/lib/apt/lists/*

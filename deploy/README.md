@@ -3,7 +3,7 @@
 The production stack lives in this directory: `docker-compose.yml`, the
 `.env.deploy.example` template, and `docker/` — `php.Dockerfile`, `php.ini`,
 `php-fpm.conf`, `nginx.conf` and `entrypoint.sh`. It runs the same application
-this checkout runs locally, as three containers instead of `php artisan serve`
+this checkout runs locally, as four containers instead of `php artisan serve`
 plus a MySQL container.
 
 | What | Value |
@@ -135,11 +135,12 @@ symptom than the restart loop; `ls -l /opt/sijilna/app/.env` should show
 ## The scheduler must be called every minute
 
 Campaign sending, inbound email fetching and automation all hang off Laravel's
-scheduler. Nothing in this stack calls it: no cron entry, no systemd timer, no
-container. **A deployed instance without a per-minute `schedule:run` looks
-healthy and does nothing on schedule** — the queue is not involved, so no job
-fails and no error is logged; the campaigns simply never send and the mailbox
-never refreshes. `QUEUE_CONNECTION=sync` does not cover this.
+scheduler. The stack never calls it: no cron entry ships with it, no container
+runs `schedule:run`, and `app` itself starts no scheduler. **A deployed instance
+without a per-minute tick looks healthy and does nothing on
+schedule** — the queue is not involved, so no job fails and no error is logged;
+the campaigns simply never send and the mailbox never refreshes.
+`QUEUE_CONNECTION=sync` does not cover this.
 
 What the app registers today (`php artisan schedule:list`):
 
@@ -148,7 +149,41 @@ What the app registers today (`php artisan schedule:list`):
 | `inbound-emails:process` | every five minutes | new mail never reaches the activity/mailbox views |
 | `campaign:process` | daily at 00:00 | scheduled campaigns never send |
 
-The requirement on the host, next to the deploy timer:
+### The systemd timer (the mechanism)
+
+`scripts/systemd/sijilna-schedule.service` and `scripts/systemd/sijilna-schedule.timer`
+are that tick. They are templates: `@CHECKOUT@` is substituted at install time,
+and it is `/opt/sijilna/app` on the live instance. Install and enable:
+
+```bash
+cd /opt/sijilna/app
+for unit in sijilna-schedule.service sijilna-schedule.timer; do
+  sed "s|@CHECKOUT@|$PWD|g" "scripts/systemd/$unit" \
+    | sudo tee "/etc/systemd/system/$unit" >/dev/null
+done
+sudo systemctl daemon-reload
+sudo systemctl enable --now sijilna-schedule.timer
+```
+
+It is a **system** unit, not a user unit like `crm-platform-backup`: it sets
+`User=mohamed` so the tick reaches the docker socket with no `sudo`, and only a
+system unit honours `User=`. The timer uses `OnBootSec` + `OnUnitActiveSec=1min`
+rather than a calendar line, because the interval is measured from the last
+*activation*: a slow tick delays the next one instead of stacking a second
+`schedule:run` on top of it, and systemd will not start a unit that is still
+running. One tick per minute is correct — it is the scheduler's own clock and it
+dispatches only what is due.
+
+The command shape is the one already proven on the live host: `docker compose
+exec -T app` with `/usr/bin/setpriv` down to `www-data`, so the tick runs as the
+same `uid=33 gid=33` PHP-FPM does. Run it once by hand and, when nothing is due,
+it prints `INFO  No scheduled commands are ready to run.` and exits 0 — a healthy
+tick, not a failure.
+
+### The cron line (an alternative, never both)
+
+A host without systemd fits the same tick in one cron entry, and this is the line
+that was measured firing on the development instance:
 
 ```cron
 * * * * * cd /opt/sijilna/app && docker compose -f deploy/docker-compose.yml exec -T app \
@@ -156,38 +191,71 @@ The requirement on the host, next to the deploy timer:
   >> /opt/sijilna/schedule.log 2>&1
 ```
 
-The log is `/opt/sijilna/schedule.log`, not `/var/log`: cron runs as `mohamed`,
+Its log is `/opt/sijilna/schedule.log`, not `/var/log`: cron runs as `mohamed`,
 who cannot write `/var/log`, so the redirect — not the scheduler — is what would
-fail, silently, to local mail.
-
-Nothing in that line is aspirational: `/usr/bin/setpriv` is in the
-`sijilna-app` image and its `www-data` is `uid=33 gid=33`, so the exec lands as
-the FPM user. Run it once by hand and, when nothing is due, it prints
-`INFO  No scheduled commands are ready to run.` and exits 0 — that is a healthy
-tick, not a failure.
-
-No `sudo`: cron cannot answer a password prompt, and `mohamed` already reaches
-the daemon — `deploy.sh` runs as that user with a bare `docker compose`.
-
-Every minute, from cron or a systemd timer, on the host — not from inside a
-container's entrypoint, which restarts with the container and would double-run
-if `app` is ever scaled. One `schedule:run` per minute is correct: it is the
-scheduler's own tick and it dispatches only what is due.
+fail, silently, to local mail. No `sudo` in it either: cron cannot answer a
+password prompt, and `mohamed` already reaches the daemon the way `deploy.sh`
+does. Run one mechanism or the other, never both: two ticks of one scheduler fire
+the same due jobs twice.
 
 Check it is running:
 
 ```bash
-tail -5 /opt/sijilna/schedule.log          # a tick per minute, no stack traces
+systemctl list-timers sijilna-schedule.timer   # NEXT within a minute, LAST advancing
+journalctl -u sijilna-schedule.service -n 20   # a tick a minute, no stack traces
 sudo docker compose -f deploy/docker-compose.yml exec -T app \
   setpriv --reuid=www-data --regid=www-data --clear-groups \
-  php artisan schedule:list                # what SHOULD fire, and when
-date -u                                    # compare with the log's timestamps:
-                                           # a log that stops advancing is a dead scheduler
+  php artisan schedule:list                    # what SHOULD fire, and when
+date -u                                        # compare with the journal's clock:
+                                               # a LAST that stops advancing is a dead scheduler
 ```
 
 A tick that runs but whose job fails still proves the scheduler works — read the
-job's own output in `storage/logs/laravel.log` and in the log above. Supervision
-(restart on failure, alerting) is tracked separately as `crm-86i`.
+job's own output in `storage/logs/laravel.log` and in the journal. A timer with no
+installed service unit is silent, so `list-timers` printing nothing is the
+failure to look for.
+
+### The queue worker
+
+`deploy/docker-compose.yml` declares a fourth service, `worker`, running the same
+image as `app` with no HTTP surface, no published port and `--memory=192`:
+
+```yaml
+entrypoint: ['php']
+command: ['artisan', 'queue:work', 'database', '--queue=default', '--sleep=3',
+          '--tries=1', '--timeout=60', '--memory=192', '--max-time=3600']
+user: '33:33'
+```
+
+Both the entrypoint and the command are overridden, and that is not tidiness.
+The image's ENTRYPOINT is `deploy/docker/entrypoint.sh`: it chowns `storage/`,
+runs `package:discover`, runs `migrate --force`, and on a box with no
+`storage/installed` marker runs the installer — whose first step is
+`migrate:fresh`. A worker replica inheriting that entrypoint would race `app`
+through all of it on every start, so the worker starts `php` directly.
+
+`--tries=1` is deliberate: the queued work here is mail and data transfer, and a
+retry re-sends the message instead of recovering it. `--timeout=60` sits under
+`config/queue.php`'s `retry_after` of 90 s, so the queue can never hand a job
+that is still running to a second worker; `--memory=192` sits under `php.ini`'s
+256M, so the worker stops itself rather than the kernel. `stop_grace_period` is
+70 s, past the job timeout, because Docker's 10 s default would SIGKILL a job
+mid-send. The healthcheck greps `/proc/1/cmdline` for `queue:work` — the image
+has `grep` but no `pgrep`/`ps` — and `deploy/deploy.sh` fails its health gate when
+any container in `CONTAINERS` is not running and healthy, which is what makes a
+dead worker visible instead of silent. The worker is also re-created onto the tag
+being deployed, by `ensure_worker_on_latest`, for the same containerd image-store
+reason `ensure_app_on_latest` exists for `app`.
+
+All of it depends on one extension: without `pcntl`, `queue:work` ignores
+SIGTERM, so `docker compose stop` kills a job mid-flight, `--timeout` never fires
+and a hung job is never recovered. `deploy/docker/php.Dockerfile` installs it in
+the same `docker-php-ext-install` line as `bcmath`/`intl`/`pdo_mysql`, and
+`tests/Feature/Deploy/DeployConfigTest.php` fails if it is dropped.
+
+The worker does nothing until `QUEUE_CONNECTION` is `database`: with the `sync`
+default every job still runs inside the request that dispatched it. Switching the
+driver is a separate deploy window, deliberately not part of this change.
 
 ## Verify
 
@@ -224,7 +292,7 @@ curl -sI https://crm.mohamedlabs.com/admin/login | grep -i '^set-cookie:' | grep
 curl -sI https://crm.mohamedlabs.com/build/manifest.json | grep -ci '^x-content-type-options:'   # 1
 
 # 4. Containers, including the database healthcheck
-sudo docker compose -f deploy/docker-compose.yml ps          # all three Up; db (healthy)
+sudo docker compose -f deploy/docker-compose.yml ps          # all four Up; db and worker (healthy)
 
 # 4b. Monitoring: Uptime Kuma checks https://crm.mohamedlabs.com/admin/login every
 #     60s (monitor 11, Telegram on failure). A DOWN there while the stack is up
@@ -245,10 +313,11 @@ sudo docker compose -f deploy/docker-compose.yml exec -T db sh -c \
 # 6. Errors from the app container (PHP warnings land here, not on the page)
 sudo docker compose -f deploy/docker-compose.yml logs --tail=60 app
 
-# 7. The scheduler is being called. A tick from the last minute in this log is
-#    the only proof; a scheduled feature with no tick never fires and says
-#    nothing about it. See "The scheduler must be called every minute".
-tail -3 /opt/sijilna/schedule.log
+# 7. The scheduler is being called. A tick from the last minute is the only
+#    proof; a scheduled feature with no tick never fires and says nothing about
+#    it. See "The scheduler must be called every minute".
+systemctl list-timers sijilna-schedule.timer
+journalctl -u sijilna-schedule.service -n 5
 date -u
 ```
 
@@ -269,7 +338,7 @@ exists to prevent.
 ## Second instance
 
 A second instance is another client, a test copy, or a staging stack on the same
-host. It is the same application, the same image build and the same three
+host. It is the same application, the same image build and the same four
 services — what differs is the identity, and the identity is seven `SIJILNA_*`
 keys in `deploy/.env`:
 
@@ -436,16 +505,16 @@ ss -ltnp | grep ':3103'                    # 127.0.0.1:3103, never 0.0.0.0:3103
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3103/admin/login    # 200
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3103/up             # 200
 
-# 3. three containers, and only this instance's. The -p is not optional: an
+# 3. four containers, and only this instance's. The -p is not optional: an
 #    exported COMPOSE_PROJECT_NAME outranks the compose file's name: (and the
 #    --env-file value), so a command without -p would show -- or act on -- the
 #    wrong project.
 sudo docker compose -p sijilna-test --env-file /opt/sijilna-test/app/.env \
   -f /opt/sijilna-test/app/deploy/docker-compose.yml ps
 
-# 4. it did not disturb the live instance: its three containers are untouched
+# 4. it did not disturb the live instance: its four containers are untouched
 sudo docker inspect -f '{{.Name}} started={{.State.StartedAt}}' \
-  sijilna-db sijilna-app sijilna-web
+  sijilna-db sijilna-app sijilna-worker sijilna-web
 
 # 5. the tunnel leg, once the rule and the DNS record exist
 curl -s -o /dev/null -w '%{http_code}\n' https://crm-test.mohamedlabs.com/admin/login   # 200
@@ -869,14 +938,15 @@ this box, so there is no deploy credential in CI and no SSH key on a runner.
                    No dump, no deploy: the restore point comes first.
       5  deploy    git checkout --detach <tag>; rebuild only when the image
                    inputs changed; docker compose up -d; then force-recreate
-                   `app` if its image is not what sijilna-app:latest is, and
-                   `web` if the bind-mounted nginx.conf content is not what the
-                   container has (a single-file mount pins an inode, so up -d
-                   cannot see that -- see "The single-file mount trap")
+                   `app` and `worker` if their image is not what
+                   sijilna-app:latest is, and `web` if the bind-mounted
+                   nginx.conf content is not what the container has (a
+                   single-file mount pins an inode, so up -d cannot see that --
+                   see "The single-file mount trap")
       6  gate      HTTP 200 from http://127.0.0.1:3102/admin/login, 60 probes
-                   2 s apart, and all three containers running (db healthy);
-                   then the served nginx.conf must equal the tag's file, or the
-                   deploy fails (a stale nginx answers the same 200)
+                   2 s apart, and all four containers running (db and worker
+                   healthy); then the served nginx.conf must equal the tag's
+                   file, or the deploy fails (a stale nginx answers the same 200)
       7  either    commit: state file = the tag, runner refreshed, exit 0
          or        rollback: previous ref + previous image, restore the
                    pre-deploy dump if this deploy added migrations, re-verify,
@@ -1223,12 +1293,14 @@ claim memory it does not need:
 | --------- | --- |
 | MySQL 8.4 | `--innodb-buffer-pool-size=128M`, `--innodb-log-buffer-size=16M`, `--max-connections=60` → roughly 350–400 MB resident |
 | PHP-FPM | `pm.max_children = 4` × `memory_limit = 256M` = a 1 GB worst case, typically 60–100 MB per worker |
+| queue worker (`worker`) | one PHP process, `--memory=192`, typically 30–60 MB resident |
 | nginx | a few MB |
 | OPcache | 128 MB shared once by all workers, not per worker |
 
 The first real deploy measured the whole stack at roughly **470 MB RSS** across
-the three containers, leaving about **1.9 GB available** on the 4 GB host — the
-caps above are sized so that stays true.
+the three request-serving containers, leaving about **1.9 GB available** on the
+4 GB host — the caps above are sized so that stays true. The worker adds its own
+process on top of that; it is capped at 192 MB and idles at a fraction of it.
 
 If the box starts swapping, lower `pm.max_children` in `php-fpm.conf` to 3
 before touching MySQL's buffer pool: a slow CRM is better than an OOM kill.
