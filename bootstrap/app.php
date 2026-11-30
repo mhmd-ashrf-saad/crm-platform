@@ -1,9 +1,11 @@
 <?php
 
+use App\Exceptions\UnhealthyDependency;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+use Sentry\Laravel\Integration;
 use Webkul\Installer\Http\Middleware\CanInstall;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -40,5 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // v4 drops the SDK's own listeners and leaves unhandled exceptions to the
+        // framework; without this line nothing an HTTP request throws reaches Sentry.
+        Integration::handles($exceptions);
+
+        // An unhealthy dependency is an ops signal Kuma already pages for, not a defect to fix.
+        $exceptions->dontReport(UnhealthyDependency::class);
     })->create();
