@@ -171,6 +171,9 @@ it('groups the panel\'s amounts at every magnitude the demo data reaches', funct
 it('renders the panel from the formatted keys rather than the raw ones', function () {
     $admin = topProductsFormattingUser();
 
+    // The dashboard resolves the default pipeline; a parallel process's database has none seeded.
+    securityTestPipeline();
+
     $html = test()->actingAs($admin, 'user')
         ->get(route('admin.dashboard.index'))
         ->assertOk()
