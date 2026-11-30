@@ -132,6 +132,63 @@ container still boots and the *deploy* stops working, which is a more confusing
 symptom than the restart loop; `ls -l /opt/sijilna/app/.env` should show
 `mohamed www-data`.
 
+## The scheduler must be called every minute
+
+Campaign sending, inbound email fetching and automation all hang off Laravel's
+scheduler. Nothing in this stack calls it: no cron entry, no systemd timer, no
+container. **A deployed instance without a per-minute `schedule:run` looks
+healthy and does nothing on schedule** — the queue is not involved, so no job
+fails and no error is logged; the campaigns simply never send and the mailbox
+never refreshes. `QUEUE_CONNECTION=sync` does not cover this.
+
+What the app registers today (`php artisan schedule:list`):
+
+| Job | Cadence | What silently stops |
+| --- | ------- | ------------------- |
+| `inbound-emails:process` | every five minutes | new mail never reaches the activity/mailbox views |
+| `campaign:process` | daily at 00:00 | scheduled campaigns never send |
+
+The requirement on the host, next to the deploy timer:
+
+```cron
+* * * * * cd /opt/sijilna/app && docker compose -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups php artisan schedule:run \
+  >> /opt/sijilna/schedule.log 2>&1
+```
+
+The log is `/opt/sijilna/schedule.log`, not `/var/log`: cron runs as `mohamed`,
+who cannot write `/var/log`, so the redirect — not the scheduler — is what would
+fail, silently, to local mail.
+
+Nothing in that line is aspirational: `/usr/bin/setpriv` is in the
+`sijilna-app` image and its `www-data` is `uid=33 gid=33`, so the exec lands as
+the FPM user. Run it once by hand and, when nothing is due, it prints
+`INFO  No scheduled commands are ready to run.` and exits 0 — that is a healthy
+tick, not a failure.
+
+No `sudo`: cron cannot answer a password prompt, and `mohamed` already reaches
+the daemon — `deploy.sh` runs as that user with a bare `docker compose`.
+
+Every minute, from cron or a systemd timer, on the host — not from inside a
+container's entrypoint, which restarts with the container and would double-run
+if `app` is ever scaled. One `schedule:run` per minute is correct: it is the
+scheduler's own tick and it dispatches only what is due.
+
+Check it is running:
+
+```bash
+tail -5 /opt/sijilna/schedule.log          # a tick per minute, no stack traces
+sudo docker compose -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan schedule:list                # what SHOULD fire, and when
+date -u                                    # compare with the log's timestamps:
+                                           # a log that stops advancing is a dead scheduler
+```
+
+A tick that runs but whose job fails still proves the scheduler works — read the
+job's own output in `storage/logs/laravel.log` and in the log above. Supervision
+(restart on failure, alerting) is tracked separately as `crm-86i`.
+
 ## Verify
 
 ```bash
@@ -187,6 +244,12 @@ sudo docker compose -f deploy/docker-compose.yml exec -T db sh -c \
 
 # 6. Errors from the app container (PHP warnings land here, not on the page)
 sudo docker compose -f deploy/docker-compose.yml logs --tail=60 app
+
+# 7. The scheduler is being called. A tick from the last minute in this log is
+#    the only proof; a scheduled feature with no tick never fires and says
+#    nothing about it. See "The scheduler must be called every minute".
+tail -3 /opt/sijilna/schedule.log
+date -u
 ```
 
 Log in at `https://crm.mohamedlabs.com/admin/login` with the administrator that
