@@ -64,21 +64,24 @@ function validateDryRunImport(Import $import): array
 }
 
 it('reports the person rows it would create, update and skip, writing nothing', function () {
+    $admin = getDefaultAdmin();
+
     $existing = Person::create([
         'name' => 'Existing Contact',
         'emails' => [['label' => 'work', 'value' => 'existing@example.test']],
         'contact_numbers' => [['label' => 'work', 'value' => '5550001']],
         'job_title' => 'Buyer',
-        'user_id' => getDefaultAdmin()->id,
+        'user_id' => $admin->id,
     ]);
 
-    $csv = <<<'CSV'
+    // A parallel process gets its own database migrated but not seeded, so no user has id 1.
+    $csv = <<<CSV
 name,emails,contact_numbers,organization_id,job_title,user_id
-Existing Contact,"[{""label"": ""work"", ""value"": ""existing@example.test""}]","[{""label"": ""work"", ""value"": ""5550001""}]",,Head of Sales,1
-New One,"[{""label"": ""work"", ""value"": ""new-one@example.test""}]","[{""label"": ""work"", ""value"": ""5550002""}]",,Buyer,1
-New Two,"[{""label"": ""work"", ""value"": ""new-two@example.test""}]","[{""label"": ""work"", ""value"": ""5550003""}]",,Buyer,1
-Broken Email,"[{""label"": ""work"", ""value"": ""not-an-email""}]","[{""label"": ""work"", ""value"": ""5550004""}]",,Buyer,1
-New One Again,"[{""label"": ""work"", ""value"": ""new-one@example.test""}]","[{""label"": ""work"", ""value"": ""5550005""}]",,Buyer,1
+Existing Contact,"[{""label"": ""work"", ""value"": ""existing@example.test""}]","[{""label"": ""work"", ""value"": ""5550001""}]",,Head of Sales,{$admin->id}
+New One,"[{""label"": ""work"", ""value"": ""new-one@example.test""}]","[{""label"": ""work"", ""value"": ""5550002""}]",,Buyer,{$admin->id}
+New Two,"[{""label"": ""work"", ""value"": ""new-two@example.test""}]","[{""label"": ""work"", ""value"": ""5550003""}]",,Buyer,{$admin->id}
+Broken Email,"[{""label"": ""work"", ""value"": ""not-an-email""}]","[{""label"": ""work"", ""value"": ""5550004""}]",,Buyer,{$admin->id}
+New One Again,"[{""label"": ""work"", ""value"": ""new-one@example.test""}]","[{""label"": ""work"", ""value"": ""5550005""}]",,Buyer,{$admin->id}
 CSV;
 
     $import = storeDryRunImport('persons', $csv);
@@ -207,19 +210,21 @@ CSV;
 });
 
 it('counts exactly what the real import then does', function () {
+    $admin = getDefaultAdmin();
+
     $existing = Person::create([
         'name' => 'Existing Contact',
         'emails' => [['label' => 'work', 'value' => 'counted-existing@example.test']],
         'contact_numbers' => [['label' => 'work', 'value' => '5550100']],
         'job_title' => 'Buyer',
-        'user_id' => getDefaultAdmin()->id,
+        'user_id' => $admin->id,
     ]);
 
-    $csv = <<<'CSV'
+    $csv = <<<CSV
 name,emails,contact_numbers,organization_id,user_id
-Existing Contact,"[{""label"": ""work"", ""value"": ""counted-existing@example.test""}]","[{""label"": ""work"", ""value"": ""5550100""}]",,1
-Counted New A,"[{""label"": ""work"", ""value"": ""counted-a@example.test""}]","[{""label"": ""work"", ""value"": ""5550101""}]",,1
-Counted New B,"[{""label"": ""work"", ""value"": ""counted-b@example.test""}]","[{""label"": ""work"", ""value"": ""5550102""}]",,1
+Existing Contact,"[{""label"": ""work"", ""value"": ""counted-existing@example.test""}]","[{""label"": ""work"", ""value"": ""5550100""}]",,{$admin->id}
+Counted New A,"[{""label"": ""work"", ""value"": ""counted-a@example.test""}]","[{""label"": ""work"", ""value"": ""5550101""}]",,{$admin->id}
+Counted New B,"[{""label"": ""work"", ""value"": ""counted-b@example.test""}]","[{""label"": ""work"", ""value"": ""5550102""}]",,{$admin->id}
 CSV;
 
     $import = storeDryRunImport('persons', $csv);
@@ -227,7 +232,7 @@ CSV;
     validateDryRunImport($import);
 
     $dryRun = test()
-        ->actingAs(getDefaultAdmin(), 'user')
+        ->actingAs($admin, 'user')
         ->get(route('admin.settings.data_transfer.imports.dry_run', $import->id))
         ->assertOk()
         ->json('summary');
@@ -235,7 +240,7 @@ CSV;
     $personsBefore = Person::query()->count();
 
     test()
-        ->actingAs(getDefaultAdmin(), 'user')
+        ->actingAs($admin, 'user')
         ->get(route('admin.settings.data_transfer.imports.start', $import->id))
         ->assertOk();
 
