@@ -29,6 +29,12 @@
         <env name="CACHE_STORE" value="array" />
 
         <!--
+            An empty DSN disables the SDK. Without it the suite would inherit the DSN
+            from .env and ship every reported exception to the Sentry project as it runs.
+        -->
+        <env name="SENTRY_LARAVEL_DSN" value="" force="true" />
+
+        <!--
             The test database. Without these keys the suite inherits DB_DATABASE=krayin from .env
             and every RefreshDatabase test runs migrate:fresh against the live development
             database. The values are non-secret, which is why they can be committed; DB_PASSWORD

@@ -92,6 +92,17 @@ called on an empty interface), the `2026_11_29_101500_add_dry_run_columns_to_imp
 and `Admin/src/Http/Controllers/Settings/DataTransfer/ImportController.php` with the imports blade and
 both `en`/`ar` lang files — each in `CHANGELOG.md`. Undo is not part of this change.
 
+## Core edits outside the rebrand — health and error tracking (crm-bfx)
+
+`bootstrap/app.php` gains `Sentry\Laravel\Integration::handles($exceptions)` inside `withExceptions()`:
+the SDK's v4 removes its own error and exception listeners and leaves unhandled exceptions to the
+framework, so this one line is the only thing that puts them in Sentry. A service provider cannot wrap
+`withExceptions()` — it is called while the application is being configured, before any provider boots.
+`packages/Webkul/Marketing/src/Providers/MarketingServiceProvider.php` gains `->sentryMonitor()` on the
+daily `campaign:process` schedule, the same hook `routes/console.php` carries for `inbound-emails:process`:
+the schedule is registered inside the provider, so the macro has to be called there. `Health` itself lives
+in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
+
 ### Why the locale values are edited in place
 
 `Illuminate\Translation\FileLoader::loadNamespaceOverrides()` merges each
