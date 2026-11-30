@@ -3,7 +3,9 @@
 namespace Webkul\Email\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
+use Webkul\Email\InboundEmailProcessor\Contracts\PollsMailbox;
 
 class ProcessInboundEmails extends Command
 {
@@ -39,10 +41,29 @@ class ProcessInboundEmails extends Command
      */
     public function handle()
     {
+        if (! $this->inboundEmailProcessor instanceof PollsMailbox) {
+            return $this->reportNothingToPoll();
+        }
+
         $this->info('Processing the incoming emails.');
 
         $this->inboundEmailProcessor->processMessagesFromAllFolders();
 
         $this->info('Incoming emails processed successfully.');
+
+        return self::SUCCESS;
+    }
+
+    protected function reportNothingToPoll(): int
+    {
+        $message = 'Skipping the incoming email poll: mail receiver driver ['
+            .config('mail-receiver.default')
+            .'] delivers inbound mail through a webhook, not a pollable mailbox.';
+
+        Log::info($message);
+
+        $this->info($message);
+
+        return self::SUCCESS;
     }
 }

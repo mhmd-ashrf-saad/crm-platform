@@ -1,4 +1,4 @@
-<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 1.9 | Updated: 2026-11-30 -->
+<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.0 | Updated: 2026-11-30 -->
 
 # Rebrand Boundary
 
@@ -102,9 +102,9 @@ The same block registers `$exceptions->dontReport(UnhealthyDependency::class)`, 
 failure stays out of error tracking; a 60-second poll would otherwise file thousands of events.
 `packages/Webkul/Marketing/src/Providers/MarketingServiceProvider.php` gains `->sentryMonitor()` on the
 daily `campaign:process` schedule: the schedule is registered inside the provider, so the macro has to be
-called there. `routes/console.php` deliberately carries **no** monitor on `inbound-emails:process`, which
-exits 1 by design under the sendgrid driver (`crm-lob`) — see
-[../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
+called there. `routes/console.php` carries `->sentryMonitor()` on `inbound-emails:process` too, which is
+safe since `crm-lob`: the command skips the poll for a driver with no pollable mailbox (the sendgrid
+default) and exits 0 — see [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
 
 ### Why the locale values are edited in place

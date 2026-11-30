@@ -19,5 +19,4 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// No monitor: sendgrid makes this exit 1 by design (crm-lob); re-add the monitor when it lands.
-Schedule::command('inbound-emails:process')->everyFiveMinutes();
+Schedule::command('inbound-emails:process')->everyFiveMinutes()->sentryMonitor();
