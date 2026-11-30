@@ -1,4 +1,4 @@
-<!-- Context: errors/observability-alert-traps.md | Priority: high | Version: 1.0 | Updated: 2026-11-30 -->
+<!-- Context: errors/observability-alert-traps.md | Priority: high | Version: 1.1 | Updated: 2026-11-30 -->
 
 # Two ways error tracking becomes noise
 
@@ -33,16 +33,18 @@ evidence; `tests/Feature/Health/HealthReportingTest.php` is the model.
 **Symptom.** A Sentry cron monitor would report a failed check-in every five
 minutes — **288 a day** — for a job that is known to be broken.
 
-**Cause.** `inbound-emails:process` is scheduled every five minutes and always
-exits 1 here: `MAIL_RECEIVER_DRIVER=sendgrid`, and
+**Cause.** `inbound-emails:process` was scheduled every five minutes and always
+exited 1 here: `MAIL_RECEIVER_DRIVER=sendgrid`, and
 `SendgridEmailProcessor::processMessagesFromAllFolders()` throws deliberately,
 because SendGrid Inbound Parse is a webhook with no IMAP mailbox to poll. That
-mismatch is tracked as `crm-lob`. Putting `->sentryMonitor()` on it converts a
-known defect into an alert storm that buries real failures.
+mismatch was tracked as `crm-lob`, and putting `->sentryMonitor()` on it would
+have converted a known defect into an alert storm that buries real failures.
 
 **Fix.** Monitor only commands that can succeed (`campaign:process`, daily).
-`routes/console.php` names `crm-lob` on the unmonitored line so the hook can be
-re-added when the driver is sorted out.
+`crm-lob` removed the cause instead of the monitor: the command asks whether the
+resolved processor can poll (`PollsMailbox`) and exits 0 with one INFO line when
+it cannot, so `routes/console.php` monitors `inbound-emails:process` as well. The
+trap still applies to any job that keeps failing by design.
 
 ## The general rule
 

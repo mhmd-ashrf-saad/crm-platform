@@ -22,16 +22,9 @@ class SendgridEmailProcessor implements InboundEmailProcessor
         protected HtmlFilter $htmlFilter
     ) {}
 
-    /**
-     * Process messages from all folders.
-     */
     public function processMessagesFromAllFolders()
     {
-        /**
-         * SendGrid's Inbound Parse is a specialized tool for developers to handle incoming emails in
-         * their applications, but it doesn't replace the full functionality of IMAP for typical
-         * email client usage. Thats why we can't process the messages.
-         */
+        // Inbound Parse POSTs one message to a webhook; there is no mailbox here to poll.
         throw new \Exception('Currently bulk processing is not supported for Sendgrid.');
     }
 

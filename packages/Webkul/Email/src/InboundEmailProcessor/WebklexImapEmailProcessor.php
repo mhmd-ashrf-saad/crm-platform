@@ -9,10 +9,11 @@ use Webklex\PHPIMAP\Message;
 use Webkul\Email\Enums\SupportedFolderEnum;
 use Webkul\Email\Helpers\HtmlFilter;
 use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
+use Webkul\Email\InboundEmailProcessor\Contracts\PollsMailbox;
 use Webkul\Email\Repositories\AttachmentRepository;
 use Webkul\Email\Repositories\EmailRepository;
 
-class WebklexImapEmailProcessor implements InboundEmailProcessor
+class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
 {
     /**
      * The IMAP client instance.
