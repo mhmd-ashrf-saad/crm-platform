@@ -29,6 +29,8 @@ class Import extends Model implements ImportContract
         'file_path',
         'error_file_path',
         'summary',
+        'dry_run_summary',
+        'dry_run_at',
         'started_at',
         'completed_at',
     ];
@@ -40,7 +42,9 @@ class Import extends Model implements ImportContract
      */
     protected $casts = [
         'summary' => 'array',
+        'dry_run_summary' => 'array',
         'errors' => 'array',
+        'dry_run_at' => 'datetime',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
     ];

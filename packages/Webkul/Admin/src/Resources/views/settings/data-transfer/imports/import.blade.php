@@ -165,10 +165,66 @@
                                 </p>
                             </div>
                         </div>
+                        <!-- Dry Run Results -->
+                        <div
+                            class="mt-2 grid gap-2 rounded-sm border border-gray-200 p-3 dark:border-gray-800"
+                            v-if="importResource.dry_run_summary"
+                        >
+                            <p class="text-sm text-gray-600 dark:text-gray-300">
+                                @lang('admin::app.settings.data-transfer.imports.import.dry-run-result-info')
+                            </p>
+
+                            <p class="flex items-center gap-2 dark:text-white">
+                                <i class="icon-done rounded-full bg-green-200 text-2xl text-green-600 dark:!text-green-600"></i>
+
+                                <span class="font-medium text-gray-800 dark:text-white">
+                                    @lang('admin::app.settings.data-transfer.imports.import.dry-run-created')
+                                </span>
+
+                                @{{ importResource.dry_run_summary.created }}
+                            </p>
+
+                            <p class="flex items-center gap-2 dark:text-white">
+                                <i class="icon-done rounded-full bg-blue-200 text-2xl text-blue-600 dark:!text-blue-600"></i>
+
+                                <span class="font-medium text-gray-800 dark:text-white">
+                                    @lang('admin::app.settings.data-transfer.imports.import.dry-run-updated')
+                                </span>
+
+                                @{{ importResource.dry_run_summary.updated }}
+                            </p>
+
+                            <p class="flex items-center gap-2 dark:text-white">
+                                <i class="icon-cancel rounded-full bg-red-200 text-2xl text-red-600 dark:!text-red-600"></i>
+
+                                <span class="font-medium text-gray-800 dark:text-white">
+                                    @lang('admin::app.settings.data-transfer.imports.import.dry-run-skipped')
+                                </span>
+
+                                @{{ importResource.dry_run_summary.skipped }}
+                            </p>
+
+                            <p class="flex items-center gap-2 dark:text-white" v-if="importResource.action == 'delete'">
+                                <i class="icon-cancel rounded-full bg-red-200 text-2xl text-red-600 dark:!text-red-600"></i>
+
+                                <span class="font-medium text-gray-800 dark:text-white">
+                                    @lang('admin::app.settings.data-transfer.imports.import.dry-run-deleted')
+                                </span>
+
+                                @{{ importResource.dry_run_summary.deleted }}
+                            </p>
+                        </div>
                     </div>
 
                     <!-- Actions -->
                     <div class="flex gap-2">
+                        <button
+                            class="secondary-button place-self-start"
+                            @click="dryRun"
+                        >
+                            @lang('admin::app.settings.data-transfer.imports.import.dry-run-btn')
+                        </button>
+
                         <button
                             class="primary-button place-self-start"
                             v-if="isValid"
@@ -448,6 +504,18 @@
                                 this.importResource = response.data.import;
 
                                 this.isValid = response.data.is_valid;
+                            })
+                            .catch(error => {
+                                this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
+                            });
+                    },
+
+                    dryRun() {
+                        this.$axios.get("{{ route('admin.settings.data_transfer.imports.dry_run', $import->id) }}")
+                            .then((response) => {
+                                this.importResource = response.data.import;
+
+                                this.$emitter.emit('add-flash', { type: 'success', message: "@lang('admin::app.settings.data-transfer.imports.import.dry-run-success')" });
                             })
                             .catch(error => {
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });

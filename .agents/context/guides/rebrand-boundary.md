@@ -82,6 +82,16 @@ both CI workflows and `.gitignore` — reconciled separately.
 `Admin/src/DataGrids/Mail/EmailDataGrid.php` (mail dates), `Admin/src/Helpers/Reporting/Lead.php` (chart labels),
 plus the 25 Admin views, `assets/css/app.css` and `assets/js/plugins/vee-validate.js` — each in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — the import dry run (crm-o62)
+
+`DataTransfer/src/Helpers/Import.php` and `Helpers/Importers/AbstractImporter.php` (the dry-run entry
+point and the per-batch aggregation), the three `Helpers/Importers/{Leads,Persons,Products}/Importer.php`
+(a `dryRunBatch()` each, plus the `prepareLeads()` extraction that mirrors the two importers already
+deciding before writing), `Contracts/Import.php` (declares the `batches()` relation the helper already
+called on an empty interface), the `2026_11_29_101500_add_dry_run_columns_to_imports_table` migration,
+and `Admin/src/Http/Controllers/Settings/DataTransfer/ImportController.php` with the imports blade and
+both `en`/`ar` lang files — each in `CHANGELOG.md`. Undo is not part of this change.
+
 ### Why the locale values are edited in place
 
 `Illuminate\Translation\FileLoader::loadNamespaceOverrides()` merges each
