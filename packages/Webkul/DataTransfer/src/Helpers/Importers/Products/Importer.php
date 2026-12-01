@@ -248,7 +248,7 @@ class Importer extends AbstractImporter
          */
         $this->skuStorage->load(Arr::pluck($batch->data, 'sku'));
 
-        $idsToDelete = [];
+        $deletions = [];
 
         foreach ($batch->data as $rowData) {
             if (! $this->isSKUExist($rowData['sku'])) {
@@ -257,14 +257,19 @@ class Importer extends AbstractImporter
 
             $product = $this->skuStorage->get($rowData['sku']);
 
-            $idsToDelete[] = $product['id'];
+            $deletions[$product['id']] = $rowData['sku'];
         }
 
-        $idsToDelete = array_unique($idsToDelete);
+        $this->deletedItemsCount = count($deletions);
 
-        $this->deletedItemsCount = count($idsToDelete);
+        $this->productRepository->deleteWhere([['id', 'IN', array_keys($deletions)]]);
 
-        $this->productRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+        $this->recordLedger($batch, array_map(fn ($id, $sku) => [
+            'entity_type' => 'products',
+            'entity_id' => $id,
+            'action' => 'delete',
+            'source_identifier' => $sku,
+        ], array_keys($deletions), array_values($deletions)));
 
         return true;
     }
@@ -290,7 +295,34 @@ class Importer extends AbstractImporter
 
         $this->saveProducts($products);
 
+        $this->recordLedger($batch, $this->productLedgerRows($products));
+
         return true;
+    }
+
+    /** The ids the batch resolved for itself: creates were looked up by SKU after the insert. */
+    protected function productLedgerRows(array $products): array
+    {
+        $rows = [];
+
+        foreach (['update' => 'update', 'insert' => 'create'] as $key => $action) {
+            foreach (array_keys($products[$key] ?? []) as $sku) {
+                $product = $this->skuStorage->get($sku);
+
+                if (! $product) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'entity_type' => 'products',
+                    'entity_id' => $product['id'],
+                    'action' => $action,
+                    'source_identifier' => $sku,
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -327,6 +359,8 @@ class Importer extends AbstractImporter
             $this->createdItemsCount += count($products['insert']);
 
             $this->productRepository->insert($products['insert']);
+
+            $this->skuStorage->load(array_keys($products['insert']));
         }
     }
 

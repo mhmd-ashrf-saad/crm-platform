@@ -3,6 +3,7 @@
 namespace Webkul\DataTransfer\Helpers\Importers\Leads;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -438,21 +439,26 @@ class Importer extends AbstractImporter
          */
         $this->leadsStorage->load(Arr::pluck($batch->data, 'title'));
 
-        $idsToDelete = [];
+        $deletions = [];
 
         foreach ($batch->data as $rowData) {
             if (! $this->isTitleExist($rowData['title'])) {
                 continue;
             }
 
-            $idsToDelete[] = $this->leadsStorage->get($rowData['title']);
+            $deletions[$rowData['title']] = $this->leadsStorage->get($rowData['title'])['id'];
         }
 
-        $idsToDelete = array_unique($idsToDelete);
+        $this->deletedItemsCount = count($deletions);
 
-        $this->deletedItemsCount = count($idsToDelete);
+        $this->leadRepository->deleteWhere([['id', 'IN', array_values($deletions)]]);
 
-        $this->leadRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+        $this->recordLedger($batch, array_map(fn ($id, $title) => [
+            'entity_type' => 'leads',
+            'entity_id' => $id,
+            'action' => 'delete',
+            'source_identifier' => $title,
+        ], array_values($deletions), array_keys($deletions)));
 
         return true;
     }
@@ -470,6 +476,8 @@ class Importer extends AbstractImporter
         $leads = [];
 
         $attributeValues = [];
+
+        $ledgerRows = [];
 
         /**
          * Prepare leads for import.
@@ -492,10 +500,23 @@ class Importer extends AbstractImporter
                 $leads['update'],
                 $this->masterAttributeCode
             );
+
+            foreach ($leads['update'] as $id => $lead) {
+                $ledgerRows[] = [
+                    'entity_type' => 'leads',
+                    'entity_id' => $id,
+                    'action' => 'update',
+                    'source_identifier' => $lead['title'] ?? '',
+                ];
+            }
         }
 
         if (! empty($leads['insert'])) {
             $this->createdItemsCount += count($leads['insert']);
+
+            // The lookup below also returns a lead that already held this title, so only rows
+            // above a MAX(id) taken before the insert were created here.
+            $watermark = (int) DB::table('leads')->max('id');
 
             $this->leadRepository->insert($leads['insert']);
 
@@ -509,17 +530,26 @@ class Importer extends AbstractImporter
                     'id',
                     'title',
                 ]
-            );
+            )->filter(fn ($lead) => $lead->id > $watermark);
 
             foreach ($newLeads as $lead) {
                 $this->leadsStorage->set($lead->title, [
                     'id' => $lead->id,
                     'title' => $lead->title,
                 ]);
+
+                $ledgerRows[] = [
+                    'entity_type' => 'leads',
+                    'entity_id' => $lead->id,
+                    'action' => 'create',
+                    'source_identifier' => $lead->title,
+                ];
             }
         }
 
         $this->saveAttributeValues($attributeValues);
+
+        $this->recordLedger($batch, $ledgerRows);
 
         return true;
     }

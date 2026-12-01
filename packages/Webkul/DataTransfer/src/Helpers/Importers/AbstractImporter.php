@@ -3,7 +3,9 @@
 namespace Webkul\DataTransfer\Helpers\Importers;
 
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
 use Webkul\Core\Contracts\Validations\Decimal;
@@ -552,6 +554,31 @@ abstract class AbstractImporter
         }
 
         return $this->indexingRequired;
+    }
+
+    protected function recordLedger(ImportBatchContract $batch, array $rows): void
+    {
+        if (empty($rows)) {
+            return;
+        }
+
+        $now = now();
+
+        $records = [];
+
+        foreach ($rows as $row) {
+            $records[] = [
+                'import_id' => $this->import->id,
+                'import_batch_id' => $batch->id,
+                'entity_type' => $row['entity_type'],
+                'entity_id' => (int) $row['entity_id'],
+                'action' => $row['action'],
+                'source_identifier' => Str::substr((string) $row['source_identifier'], 0, 191),
+                'created_at' => $now,
+            ];
+        }
+
+        DB::table('import_ledger')->insertOrIgnore($records);
     }
 
     /** What a real run would create, update and delete, leaving every entity untouched. */

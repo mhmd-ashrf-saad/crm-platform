@@ -359,7 +359,7 @@ class Importer extends AbstractImporter
          */
         $this->personStorage->load($this->batchEmails($batch));
 
-        $idsToDelete = [];
+        $deletions = [];
 
         foreach ($batch->data as $rowData) {
             $rowData = $this->parsedRowData($rowData);
@@ -369,15 +369,20 @@ class Importer extends AbstractImporter
                     continue;
                 }
 
-                $idsToDelete[] = $this->personStorage->get($email['value']);
+                $deletions[$this->personStorage->get($email['value'])] = $email['value'];
             }
         }
 
-        $idsToDelete = array_unique($idsToDelete);
+        $this->deletedItemsCount = count($deletions);
 
-        $this->deletedItemsCount = count($idsToDelete);
+        $this->personRepository->deleteWhere([['id', 'IN', array_keys($deletions)]]);
 
-        $this->personRepository->deleteWhere([['id', 'IN', $idsToDelete]]);
+        $this->recordLedger($batch, array_map(fn ($id, $email) => [
+            'entity_type' => 'persons',
+            'entity_id' => $id,
+            'action' => 'delete',
+            'source_identifier' => $email,
+        ], array_keys($deletions), array_values($deletions)));
 
         return true;
     }
@@ -396,6 +401,8 @@ class Importer extends AbstractImporter
 
         $attributeValues = [];
 
+        $ledgerRows = [];
+
         /**
          * Prepare persons for import.
          */
@@ -405,9 +412,11 @@ class Importer extends AbstractImporter
             $this->prepareAttributeValues($rowData, $attributeValues);
         }
 
-        $this->savePersons($persons);
+        $this->savePersons($persons, $ledgerRows);
 
         $this->saveAttributeValues($attributeValues);
+
+        $this->recordLedger($batch, $ledgerRows);
 
         return true;
     }
@@ -455,7 +464,7 @@ class Importer extends AbstractImporter
     /**
      * Save persons from current batch.
      */
-    public function savePersons(array $persons): void
+    public function savePersons(array $persons, array &$ledgerRows = []): void
     {
         if (! empty($persons['update'])) {
             $this->updatedItemsCount += count($persons['update']);
@@ -464,6 +473,15 @@ class Importer extends AbstractImporter
                 $persons['update'],
                 $this->masterAttributeCode,
             );
+
+            foreach ($persons['update'] as $email => $person) {
+                $ledgerRows[] = [
+                    'entity_type' => 'persons',
+                    'entity_id' => $person['id'],
+                    'action' => 'update',
+                    'source_identifier' => $email,
+                ];
+            }
         }
 
         if (! empty($persons['insert'])) {
@@ -483,7 +501,16 @@ class Importer extends AbstractImporter
             })->get();
 
             foreach ($newPersons as $person) {
-                $this->personStorage->set($person->emails[0]['value'], $person->id);
+                $email = $person->emails[0]['value'];
+
+                $this->personStorage->set($email, $person->id);
+
+                $ledgerRows[] = [
+                    'entity_type' => 'persons',
+                    'entity_id' => $person->id,
+                    'action' => 'create',
+                    'source_identifier' => $email,
+                ];
             }
         }
     }

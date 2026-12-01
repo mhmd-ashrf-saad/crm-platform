@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 
 class ImportBatch implements ShouldQueue
@@ -36,6 +37,7 @@ class ImportBatch implements ShouldQueue
             ->setImport($this->importBatch->import)
             ->getTypeImporter();
 
-        $typeImported->importBatch($this->importBatch);
+        // The synchronous path is wrapped by Import::start(); this one reached importBatch bare.
+        DB::transaction(fn () => $typeImported->importBatch($this->importBatch));
     }
 }
