@@ -1,4 +1,4 @@
-<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.2 | Updated: 2026-12-01 -->
+<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.3 | Updated: 2026-12-01 -->
 
 # Homelab Deployment
 
@@ -40,11 +40,10 @@ app container looping on "no TCP connection".
 
 Zone and tunnel belong to the vault, not this repo: tunnel `homelab-demos`
 (UUID `9de8ce79-ea20-4cb0-9720-ee5d54272a46`), remotely managed. Two pieces were
-added for this deployment and nothing else was touched:
+added and nothing else was touched:
 
 - an ingress rule **above the catch-all**: `crm.mohamedlabs.com` →
-  `http://localhost:3102` (tunnel configuration version 2); the existing
-  `demo1.mohamedlabs.com` rule still answers 200.
+  `http://localhost:3102` (config version 2); `demo1.mohamedlabs.com` still answers 200.
 - a proxied **CNAME** `crm` → `9de8ce79-ea20-4cb0-9720-ee5d54272a46.cfargotunnel.com`
   in zone `mohamedlabs.com`.
 
@@ -63,14 +62,14 @@ php-fpm`. Artisan always runs as `www-data` via `setpriv`, so what it writes is
 owned by the FPM user.
 
 **`storage/installed` is the idempotency marker.** It lives in the bind-mounted
-`storage/`, so it survives image rebuilds and recreations; while it exists the
-installer — whose internal step is `migrate:fresh` — never runs again. It is not
-a kill-switch any more: deleting that one file (or wiping the host's `storage/`,
-which `git clean -xfd` will do) makes the next start ask the installer to build
-the schema, the installer **refuses** on a populated database, and the container
-exits 1 and crash-loops with the recovery in its log (`touch storage/installed`).
-Nothing is migrated: the instance is down, not wiped. Every step checks before
-acting, so `restart`, `up -d` and `up -d --build` are safe repeats.
+`storage/`, so it survives image rebuilds; while it exists the installer — whose
+internal step is `migrate:fresh` — never runs again. It is not a kill-switch any
+more: deleting that one file (or wiping the host's `storage/`, which `git clean
+-xfd` will do) makes the next start ask the installer to build the schema, the
+installer **refuses** on a populated database, and the container exits 1 and
+crash-loops with the recovery in its log (`touch storage/installed`) — the
+instance is down, not wiped. Every step checks before acting, so `restart`,
+`up -d` and `up -d --build` are safe repeats.
 
 The install itself uses the same two-step path as
 [provisioning.md](provisioning.md): unattended
@@ -86,32 +85,28 @@ The app container **restart-looped** with
 installer's `getEnvAtRuntime()` reads `.env` with PHP's `file()`, and the file was
 `600` owned by the host user, not uid 33. Laravel booted fine regardless
 (`env_file` injects the same keys), so a healthy DB beside a restart-looping app
-is this bug, not a database problem — and the entrypoint cannot repair it, the
-mount is read-only. Fix, one-time and host-side: `mohamed:www-data 640`, what
-runs today (2026-11-30, after drifting to `1000:1000`); `33:33 600` also works,
-never `644` — the file holds `APP_KEY` and the database passwords.
+is this bug, not a database problem, and the read-only mount means the entrypoint
+cannot repair it. Fix, host-side and once: `mohamed:www-data 640`, what runs
+today (2026-11-30, after drifting to `1000:1000`); `33:33 600` also works, never
+`644` — the file holds `APP_KEY` and the database passwords.
 
 ## PDF export failing under the Arabic locale
 
 `APP_LOCALE=ar` and a quote PDF 500'd with `mkdir(): Permission denied` at
 `/var/www/html/vendor/mpdf/mpdf/src/Cache.php:47`: `PDFHandler::downloadPDF()`
-routes the RTL locales to mPDF (English goes to dompdf), whose `tempDir` is
-`vendor/mpdf/mpdf/tmp` — built `root:root 0755` by `composer install` while
-PHP-FPM runs as uid 33. English and local development were unaffected. Fix: the
-image now creates and chowns that directory. A `docker exec -u root` chown
-proves the diagnosis but dies at the next recreate — only a rebuild holds.
-Locales on mPDF today: `ar`, `he`.
-
+routes `ar` and `he` to mPDF (English goes to dompdf), whose `tempDir` is
+`vendor/mpdf/mpdf/tmp`, built `root:root 0755` by `composer install` while PHP-FPM
+runs as uid 33. The image now creates and chowns it; a `docker exec` chown proves
+the diagnosis but dies at the next recreate, so only a rebuild holds.
 ## Memory budget
 
 Three containers measured at roughly **470 MB RSS** together, leaving about
 **1.9 GB available** on the 4 GB host. The ceilings that hold it: MySQL
 `--innodb-buffer-pool-size=128M --innodb-log-buffer-size=16M
 --max-connections=60` (~350–400 MB), PHP-FPM `pm.max_children = 4` ×
-`memory_limit = 256M` (a 1 GB worst case, 60–100 MB per worker typically),
-nginx a few MB, OPcache 128 MB shared once, plus one more PHP process for the
-`worker`. If the box swaps, lower `pm.max_children` to 3 before touching MySQL's
-buffer pool.
+`memory_limit = 256M` (1 GB worst case, 60–100 MB typical), nginx a few MB,
+OPcache 128 MB shared once, and one more PHP process for the `worker`. If the box
+swaps, lower `pm.max_children` to 3 before touching the buffer pool.
 
 ## Deploying
 
@@ -122,11 +117,10 @@ checkout, rebuild only when the build inputs changed, health-gate
 `/admin/login`, and on failure roll back (previous tag,
 `sijilna-app:pre-deploy`, pre-deploy dump when migrations were added). A red
 `main` produces no tag, so an undeployed commit is the pipeline working. Runbook
-and drill measurements: `deploy/README.md`; state `/opt/sijilna/deployed-tag`,
-log `/var/log/sijilna-deploy.log`.
-
-A transient `HTTP/2 429` from `codeload.github.com` fails a shard's `composer
-install` and reads like a code failure: `gh run rerun <run-id> --failed`.
+and drills: `deploy/README.md`; state `/opt/sijilna/deployed-tag`, log
+`/var/log/sijilna-deploy.log`. A transient `HTTP/2 429` from
+`codeload.github.com` fails a shard's `composer install` and reads like a code
+failure: `gh run rerun <run-id> --failed`.
 
 Recreating `app` 502s the site until nginx re-resolves the new IP — see
 [../errors/nginx-caches-upstream-ip.md](../errors/nginx-caches-upstream-ip.md).
@@ -138,6 +132,15 @@ Since `deploy-2e6f411` (2026-11-30) `/up` is a dependency check, not a boot test
 statement, or the queue backend its driver names is unreachable. Probe it as uid
 33 — a root-run probe leaves root-owned cache directories (see
 [../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md)).
+
+Since `crm-en5` (2026-12-01) it answers JSON: `200 {"status":"up"}` or `500
+{"status":"down"}`, adding `version` **only** to a probe on the loopback socket
+carrying no `X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP` or `Forwarded` —
+the peer address alone is no gate, since no `TrustProxies` is configured and
+nginx forwards no `X-Forwarded-*`, so tunnel traffic presents as `127.0.0.1` or
+docker-private and a private-range test would publish it. Prove both directions:
+`curl -s http://127.0.0.1:3102/up` shows the version, adding
+`-H 'X-Forwarded-For: 203.0.113.9'` does not.
 
 Sentry is live: DSN in `/opt/sijilna/app/.env` only, `environment` from `APP_ENV`,
 `release` `sijilna-crm@<KRAYIN_VERSION>`, trace sampling `0.1` in production,
@@ -152,44 +155,40 @@ only visible once a page breaks.
 uid 33, `entrypoint: ['php']`, `queue:work database`, healthcheck on
 `/proc/1/cmdline`, full definition in `deploy/docker-compose.yml`. Outbound mail
 is queued, so **a dead worker means mail waits silently**. `/up` checks the queue
-*backend*, not the worker — a dead worker is caught by its own healthcheck and by
-the deploy health gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
+*backend*, not the worker; a dead worker is caught by its own healthcheck and the
+deploy health gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
 
 The scheduler is a **system** systemd unit pair,
 `/etc/systemd/system/sijilna-schedule.{service,timer}` (templates in
 `scripts/systemd/`), ticking every minute via `OnBootSec` + `OnUnitActiveSec`
 and running `schedule:run` in `app` as www-data via `setpriv`. System, not user:
-the host has `Linger=no`, so a user unit stops silently with the session. One
-mechanism only — never add a cron `schedule:run` line beside it.
+`Linger=no` stops a user unit silently. One mechanism only — never add a cron
+`schedule:run` line beside it.
 
 Three properties that read as bugs and are not. `APP_TIMEZONE=Asia/Kolkata`
 (development: `Africa/Cairo`) fires the daily `campaign:process` at **20:30
-Egypt time**, not midnight (`crm-5pc`). `LOG_LEVEL=warning` plus the scheduler
-discarding `stdout` hides a scheduled job's INFO line, so prove a run by exit
-code and resulting state. `systemctl reboot` **inside the WSL2 guest stops the
-distro**; production stays down until someone starts it from Windows.
+Egypt time** (`crm-5pc`). `LOG_LEVEL=warning` plus the scheduler discarding
+`stdout` hides a scheduled job's INFO line, so prove a run by exit code and
+resulting state. `systemctl reboot` **inside the WSL2 guest stops the distro**;
+production stays down until someone starts it from Windows.
 
 ## Open risks
 
-1. **Backups now cover this deployment, with two caveats.** Since 2026-10-20 the
-   nightly restic run stages `/opt/sijilna` *and* a `mysqldump` of the `sijilna`
-   database (`/var/lib/homelab-staging/sijilna/` and `…/sijilna-mysql.sql`), so the
-   earlier gap is closed. Caveats: a night on which `sijilna-db` was stopped has
-   no SQL in its snapshot, and the snapshot holds `.env` (with `APP_KEY`) next to
-   the dump, so a copy of the restic repo — including the 03:30 laptop copy — is
-   both the data and the key. Treat a lost or leaked copy as a credential
-   compromise, not just a data leak.
-2. **Monitored since 2026-10-20.** Uptime Kuma (container `uptime-kuma`, `127.0.0.1:3001`)
-   has monitor **11 `Sijilna CRM`** — HTTP GET on
+1. **Backups now cover this deployment, with two caveats.** The nightly restic
+   run stages `/opt/sijilna` *and* a `mysqldump` of the `sijilna` database
+   (`/var/lib/homelab-staging/sijilna/` and `…/sijilna-mysql.sql`), so the earlier
+   gap is closed. Caveats: a night on which `sijilna-db` was stopped has no SQL in
+   its snapshot, and the snapshot holds `.env` (with `APP_KEY`) next to the dump,
+   so a copy of the restic repo — including the 03:30 laptop copy — is both the
+   data and the key; treat a leak as a credential compromise.
+2. **Monitored since 2026-10-20.** Uptime Kuma (container `uptime-kuma`,
+   `127.0.0.1:3001`) has monitor **11 `Sijilna CRM`** — HTTP GET on
    `https://crm.mohamedlabs.com/admin/login`, accepted `200-299`, interval 60 s,
    `maxretries = 0` like every other monitor here, bound to the Telegram
-   notification (id 1). It is ungrouped like the rest; there is no status page.
-   `maxretries` is what swallowed the 2m16s nginx 502 on 2026-12-01.
+   notification (id 1). There is no status page. `maxretries` is what swallowed
+   the 2m16s nginx 502 on 2026-12-01.
 3. **The administrator password is a demo credential** on a public login page.
    Rotate it before the instance is described to anyone as a real CRM.
-4. **`storage/installed` is a one-file marker** (see above), and a missing one
-   takes the instance down rather than wiping it. It is still why a `git clean`
-   in `/opt/sijilna/app` is destructive there, not a tidy-up.
 
 ## Related
 

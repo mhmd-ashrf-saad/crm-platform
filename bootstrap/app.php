@@ -1,9 +1,11 @@
 <?php
 
 use App\Exceptions\UnhealthyDependency;
+use App\Http\Controllers\HealthController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Sentry\Laravel\Integration;
 use Webkul\Installer\Http\Middleware\CanInstall;
@@ -15,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
+        then: function () {
+            // Registered after the framework's /up, which a same-URI route replaces; it replays DiagnosingHealth.
+            Route::get('/up', HealthController::class);
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(CanInstall::class);

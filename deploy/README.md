@@ -325,6 +325,20 @@ sudo docker compose -f deploy/docker-compose.yml exec -T db sh -c \
 # 6. Errors from the app container (PHP warnings land here, not on the page)
 sudo docker compose -f deploy/docker-compose.yml logs --tail=60 app
 
+# 6b. Which version is actually running. The version is disclosed to a probe on the
+#     host ONLY: the same URL over the tunnel answers {"status":"up"} with no
+#     version, because /up is public through it and a version string is free
+#     reconnaissance the moment an advisory lands. Compare the number here with the
+#     tag in /opt/sijilna/deployed-tag -- they are two independent readings of the
+#     same fact, and a mismatch is a deploy that did not finish its rollback.
+curl -s http://127.0.0.1:3102/up          # {"status":"up","version":"2.2.7"}
+curl -s https://crm.mohamedlabs.com/up    # {"status":"up"}  -- no version
+cat /opt/sijilna/deployed-tag
+
+# 6c. And the same probe must NOT disclose it. A forwarding header is what traffic
+#     from the tunnel carries; the version must disappear when one is present.
+curl -s -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:3102/up   # {"status":"up"}
+
 # 7. The scheduler is being called. A tick from the last minute is the only
 #    proof; a scheduled feature with no tick never fires and says nothing about
 #    it. See "The scheduler must be called every minute".
