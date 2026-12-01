@@ -103,3 +103,28 @@ test('the scheduler unit runs schedule:run as www-data in the app container', fu
             .'setpriv --reuid=www-data --regid=www-data --clear-groups php artisan schedule:run'
         );
 });
+
+test('deploy.sh reloads nginx because it resolves the app upstream only once', function () {
+    // `fastcgi_pass app:9000` is resolved when nginx loads its configuration, not per
+    // request, so a recreated app container leaves the cached address behind (crm-2gz).
+    expect(deploy_source('deploy/docker/nginx.conf'))->toContain('fastcgi_pass app:9000;');
+
+    $reload = deploy_shell_function(deploy_source('deploy/deploy.sh'), 'reload_web_nginx_if_app_moved');
+
+    expect($reload)->toContain('compose exec -T web nginx -s reload')
+        // A web container that is not up yet must not abort the deploy: the health
+        // gate decides whether it stands.
+        ->and($reload)->toContain('WARNING')
+        ->and($reload)->not->toContain('return 1');
+});
+
+test('the nginx reload is conditional and reachable from the forward and rollback paths', function () {
+    $script = deploy_source('deploy/deploy.sh');
+
+    // ensure_on_latest() is what knows a replacement happened; nothing else reloads.
+    expect(deploy_shell_function($script, 'ensure_on_latest'))->toContain('APP_RECREATED=1');
+    expect(deploy_shell_function($script, 'reload_web_nginx_if_app_moved'))->toContain('((moved == 0))');
+
+    expect(deploy_shell_function($script, 'deploy_forward'))->toContain('reload_web_nginx_if_app_moved')
+        ->and(deploy_shell_function($script, 'rollback'))->toContain('reload_web_nginx_if_app_moved');
+});

@@ -125,6 +125,8 @@ WEB_IMAGE="nginx:alpine"
 # previous image by ID alone does not survive long enough to roll back to.
 PREV_IMAGE_REF="$IMAGE:pre-deploy"
 CONTAINERS="sijilna-db sijilna-app sijilna-worker sijilna-web"
+# Set by ensure_on_latest() when it replaces the app container; nginx caches its address.
+APP_RECREATED=0
 
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3102/admin/login}"
 HEALTH_ATTEMPTS="${HEALTH_ATTEMPTS:-60}"
@@ -756,6 +758,9 @@ ensure_on_latest() {
     fi
     log "compose: $container runs ${running_image#sha256:} but $IMAGE:latest is ${target_image#sha256:} - recreating it"
     compose up -d --force-recreate --no-deps "$service" || return 1
+    if [[ "$service" == "app" ]]; then
+        APP_RECREATED=1
+    fi
     return 0
 }
 
@@ -763,6 +768,30 @@ ensure_app_on_latest() { ensure_on_latest "$APP_CONTAINER" app; }
 
 # The worker runs the same image, so it goes stale in exactly the same way.
 ensure_worker_on_latest() { ensure_on_latest "$WORKER_CONTAINER" worker; }
+
+app_container_id() {
+    docker inspect -f '{{.Id}}' "$APP_CONTAINER" 2>/dev/null || true
+}
+
+# nginx resolves `app` once, at configuration load, so a replaced app container
+# leaves its upstream on an address nobody answers on (bead crm-2gz).
+reload_web_nginx_if_app_moved() {
+    local before="${1:-}" moved="$APP_RECREATED"
+    APP_RECREATED=0
+    if [[ -n "$before" && "$(app_container_id)" != "$before" ]]; then
+        moved=1
+    fi
+    if ((moved == 0)); then
+        return 0
+    fi
+    if compose exec -T web nginx -s reload; then
+        log "nginx: reloaded $WEB_CONTAINER so the new $APP_CONTAINER is its upstream"
+        return 0
+    fi
+    # Nothing to reload (first deploy, web down) is the health gate's call, not a failure.
+    log "nginx: WARNING could not reload $WEB_CONTAINER - the health gate decides whether this deploy stands"
+    return 0
+}
 
 # ------------------------------------------------- served nginx configuration
 #
@@ -919,6 +948,8 @@ deploy_forward() {
         log "build: skipped, no image inputs changed since $PREV_REF (reusing $IMAGE:latest)"
     fi
 
+    local app_before
+    app_before="$(app_container_id)"
     log "compose: up -d"
     compose up -d || return 1
     STACK_TOUCHED=1
@@ -929,11 +960,12 @@ deploy_forward() {
     # points at the inode the previous container was created with. See the comment
     # block on ensure_web_conf_current().
     ensure_web_conf_current || return 1
+    reload_web_nginx_if_app_moved "$app_before"
     return 0
 }
 
 rollback() {
-    local reason="$1" rc=0
+    local reason="$1" rc=0 app_before
     log "rollback: $reason -- returning to $PREV_REF"
 
     if ! checkout_ref "$PREV_REF"; then
@@ -969,6 +1001,7 @@ rollback() {
         compose stop app web worker || true
     fi
 
+    app_before="$(app_container_id)"
     log "rollback: compose up -d"
     compose up -d || { log "rollback: up -d failed"; return 1; }
     # Same containerd-store caveat as deploy_forward: moving `latest` back is not
@@ -993,6 +1026,8 @@ rollback() {
             return 1
         fi
     fi
+
+    reload_web_nginx_if_app_moved "$app_before"
 
     if wait_healthy "rollback"; then
         log "rollback: $PREV_REF is serving again"
