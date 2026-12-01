@@ -242,3 +242,116 @@ Kept here so it is fixed deliberately rather than discovered in a negotiation.
   recurring service, and once given away it cannot be charged for.
 - When the client asks for something the product does not do, the answer is in §1
   or §4 — not a promise.
+
+## 10. The referral program
+
+A referrer — a friend, a partner, a founding client, anyone who introduces a
+client and the client signs — is paid a fee for that introduction. There is no
+exception for a client we already have, so §6's founding client earns on his own
+introductions (§ *A founding client's own three introductions* below). This
+section exists for one reason:
+[`README.md`](README.md) names three **named introductions** per closed client as
+the growth engine, and this is what those introductions cost. It is a **cost of
+acquisition paid out of our revenue**, not a price and not a discount. §9's no-
+discounting rule is not affected by it, and the reconciliation is spelled out below.
+
+### What is paid
+
+**15% of the licence actually collected**, paid once:
+
+| | Starter | Growth | Scale |
+| --- | --- | --- | --- |
+| Licence collected (§3) | 28,000 | 55,000 | 110,000 |
+| Referral fee, 15% | **4,200** | **8,250** | **16,500** |
+
+### The commission base
+
+The base is the **licence line of §3 and nothing else**. Setup and training, the
+mandatory annual maintenance (including year 1), managed hosting and every add-on
+in §4 are outside it, whatever the client paid for them, and so is any seat bought
+later — an extra user is an add-on, not licence. The fee is **one-time**: it is
+paid once, on the first licence collected from that client. There is no recurring
+share of maintenance or hosting, for any referrer, ever.
+
+### A client on the founding offer (§6)
+
+The fee follows the money that was actually collected, not the list price: the
+licence is halved, so the fee is halved with it.
+
+| | Starter | Growth | Scale |
+| --- | --- | --- | --- |
+| Licence collected under §6 | 14,000 | 27,500 | 55,000 |
+| Referral fee, 15% | **2,100** | **4,125** | **8,250** |
+
+Maintenance is still paid in full by a founding client and is still outside the
+base. A referrer is told about the founding offer before the client signs, but the
+fee is calculated afterwards from what was collected, so there is nothing to
+renegotiate.
+
+### Registration
+
+- **In writing, before first contact**, naming the client and the company. A name
+  given verbally in a meeting is not a registration.
+- **Registered first wins.** Two referrers on one company is decided by the
+  timestamp of the registration, not by who is more enthusiastic.
+- **If we have already contacted the company, we say so within 3 days** and the
+  referral earns nothing. Saying it late is the one failure that costs a
+  relationship, so it is a rule rather than a courtesy.
+
+### Payment
+
+Paid **after the client's licence payment has actually been collected**, within
+**14 days** of collection. Nothing is paid on a signed contract, on a promise or
+on a partial collection.
+
+<!-- TODO(المالك): تأكيد المدة — 14 يوماً من التحصيل، وهل تُدفع على دفعة مقدمة
+     إن دفع العميل على قسطين. الرقم يبقى ظاهر في الوثيقة في كل الأحوال. -->
+
+### What the referrer is and is not
+
+The relationship is **non-exclusive in both directions**: we do not promise a
+territory, a segment or a company to anyone, and a referrer does not owe us
+anything when a different introduction arrives.
+
+The referrer **quotes nothing, discounts nothing and signs nothing**. He is not a
+reseller, not an agent and not a party to the contract: the client signs with
+Sijilna, at the price in §3 or the founding price in §6, and pays Sijilna.
+
+### A cost of acquisition, not a discount
+
+This section never changes the client's price and never authorises anyone to
+change it. §9 says there is exactly one discount in this product and it is closed
+at three clients; the referral fee is not a second one, because it is not taken
+off an invoice. The client pays §3's number in full, the fee comes out of our
+revenue afterwards, and the two transactions never meet. A referrer who offers a
+discount has created a discount we have to honour — which is why "quotes nothing,
+discounts nothing" above is a term and not advice.
+
+### VAT
+
+Whether the published prices are VAT-inclusive is unresolved (§8 item 6), so the
+commission is computed on the **pre-VAT licence amount** and the tax treatment of
+the commission itself follows the invoice. No rate is stated here, and none is
+invented in a meeting.
+
+### A founding client's own three introductions
+
+**Decided 2026-12-01: the founding client is inside the programme.** §6 asks him
+for three named introductions, and they are paid introductions like any other —
+**15% of the licence actually collected** on each one that signs, on the same
+14-day terms, under the same registration rule, on the same one-time base.
+Nothing about the founding offer exempts his introductions and nothing about it
+pays him more than anyone else.
+
+- **It is a commercial ask, and he is told so when the offer is made.** Three
+  introductions that sign earn him 15% of each licence collected, over and above
+  the halved licence he already has. The fee comes out of our revenue; it is never
+  credited against his own invoice.
+- **It is paid on what §10 pays on, nothing more.** A founding client's fee is
+  computed on the licence *his* introduced client collected — halved again only if
+  that client also came in on §6, which is impossible while the offer is closed at
+  three.
+- **He stays a client, not a partner.** He quotes nothing, discounts nothing and
+  signs nothing on our behalf; he is paid per introduction that signs and pays,
+  and an introduction we had already contacted earns nothing, exactly as for a
+  referrer off the street.

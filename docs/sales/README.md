@@ -1,19 +1,35 @@
 # Sales — internal working documents
 
-Status: **internal**. Everything here is a working document for whoever sells
-Sijilna. The only client-facing artifact in this folder is
-[`offer-sheet-ar.md`](offer-sheet-ar.md) — it is the one file that gets printed
-and handed to a buyer. The rest never leaves the team.
+Status: **internal folder, mixed contents**. Every file here is one of two
+things, and the table below says which:
+
+- **Client-facing** — written to be shown, printed or forwarded to a buyer, a
+  partner or a referrer. It says nothing this folder would not say out loud.
+- **Internal** — never leaves the team. Speaking aids, prices we quote from, the
+  reasoning behind a number.
+
+Until now the only client-facing file was [`offer-sheet-ar.md`](offer-sheet-ar.md).
+That is no longer true: partner-facing sheets and the HTML offer pages sit beside
+it, so a file is client-facing only if its row says so — and a new file is marked
+in this table on the day it is added, not later.
 
 ## What is in this folder
 
 | File | What it is | Who reads it |
 | --- | --- | --- |
-| [`pricing.md`](pricing.md) | Single source of truth for packaging and money: the model, the three tiers, add-ons, founding terms, and the market anchors each number is defended with | Anyone who quotes a price |
-| [`offer-sheet-ar.md`](offer-sheet-ar.md) | The **client-facing** one-page sheet, in Arabic, print-ready | The buyer |
+| [`pricing.md`](pricing.md) | Single source of truth for packaging and money: the model, the three tiers, add-ons, founding terms, the referral programme (§10), and the market anchors each number is defended with | Anyone who quotes a price |
+| [`partner-meeting-kit.md`](partner-meeting-kit.md) | **Internal.** The entry point to this folder: the reading order by time you have (ten minutes, an hour, longer), the tab order for the screen share, what to print or export, the two sheets to send afterwards, the files that never leave the team, and the three claims forbidden in the call. A map of the pack, not a third copy of the price sheet | The owner alone, before the partner call — never shown on screen and never forwarded |
+| [`offer-sheet-ar.md`](offer-sheet-ar.md) | **Client-facing.** The one-page offer sheet, in Arabic, print-ready | The buyer |
+| [`partner-program-ar.md`](partner-program-ar.md) | **Client-facing.** One A4 page, Arabic: the referral sheet a partner is shown, with what he earns, when it is paid, how a referral is registered, and a signature line. Not a legal contract. Every number cited from `pricing.md` §10 | The partner or referrer |
+| [`real-estate-offer-ar.md`](real-estate-offer-ar.md) | **Client-facing.** One A4 page, Arabic: the offer sheet rewritten for a property office a partner introduces, with no feature the product does not have | The referred property office |
+| [`html/`](html/) | **Client-facing.** The two sheets above rendered as printable HTML (`partner-program-ar.html`, `real-estate-offer-ar.html`) with a shared `print.css`; the Markdown file is the source, the HTML is what gets printed or sent | Whoever prints or forwards a sheet |
+| [`pdf/`](pdf/) | **Client-facing.** The two sheets above as ready-to-send PDFs (`partner-program-ar.pdf`, `real-estate-offer-ar.pdf`) rendered from `html/`; these are the files forwarded on WhatsApp. The HTML stays the source of truth — a PDF that shows anything the HTML does not is stale and gets re-rendered | Whoever forwards a sheet on WhatsApp |
+| [`docx/`](docx/) | **Internal.** The four older buyer sheets (`offer-sheet-ar.docx`, `proposal-ar.docx`, `sales-playbook-ar.docx`, `scope-of-work-ar.docx`). The printable versions of the two new sheets are the `html/` files, not these | Whoever needs a Word file to edit |
 | [`target-list.md`](target-list.md) | The framework for building the 40-account target list: segments, columns, sourcing, lead scoring, weekly routine. A method, not a list of leads | Whoever builds the list |
 | [`discovery-script-ar.md`](discovery-script-ar.md) | The 20-minute first-meeting script in Egyptian colloquial, with the demo path, the price presentation and six objections | Whoever runs the first meeting |
 | [`demo-script.md`](demo-script.md) | Eleven-beat live demo (20-30 min): the URL, the click and the Arabic line for each beat, the three moments that land, what must not be shown, and an answer for every question it refuses to promise — every URL checked against `packages/Webkul/Admin/src/Routes/Admin/` | Whoever runs the demo |
+| [`meeting-cheat-sheet.md`](meeting-cheat-sheet.md) | Internal, one page, Egyptian colloquial: the five numbers and five sentences to hold, four objections, three forbidden claims, the three outcomes the call must produce, and the pre-call server check with its exact commands and its written fallback | The owner, ten minutes before the partner call — never shown on screen |
+| [`friend-meeting-script-ar.md`](friend-meeting-script-ar.md) | Internal, 45-minute timed script for an **online** call with a friend who is a partner, not a buyer: opening frame, three diagnostic questions, screen-share order, the money in the order that ends on his 15%, the ask for three named introductions, and five ready-to-paste WhatsApp messages | Whoever runs the partner conversation — internal, but the WhatsApp blocks are meant to be sent verbatim |
 
 ## Operating cadence
 
@@ -30,7 +46,9 @@ pipeline is planned backwards from.
 
 Three named introductions per closed client is the growth engine: it is the only
 channel that produces warm accounts at zero cost, and it is written into the
-founding-client terms for that reason.
+founding-client terms for that reason. What an introduction is worth when it
+converts is [§10 of `pricing.md`](pricing.md) — 15% of the licence collected,
+paid once, with no effect on the client's price.
 
 ## Ground rules for anything written here
 
