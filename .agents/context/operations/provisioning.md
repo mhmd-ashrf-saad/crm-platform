@@ -82,6 +82,23 @@ writes `SESSION_COOKIE` derived from the database name, because browsers scope
 cookies by host and ignore the port — without it two installs on `127.0.0.1`
 evict each other's login.
 
+## The deploy template's defaults
+
+`deploy/.env.deploy.example` ships `APP_LOCALE=ar` and `APP_CURRENCY=EGP`: the
+product's admin, PDFs, emails and sales kit are Arabic, and its market is Egypt.
+`deploy/provision-instance.sh` copies the template and re-states neither key, so
+a second instance inherits both; change them in `.env` **before the first boot**
+if the client sells elsewhere. `APP_TIMEZONE` in the same file is a separate item
+(`crm-5pc`).
+
+**A live instance is not migrated.** Stored amounts carry no currency of their
+own, so switching the base currency on a running install reinterprets every
+product price and quote total without converting any of them. That is a data
+migration — rewriting the numbers at a documented rate, with the old base on the
+record — not a config edit. A live instance keeps the currency it was installed
+with; the template affects new instances only. `APP_LOCALE` carries no such
+constraint, because it only selects UI strings.
+
 ## Related
 
 - Full runbook and all `KRAYIN_*` variables → `scripts/README.md`

@@ -101,6 +101,39 @@ reinstall, it is recreating the marker (see "The installer refused to run"
 below). A genuinely empty database is unaffected: nothing is installed, so
 nothing is refused.
 
+## Locale and currency
+
+`deploy/.env.deploy.example` ships `APP_LOCALE=ar` and `APP_CURRENCY=EGP`, because
+this is an Arabic-first product for the Egyptian market: the admin, the PDFs, the
+emails and the sales kit are Arabic, and the demo dataset and offer sheets are
+priced in EGP. `deploy/provision-instance.sh` copies that template and re-states
+neither key, so a second instance inherits both.
+
+Both are plain configuration, read where they are used and nowhere cached:
+`config/app.php` reads them, `krayin-crm:install` re-reads them from `.env`
+(`Installer.php:461-462`) and seeds the install locale from `config('app.locale')`,
+and every money surface formats through `config('app.currency')` —
+`Core::formatBasePrice()`, `Core::currencySymbol()`, the datagrid money columns and
+`quotes/pdf.blade.php`. There is no `currencies` table and no hardcoded symbol or
+currency id; amounts are stored as plain decimals.
+
+Change either **before the first boot**:
+
+```bash
+sed -i 's/^APP_LOCALE=.*/APP_LOCALE=en/; s/^APP_CURRENCY=.*/APP_CURRENCY=SAR/' .env
+```
+
+`APP_LOCALE` is safe to change later — it only selects UI strings. **`APP_CURRENCY`
+is not.** Stored amounts carry no currency of their own, so switching the base
+currency on a running instance reinterprets every existing price, quote total and
+product row without converting any of them: `45,000.00 EGP` starts reading
+`45,000.00 SAR`. That is a data migration — rewriting the stored numbers at a
+documented rate, with the old base recorded — not a config edit, and it is out of
+scope here. A live instance keeps the currency it was installed with, and this
+template change reaches only instances provisioned after it. (Editing
+`deploy/.env.deploy.example` reaches no running instance at all — see the end of
+"A `.env` edit does nothing until the app container is recreated".)
+
 ## The .env mode has two cases
 
 Two cases, deliberately different, and each document below says which one it
