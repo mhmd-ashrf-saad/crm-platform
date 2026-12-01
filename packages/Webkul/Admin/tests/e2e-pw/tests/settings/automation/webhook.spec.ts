@@ -47,7 +47,7 @@ test.describe('Webhook Management', () => {
     await adminPage.goto('admin/settings/webhooks');
 
     /* Click the edit icon of the first webhook in the list */
-    await adminPage.locator('(//span[@class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center icon-edit"])[1]').click();
+    await adminPage.locator('(//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")])[1]').click();
 
     /* Update the webhook details */
     await adminPage.getByRole('textbox', { name: 'Url Endpoint' }).fill(updatedUrl);
@@ -71,7 +71,7 @@ test.describe('Webhook Management', () => {
     await adminPage.goto('admin/settings/webhooks');
 
     /* Click the delete icon of the first webhook in the list */
-    await adminPage.locator('(//span[@class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center icon-delete"])[1]').click();
+    await adminPage.locator('(//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")])[1]').click();
 
     /* Confirm the deletion action in the modal */
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();

@@ -31,8 +31,8 @@ export const emailTemplateData: EmailTemplateData = {
     this.page = page;
     this.listingUrl = 'admin/settings/email-templates';
     this.createButton = page.getByRole('link', { name: 'Create Email Template' });
-    this.editButton = page.locator('//span[@class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center icon-edit"]').first();
-    this.deleteButton = page.locator('//span[@class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center icon-delete"]').first();
+    this.editButton = page.locator('//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")]').first();
+    this.deleteButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
     this.subjectInput = page.getByRole('textbox', { name: 'Subject' });
     this.contentInput = page.frameLocator(`iframe[id="content_ifr"]`);
     this.nameInput = page.getByRole('textbox', { name: 'Name' });

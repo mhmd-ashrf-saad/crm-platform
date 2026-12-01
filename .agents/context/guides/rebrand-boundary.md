@@ -82,6 +82,18 @@ both CI workflows and `.gitignore` — reconciled separately.
 `Admin/src/DataGrids/Mail/EmailDataGrid.php` (mail dates), `Admin/src/Helpers/Reporting/Lead.php` (chart labels),
 plus the 25 Admin views, `assets/css/app.css` and `assets/js/plugins/vee-validate.js` — each in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — row-action hit areas (crm-beo)
+
+Three Admin views, in `CHANGELOG.md`: `components/datagrid/table.blade.php` (desktop and mobile
+card), `activities/index.blade.php` (both) and `contacts/persons/index.blade.php` (both, which
+repeats the datagrid's markup verbatim rather than using the component). The row-action span gains
+`inline-flex h-11 w-12 items-center justify-center` and loses `p-1.5`, moving its measured box from
+36×36 to 48×44 while `text-2xl` keeps the icon at 24px. A whole-file override was rejected because
+the defect is one class list on a control the brand does not restyle, and the persons page's copy is
+only reachable by editing that page. Three e2e locators matched that span by its exact `@class`
+string and now match on `contains(@class,…)` instead: `tests/e2e-pw/pages/settings/{EmailTemplates,Webhooks}Page.ts`
+and `tests/e2e-pw/tests/settings/automation/webhook.spec.ts`.
+
 ## Core edits outside the rebrand — the import dry run (crm-o62)
 
 `DataTransfer/src/Helpers/Import.php` and `Helpers/Importers/AbstractImporter.php` (the dry-run entry
