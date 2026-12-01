@@ -160,17 +160,17 @@ deploy health gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
 
 The scheduler is a **system** systemd unit pair,
 `/etc/systemd/system/sijilna-schedule.{service,timer}` (templates in
-`scripts/systemd/`), ticking every minute via `OnBootSec` + `OnUnitActiveSec`
-and running `schedule:run` in `app` as www-data via `setpriv`. System, not user:
-`Linger=no` stops a user unit silently. One mechanism only — never add a cron
-`schedule:run` line beside it.
+`scripts/systemd/`), ticking every minute via `OnBootSec` + `OnUnitActiveSec` and
+running `schedule:run` in `app` as www-data via `setpriv`. System, not user:
+`Linger=no` stops a user unit silently. One mechanism only — no cron line beside it.
 
-Three properties that read as bugs and are not. `APP_TIMEZONE=Asia/Kolkata`
-(development: `Africa/Cairo`) fires the daily `campaign:process` at **20:30
-Egypt time** (`crm-5pc`). `LOG_LEVEL=warning` plus the scheduler discarding
-`stdout` hides a scheduled job's INFO line, so prove a run by exit code and
-resulting state. `systemctl reboot` **inside the WSL2 guest stops the distro**;
-production stays down until someone starts it from Windows.
+Three properties that read as bugs and are not. This host still runs
+`APP_TIMEZONE=Asia/Kolkata`, firing `campaign:process` at **20:30 Egypt time**:
+the template ships `Africa/Cairo`, but only to new instances, so this one needs
+its `.env` changed and both containers recreated (`crm-5pc`). `LOG_LEVEL=warning`
+hides a scheduled job's INFO line along with the scheduler's discarded `stdout`,
+so prove a run by exit code and state. `systemctl reboot` **inside the WSL2 guest
+stops the distro**, and production stays down until someone starts it from Windows.
 
 ## Open risks
 

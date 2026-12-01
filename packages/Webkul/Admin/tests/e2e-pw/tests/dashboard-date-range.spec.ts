@@ -145,10 +145,35 @@ const dateShape = (sample: string) =>
         "u"
     );
 
-const todayParts = () => {
-    const today = new Date();
+// The zone the app renders its dates in, published as `<meta name="app-timezone">` — read, not assumed.
+const appTimezone = (adminPage: any): Promise<string | undefined> =>
+    adminPage.evaluate(
+        () =>
+            document
+                .querySelector('meta[name="app-timezone"]')
+                ?.getAttribute("content") || undefined
+    );
 
-    return { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
+// Today as the app counts it: the default range ends at `now()` in `config('app.timezone')`, so a
+// runner clock on the other side of midnight disagreed with it on CI (22:09 UTC read Dec 2 in Cairo).
+const todayParts = async (adminPage: any) => {
+    const iso = await adminPage.evaluate((timeZone?: string) => {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).formatToParts(new Date());
+
+        const part = (type: string) =>
+            parts.find((candidate: any) => candidate.type === type)?.value;
+
+        return `${ part("year") }-${ part("month") }-${ part("day") }`;
+    }, await appTimezone(adminPage));
+
+    const [year, month, day] = iso.split("-").map(Number);
+
+    return { year, month: month - 1, day };
 };
 
 /**
@@ -255,7 +280,7 @@ test.describe("dashboard date range filter", () => {
     test("the control shows the range it currently holds", async ({ adminPage }) => {
         await expect(control(adminPage)).toBeVisible();
 
-        const today = todayParts();
+        const today = await todayParts(adminPage);
 
         const todayLabel = await formatDate(adminPage, today);
 
@@ -344,7 +369,7 @@ test.describe("dashboard date range filter", () => {
          * month, rendered in the app's locale with Latin digits. Day `0` of a month is the last day
          * of the month before it, which is the same thing the preset's `case 'last-month'` does.
          */
-        const today = todayParts();
+        const today = await todayParts(adminPage);
 
         const startParts = { year: today.year, month: today.month - 1, day: 1 };
 

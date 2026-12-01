@@ -101,7 +101,7 @@ reinstall, it is recreating the marker (see "The installer refused to run"
 below). A genuinely empty database is unaffected: nothing is installed, so
 nothing is refused.
 
-## Locale and currency
+## Locale, currency and timezone
 
 `deploy/.env.deploy.example` ships `APP_LOCALE=ar` and `APP_CURRENCY=EGP`, because
 this is an Arabic-first product for the Egyptian market: the admin, the PDFs, the
@@ -133,6 +133,30 @@ scope here. A live instance keeps the currency it was installed with, and this
 template change reaches only instances provisioned after it. (Editing
 `deploy/.env.deploy.example` reaches no running instance at all — see the end of
 "A `.env` edit does nothing until the app container is recreated".)
+
+### Timezone
+
+The same template ships `APP_TIMEZONE=Africa/Cairo`. It shipped
+`Asia/Kolkata` until 2026-12-01, a leftover that put every day boundary two and a
+half hours off the market the product sells in: Laravel evaluates each cron
+expression in this zone, so `campaign:process` at `00:00` fired at 20:30 Egypt
+time, and every server-rendered date was formatted in `+05:30` on an Egyptian
+screen. `config/app.php` reads the key; `deploy/docker/php.ini` deliberately keeps
+`date.timezone = UTC`, so the container clock and PHP's own default stay in UTC and
+the application zone is the only thing that changes.
+
+**This reaches new instances only**, and on an existing one it is not a
+like-for-like edit. The schema stores naive datetimes, so they are reinterpreted
+in whatever zone the instance names: every activity, quote, lead and audit
+timestamp is re-read through the new offset — the digits stored stay put, their
+meaning moves. On a fresh instance an hour or two of drift is invisible; on one
+whose dates have been reported to a client it is a decision to take in its own
+window, not a config tidy-up. When it is changed, recreate `app` **and** `worker`
+so both read the new value, then confirm the schedule moved:
+
+```bash
+sudo docker compose -f deploy/docker-compose.yml exec -T app php artisan schedule:list
+```
 
 ## The .env mode has two cases
 

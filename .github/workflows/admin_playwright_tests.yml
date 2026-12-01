@@ -328,6 +328,8 @@ jobs:
           MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
         run: |
           cp .env.example .env
+          # Pinned, not inherited from .env.example: the specs compare dates.
+          sed -i "s|^\(APP_TIMEZONE=\s*\).*$|\1Africa/Cairo|" .env
           sed -i "s|^\(DB_HOST=\s*\).*$|\1127.0.0.1|" .env
           sed -i "s|^\(DB_PORT=\s*\).*$|\1$MYSQL_PORT|" .env
           sed -i "s|^\(DB_DATABASE=\s*\).*$|\1krayin|" .env

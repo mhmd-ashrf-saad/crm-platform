@@ -31,6 +31,12 @@
         name="base-url"
         content="{{ url()->to('/') }}"
     >
+    {{-- The zone every server-rendered date was formatted in, so a client-side date can be built in it too. --}}
+    <meta
+        name="app-timezone"
+        content="{{ config('app.timezone') }}"
+    >
+
     <meta
         name="currency"
         content="{{
