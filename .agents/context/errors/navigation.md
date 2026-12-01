@@ -1,4 +1,4 @@
-<!-- Context: errors/navigation.md | Priority: high | Version: 1.1 | Updated: 2026-11-30 -->
+<!-- Context: errors/navigation.md | Priority: high | Version: 1.2 | Updated: 2026-12-01 -->
 
 # Errors
 
@@ -14,6 +14,7 @@ and the check that catches each one.
 | [shared-evidence-directory-deleted.md](shared-evidence-directory-deleted.md) | The 2026-11-09 deletion of `storage/backups/`: an `rm -rf` of shared screenshot evidence and the in-checkout recovery dump, and the delete-only-what-you-created rule |
 | [artisan-as-root-breaks-storage.md](artisan-as-root-breaks-storage.md) | `docker compose exec` enters as root, artisan writes `0:0` cache directories, and every uid-33 artisan command then fails with `Permission denied` |
 | [observability-alert-traps.md](observability-alert-traps.md) | Health failures reported as error events (1,440/day at a 60 s poll) and cron monitors on a command that fails by design (288/day) |
+| [nginx-caches-upstream-ip.md](nginx-caches-upstream-ip.md) | A recreated `app` container gets a new IP, nginx keeps proxying to the old one, and `/admin/login` 502s until `nginx -s reload` |
 
 ## Related
 
