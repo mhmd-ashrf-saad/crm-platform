@@ -54,31 +54,40 @@ class EmailDataGrid extends DataGrid
         return $queryBuilder;
     }
 
-    /**
-     * Batch-load the tags for the whole page before the per-row closures run,
-     * so the `tags` column does not query the database once per row.
-     */
+    public function setExportFile($format = 'csv')
+    {
+        $this->loadEmailTags($this->exportEmailIds());
+
+        parent::setExportFile($format);
+    }
+
     protected function formatRecords($records): mixed
     {
-        $this->emailTags = DB::table('email_tags')
-            ->join('tags', 'tags.id', '=', 'email_tags.tag_id')
-            ->whereIn('email_tags.email_id', collect($records)->pluck('id')->all())
-            ->get(['email_tags.email_id', 'tags.name', 'tags.color'])
-            ->groupBy('email_id')
-            ->toArray();
+        $this->loadEmailTags(collect($records)->pluck('id')->all());
 
         return parent::formatRecords($records);
     }
 
-    /** Tag names for one email, read here because the export path never runs formatRecords(). */
-    protected function exportTagNames(mixed $emailId): string
+    /** Ids of every email this export writes. */
+    protected function exportEmailIds(): array
     {
-        return DB::table('email_tags')
+        if (! $this->queryBuilder) {
+            return [];
+        }
+
+        return $this->queryBuilder->clone()->pluck('emails.id')->all();
+    }
+
+    /** Tags of the given emails, keyed by email id. */
+    protected function loadEmailTags(array $emailIds): void
+    {
+        $this->emailTags = $emailIds === [] ? [] : DB::table('email_tags')
             ->join('tags', 'tags.id', '=', 'email_tags.tag_id')
-            ->where('email_tags.email_id', $emailId)
+            ->whereIn('email_tags.email_id', $emailIds)
             ->orderBy('tags.name')
-            ->pluck('tags.name')
-            ->implode(', ');
+            ->get(['email_tags.email_id', 'tags.name', 'tags.color'])
+            ->groupBy('email_id')
+            ->toArray();
     }
 
     /** Prepare Columns. */
@@ -136,7 +145,7 @@ class EmailDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'searchable_dropdown',
             'closure' => fn ($row) => $this->emailTags[$row->id] ?? [],
-            'export_closure' => fn ($row) => $this->exportTagNames($row->id),
+            'export_closure' => fn ($row) => collect($this->emailTags[$row->id] ?? [])->pluck('name')->implode(', '),
             'filterable_options' => [
                 'repository' => TagRepository::class,
                 'column' => [

@@ -6,8 +6,12 @@ use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Webkul\Contact\Models\Person;
 use Webkul\DataGrid\DataGrid;
 use Webkul\DataGrid\Exports\DataGridExport;
+use Webkul\Email\Models\Email;
+use Webkul\Lead\Models\Lead;
+use Webkul\Tag\Models\Tag;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
 
@@ -70,6 +74,91 @@ function insertImportRow(string $type, string $state, array $summary): int
         'created_at' => now(),
         'updated_at' => now(),
     ]);
+}
+
+function exportableLead(string $personName, string $title): void
+{
+    $pipeline = securityTestPipeline();
+
+    $person = Person::create([
+        'name' => $personName,
+        'emails' => [['value' => uniqid().'@example.invalid', 'label' => 'work']],
+        'user_id' => getDefaultAdmin()->id,
+    ]);
+
+    Lead::create([
+        'title' => $title,
+        'user_id' => getDefaultAdmin()->id,
+        'person_id' => $person->id,
+        'lead_value' => 2500,
+        'lead_pipeline_id' => $pipeline->id,
+        'lead_pipeline_stage_id' => $pipeline->stages()->value('id'),
+    ]);
+}
+
+function requestLeadExport(string $format = 'csv')
+{
+    return test()
+        ->actingAs(getDefaultAdmin(), 'user')
+        ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->get('/admin/leads?export=1&format='.$format);
+}
+
+function exportTaggedEmail(string ...$tagNames): Email
+{
+    $email = Email::create([
+        'subject' => 'Tagged export mail '.uniqid(),
+        'source' => 'email',
+        'user_type' => 'person',
+        'folders' => ['inbox'],
+        'name' => 'Export Sender',
+        'unique_id' => bin2hex(random_bytes(8)),
+        'message_id' => uniqid().'@example.invalid',
+    ]);
+
+    foreach ($tagNames as $tagName) {
+        DB::table('email_tags')->insert([
+            'email_id' => $email->id,
+            'tag_id' => Tag::create(['name' => $tagName, 'user_id' => getDefaultAdmin()->id])->id,
+        ]);
+    }
+
+    return $email;
+}
+
+function requestMailExport(): string
+{
+    $response = test()
+        ->actingAs(getDefaultAdmin(), 'user')
+        ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->get(route('admin.mail.index', ['route' => 'inbox', 'export' => 1, 'format' => 'csv']));
+
+    $response->assertOk();
+
+    return exportedBytes($response);
+}
+
+/** `DB::listen` registrations outlive a test, hence the flag rather than a bare counter. */
+function queriesDuring(callable $work): int
+{
+    $count = 0;
+    $counting = false;
+
+    DB::listen(function () use (&$count, &$counting) {
+        if ($counting) {
+            $count++;
+        }
+    });
+
+    $counting = true;
+
+    try {
+        $work();
+    } finally {
+        $counting = false;
+    }
+
+    return $count;
 }
 
 /** Columns the export has to reach through its own seam, with no query behind them. */
@@ -212,6 +301,33 @@ it('exports translated imports columns as their labels, not their identifiers', 
         ->and($csv)->toContain(trans('admin::app.settings.data-transfer.imports.index.datagrid.states.validated'))
         ->and($csv)->not->toContain('leads')
         ->and($csv)->not->toContain('validated');
+});
+
+it('exports the leads contact column as the plain person name, with no anchor markup', function () {
+    $personName = 'Anchorless Person '.uniqid();
+    $leadTitle = 'Anchorless Lead '.uniqid();
+
+    exportableLead($personName, $leadTitle);
+
+    $csv = exportedBytes(requestLeadExport());
+
+    expect($csv)->toContain($leadTitle)
+        ->and($csv)->toContain($personName)
+        ->and($csv)->not->toContain('<a ')
+        ->and($csv)->not->toContain('href=');
+});
+
+it('loads the mail export tags once for the whole file instead of once per row', function () {
+    exportTaggedEmail('Batch Tag Zulu', 'Batch Tag Alpha');
+
+    $oneRow = queriesDuring(fn () => expect(requestMailExport())->toContain('Batch Tag Alpha, Batch Tag Zulu'));
+
+    exportTaggedEmail('Batch Tag Two');
+    exportTaggedEmail('Batch Tag Three');
+
+    $threeRows = queriesDuring(fn () => expect(requestMailExport())->toContain('Batch Tag Three'));
+
+    expect($threeRows - $oneRow)->toBeLessThanOrEqual(1);
 });
 
 it('writes a string-typed cell verbatim into an xlsx and keeps a numeric one numeric', function () {

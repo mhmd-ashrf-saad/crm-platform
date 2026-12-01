@@ -239,6 +239,7 @@ class LeadDataGrid extends DataGrid
 
                 return "<a class=\"text-brandColor transition-all hover:underline\" href='".$route."'>".$row->person_name.'</a>';
             },
+            'export_closure' => fn ($row) => $row->person_name,
         ]);
 
         $this->addColumn([
