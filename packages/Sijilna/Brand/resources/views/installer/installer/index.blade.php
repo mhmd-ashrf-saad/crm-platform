@@ -259,7 +259,7 @@
                             are deleted rather than re-pointed, and the caption comes from the
                             brand config so no invented sijilna.com path ships either.
                         -->
-                        <p class="mb-6 w-full place-self-end text-left">
+                        <p class="mb-6 w-full place-self-end text-start">
                             {{ app()->getLocale() === 'ar' ? config('sijilna.installer.caption_ar') : config('sijilna.installer.caption_en') }}
                         </p>
                     </div>
