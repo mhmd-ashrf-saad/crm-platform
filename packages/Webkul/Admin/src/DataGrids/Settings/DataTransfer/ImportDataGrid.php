@@ -112,6 +112,7 @@ class ImportDataGrid extends DataGrid
             'closure' => function ($row) {
                 return '<a href="'.route('admin.settings.data_transfer.imports.download', $row->id).'" class="cursor-pointer text-blue-600 hover:underline">'.$row->file_path.'<a>';
             },
+            'export_closure' => fn ($row) => $row->file_path,
         ]);
 
         $this->addColumn([
@@ -125,6 +126,7 @@ class ImportDataGrid extends DataGrid
 
                 return '<a href="'.route('admin.settings.data_transfer.imports.download_error_report', $row->id).'" class="cursor-pointer text-blue-600 hover:underline">'.$row->error_file_path.'<a>';
             },
+            'export_closure' => fn ($row) => $row->error_file_path ?: '',
         ]);
 
         $this->addColumn([

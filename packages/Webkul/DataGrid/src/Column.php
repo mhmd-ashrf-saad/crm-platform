@@ -62,10 +62,11 @@ class Column
      */
     protected bool $visibility = true;
 
-    /**
-     * Column's closure.
-     */
+    /** Column's closure. */
     protected mixed $closure = null;
+
+    /** Column's plain-text closure, declaring where the display closure renders markup. */
+    protected mixed $exportClosure = null;
 
     /**
      * Fully qualified table's column name.
@@ -106,6 +107,8 @@ class Column
         $this->setVisibility($column['visibility'] ?? $this->visibility);
 
         $this->setClosure($column['closure'] ?? $this->closure);
+
+        $this->setExportClosure($column['export_closure'] ?? $this->exportClosure);
 
         $this->setColumnName($this->index);
     }
@@ -306,10 +309,37 @@ class Column
         return $this->closure;
     }
 
-    /**
-     * Define the table's column name. Initially, it will match the index. However, after adding an alias,
-     * the column name may change.
-     */
+    /** Set export closure. */
+    public function setExportClosure(mixed $exportClosure): void
+    {
+        $this->exportClosure = $exportClosure;
+    }
+
+    /** Get export closure. */
+    public function getExportClosure(): mixed
+    {
+        return $this->exportClosure;
+    }
+
+    /** Resolve a record's cell value the way the grid renders it. */
+    public function resolveValue(mixed $record): mixed
+    {
+        return $this->closure
+            ? ($this->closure)($record)
+            : ($record->{$this->index} ?? null);
+    }
+
+    /** Resolve a cell for export: always plain text, never markup or an array. */
+    public function resolveExportValue(mixed $record): mixed
+    {
+        $value = $this->exportClosure
+            ? ($this->exportClosure)($record)
+            : $this->resolveValue($record);
+
+        return is_scalar($value) ? $value : '';
+    }
+
+    /** Table's column name: the index until an alias changes it. */
     public function setColumnName(mixed $columnName): void
     {
         $this->columnName = $columnName;

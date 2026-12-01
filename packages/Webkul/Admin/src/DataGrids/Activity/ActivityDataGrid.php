@@ -72,6 +72,7 @@ class ActivityDataGrid extends DataGrid
             'dropdown_options' => $this->getBooleanDropdownOptions('yes_no'),
             'searchable' => false,
             'closure' => fn ($row) => view('admin::activities.datagrid.is-done', compact('row'))->render(),
+            'export_closure' => fn ($row) => trans('admin::app.common.'.($row->is_done ? 'yes' : 'no')),
         ]);
 
         $this->addColumn([
@@ -103,6 +104,7 @@ class ActivityDataGrid extends DataGrid
 
                 return "<a class='text-brandColor hover:underline' href='".$route."'>".$row->created_by.'</a>';
             },
+            'export_closure' => fn ($row) => $row->created_by,
         ]);
 
         $this->addColumn([
@@ -135,6 +137,7 @@ class ActivityDataGrid extends DataGrid
 
                 return "<a class='text-brandColor hover:underline' target='_blank' href='".$route."'>".$row->lead_title.'</a>';
             },
+            'export_closure' => fn ($row) => $row->lead_title ?: trans('admin::app.activities.index.datagrid.not-available'),
         ]);
 
         $this->addColumn([

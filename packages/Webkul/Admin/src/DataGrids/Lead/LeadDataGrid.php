@@ -183,6 +183,7 @@ class LeadDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->lead_value),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->lead_value),
         ]);
 
         $this->addColumn([

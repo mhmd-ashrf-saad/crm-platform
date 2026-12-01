@@ -82,6 +82,7 @@ class ProductDataGrid extends DataGrid
             'searchable' => true,
             'filterable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->price),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->price),
         ]);
 
         $this->addColumn([

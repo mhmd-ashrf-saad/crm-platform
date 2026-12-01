@@ -4,97 +4,76 @@ namespace Webkul\DataGrid\Exports;
 
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Webkul\DataGrid\DataGrid;
 
-class DataGridExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping
+class DataGridExport implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping
 {
-    /**
-     * Create a new instance.
-     *
-     * @return void
-     */
-    public function __construct(protected DataGrid $datagrid) {}
+    /** Cell types kept as numbers and dates; every other column is written as text. */
+    protected const TYPED_COLUMN_TYPES = ['integer', 'float', 'boolean', 'date', 'datetime'];
 
-    /**
-     * Query.
-     */
+    protected DefaultValueBinder $defaultValueBinder;
+
+    /** Create a new instance. */
+    public function __construct(protected DataGrid $datagrid)
+    {
+        $this->defaultValueBinder = new DefaultValueBinder;
+    }
+
+    /** Query. */
     public function query(): mixed
     {
         return $this->datagrid->getQueryBuilder();
     }
 
-    /**
-     * Headings.
-     */
+    /** Headings. */
     public function headings(): array
     {
-        return collect($this->datagrid->getColumns())
-            ->filter(fn ($column) => $column->getExportable())
+        return collect($this->exportableColumns())
             ->map(fn ($column) => $column->getLabel())
             ->toArray();
     }
 
-    /**
-     * Map each row for export.
-     */
+    /** Map each row for export. */
     public function map(mixed $record): array
     {
-        return collect($this->datagrid->getColumns())
-            ->filter(fn ($column) => $column->getExportable())
-            ->map(function ($column) use ($record) {
-                $index = $column->getIndex();
-                $value = $record->{$index};
-
-                if (
-                    in_array($index, ['emails', 'contact_emails', 'contact_numbers'])
-                    && is_string($value)
-                ) {
-                    return $this->extractValuesFromJson($value);
-                }
-
-                return $value;
-            })
+        return collect($this->exportableColumns())
+            ->map(fn ($column) => $column->resolveExportValue($record))
             ->toArray();
     }
 
-    /**
-     * Extract readable text from a JSON encoded column value.
-     *
-     * Such a column holds either pairs (`[{"value": "...", "label": "..."}]`, as the person
-     * grid does) or bare scalars (`["..."]`, as the warehouse grid does), so both shapes are
-     * handled rather than assuming the pair.
-     */
-    protected function extractValuesFromJson(string $json): string
+    /** `+966500000000` and `20000.0000` are re-typed by the binder unless their column is text. */
+    public function bindValue(Cell $cell, $value): bool
     {
-        $items = json_decode($json, true);
+        $column = $this->columnAt($cell);
 
-        if (
-            json_last_error() !== JSON_ERROR_NONE
-            || ! is_array($items)
-        ) {
-            return $json;
+        if ($cell->getRow() !== 1 && $column && in_array($column->getType(), self::TYPED_COLUMN_TYPES, true)) {
+            return $this->defaultValueBinder->bindValue($cell, $value);
         }
 
-        return collect($items)
-            ->map(function ($item) {
-                if (! is_array($item)) {
-                    return is_scalar($item) ? (string) $item : '';
-                }
+        $cell->setValueExplicit(is_scalar($value) ? (string) $value : '', DataType::TYPE_STRING);
 
-                $value = $item['value'] ?? '';
+        return true;
+    }
 
-                if (! is_scalar($value)) {
-                    return '';
-                }
+    /** Exportable columns, in the order headings() and map() write them. */
+    protected function exportableColumns(): array
+    {
+        return collect($this->datagrid->getColumns())
+            ->filter(fn ($column) => $column->getExportable())
+            ->values()
+            ->all();
+    }
 
-                $label = $item['label'] ?? null;
-
-                return is_scalar($label) && $label !== ''
-                    ? "{$value} ({$label})"
-                    : (string) $value;
-            })
-            ->implode(', ');
+    /** The column whose cell this is, or null past the last one. */
+    protected function columnAt(Cell $cell): mixed
+    {
+        return $this->exportableColumns()[Coordinate::columnIndexFromString($cell->getColumn()) - 1] ?? null;
     }
 }

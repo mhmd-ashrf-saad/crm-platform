@@ -70,9 +70,18 @@ class EmailDataGrid extends DataGrid
         return parent::formatRecords($records);
     }
 
-    /**
-     * Prepare Columns.
-     */
+    /** Tag names for one email, read here because the export path never runs formatRecords(). */
+    protected function exportTagNames(mixed $emailId): string
+    {
+        return DB::table('email_tags')
+            ->join('tags', 'tags.id', '=', 'email_tags.tag_id')
+            ->where('email_tags.email_id', $emailId)
+            ->orderBy('tags.name')
+            ->pluck('tags.name')
+            ->implode(', ');
+    }
+
+    /** Prepare Columns. */
     public function prepareColumns(): void
     {
         $this->addColumn([
@@ -83,6 +92,7 @@ class EmailDataGrid extends DataGrid
             'filterable' => false,
             'sortable' => false,
             'closure' => fn ($row) => $row->attachments ? '<i class="icon-attachment text-2xl"></i>' : '',
+            'export_closure' => fn ($row) => $row->attachments ? (string) $row->attachments : '',
         ]);
 
         $this->addColumn([
@@ -126,6 +136,7 @@ class EmailDataGrid extends DataGrid
             'filterable' => true,
             'filterable_type' => 'searchable_dropdown',
             'closure' => fn ($row) => $this->emailTags[$row->id] ?? [],
+            'export_closure' => fn ($row) => $this->exportTagNames($row->id),
             'filterable_options' => [
                 'repository' => TagRepository::class,
                 'column' => [

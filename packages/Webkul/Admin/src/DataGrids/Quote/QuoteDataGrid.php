@@ -111,6 +111,7 @@ class QuoteDataGrid extends DataGrid
 
                 return "<a class=\"text-brandColor transition-all hover:underline\" href='".$route."'>".$row->person_name.'</a>';
             },
+            'export_closure' => fn ($row) => $row->person_name,
         ]);
 
         $this->addColumn([
@@ -120,6 +121,7 @@ class QuoteDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->sub_total),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->sub_total),
         ]);
 
         $this->addColumn([
@@ -129,6 +131,7 @@ class QuoteDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->discount_amount),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->discount_amount),
         ]);
 
         $this->addColumn([
@@ -138,6 +141,7 @@ class QuoteDataGrid extends DataGrid
             'filterable' => true,
             'sortable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->tax_amount),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->tax_amount),
         ]);
 
         $this->addColumn([
@@ -147,6 +151,7 @@ class QuoteDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => false,
             'closure' => fn ($row) => $this->formatMoneyCell($row->adjustment_amount),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->adjustment_amount),
         ]);
 
         $this->addColumn([
@@ -156,6 +161,7 @@ class QuoteDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'closure' => fn ($row) => $this->formatMoneyCell($row->grand_total),
+            'export_closure' => fn ($row) => $this->formatMoneyExportCell($row->grand_total),
         ]);
 
         $this->addColumn([

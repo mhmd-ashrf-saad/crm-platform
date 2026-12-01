@@ -31,9 +31,9 @@ namespace Webkul\Admin\DataGrids\Concerns;
  * before the amount with no no-break space at all. Neither shape matches, and both are returned
  * unchanged.
  *
- * A row is not exported through this method -- `Exports/DataGridExport` maps the raw query columns --
- * so no markup reaches a spreadsheet, and sorting and filtering resolve against the column's database
- * column, never against this rendered value.
+ * A row does not reach a spreadsheet through the markup above: the export closure calls
+ * `formatMoneyExportCell()`, the same `formatBasePrice()` without the isolate and the span, and sorting
+ * and filtering resolve against the column's database column, never against this rendered value.
  */
 trait FormatsMoneyCells
 {
@@ -57,5 +57,11 @@ trait FormatsMoneyCells
             ' <span class="whitespace-nowrap">'.$symbol.'</span>',
             $formatted
         ).'</bdi>';
+    }
+
+    /** Format a money value for an exported file: the same value, no markup. */
+    protected function formatMoneyExportCell(mixed $amount): string
+    {
+        return (string) core()->formatBasePrice($amount);
     }
 }

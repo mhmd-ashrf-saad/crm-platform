@@ -153,7 +153,8 @@ class WarehouseDataGrid extends DataGrid
      * The previous `collect($items)->pluck('value')` read each element through `data_get()`, which
      * returns null for a scalar, so a warehouse row plucked to `[null]` and rendered an empty cell in
      * every row. Both shapes are therefore read explicitly, and the value alone is shown, which is
-     * what the rest of the grid does with a labelled entry; the label stays in the exported file.
+     * what the rest of the grid does with a labelled entry; the exported file renders this closure too, so
+     * it carries the value alone and not the label.
      *
      * The value is returned as plain text: the datagrid gives it bidi isolation itself, so a phone
      * number keeps its `+` on the left in an `ar` interface. Sorting and filtering resolve against

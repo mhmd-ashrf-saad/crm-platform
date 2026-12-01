@@ -90,6 +90,7 @@ class UserDataGrid extends DataGrid
                     'name' => $row->name,
                 ];
             },
+            'export_closure' => fn ($row) => $row->name,
         ]);
 
         $this->addColumn([

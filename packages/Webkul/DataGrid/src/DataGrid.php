@@ -551,9 +551,7 @@ abstract class DataGrid
             $record = $this->sanitizeRow($record);
 
             foreach ($this->columns as $column) {
-                if ($closure = $column->getClosure()) {
-                    $record->{$column->getIndex()} = $closure($record);
-                }
+                $record->{$column->getIndex()} = $column->resolveValue($record);
             }
 
             $record->actions = [];
