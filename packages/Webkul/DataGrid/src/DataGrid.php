@@ -389,7 +389,11 @@ abstract class DataGrid
                                 ColumnTypeEnum::BOOLEAN->value,
                                 ColumnTypeEnum::AGGREGATE->value,
                             ]))
-                            ->each(fn ($column) => $scopeQueryBuilder->orWhere($column->getColumnName(), 'LIKE', '%'.$value.'%'));
+                            ->each(function ($column) use ($scopeQueryBuilder, $value) {
+                                foreach ($column->resolveSearchTerms((string) $value) as $term) {
+                                    $scopeQueryBuilder->orWhere($column->getColumnName(), 'LIKE', '%'.$term.'%');
+                                }
+                            });
                     }
                 });
             } else {

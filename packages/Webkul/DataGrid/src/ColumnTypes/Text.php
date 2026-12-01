@@ -12,27 +12,23 @@ class Text extends Column
      */
     public function processFilter($queryBuilder, $requestedValues)
     {
+        $requestedValues = is_string($requestedValues) ? [$requestedValues] : $requestedValues;
+
         if ($this->filterableType === FilterTypeEnum::DROPDOWN->value) {
             return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
-                if (is_string($requestedValues)) {
-                    $scopeQueryBuilder->orWhere($this->columnName, $requestedValues);
-
-                    return;
-                }
-
                 foreach ($requestedValues as $value) {
                     $scopeQueryBuilder->orWhere($this->columnName, $value);
+
+                    $identifier = $this->resolveFilterableValue($value);
+
+                    if ($identifier !== $value) {
+                        $scopeQueryBuilder->orWhere($this->columnName, $identifier);
+                    }
                 }
             });
         }
 
         return $queryBuilder->where(function ($scopeQueryBuilder) use ($requestedValues) {
-            if (is_string($requestedValues)) {
-                $scopeQueryBuilder->orWhere($this->columnName, 'LIKE', '%'.$requestedValues.'%');
-
-                return;
-            }
-
             foreach ($requestedValues as $value) {
                 $scopeQueryBuilder->orWhere($this->columnName, 'LIKE', '%'.$value.'%');
             }

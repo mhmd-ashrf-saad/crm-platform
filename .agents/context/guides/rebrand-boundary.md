@@ -82,6 +82,14 @@ both CI workflows and `.gitignore` — reconciled separately.
 `Admin/src/DataGrids/Mail/EmailDataGrid.php` (mail dates), `Admin/src/Helpers/Reporting/Lead.php` (chart labels),
 plus the 25 Admin views, `assets/css/app.css` and `assets/js/plugins/vee-validate.js` — each in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — the datagrid label search (crm-ald)
+
+`DataGrid/src/Column.php`, `DataGrid/src/DataGrid.php` and `DataGrid/src/ColumnTypes/Text.php`, in
+`CHANGELOG.md`: the search box resolves a typed label to the stored identifier the way the cell
+already displays it. No override can reach it — `processRequestedFilters()` is a protected method of
+the shared base class that every grid inherits, and a whole-file copy of it would fork the base
+class that six grids depend on.
+
 ## Core edits outside the rebrand — row-action hit areas (crm-beo)
 
 Three Admin views, in `CHANGELOG.md`: `components/datagrid/table.blade.php` (desktop and mobile

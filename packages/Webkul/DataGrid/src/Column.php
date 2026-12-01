@@ -3,6 +3,7 @@
 namespace Webkul\DataGrid;
 
 use Webkul\DataGrid\Enums\ColumnTypeEnum;
+use Webkul\DataGrid\Enums\FilterTypeEnum;
 use Webkul\DataGrid\Exceptions\InvalidColumnException;
 
 class Column
@@ -62,6 +63,9 @@ class Column
      */
     protected bool $visibility = true;
 
+    /** Column's label => stored identifier pairs, the map a typed search resolves through. */
+    protected array $filterableValueMap = [];
+
     /** Column's closure. */
     protected mixed $closure = null;
 
@@ -99,6 +103,13 @@ class Column
         $this->setFilterableType($column['filterable_type'] ?? $this->filterableType);
 
         $this->setFilterableOptions($column['filterable_options'] ?? $this->filterableOptions);
+
+        // An explicit map wins over the derived one, and an explicit `[]` opts a dropdown out.
+        $this->setFilterableValueMap(
+            array_key_exists('filterable_value_map', $column)
+                ? $column['filterable_value_map']
+                : $this->deriveFilterableValueMap()
+        );
 
         $this->setAllowMultipleValues($column['allow_multiple_values'] ?? $this->allowMultipleValues);
 
@@ -319,6 +330,80 @@ class Column
     public function getExportClosure(): mixed
     {
         return $this->exportClosure;
+    }
+
+    /** Set the label => stored identifier map a typed search resolves through. */
+    public function setFilterableValueMap(mixed $filterableValueMap): void
+    {
+        $this->filterableValueMap = $filterableValueMap;
+    }
+
+    /** Get the label => stored identifier map. */
+    public function getFilterableValueMap(): array
+    {
+        return $this->filterableValueMap;
+    }
+
+    /** The dropdown's own label => value pairs; empty for every other filterable type. */
+    protected function deriveFilterableValueMap(): array
+    {
+        if ($this->filterableType !== FilterTypeEnum::DROPDOWN->value) {
+            return [];
+        }
+
+        $map = [];
+
+        foreach ($this->filterableOptions as $option) {
+            if (is_array($option) && isset($option['value'], $option['label']) && is_scalar($option['label'])) {
+                $map[(string) $option['label']] = $option['value'];
+            }
+        }
+
+        return $map;
+    }
+
+    /** The typed value plus every identifier whose label it names; the value itself is always kept. */
+    public function resolveSearchTerms(string $typed): array
+    {
+        $typed = trim($typed);
+
+        if ($this->filterableValueMap === [] || mb_strlen($typed) < 2) {
+            return [$typed];
+        }
+
+        $needle = mb_strtolower($typed);
+
+        $terms = [$typed];
+
+        foreach ($this->filterableValueMap as $label => $identifier) {
+            if (! str_contains(mb_strtolower((string) $label), $needle)) {
+                continue;
+            }
+
+            if (! in_array($identifier, $terms, true)) {
+                $terms[] = $identifier;
+            }
+        }
+
+        return $terms;
+    }
+
+    /** The stored identifier a submitted filter value names, or the value when the map has none. */
+    public function resolveFilterableValue(mixed $value): mixed
+    {
+        if (! is_string($value) || $this->filterableValueMap === []) {
+            return $value;
+        }
+
+        $needle = mb_strtolower(trim($value));
+
+        foreach ($this->filterableValueMap as $label => $identifier) {
+            if (mb_strtolower((string) $label) === $needle) {
+                return $identifier;
+            }
+        }
+
+        return $value;
     }
 
     /** Resolve a record's cell value the way the grid renders it. */
