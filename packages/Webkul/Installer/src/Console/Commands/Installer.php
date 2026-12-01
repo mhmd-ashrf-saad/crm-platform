@@ -644,18 +644,16 @@ class Installer extends Command
     /**
      * Check key in `.env` file because it will help to find values at runtime.
      */
-    protected static function getEnvAtRuntime(string $key): string|bool
+    protected static function getEnvAtRuntime(string $key, ?string $path = null): string|bool
     {
-        if ($data = file(base_path('.env'))) {
+        if ($data = file($path ?? base_path('.env'))) {
             foreach ($data as $line) {
                 $line = preg_replace('/\s+/', '', $line);
 
-                $rowValues = explode('=', $line);
+                $rowValues = explode('=', $line, 2);
 
-                if (strlen($line) !== 0) {
-                    if (strpos($key, $rowValues[0]) !== false) {
-                        return $rowValues[1];
-                    }
+                if (count($rowValues) === 2 && $rowValues[0] === $key) {
+                    return $rowValues[1];
                 }
             }
         }

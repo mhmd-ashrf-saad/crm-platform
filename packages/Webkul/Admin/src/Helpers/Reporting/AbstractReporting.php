@@ -71,12 +71,12 @@ abstract class AbstractReporting
         $range = core()->getConfigData('general.settings.dashboard.date_range');
 
         $startDate = match ($range) {
-            '3_months' => now()->subMonths(3),
-            '9_months' => now()->subMonths(9),
+            '3_months' => now()->subMonthsNoOverflow(3),
+            '9_months' => now()->subMonthsNoOverflow(9),
             '1_year' => now()->subYear(),
             '2_years' => now()->subYears(2),
             'custom' => now()->subDays($this->getCustomRangeInDays()),
-            default => now()->subMonth(),
+            default => now()->subMonthNoOverflow(),
         };
 
         return $startDate->startOfDay();
@@ -302,8 +302,8 @@ abstract class AbstractReporting
 
             $intervals[] = [
                 'filter' => $start->month,
-                'start' => $start->format('d M'),
-                'end' => $end->format('d M'),
+                'start' => core()->formatDate($start, 'd M'),
+                'end' => core()->formatDate($end, 'd M'),
             ];
         }
 
@@ -349,8 +349,8 @@ abstract class AbstractReporting
 
             $intervals[] = [
                 'filter' => $start->week,
-                'start' => $start->format('d M'),
-                'end' => $end->format('d M'),
+                'start' => core()->formatDate($start, 'd M'),
+                'end' => core()->formatDate($end, 'd M'),
             ];
         }
 
@@ -377,8 +377,8 @@ abstract class AbstractReporting
 
             $intervals[] = [
                 'filter' => $intervalStartDate->dayOfYear,
-                'start' => $intervalStartDate->startOfDay()->format('d M'),
-                'end' => $intervalStartDate->endOfDay()->format('d M'),
+                'start' => core()->formatDate($intervalStartDate->startOfDay(), 'd M'),
+                'end' => core()->formatDate($intervalStartDate->endOfDay(), 'd M'),
             ];
         }
 

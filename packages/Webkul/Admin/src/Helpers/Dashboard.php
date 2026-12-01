@@ -144,6 +144,6 @@ class Dashboard
 
         $format = $startDate->year === $endDate->year ? 'd M' : 'd M Y';
 
-        return $startDate->format($format).' - '.$endDate->format($format);
+        return core()->formatDate($startDate, $format).' - '.core()->formatDate($endDate, $format);
     }
 }
