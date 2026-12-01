@@ -502,9 +502,7 @@ export default class CoreLocators {
         this.editLeadButton = page.getByRole('link', { name: '' }).first();
         this.listViewButton = page.getByRole('link', { name: '' });
         this.agreeButton = page.getByRole('button', { name: 'Agree', exact: true });
-        this.deleteLeadButton = page.locator(
-            '.cursor-pointer.rounded-md.p-1\\.5.text-2xl.transition-all.hover\\:bg-gray-200.dark\\:hover\\:bg-gray-800.max-sm\\:place-self-center.icon-delete'
-        ).first();
+        this.deleteLeadButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
         this.searchInputField = page.getByRole("textbox", { name: "Search..." });
         this.searchInputExact = page.getByRole("textbox", { name: "Search", exact: true });
 

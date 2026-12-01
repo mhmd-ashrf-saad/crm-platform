@@ -30,8 +30,8 @@ export class TagsPage extends SettingsPage {
     this.tagsUpdatedMessage = this.flash(/Tag updated successfully\./);
     this.tagsDeletedMessage = this.flash(/Tag deleted successfully\./);
 
-    this.firstEditButton = page.locator('//span[@class="icon-edit cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"]').first();
-    this.firstDeleteButton = page.locator('//span[@class="icon-delete cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"]').first();
+    this.firstEditButton = page.locator('//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")]').first();
+    this.firstDeleteButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
     this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
   }
 
