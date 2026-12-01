@@ -62,14 +62,15 @@ would emit `http://` asset URLs the browser blocks as mixed content — what
 php-fpm`. Artisan always runs as `www-data` via `setpriv`, so what it writes is
 owned by the FPM user.
 
-**`storage/installed` is the idempotency marker and the destructive-install
-kill-switch.** It lives in the bind-mounted `storage/`, so it survives image
-rebuilds and recreations; while it exists the installer — whose internal step is
-`migrate:fresh` — never runs again. Deleting that one file (or wiping the host's
-`storage/`, which `git clean -xfd` will do) re-arms a full schema wipe against the
-live database on the next start, with no `down -v` and no warning. Because every
-step checks before it acts, `restart`, `up -d` and `up -d --build` are safe
-repeats.
+**`storage/installed` is the idempotency marker.** It lives in the bind-mounted
+`storage/`, so it survives image rebuilds and recreations; while it exists the
+installer — whose internal step is `migrate:fresh` — never runs again. It is not
+a kill-switch any more: deleting that one file (or wiping the host's `storage/`,
+which `git clean -xfd` will do) makes the next start ask the installer to build
+the schema, the installer **refuses** on a populated database, and the container
+exits 1 and crash-loops with the recovery in its log (`touch storage/installed`).
+Nothing is migrated: the instance is down, not wiped. Every step checks before
+acting, so `restart`, `up -d` and `up -d --build` are safe repeats.
 
 The install itself uses the same two-step path as
 [provisioning.md](provisioning.md): unattended
@@ -186,9 +187,9 @@ distro**; production stays down until someone starts it from Windows.
    `maxretries` is what swallowed the 2m16s nginx 502 on 2026-12-01.
 3. **The administrator password is a demo credential** on a public login page.
    Rotate it before the instance is described to anyone as a real CRM.
-4. **`storage/installed` is a one-file kill-switch** (see above). It is also the
-   reason a `git clean` in `/opt/sijilna/app` is a destructive operation there,
-   not a tidy-up.
+4. **`storage/installed` is a one-file marker** (see above), and a missing one
+   takes the instance down rather than wiping it. It is still why a `git clean`
+   in `/opt/sijilna/app` is destructive there, not a tidy-up.
 
 ## Related
 

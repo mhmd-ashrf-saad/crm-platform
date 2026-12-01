@@ -89,6 +89,18 @@ After a successful first boot, delete `KRAYIN_ADMIN_EMAIL` and
 credentials have done their job and do not need to sit in a file the container
 keeps reading.
 
+The installer is fenced against data loss, and the fence is not a formality.
+`krayin-crm:install` refuses to run `migrate:fresh` on a database that already
+holds an installed application — administrator rows, or
+`installation.completed` — unless `--discard-existing-data` is passed, and this
+entrypoint never passes it. So a container started with no `storage/installed`
+marker over a populated database **exits 1** instead of rebuilding the schema:
+docker restarts it, it logs the same refusal, and it crash-loops. That is the
+intended failure — the alternative is the wipe — and the recovery is never a
+reinstall, it is recreating the marker (see "The installer refused to run"
+below). A genuinely empty database is unaffected: nothing is installed, so
+nothing is refused.
+
 ## The .env must belong to the deploy user AND to uid 33
 
 `.env` is mounted read-only at `/var/www/html/.env` and every artisan command in
@@ -1244,7 +1256,7 @@ is the half that makes either layout correct, so it is the half that ships.
 ```bash
 cd /opt/sijilna/app
 sudo docker compose -f deploy/docker-compose.yml down -v     # -v deletes sijilna-db-data
-sudo rm -f storage/installed                                  # lets the installer run again
+sudo rm -f storage/installed                                  # unnecessary after `down -v`
 # re-enter KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD in .env first
 sudo docker compose -f deploy/docker-compose.yml up -d --build
 ```
@@ -1252,14 +1264,60 @@ sudo docker compose -f deploy/docker-compose.yml up -d --build
 `down -v` destroys the named volume. There is no undo, and it is not covered by
 any backup (see below).
 
-**`storage/installed` is the kill-switch, and it is not the database.** The
-marker is the only thing standing between a restart and the installer's internal
-`migrate:fresh`. Deleting `storage/installed` — or wiping the host's `storage/`
-directory, which a `git clean -xfd` will happily do — **re-arms a destructive
-install against whatever database the container can reach**. The data loss then
-happens on the next container start, without `down -v` and without any warning,
-because the entrypoint only sees "no marker yet". Treat deleting that one file
-exactly as carefully as `down -v`, and stop the stack before touching `storage/`.
+**`storage/installed` is the installer's guard, and deleting it is not a reset.**
+The marker is what keeps the installer from running on an instance that is
+already installed. Deleting it — or wiping the host's `storage/` directory,
+which a `git clean -xfd` will happily do — does **not** re-arm a wipe: the
+installer refuses on a database that holds an administrator row, the `app`
+container exits 1 and crash-loops, and `nginx` answers 502 until it is fixed.
+The instance is down, not destroyed, and the recovery is the opposite of a
+reinstall — recreate the marker:
+
+```bash
+cd /opt/sijilna/app
+touch storage/installed        # only its existence is read; the content is never used
+sudo chown 33:33 storage/installed
+sudo docker compose -f deploy/docker-compose.yml restart app
+```
+
+Never reach for the installer (or its `--discard-existing-data` opt-in) to "fix"
+a missing marker on an instance that holds data: that is the wipe the fence
+exists to prevent. The reset recipe above is safe only because `down -v` has
+already destroyed the database it would rebuild.
+
+## The installer refused to run
+
+This is what a lost marker looks like now. The `app` container starts, finds no
+`storage/installed`, asks the installer to build the schema, and the installer
+refuses because the database already holds an installed application:
+
+```text
+[entrypoint] no storage/installed marker: running the unattended installer to build the schema
+[entrypoint] FATAL: the installer refused, so the schema was NOT built and this container exits.
+[entrypoint]        It will not wipe a database that already holds an installed
+[entrypoint]        application (administrator rows, or installation.completed).
+[entrypoint]        Nothing was migrated.
+```
+
+Nothing was destroyed and nothing was migrated; the container exits 1,
+`restart: unless-stopped` brings it back, and it logs the same block until you
+fix it. `docker compose ps` shows `app` restarting and `web` answering 502.
+
+The fix is the marker, never a reinstall. Confirm the database is the one you
+mean, then recreate the empty file:
+
+```bash
+cd /opt/sijilna/app
+sudo docker compose -f deploy/docker-compose.yml exec -T db \
+  sh -lc 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -e "select count(*) from users" "$MYSQL_DATABASE"'
+touch storage/installed
+sudo docker compose -f deploy/docker-compose.yml restart app
+```
+
+Only the file's existence is read — the content is never parsed — so an empty
+file is the whole contract, and the entrypoint re-chowns `storage/` on the next
+start. The same refusal is the honest answer on a fresh checkout whose `.env`
+points at a populated database: that is a misconfiguration, not an install.
 
 ## Troubleshooting
 
@@ -1269,6 +1327,7 @@ exactly as carefully as `down -v`, and stop the stack before touching `storage/`
 | **504 Gateway Timeout** | A request exceeded `fastcgi_read_timeout 130s` — usually a PDF or spreadsheet export | `docker compose logs app` for the request that hung; the PHP limit is `max_execution_time = 120` in `php.ini`. Raise both together, or fix the export. |
 | **500 on PDF export while the UI is in Arabic** (dashboard report, quote PDF) | mPDF serves the RTL locales and mkdirs `mpdf/` and `mpdf/ttfontdata` under its default `tempDir` `vendor/mpdf/mpdf/tmp`, which `composer install` leaves as `root:root` while FPM runs as uid 33 | The image now creates and chowns it; for a container built before that fix the stopgap is `docker exec -u root sijilna-app sh -lc 'mkdir -p /var/www/html/vendor/mpdf/mpdf/tmp && chown -R 33:33 /var/www/html/vendor/mpdf/mpdf/tmp'`, which is lost on the next recreate. The English branch uses dompdf and is unaffected. |
 | **500 on every page** | Empty `APP_KEY`, unwritable `storage/`, or a database error | `docker compose logs app \| head -40`, then `storage/logs/laravel.log` on the host. The entrypoint refuses to boot with an empty `APP_KEY` and says so; permission errors are `chown -R 33:33 storage bootstrap/cache`. |
+| **`app` restart-loops, log says `the installer refused, so the schema was NOT built`** | The container started with no `storage/installed` marker over a database that already holds an administrator row, and the installer refuses to run `migrate:fresh` over it. Nothing was migrated; the loop is the fence working | Recreate the marker — it is the recovery, not a reinstall: `cd /opt/sijilna/app && touch storage/installed && sudo docker compose -f deploy/docker-compose.yml restart app`. Check first that the database is the one you mean: `docker compose exec db mysql -u$DB_USERNAME -p -e 'select count(*) from users' $DB_DATABASE`. See "Reset" and "The installer refused to run" |
 | **`app` restart-loops, log says `.env: Failed to open stream: Permission denied`** | `.env` is unreadable by uid 33 — the installer reads it with `file()` while Laravel boots from the container environment | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640` — the container reads it through group `www-data`. See "The .env must belong to the deploy user AND to uid 33". |
 | **A `.env` edit "took" but the app still uses the old value** (`MAIL_MAILER` still `log`, `APP_URL` still old, a new credential still rejected) | `env_file: .env` is read at container **creation** and becomes process environment, which outranks the `.env` file Laravel reads; `restart` reuses the old environment and `config:clear` cannot fix process env | Recreate the container: `sudo docker compose -p sijilna -f deploy/docker-compose.yml up -d --force-recreate --no-deps app`, then confirm with `docker inspect sijilna-app --format '{{range .Config.Env}}{{println .}}{{end}}' \| grep ^MAIL_MAILER=`. See "A `.env` edit does nothing until the app container is recreated". |
 | **Deploy log says `instance-identity key(s) present in the live deployment, refusing to deploy: SIJILNA_… in /opt/sijilna/app/.env`** | A second-instance `.env` (or a stray `SIJILNA_*` key) reached the live environment. Those keys re-resolve the project, containers, image, volume and port, so `up -d` would stand up an empty stack beside the real one | Comment out / delete the named keys — the live instance is defined by their absence — then `/opt/sijilna/deploy.sh --redeploy`. The refused run changed nothing: it refuses before the fetch, the dump and the checkout. See "Second instance". |

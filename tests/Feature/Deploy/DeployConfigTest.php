@@ -128,3 +128,101 @@ test('the nginx reload is conditional and reachable from the forward and rollbac
     expect(deploy_shell_function($script, 'deploy_forward'))->toContain('reload_web_nginx_if_app_moved')
         ->and(deploy_shell_function($script, 'rollback'))->toContain('reload_web_nginx_if_app_moved');
 });
+
+test('the entrypoint names the installer fence recovery path instead of promising a wipe', function () {
+    $entrypoint = deploy_source('deploy/docker/entrypoint.sh');
+
+    expect($entrypoint)->not->toContain('installing the schema (the installer runs migrate:fresh)')
+        ->and($entrypoint)->toContain('the installer refused')
+        ->and($entrypoint)->toContain('touch storage/installed')
+        ->and($entrypoint)->toContain('sudo touch /opt/sijilna/app/storage/installed');
+});
+
+test('the entrypoint never opts into the wipe and never creates the marker itself', function () {
+    $entrypoint = deploy_source('deploy/docker/entrypoint.sh');
+
+    expect($entrypoint)->not->toContain('--discard-existing-data');
+    expect(preg_match('/^\s*touch\s/m', $entrypoint))->toBe(0);
+});
+
+test('the entrypoint exits explicitly, because `if !` has already disabled errexit', function () {
+    $entrypoint = deploy_source('deploy/docker/entrypoint.sh');
+
+    $start = strpos($entrypoint, 'if [ -f "$APP_DIR/storage/installed" ]; then');
+    expect($start)->not->toBeFalse();
+
+    $end = strpos($entrypoint, "\nfi\n", (int) $start);
+    expect($end)->not->toBeFalse();
+
+    $branch = substr($entrypoint, (int) $start, (int) $end - (int) $start);
+
+    expect($branch)->toContain('if ! APP_ENV=local run_artisan krayin-crm:install')
+        ->and($branch)->toContain('exit 1')
+        ->and($branch)->not->toContain('exec php-fpm');
+
+    expect(strpos($branch, 'the installer refused'))->toBeLessThan(strpos($branch, 'exit 1'));
+});
+
+test('provision-dev.sh refuses --reinstall unless the wipe is opted into explicitly', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --reinstall 2>&1', $output, $status);
+
+    $text = implode("\n", $output);
+
+    expect($status)->toBe(1)
+        ->and($text)->toContain('--reinstall was given without --discard-existing-data')
+        ->and($text)->toContain('touch '.base_path('storage/installed'))
+        ->and($text)->toContain('--reinstall --discard-existing-data');
+});
+
+test('provision-dev.sh refuses before composer runs and before any config cache is cleared', function () {
+    $source = deploy_source('scripts/provision-dev.sh');
+
+    $refusal = strpos($source, '--reinstall was given without --discard-existing-data');
+    $composer = strpos($source, 'composer install');
+    $clear = strpos($source, 'artisan config:clear');
+
+    expect($refusal)->not->toBeFalse()
+        ->and($composer)->not->toBeFalse()
+        ->and($clear)->not->toBeFalse()
+        ->and($refusal)->toBeLessThan($composer)
+        ->and($refusal)->toBeLessThan($clear);
+});
+
+test('provision-dev.sh forwards --discard-existing-data only behind its own opt-in', function () {
+    $source = deploy_source('scripts/provision-dev.sh');
+
+    $installer = '';
+
+    foreach (explode("\n", $source) as $line) {
+        if (str_contains($line, 'krayin-crm:install --skip-env-check')) {
+            $installer .= $line."\n";
+        }
+    }
+
+    expect($installer)->toContain('"${DISCARD_ARGS[@]}"')
+        ->and($installer)->not->toContain('--discard-existing-data')
+        ->and($source)->toContain('if [ "$DISCARD_EXISTING_DATA" -eq 1 ]; then')
+        ->and($source)->toContain('DISCARD_ARGS=(--discard-existing-data)')
+        ->and($source)->toContain('--reinstall --discard-existing-data given: the installer runs migrate:fresh and WILL ERASE');
+});
+
+test('provision-dev.sh gets past the refusal only with the opt-in, and its dry run writes nothing', function () {
+    $output = [];
+    $status = 0;
+
+    exec(
+        'bash '.escapeshellarg(base_path('scripts/provision-dev.sh'))
+        .' --reinstall --discard-existing-data --check-env 2>&1',
+        $output,
+        $status
+    );
+
+    $text = implode("\n", $output);
+
+    expect($status)->toBe(0)
+        ->and($text)->not->toContain('--reinstall was given without --discard-existing-data')
+        ->and($text)->toContain('check-env: read-only - nothing was written');
+});

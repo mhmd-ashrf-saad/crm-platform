@@ -146,24 +146,33 @@ log "running migrations"
 run_artisan migrate --force
 
 # --------------------------------------------------- 6. first-boot installation
-#
-# storage/installed is the marker scripts/create-admin.php writes and the one
-# scripts/provision-dev.sh uses to decide whether an instance exists. It lives in
-# the bind-mounted storage/, so it survives image rebuilds and container
-# recreations -- which is exactly the guard that stops the installer (whose
-# internal step is migrate:fresh) from ever running against a live database.
+# storage/installed lives in the bind-mounted storage/, so it survives a rebuild.
 if [ -f "$APP_DIR/storage/installed" ]; then
     log "storage/installed present - schema already installed, skipping the installer"
 else
-    log "no storage/installed marker: installing the schema (the installer runs migrate:fresh)"
-    # APP_ENV=local for this one command, and not casually: krayin-crm:install
-    # calls migrate:fresh, which refuses to run in the `production` environment
-    # without --force, and the vendor command offers no way to forward --force.
-    # The override affects only this process -- an exported variable wins over
-    # .env in Laravel's immutable dotenv repository -- so the container and every
-    # later command keep APP_ENV=production. Nothing here is reachable on a
-    # second boot, because of the storage/installed guard above.
-    APP_ENV=local run_artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
+    log "no storage/installed marker: running the unattended installer to build the schema"
+    # APP_ENV=local here only: migrate:fresh refuses to run under production without --force.
+    if ! APP_ENV=local run_artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction; then
+        # `if !` disables errexit, so the exit below is what stops a half-installed container.
+        log "FATAL: the installer refused, so the schema was NOT built and this container exits."
+        log "       It will not wipe a database that already holds an installed"
+        log "       application (administrator rows, or installation.completed)."
+        log "       Nothing was migrated."
+        log ""
+        log "       If that database is the one you want -- the marker file was lost,"
+        log "       e.g. a fresh storage/ mount, or a deploy that copied the database"
+        log "       volume but not storage/ -- the recovery is to recreate the marker on"
+        log "       the HOST and start the container again. Never reinstall. The marker"
+        log "       is bound into the container from the checkout, and only its"
+        log "       existence is ever read, so an empty file is the whole contract:"
+        log "         touch storage/installed          # in the checkout, next to deploy/"
+        log "         sudo touch /opt/sijilna/app/storage/installed   # the homelab instance"
+        log ""
+        log "       If that data is disposable and you do want it rebuilt, do that"
+        log "       deliberately from the host; this container never does it for you."
+        log "       See 'Reset' and the troubleshooting table in deploy/README.md."
+        exit 1
+    fi
 
     if [ -n "${KRAYIN_ADMIN_EMAIL:-}" ] && [ -n "${KRAYIN_ADMIN_PASSWORD:-}" ]; then
         log "creating the administrator account"

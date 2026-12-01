@@ -1,4 +1,4 @@
-<!-- Context: operations/provisioning.md | Priority: high | Version: 1.0 | Updated: 2026-10-16 -->
+<!-- Context: operations/provisioning.md | Priority: high | Version: 1.1 | Updated: 2026-12-01 -->
 
 # Provisioning
 
@@ -11,8 +11,15 @@ Two scripts do all setup: `scripts/provision-dev.sh` (headless) and
 bash scripts/provision-dev.sh                 # http://127.0.0.1:8000
 bash scripts/provision-dev.sh --port 8001
 bash scripts/provision-dev.sh --check-env     # dry run, writes nothing
-bash scripts/provision-dev.sh --reinstall     # DESTRUCTIVE: erases and rebuilds
+bash scripts/provision-dev.sh --reinstall --discard-existing-data   # DESTRUCTIVE: erases and rebuilds
 ```
+
+`--reinstall` alone is **refused** before any step runs: the installer will not
+run `migrate:fresh` over a database that already holds an installed application,
+so the wipe needs its own explicit opt-in, `--discard-existing-data` (which is
+forwarded to `krayin-crm:install`). A merely missing `storage/installed` marker is
+not a reinstall — recreate it with `touch storage/installed`; only its existence
+is ever read.
 
 Steps, in order: prerequisite check → `.env` → MySQL container/volume →
 `composer install` → `APP_KEY` if empty → unattended schema install → admin
@@ -29,8 +36,11 @@ Guards an agent must know:
   as warnings.
 - **`APP_KEY` is not regenerated** on an existing install (that would
   invalidate encrypted data and all sessions).
-- **The installer is skipped** whenever `storage/installed` exists, so re-running
-  provisioning cannot reset a live admin password.
+- **The installer is skipped** whenever `storage/installed` exists, and refuses
+  on its own when the database already holds an installed application, so
+  re-running provisioning cannot reset a live admin password. Deleting the
+  marker re-arms a refusal, not a wipe: `--reinstall` alone stops with the
+  recovery command, and the container's entrypoint does the same.
 - **MySQL is published on loopback only** (`-p 127.0.0.1:$KRAYIN_DB_HOST_PORT:3306`),
   never on `0.0.0.0`, so a provisioned instance is not exposed to the LAN.
 
@@ -56,10 +66,10 @@ environment, requires both, and exits 1 without writing when either is missing.
 ## The installer rotates `APP_KEY`
 
 `krayin-crm:install` runs `key:generate` itself, silently overwriting the key
-written one step earlier. On a fresh install that is harmless. On
-`--reinstall` it also wipes the database. On an instance that holds data, key
-rotation makes encrypted values undecryptable and logs every user out. Never run
-the installer against a client instance with data.
+written one step earlier. On a fresh install that is harmless. With
+`--discard-existing-data` it also wipes the database. On an instance that holds
+data, key rotation makes encrypted values undecryptable and logs every user out.
+Never run the installer against a client instance with data.
 
 ## A second client install
 

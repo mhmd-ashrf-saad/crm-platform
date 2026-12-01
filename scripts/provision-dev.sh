@@ -20,14 +20,12 @@
 #   * the schema installer -- which internally runs `migrate:fresh`, i.e. DROPS EVERY TABLE -- is
 #     skipped whenever storage/installed exists,
 #   * the admin account is created only on a fresh install -- no user rows yet, or the schema
-#     installer is about to wipe and reseed them; an instance that already has users keeps its admin,
+#     installer is about to wipe and reseed them; an instance with users keeps its admin,
 #   * the dev server is not started twice on a port that is already serving.
-# Pass --reinstall to deliberately re-run the destructive installer (wipes the database).
-#
-# Usage: bash scripts/provision-dev.sh [--port 8000] [--reinstall] [--check-env]
-#
+#   * --reinstall requires --discard-existing-data; alone it refuses and changes nothing.
+# Usage: bash scripts/provision-dev.sh [--port N] [--reinstall] [--discard-existing-data] [--check-env]
+
 # --check-env resolves and prints the resolved action and value for the whole connection block
-# (DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD, APP_URL) plus the
 # per-instance SESSION_COOKIE, then exits without writing anything; it is the dry run for the rules
 # described above.
 #
@@ -55,6 +53,8 @@ cd "$PROJECT_ROOT"
 
 PORT="${KRAYIN_APP_PORT:-8000}"
 REINSTALL=0
+DISCARD_EXISTING_DATA=0
+DISCARD_ARGS=()
 CHECK_ENV=0
 DB_DATABASE_ACTION=""
 RESOLVED_DB_DATABASE=""
@@ -63,11 +63,37 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --port) PORT="${2:?--port needs a value}"; shift 2 ;;
         --reinstall) REINSTALL=1; shift ;;
+        --discard-existing-data) REINSTALL=1; DISCARD_EXISTING_DATA=1; shift ;;
         --check-env) CHECK_ENV=1; shift ;;
-        -h|--help) awk 'NR > 1 { if ($0 !~ /^#/) exit; print }' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) awk 'NR > 1 { if ($0 !~ /^#/ && $0 !~ /^[[:space:]]*$/) exit; sub(/^# ?/, ""); print }' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "provision-dev: unknown option '$1' (try --help)" >&2; exit 2 ;;
     esac
 done
+
+if [ "$DISCARD_EXISTING_DATA" -eq 1 ]; then
+    DISCARD_ARGS=(--discard-existing-data)
+fi
+
+# Refusal sits before every step, so a run that may not erase the database changes nothing.
+if [ "$REINSTALL" -eq 1 ] && [ "$DISCARD_EXISTING_DATA" -ne 1 ]; then
+    cat >&2 <<EOF
+provision-dev: --reinstall was given without --discard-existing-data, so nothing was done.
+
+  --reinstall re-runs the schema installer, whose internal step is migrate:fresh: it drops every
+  table. krayin-crm:install refuses that on a database that already holds an installed application
+  (administrator rows, or installation.completed) unless --discard-existing-data is passed, and this
+  script does not pass it on your behalf.
+
+  If that database is the one you want and only the marker is missing -- a fresh clone, a moved
+  checkout, a restored dump -- this is NOT a reinstall. Recreate the marker and re-run without
+  --reinstall. Its content is never read, only its existence:
+    touch $PROJECT_ROOT/storage/installed
+
+  If the data really is disposable, say so explicitly. This erases every table and rotates APP_KEY:
+    bash scripts/provision-dev.sh --reinstall --discard-existing-data
+EOF
+    exit 1
+fi
 
 DB_CONTAINER="${KRAYIN_DB_CONTAINER:-crm-platform-mysql}"
 DB_VOLUME="${KRAYIN_DB_VOLUME:-crm-platform-mysql-data}"
@@ -507,12 +533,9 @@ if [ -f "$PROJECT_ROOT/storage/installed" ] && [ "$REINSTALL" -ne 1 ]; then
     echo "  storage/installed present - skipping 'krayin-crm:install' (it would run migrate:fresh)"
 else
     if [ "$REINSTALL" -eq 1 ] && [ -f "$PROJECT_ROOT/storage/installed" ]; then
-        echo "  --reinstall given: the installer runs migrate:fresh and WILL ERASE the current database"
+        echo "  --reinstall --discard-existing-data given: the installer runs migrate:fresh and WILL ERASE the current database"
     fi
-    # The interactive path cannot be scripted: Laravel\Prompts prefills its own defaults and never
-    # receives EOF, so the installer would block forever. Skipping the admin prompt and creating the
-    # account below is the supported unattended path - see scripts/README.md.
-    php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
+    php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction "${DISCARD_ARGS[@]}"
 fi
 
 step "Administrator account"

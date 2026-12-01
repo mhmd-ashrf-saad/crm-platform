@@ -46,8 +46,10 @@ Worth repeating here because both look like a working system: **scheduled tasks*
 and **the queue**. Without `schedule:run` no inbound mail arrives and no campaign
 sends, and every screen stays healthy
 (`docs/client-guide/ar/16-limits-and-provider.md`). And **deleting
-`storage/installed`** re-arms the installer's `migrate:fresh` against the live
-database on the next container start, silently
+`storage/installed`** makes the next container start ask the installer to build
+the schema; it refuses on a database that holds an administrator row, so the
+container exits 1 and crash-loops until the marker is recreated with
+`touch storage/installed`. The instance is down, not wiped
 (`.agents/context/operations/deployment-homelab.md`).
 
 ## Related runbooks outside this folder

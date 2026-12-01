@@ -21,7 +21,9 @@
    the database volume and of `storage/` (see §3). The "broken" state is evidence,
    and the restore needs a fallback if the first attempt makes it worse.
 3. **Do not restart to "see if it helps".** A restart re-runs the container
-   entrypoint, which runs migrations and can re-arm the installer (§4).
+   entrypoint, which runs migrations; with `storage/installed` missing it also
+   asks the installer to run, and that refuses on a populated database, so the
+   container comes back crash-looping (§4 #1).
 4. **Start the clock** for the client notification in §2.
 5. **Write down the time of every action from here on.** The after-action review
    in §8 is impossible without it, and so is any insurance or legal conversation.
@@ -82,7 +84,7 @@ look like a database fault.
 
 | # | Vector | How to detect it | Why it is catastrophic |
 | --- | --- | --- | --- |
-| 1 | **`storage/installed` was deleted** (or `storage/` was wiped — `git clean -xfd` does it) | `ls /opt/<project>/app/storage/installed`; the app container's entrypoint log shows the installer running | With the marker gone the next container start re-arms the installer's internal `migrate:fresh` against the **live** database, with no warning. This is the idempotency marker and the destructive-install kill-switch (`.agents/context/operations/deployment-homelab.md`) |
+| 1 | **`storage/installed` was deleted** (or `storage/` was wiped — `git clean -xfd` does it) | `ls /opt/<project>/app/storage/installed`; the app container's entrypoint log shows `the installer refused` | With the marker gone the next container start asks the installer to build the schema and it **refuses** on a database that holds an administrator row, so the container exits 1 and crash-loops (nginx answers 502). Nothing is migrated: the instance is down, not destroyed. Recreate the marker — `touch storage/installed` — never reinstall |
 | 2 | **A reset command was run against the wrong database** | The last shell history / `bd` record; the entrypoint log | `migrate:fresh` / `db:wipe` empties the schema. `make db-reset` exists because the development database was destroyed this way once (AGENTS.md) |
 | 3 | **A prune** | `docker volume ls` — the volume is gone | Irreversible. Only the backups in [../legal/data-residency.md](../legal/data-residency.md) §4 remain |
 | 4 | **Disk full** | `df -h`, MySQL error log | MySQL stops writing; the app reports 500s that look like a database outage |
@@ -338,7 +340,7 @@ hours — starts when the vendor becomes aware, not when the cause is known.
   — the rehearsal and the login proof; `scripts/systemd/crm-platform-backup.timer`
   — the nightly schedule. Behaviour and flags: `scripts/README.md` §Backups.
 - `.agents/context/operations/deployment-homelab.md` — `storage/installed`
-  kill-switch, deploy/rollback, health gate, mPDF failure.
+  marker, deploy/rollback, health gate, mPDF failure.
 - `.agents/context/operations/environment-and-deployment.md` — prune rules,
   volume-is-the-data.
 - `docs/client-guide/ar/16-limits-and-provider.md` — provider services, handover.

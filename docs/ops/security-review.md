@@ -282,9 +282,11 @@ itself (`packages/Webkul/Installer/src/Http/Middleware/CanInstall.php:19-31`). T
 is a real fix and worth citing to a buyer.
 
 The residual risk is operational, not code: **`storage/installed` is the
-kill-switch.** Delete it (or wipe `storage/`, which `git clean -xfd` does) and the
-next container start re-arms the installer, whose internal step is
-`migrate:fresh` against the live database, with no warning
+installer's guard.** Delete it (or wipe `storage/`, which `git clean -xfd` does)
+and the next container start asks the installer to build the schema; it refuses
+`migrate:fresh` on a database that holds an administrator row, so the container
+exits 1 and crash-loops until the marker is recreated with
+`touch storage/installed`. The instance goes down, not wiped —
 (`.agents/context/operations/deployment-homelab.md`). Recorded here because it is
 the highest-impact single action available on a live instance;
 [incident-response.md](incident-response.md) §4 #1 is where it is detected.

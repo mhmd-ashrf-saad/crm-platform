@@ -196,9 +196,11 @@ the choice here. A client should be told which one, and given the id format.
   `docker volume prune` and `docker system prune` destroy the client's database
   and there is no undo — AGENTS.md hard rules, and
   `.agents/context/operations/environment-and-deployment.md`.
-- **Never delete `storage/installed`.** It is the kill-switch: with it gone, the
-  next container start re-arms the installer's internal `migrate:fresh` against
-  the live database, silently
+- **Never delete `storage/installed`.** With it gone the next container start asks
+  the installer to build the schema, and the installer refuses on a database that
+  holds an administrator row: the `app` container exits 1 and crash-loops, and the
+  instance is down until the marker is recreated. The marker's recovery is
+  `touch storage/installed`, never a reinstall
   (`.agents/context/operations/deployment-homelab.md`).
 - **Snapshot before you change anything** — see
   [incident-response.md](incident-response.md) §3.
@@ -235,7 +237,7 @@ That is a complete, honest answer under this SLA. Silence is not.
 ## Sources
 
 - `.agents/context/operations/deployment-homelab.md` — monitoring, deploy flow,
-  the `storage/installed` kill-switch.
+  the `storage/installed` marker and its recovery.
 - `.agents/context/operations/environment-and-deployment.md` — prune rules.
 - `docs/client-guide/_internal/facts.md` §5 — the two silent failures.
 - `docs/client-guide/ar/16-limits-and-provider.md` — provider services, handover

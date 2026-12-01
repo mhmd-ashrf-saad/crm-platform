@@ -178,9 +178,20 @@ db-reset`.
 ## Provisioning
 
 `bash scripts/provision-dev.sh` provisions a fresh clone or machine. Flags:
-`--port N`, `--reinstall`, `--check-env` (dry run), `--help`. It is
-idempotent — it reuses the container, does not rewrite `.env`, does not
-re-generate `APP_KEY`, and skips the installer when `storage/installed` exists.
+`--port N`, `--reinstall`, `--discard-existing-data`, `--check-env` (dry run),
+`--help`. It is idempotent — it reuses the container, does not rewrite `.env`,
+does not re-generate `APP_KEY`, and skips the installer when `storage/installed`
+exists.
+
+The schema installer is fenced: it will not run `migrate:fresh` over a database
+that already holds an installed application unless `--discard-existing-data` is
+passed, and provisioning passes it only when the operator passes it too.
+`--reinstall` on its own therefore refuses before running anything — before
+composer, before `config:clear` — and prints both that opt-in and the recovery
+for a lost marker. Neither script opts into the wipe automatically:
+`deploy/docker/entrypoint.sh` stops with the recovery instructions instead, and
+a merely missing `storage/installed` is fixed by `touch storage/installed` on the
+host, never by a reinstall.
 
 A fresh install **must** supply `KRAYIN_ADMIN_EMAIL` and
 `KRAYIN_ADMIN_PASSWORD`; neither has a default and provisioning fails before

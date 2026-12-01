@@ -119,9 +119,10 @@ That wipes and rebuilds exactly that database, which is how this rule is verifie
 pointing the target at the development database. A permitted reset always ends **fully installed**:
 one administrator row for `KRAYIN_ADMIN_EMAIL` (the installer's placeholder admin is replaced),
 `storage/installed`, and `core_config installation.completed=1`. That is deliberately more than the
-test database's migrated-and-seeded baseline, which never carries an administrator. To erase and
-rebuild through the provisioning path instead — including a
-new `APP_KEY` — use `bash scripts/provision-dev.sh --reinstall`, which has its own warnings.
+test database's migrated-and-seeded baseline, which never carries an administrator. The provisioning
+path can erase and rebuild too — including a new `APP_KEY` — but only when the wipe is asked for
+outright: `bash scripts/provision-dev.sh --reinstall --discard-existing-data`. `--reinstall` on its
+own refuses before doing anything (see "Reinstall: the wipe needs an explicit opt-in").
 
 ## The test database
 
@@ -259,7 +260,10 @@ It runs, in order:
    installer in step 6 does not have that restraint — see [The installer rotates
    `APP_KEY`](#the-installer-rotates-app_key) below.
 6. **Schema** — `php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction`
-   when the app is not yet installed.
+   when the app is not yet installed, with `--discard-existing-data` appended on the reinstall path.
+   The installer is fenced: it refuses to run `migrate:fresh` over a database that already holds an
+   installed application (administrator rows, or `installation.completed`) unless that flag is
+   given, and the script passes it only behind its own explicit opt-in.
 7. **Admin user** — only on a fresh install. The script counts the `users` table **before** the
    schema step, because the installer seeds a placeholder `admin@example.com` row and a later count
    could not tell a fresh install from a provisioned one. No rows yet (or `--reinstall`) means the
@@ -279,8 +283,31 @@ in step 2.
 **Re-running is safe.** The container is reused, `.env` is not rewritten, `APP_KEY` is not
 regenerated, the installer — which internally runs `migrate:fresh` — is skipped whenever
 `storage/installed` exists, and the admin account is left exactly as it is. Use `--reinstall` only
-when you actually want the database erased and rebuilt; that path does require an admin credential,
-because the installer destroys the old one.
+when you actually want the database erased and rebuilt, and note that it refuses unless
+`--discard-existing-data` is given as well; that path does require an admin credential, because the
+installer destroys the old one.
+
+## Reinstall: the wipe needs an explicit opt-in
+
+The installer will not rebuild the schema over a database that already holds an administrator, so
+`--reinstall` cannot deliver the wipe it used to promise on its own. The two flags are deliberate:
+
+```bash
+bash scripts/provision-dev.sh --reinstall --discard-existing-data   # erases and rebuilds
+bash scripts/provision-dev.sh --reinstall                            # refuses, changes nothing
+```
+
+`--discard-existing-data` implies `--reinstall` and is forwarded to `krayin-crm:install`. Without it
+the script stops before the prerequisite check, before `composer install` and before any
+`config:clear`, and prints both the recovery below and this opt-in.
+
+**A missing marker is not a reinstall.** If the database is the one you mean and only
+`storage/installed` is gone — a fresh clone, a moved checkout, a restored dump — recreate the marker
+instead. Its content is never read, only its existence:
+
+```bash
+touch storage/installed
+```
 
 ## Why the interactive installer is bypassed
 
@@ -434,13 +461,14 @@ that is harmless, because it is bound to the session's CSRF token and the sessio
 `APP_KEY` written one step earlier, with no confirmation and no warning that anything was replaced.
 
 - On a **fresh install** this is harmless — nothing was encrypted with the previous key yet.
-- On `--reinstall` it rotates the key *as well as* wiping the database. That is the part the
-  `--reinstall` warning does not mention. `--reinstall` is only safe on a throwaway instance.
+- On `--reinstall --discard-existing-data` it rotates the key *as well as* wiping the database. That
+  is the part the wipe warning does not mention. That combination is only safe on a throwaway
+  instance.
 
 For a client, key rotation is destructive even when the database survives: every value encrypted
 with the old key (`APP_KEY`-encrypted columns, any `Crypt::encrypt` data) becomes undecryptable, and
 every active session is invalidated so all users are logged out. Never run the installer — with or
-without `--reinstall` — against a client instance that holds data.
+without both flags — against a client instance that holds data.
 
 ## Backups: dump, verify, rehearse
 
