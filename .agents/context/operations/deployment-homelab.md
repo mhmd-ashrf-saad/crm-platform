@@ -14,7 +14,7 @@ deployment of Sijilna on the user's homelab, public at
 | Host | the homelab desktop (WSL2 Ubuntu, RAM capped at 4 GB), reached as `ssh homelab` |
 | Checkout | `/opt/sijilna/app`, `main`, commit `7e8e64af` |
 | Stack file | `/opt/sijilna/app/deploy/docker-compose.yml`, compose project `sijilna` |
-| Env file | `/opt/sijilna/app/.env`, readable by uid 33 — `mohamed:www-data 640` as measured 2026-11-30; `deploy/.env` is a symlink to it |
+| Env file | `/opt/sijilna/app/.env`, readable by uid 33 — `mohamed:www-data 640` as measured 2026-11-30; `deploy/.env` is a symlink. A new instance is `640` deploy-user:33; this one may keep `600` uid 33 (D34) |
 | Database volume | named volume `sijilna-db-data` — never a bind mount to `storage/` |
 
 This is a *different machine* from the one this checkout lives on. Nothing here
@@ -87,8 +87,9 @@ installer's `getEnvAtRuntime()` reads `.env` with PHP's `file()`, and the file w
 (`env_file` injects the same keys), so a healthy DB beside a restart-looping app
 is this bug, not a database problem, and the read-only mount means the entrypoint
 cannot repair it. Fix, host-side and once: `mohamed:www-data 640`, what runs
-today (2026-11-30, after drifting to `1000:1000`); `33:33 600` also works, never
-`644` — the file holds `APP_KEY` and the database passwords.
+today (2026-11-30, after drifting to `1000:1000`); `600` uid 33 stays accepted
+on this instance (D34), a new one being `640` deploy-user:33 — never `644`, the
+file holds `APP_KEY` and the database passwords.
 
 ## PDF export failing under the Arabic locale
 
@@ -113,14 +114,13 @@ swaps, lower `pm.max_children` to 3 before touching the buffer pool.
 Pushing to `main` deploys, and nothing else does: four CI workflows must pass,
 `.github/workflows/deploy-tag.yml` publishes `deploy-<sha>`, then the host's
 `sijilna-deploy.timer` runs `/opt/sijilna/deploy.sh` every 3 minutes — dump, tag
-checkout, rebuild only when the build inputs changed, health-gate
-`/admin/login`, and on failure roll back (previous tag,
-`sijilna-app:pre-deploy`, pre-deploy dump when migrations were added). A red
-`main` produces no tag, so an undeployed commit is the pipeline working. Runbook
-and drills: `deploy/README.md`; state `/opt/sijilna/deployed-tag`, log
-`/var/log/sijilna-deploy.log`. A transient `HTTP/2 429` from
-`codeload.github.com` fails a shard's `composer install` and reads like a code
-failure: `gh run rerun <run-id> --failed`.
+checkout, rebuild only when the build inputs changed, health-gate `/admin/login`,
+and on failure roll back (previous tag, `sijilna-app:pre-deploy`, pre-deploy dump
+when migrations were added). A red `main` produces no tag, so an undeployed
+commit is the pipeline working. Runbook and drills: `deploy/README.md`; state
+`/opt/sijilna/deployed-tag`, log `/var/log/sijilna-deploy.log`. A transient
+`HTTP/2 429` from `codeload.github.com` fails a shard's `composer install` and
+reads like a code failure: `gh run rerun <run-id> --failed`.
 
 Recreating `app` 502s the site until nginx re-resolves the new IP — see
 [../errors/nginx-caches-upstream-ip.md](../errors/nginx-caches-upstream-ip.md).

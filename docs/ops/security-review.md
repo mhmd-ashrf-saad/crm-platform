@@ -324,9 +324,13 @@ Recorded because a reviewer will ask, and because they should not be undone:
 - `.env` is **not tracked**: `git ls-files | grep -E '(^|/)\.env'` returns only
   `.env.example` and `deploy/.env.deploy.example`. No `APP_KEY` literal exists in
   any tracked file.
-- The runtime `.env` in the container deploy is mode **600**, owned by uid 33 —
-  deliberately not widened to 644
-  (`.agents/context/operations/deployment-homelab.md`).
+- The runtime `.env` is never world-readable, and its mode has **two cases by
+  design** (`decisions-to-confirm.md` D34): a **new instance is `640`, owner the
+  deploy user, group `33`** — what `deploy/provision-instance.sh`'s
+  `harden_env_file()` writes and then re-asserts with `stat` — and the **existing
+  live instance keeps `600` owned by uid `33`**, the recorded accepted exception.
+  Neither is ever widened to `644`, and neither case is "harmonised" into the
+  other (`.agents/context/operations/deployment-homelab.md`).
 - `APP_KEY` rotation would make encrypted columns unreadable; it is documented as
   a destructive operation (`.agents/context/operations/provisioning.md`).
 

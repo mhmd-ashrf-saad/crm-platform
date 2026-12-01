@@ -4,7 +4,8 @@ Every document in `docs/legal/` and `docs/ops/` marks commitments the operator h
 not made with a **DECISION** block. This is the single checklist of them, with
 what closing each one unlocks. **None of these may be filled in by an agent** —
 each is a legal, commercial or operational commitment that only the owner can
-make.
+make. Decisions that were settled are kept below the table instead of deleted, so
+the record of what was asked and what was answered stays in one place.
 
 Status column: `open` until the owner decides, then the date and where it was
 written.
@@ -44,13 +45,110 @@ written.
 | D31 | **What monitored inbound mailbox address does each client instance use?** Inbound mail fails silently when the credential stops working: with no named address there is no answer to "where did the email go" and nobody to notice it stopped | [`secrets-handling.md`](secrets-handling.md) §3f (DECISION) | Any inbound-mail statement in the client manual, and the per-client handover sheet | open |
 | D32 | **Does the operator retain a client's administrator password after handover, or is it changed to one only the client holds?** Retaining it is remote access nobody granted; surrendering it means the vendor cannot support the instance without being given access each time. Whatever is chosen must be the same answer in the DPA's support-access clause | [`secrets-handling.md`](secrets-handling.md) §3h (DECISION) | `legal/data-residency.md` §3 and the DPA clause that says support access is an instruction, not a default | open |
 | D33 | **Where are each client's secret values stored at all** — a named password manager, an encrypted file, a hardware token? Nothing in this repository records a store, so every rotation instruction ends at "put it somewhere safe", which is not an instruction | [`secrets-handling.md`](secrets-handling.md) §4c (DECISION) | Every rotation and leak-response procedure; D27, D29, D30 and D32 all assume an answer | open |
-| D34 | **Which `.env` mode and ownership is authoritative for a new instance, and which is the existing live instance meant to be on — `640` owner `deploy-user` group `33`, or `600` owner `uid 33`?** Two sets of documents describe the one file that holds every secret and both cannot be right: `deploy/README.md` (steps 3–4) and `deploy/provision-instance.sh` (`harden_env_file`) provision mode `640` owner `deploy-user` group `33`, while `.agents/context/operations/deployment-homelab.md` (the env-file row and its one-time fix) and `ops/security-review.md` F15 record the live instance as mode `600` owned by uid `33`. The contradiction is recorded here, not resolved: an instance provisioned to the wrong one either restart-loops because PHP cannot read the file, or leaves it readable by a group that does not need it | `deploy/README.md`, `deploy/provision-instance.sh`, `.agents/context/operations/deployment-homelab.md`, `ops/security-review.md` F15 | Provisioning any second client instance, and any security questionnaire that asks how the secret file is protected | open |
+| D34 | **Which `.env` mode and ownership is authoritative — `640` owner `deploy-user` group `33`, or `600` owner `uid 33`?** Both are group- or owner-readable only and both boot, so neither value was ever the defect: four documents each named one value without saying which instance they described. **New instance: `640`, owner the deploy user, group `33`; the existing live instance: `600` owned by uid `33`, the accepted exception** | `deploy/README.md`, `deploy/provision-instance.sh` (`harden_env_file`), `.agents/context/operations/deployment-homelab.md`, [`security-review.md`](security-review.md) F15, [`../legal/data-residency.md`](../legal/data-residency.md) §3 | Provisioning any second client instance, and any security questionnaire that asks how the secret file is protected | 2026-12-01 — resolved, `crm-st3`, below |
+| D35 | **Does ETA e-invoicing ship in v1, or as a later paid add-on?** It is not a differentiator this product can sell yet, and it is a compliance surface — certificate-signed documents accepted by the Egyptian Tax Authority — not a feature toggle. **Later paid add-on: not in v1, no roadmap date, built when a signed client needs it** | this file, [D35 below](#d35--eta-e-invoicing-is-a-later-paid-add-on-not-a-v1-differentiator); the v1 position is [`../sales/pricing.md`](../sales/pricing.md) §1 | Any scope conversation that could read as a v1 promise, and the price of the add-on | 2026-12-01 — decided, `crm-ytp`, below |
 
-D27–D34 were added with the secrets-handling runbook and are each awaiting an
-operator decision — no agent may answer them. D34 is a documented contradiction
-rather than a missing value: resolving it needs the operator's choice of
-authoritative document, after which the four documents have to be reconciled by
-hand.
+D27–D33 remain open and no agent may answer them. D34 was a documented
+contradiction rather than a missing value and D35 was a scope question, and the
+operator settled both on 2026-12-01; each is kept below with the decision and with
+how the documents were reconciled to it.
+
+## Resolved — kept instead of deleted
+
+### D34 — the `.env` mode has two cases, and they differ on purpose
+
+Settled by the operator on 2026-12-01, recorded on `crm-st3`, and carried by the
+commit `docs(ops): settle the env-file mode and record the ETA e-invoicing
+decision`.
+
+**A new instance is `640`, owned by the deploy user, group `33` (`www-data`).**
+That is what `deploy/provision-instance.sh`'s `harden_env_file()` writes and then
+re-asserts — `chmod 640` at `:836`, `chown <deploy-uid>:33` at `:841`, gid and
+mode re-read and failed on at `:847-851` — and what `deploy/README.md` step 4
+prescribes. Both readers are satisfied for a different reason: the FPM user (uid
+33) reads the file through the group, and `docker compose` interpolates
+`deploy/.env` as the deploy user who owns it.
+
+**The existing live instance keeps `600` owned by uid `33` as the accepted
+exception.** uid 33 reads it through ownership rather than the group, the
+instance has booted that way, and nobody gains anything by churning a live secret
+file during an incident. Its price is the recorded one-time host-side step: a
+deploy runs as the deploy user and `docker compose` interpolates `deploy/.env`,
+so a uid-33-owned file makes the deploy die with `open
+/opt/sijilna/app/deploy/.env: permission denied` until the host step in
+`.agents/context/operations/deployment-homelab.md` ("First-boot failure that
+actually happened") is run — which is exactly what brings the file to
+`mohamed:www-data 640`, the value measured there on 2026-11-30. Both forms are
+live-acceptable; neither is a defect to chase mid-incident.
+
+Neither case is ever `644`, and neither is converted into the other to make the
+documents look tidy: do not widen a live `600` uid-33 file, and do not provision a
+new instance to `600` because that is what the old one happened to have. The four
+documents named in the row now each say which case they describe:
+`deploy/README.md` ("The .env mode has two cases"),
+`.agents/context/operations/deployment-homelab.md` (the env-file row and the
+first-boot section), `docs/ops/security-review.md` F15, and
+`docs/legal/data-residency.md` §3. `deploy/provision-instance.sh` was not
+changed: the decision confirmed that `harden_env_file()` already implements the
+new-instance value.
+
+**Not proved, and recorded as not proved.** The bead asked for the chosen value on
+a real instance — `ls -l` on the file, plus the app container booting and serving
+a page. That half was **not performed**: the live instance is not reachable from
+the machine that wrote this (`crm.mohamedlabs.com` resolves to Cloudflare IPv6
+only and answers `000`), and this checkout is not containerised. What is proved is
+the source and the documents: `harden_env_file()` sets and re-checks mode `640`
+with gid `33`, and every document here now names its case.
+
+### D35 — ETA e-invoicing is a later paid add-on, not a v1 differentiator
+
+Decided by the operator on 2026-12-01, recorded on `crm-ytp`, and carried by the
+commit `docs(ops): settle the env-file mode and record the ETA e-invoicing
+decision`. Nothing is built or promised in v1, and no build bead is opened on the
+strength of a roadmap intention.
+
+**What the integration involves**, so nobody scopes it from the word "invoicing":
+an ETA sandbox account and client credentials on `invoicing.eta.gov.eg`; issuing
+documents as signed JSON — UUID, internal ID, date and time, the seller's taxpayer
+registration number, an activity code, line items with tax codes and rates — with
+a document-level signature made from a certificate ETA issues rather than one we
+generate; submission through the document and submission APIs; polling submission
+status and reconciling accepted, rejected and cancelled documents; and the master
+data behind all of it — taxpayer registration number, activity code,
+branch/address identifiers and item codes per client — which is a settings surface
+this product does not have. A quote is not an invoice: the quote entity here has
+none of those fields, and no invoice entity exists in the codebase.
+
+**Why it is not in v1**, in the order the reasons bind. There is no client instance
+to validate against — an integration whose value is "the authority accepted this"
+cannot be proved without a real taxpayer's real documents, and the product is
+pre-first-client. The compliance surface is large relative to the need: signature
+certificates, an approval flow that forbids editing an approved document (a
+correction is a separate credit note), status reconciliation, retention. And it is
+not the differentiator being sold: this is a sales register, and the v1 documents
+say plainly that it is not accounting and has no tax-authority connection — which
+stays true, because "add-on later" is not a v1 capability.
+
+**What triggers building it:** a signed client who needs e-invoicing, priced as a
+paid add-on in that contract. Not a roadmap date, not "in a later version" said in
+a meeting, and not a differentiator on the offer sheet.
+
+**Cost: the shape of the work, not a number.** No price is set and none may be
+quoted until the sandbox integration is scoped. The work items are the invoice and
+credit-note entities with their line-level tax fields; per-instance ETA
+credentials and certificate storage, which is a second secret to protect and is
+covered by D27 and D33; the signing and submission client with retry and
+idempotency; status polling with a reconciliation view; the reference-data
+settings; and the audit trail an approved document requires. The unknowns are the
+certificate onboarding path, how far ETA revises the schema, and whether a
+rejected document can be corrected in place or must be reissued — each of which
+moves the estimate by a multiple, which is why this line has no number in it.
+
+**Operator action, not taken here:** if the customer-facing material should carry
+it as roadmap, that line belongs in `docs/sales/` — a working set this change does
+not touch. Nothing there needs correcting today: `docs/sales/pricing.md` §1, the
+meeting cheat sheet and the target list all state the v1 position, which this
+decision leaves unchanged.
 
 ## Decisions that are *not* the owner's — they are engineering findings
 
@@ -69,6 +167,7 @@ Recorded so this file does not reopen settled ground:
 - Hosting is **not** the default: it was rejected because it contradicts the claim
   that the database sits on the client's server.
 - The product is a sales register, not accounting: no e-invoicing, no tax
-  authority integration (`docs/sales/pricing.md` §1).
+  authority integration **in v1** (`docs/sales/pricing.md` §1). ETA e-invoicing
+  is a later paid add-on, never a v1 promise — D35 above.
 - The restore rehearsal is **outstanding**, and until it is done no restore time is
   quoted to a client (`ops/incident-response.md` §6).

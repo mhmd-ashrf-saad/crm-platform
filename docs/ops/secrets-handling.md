@@ -153,15 +153,15 @@ world-readable is wrong; do not widen the mode to "fix" a container that cannot
 read it — the fix is the ownership, and `deploy/README.md:92-134` is the long
 form of why.
 
-> **A contradiction already in this repository, resolved here.** Two documents give
-> different target states for the file: `deploy/README.md:52-66` ends at
-> `mohamed:www-data`, mode 640 (and the provisioning script agrees), while
-> `.agents/context/operations/deployment-homelab.md:17,93` records mode **600**
-> owned by **uid 33**, and [security-review.md](security-review.md) F15 repeats the
-> 600 form. Both are non-world-readable and both work — the FPM user needs either
-> ownership or group 33. **What the code writes is 640, deploy-user:33.** Use that
-> for new instances; leave an existing 600 uid-33 file alone rather than churn it
-> during an incident.
+> **A settled decision, not a live contradiction** (D34 in
+> [decisions-to-confirm.md](decisions-to-confirm.md)). The two states are two
+> cases, not two opinions: `deploy/README.md:52-66` and the provisioning script
+> describe a **new** instance — `mohamed:www-data`, mode 640 — while
+> `.agents/context/operations/deployment-homelab.md` describes the **existing live
+> instance**, which may stay mode 600 owned by uid 33. Both are non-world-readable
+> and both work, because the FPM user needs either ownership or group 33. **What
+> the code writes is 640, deploy-user:33.** Use that for new instances; leave an
+> existing 600 uid-33 file alone rather than churn it during an incident.
 
 Two guards matter when re-running provisioning, and both protect secrets:
 

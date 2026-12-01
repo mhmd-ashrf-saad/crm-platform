@@ -59,9 +59,9 @@ chmod 600 .env
 #    storage/ is bind-mounted, so the image's ownership does not apply to it;
 #    the entrypoint re-applies that one on every start, but doing it once here
 #    avoids a first boot spent failing. .env has no such safety net -- see
-#    "The .env must belong to the deploy user AND to uid 33" below, because
-#    skipping this line is what makes the app container restart-loop on the very
-#    first boot.
+#    "The .env mode has two cases" below, because skipping this line is what
+#    makes the app container restart-loop on the very first boot. This is a NEW
+#    instance: 640, owner the deploy user, group www-data (33).
 sudo chown mohamed:www-data .env
 sudo chmod 640 .env
 sudo chown -R 33:33 storage bootstrap/cache
@@ -101,7 +101,19 @@ reinstall, it is recreating the marker (see "The installer refused to run"
 below). A genuinely empty database is unaffected: nothing is installed, so
 nothing is refused.
 
-## The .env must belong to the deploy user AND to uid 33
+## The .env mode has two cases
+
+Two cases, deliberately different, and each document below says which one it
+describes (`docs/ops/decisions-to-confirm.md` D34, settled 2026-12-01 on
+`crm-st3`). **A new instance is `640`, owned by the deploy user,
+group `www-data` (33)** — what `deploy/provision-instance.sh`'s
+`harden_env_file()` writes and then re-asserts with `stat`. **The existing live
+instance keeps `600` owned by uid `33` as the accepted exception**: it reads the
+file through ownership instead of the group, it has booted that way, and nobody
+gains anything by churning a live secret file during an incident. The price of
+the exception is the one-time host-side step in this section, which a deploy
+needs anyway. Never `644`, and never convert one case into the other to make
+the documents look tidy.
 
 `.env` is mounted read-only at `/var/www/html/.env` and every artisan command in
 the entrypoint runs as `www-data`, so **uid/gid 33 must be able to read it**. It
@@ -110,6 +122,8 @@ and `docker compose` interpolates `deploy/.env` (a symlink to this file) before 
 talks to the daemon — with `33:33 0600` every deploy dies with
 `open /opt/sijilna/app/deploy/.env: permission denied`. Owner `mohamed`, group
 `www-data`, mode `0640` satisfies both and still keeps the file off the world.
+That failure is the whole cost of the live instance's `600` uid-33 exception, and
+the host-side step below is its fix.
 
 The first real deploy proved what happens when the container's user cannot read
 it: the container restart-looped with
@@ -120,7 +134,9 @@ file(/var/www/html/.env): Failed to open stream: Permission denied
 
 thrown from the installer's `getEnvAtRuntime()`, which does
 `file(base_path('.env'))` (`packages/Webkul/Installer/src/Console/Commands/Installer.php`).
-A `chmod 600 .env` owned by the human who edited it fails exactly this way.
+A `chmod 600 .env` owned by the human who edited it fails exactly this way. `600`
+owned by uid `33` does not — the container reads that one through ownership, which
+is why it is accepted on the live instance.
 
 What makes the symptom confusing is that **Laravel itself still booted**: the
 compose `env_file` injects the same keys into the container environment, so the
@@ -1167,7 +1183,10 @@ a green commit (whose newer tag wins) or `sudo systemctl stop sijilna-deploy.tim
 Both are one-time host state, both are deliberate, and both are narrower than the
 "sud" they replace.
 
-**`.env` is `mohamed:www-data 0640`.** `docker compose` must interpolate
+**`.env` is `mohamed:www-data 0640`.** That is the new-instance value from
+`harden_env_file()`, and the live instance may equally keep `600` owned by uid
+`33` — the accepted exception; see "The .env mode has two cases".
+`docker compose` must interpolate
 `deploy/.env` (a symlink to `../.env`) as `mohamed`, and the container's worker
 (uid 33) must be able to read the same file — the installer reads it directly with
 `file()`. Owner `mohamed`, group `www-data`, mode `0640` satisfies both without
@@ -1342,7 +1361,7 @@ points at a populated database: that is a misconfiguration, not an install.
 | **500 on PDF export while the UI is in Arabic** (dashboard report, quote PDF) | mPDF serves the RTL locales and mkdirs `mpdf/` and `mpdf/ttfontdata` under its default `tempDir` `vendor/mpdf/mpdf/tmp`, which `composer install` leaves as `root:root` while FPM runs as uid 33 | The image now creates and chowns it; for a container built before that fix the stopgap is `docker exec -u root sijilna-app sh -lc 'mkdir -p /var/www/html/vendor/mpdf/mpdf/tmp && chown -R 33:33 /var/www/html/vendor/mpdf/mpdf/tmp'`, which is lost on the next recreate. The English branch uses dompdf and is unaffected. |
 | **500 on every page** | Empty `APP_KEY`, unwritable `storage/`, or a database error | `docker compose logs app \| head -40`, then `storage/logs/laravel.log` on the host. The entrypoint refuses to boot with an empty `APP_KEY` and says so; permission errors are `chown -R 33:33 storage bootstrap/cache`. |
 | **`app` restart-loops, log says `the installer refused, so the schema was NOT built`** | The container started with no `storage/installed` marker over a database that already holds an administrator row, and the installer refuses to run `migrate:fresh` over it. Nothing was migrated; the loop is the fence working | Recreate the marker — it is the recovery, not a reinstall: `cd /opt/sijilna/app && touch storage/installed && sudo docker compose -f deploy/docker-compose.yml restart app`. Check first that the database is the one you mean: `docker compose exec db mysql -u$DB_USERNAME -p -e 'select count(*) from users' $DB_DATABASE`. See "Reset" and "The installer refused to run" |
-| **`app` restart-loops, log says `.env: Failed to open stream: Permission denied`** | `.env` is unreadable by uid 33 — the installer reads it with `file()` while Laravel boots from the container environment | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640` — the container reads it through group `www-data`. See "The .env must belong to the deploy user AND to uid 33". |
+| **`app` restart-loops, log says `.env: Failed to open stream: Permission denied`** | `.env` is unreadable by uid 33 — the installer reads it with `file()` while Laravel boots from the container environment | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640` — the container reads it through group `www-data`. See "The .env mode has two cases". |
 | **A `.env` edit "took" but the app still uses the old value** (`MAIL_MAILER` still `log`, `APP_URL` still old, a new credential still rejected) | `env_file: .env` is read at container **creation** and becomes process environment, which outranks the `.env` file Laravel reads; `restart` reuses the old environment and `config:clear` cannot fix process env | Recreate the container: `sudo docker compose -p sijilna -f deploy/docker-compose.yml up -d --force-recreate --no-deps app`, then confirm with `docker inspect sijilna-app --format '{{range .Config.Env}}{{println .}}{{end}}' \| grep ^MAIL_MAILER=`. See "A `.env` edit does nothing until the app container is recreated". |
 | **Deploy log says `instance-identity key(s) present in the live deployment, refusing to deploy: SIJILNA_… in /opt/sijilna/app/.env`** | A second-instance `.env` (or a stray `SIJILNA_*` key) reached the live environment. Those keys re-resolve the project, containers, image, volume and port, so `up -d` would stand up an empty stack beside the real one | Comment out / delete the named keys — the live instance is defined by their absence — then `/opt/sijilna/deploy.sh --redeploy`. The refused run changed nothing: it refuses before the fetch, the dump and the checkout. See "Second instance". |
 | **Deploy fails with `open /opt/sijilna/app/deploy/.env: permission denied`** | `.env` is `www-data:www-data 0600`, so `docker compose` cannot interpolate it as `mohamed` | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640`, then `/opt/sijilna/deploy.sh --redeploy` |
