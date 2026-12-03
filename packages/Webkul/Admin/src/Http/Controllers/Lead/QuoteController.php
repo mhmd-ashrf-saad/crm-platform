@@ -2,19 +2,19 @@
 
 namespace Webkul\Admin\Http\Controllers\Lead;
 
-use ArPHP\I18N\Arabic;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
-use Mpdf\Mpdf;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Notifications\Common;
+use Webkul\Core\Traits\PDFHandler;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Quote\Repositories\QuoteRepository;
 
 class QuoteController extends Controller
 {
+    use PDFHandler;
+
     /**
      * Create a new controller instance.
      *
@@ -140,52 +140,8 @@ class QuoteController extends Controller
         }
     }
 
-    /**
-     * Render quote PDF and return raw content.
-     */
     private function renderQuotePdfContent($quote): string
     {
-        $html = view('admin::quotes.pdf', compact('quote'))->render();
-
-        $html = mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8');
-
-        if (in_array($direction = app()->getLocale(), ['ar', 'he'])) {
-            $mPDF = new Mpdf([
-                'margin_left' => 0,
-                'margin_right' => 0,
-                'margin_top' => 0,
-                'margin_bottom' => 0,
-            ]);
-
-            $mPDF->SetDirectionality($direction);
-
-            $mPDF->SetDisplayMode('fullpage');
-
-            $mPDF->WriteHTML($this->adjustArabicAndPersianContent($html));
-
-            return $mPDF->Output('', 'S');
-        }
-
-        return Pdf::loadHTML($this->adjustArabicAndPersianContent($html))
-            ->setPaper('A4', 'portrait')
-            ->set_option('defaultFont', 'Courier')
-            ->output();
-    }
-
-    /**
-     * Adjust arabic and persian content.
-     */
-    private function adjustArabicAndPersianContent(string $html): string
-    {
-        $arabic = new Arabic;
-
-        $parts = $arabic->arIdentify($html);
-
-        for ($i = count($parts) - 1; $i >= 0; $i -= 2) {
-            $utf8ar = $arabic->utf8Glyphs(substr($html, $parts[$i - 1], $parts[$i] - $parts[$i - 1]));
-            $html = substr_replace($html, $utf8ar, $parts[$i - 1], $parts[$i] - $parts[$i - 1]);
-        }
-
-        return $html;
+        return $this->renderPdfContent(view('admin::quotes.pdf', compact('quote'))->render());
     }
 }

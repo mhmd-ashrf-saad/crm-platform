@@ -1,0 +1,195 @@
+<?php
+
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Smalot\PdfParser\Parser;
+use Webkul\Admin\Http\Controllers\Lead\QuoteController as LeadQuoteController;
+use Webkul\Contact\Models\Person;
+use Webkul\Core\Traits\PDFHandler;
+use Webkul\Product\Models\Product;
+use Webkul\Quote\Models\Quote;
+use Webkul\Quote\Models\QuoteItem;
+use Webkul\User\Models\Role;
+use Webkul\User\Models\User;
+
+uses(DatabaseTransactions::class);
+
+// Asserts on the produced PDF's text layer: markup assertions cannot see `amp;` printed on a page.
+function quotePdfTextLayerActor(): User
+{
+    $role = Role::create([
+        'name' => 'quote-pdf-text-'.uniqid(),
+        'description' => 'test',
+        'permission_type' => 'all',
+    ]);
+
+    return User::create([
+        'name' => 'Quote PDF Text Actor',
+        'email' => uniqid().'@example.com',
+        'password' => bcrypt('password'),
+        'status' => 1,
+        'view_permission' => 'global',
+        'role_id' => $role->id,
+    ]);
+}
+
+function quotePdfTextLayerQuote(): Quote
+{
+    $user = quotePdfTextLayerActor();
+
+    $person = Person::create([
+        'name' => 'منى سعيد',
+        'emails' => [['value' => uniqid().'@example.com', 'label' => 'work']],
+        'user_id' => $user->id,
+    ]);
+
+    $quote = Quote::create([
+        'subject' => 'سجلنا & شركاء',
+        'description' => 'مهم > أساسي',
+        'billing_address' => [
+            'address' => '44 شارع جامعة الدول العربية، المهندسين',
+            'postcode' => '12411',
+            'city' => 'الجيزة',
+            'state' => 'C',
+            'country' => 'EG',
+        ],
+        'shipping_address' => [
+            'address' => '44 شارع جامعة الدول العربية، المهندسين',
+            'postcode' => '12411',
+            'city' => 'الجيزة',
+            'state' => 'C',
+            'country' => 'EG',
+        ],
+        'sub_total' => 45000,
+        'discount_amount' => 0,
+        'tax_amount' => 6300,
+        'adjustment_amount' => 0,
+        'grand_total' => 51300,
+        'expired_at' => now()->addDays(30),
+        'user_id' => $user->id,
+        'person_id' => $person->id,
+    ]);
+
+    $product = Product::create([
+        'sku' => 'SLP-TXT-'.uniqid(),
+        'name' => 'رخصة نظام إدارة العملاء',
+        'price' => 45000,
+        'quantity' => 1,
+    ]);
+
+    QuoteItem::create([
+        'sku' => 'SLP-TXT-CORE',
+        'name' => 'رخصة نظام إدارة العملاء',
+        'quantity' => 1,
+        'price' => 45000,
+        'total' => 45000,
+        'discount_amount' => 0,
+        'tax_amount' => 6300,
+        'product_id' => $product->id,
+        'quote_id' => $quote->id,
+    ]);
+
+    return $quote->fresh();
+}
+
+function quotePdfTextLayer(string $bytes): string
+{
+    return (new Parser)->parseContent($bytes)->getText();
+}
+
+// The bytes the emailed quote attaches, through the controller's own render path.
+function quotePdfEmailedContent(Quote $quote): string
+{
+    $renderer = new ReflectionMethod(LeadQuoteController::class, 'renderQuotePdfContent');
+    $renderer->setAccessible(true);
+
+    return $renderer->invoke(app(LeadQuoteController::class), $quote);
+}
+
+it('prints an Arabic value containing an entity-escaped character instead of its entity', function () {
+    $values = [
+        'سجلنا & شركاء',
+        'مهم > أساسي',
+        'مهم < أساسي',
+        'علامة " و \' اقتباس',
+    ];
+
+    $body = '';
+    foreach ($values as $value) {
+        $body .= '<p>'.htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</p>';
+    }
+
+    $html = '<html><head><style>* { font-family: "DejaVu Sans"; }</style></head><body>'.$body.'</body></html>';
+
+    $renderer = new class
+    {
+        use PDFHandler;
+
+        public function shaped(string $html): string
+        {
+            return $this->adjustArabicAndPersianContent($html);
+        }
+
+        public function bytes(string $html): string
+        {
+            return $this->downloadPDF($html, 'quote-pdf-text-layer')->getContent();
+        }
+    };
+
+    app()->setLocale('en');
+
+    $text = quotePdfTextLayer($renderer->bytes($html));
+
+    expect($text)->not->toContain('amp;')
+        ->and($text)->not->toContain('gt;')
+        ->and($text)->not->toContain('lt;')
+        ->and($text)->not->toContain('quot;')
+        ->and($text)->not->toContain('apos;')
+        ->and($text)->not->toContain('039;');
+
+    expect($text)->toContain('ءﺎﻛﺮﺷ & ﺎﻨﻠﺠﺳ')
+        ->and($text)->toContain('ﻲﺳﺎﺳأ > ﻢﻬﻣ')
+        ->and($text)->toContain('ﻲﺳﺎﺳأ < ﻢﻬﻣ')
+        ->and($text)->toContain('سﺎﺒﺘﻗا \' و " ﺔﻣﻼﻋ');
+
+    // Decoded for the shaper, re-escaped for the parser: `<` must not open a tag.
+    $document = new DOMDocument;
+
+    // loadHTML() reads bytes as latin-1 unless the markup says otherwise.
+    $document->loadHTML(mb_convert_encoding($renderer->shaped($html), 'HTML-ENTITIES', 'UTF-8'), LIBXML_NOERROR | LIBXML_NOWARNING);
+
+    $cells = [];
+
+    foreach ($document->getElementsByTagName('p') as $cell) {
+        $cells[] = $cell->textContent;
+    }
+
+    expect($cells)->toBe([
+        'ءﺎﻛﺮﺷ & ﺎﻨﻠﺠﺳ',
+        'ﻲﺳﺎﺳأ > ﻢﻬﻣ',
+        'ﻲﺳﺎﺳأ < ﻢﻬﻣ',
+        'سﺎﺒﺘﻗا \' و " ﺔﻣﻼﻋ',
+    ]);
+});
+
+it('shapes the Arabic of a quote emailed as a PDF attachment', function () {
+    app()->setLocale('en');
+
+    $text = quotePdfTextLayer(quotePdfEmailedContent(quotePdfTextLayerQuote()));
+
+    $presentationForms = preg_match_all('/[\x{FE70}-\x{FEFF}]/u', $text);
+
+    expect($presentationForms)->toBeGreaterThan(0);
+
+    // Where a base letter was, the text layer carries its presentation form.
+    expect($text)->toContain('ﺪﻴﻌﺳ')
+        ->and($text)->toContain('ﻰﻨﻣ')
+        ->and($text)->toContain('ءﺎﻛﺮﺷ')
+        ->and($text)->toContain('ﺎﻨﻠﺠﺳ')
+        ->and($text)->toContain('ﺔﺼﺧر')
+        ->and($text)->toContain('ﻲﺳﺎﺳأ');
+
+    // The subject's `&` reaches the attachment as an ampersand, not as an entity.
+    expect($text)->toContain('ءﺎﻛﺮﺷ & ﺎﻨﻠﺠﺳ')
+        ->and($text)->not->toContain('amp;')
+        ->and($text)->not->toContain('gt;');
+});
