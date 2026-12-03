@@ -81,25 +81,38 @@ why every deploy writes a dump **before** it touches anything.
 
 ## 3. How you prove which version is running, without a login
 
-`/up` answers with the running version **to a loopback or private peer that
-carries no forwarding header**:
+The version is withheld from **every** request that carries a forwarding header,
+and `deploy/docker/nginx.conf` sets `X-Forwarded-For` on every PHP request it
+proxies. So through nginx — including a `curl` of `127.0.0.1:3102` — `/up`
+answers `{"status":"up"}` and no version. Only `php artisan serve`, with nothing
+in front of PHP, reaches the branch that discloses one:
 
 ```bash
-curl -s http://127.0.0.1:3102/up       # {"status":"up","version":"2.2.7"}
-curl -s https://<your-instance>/up     # {"status":"up"}   -- no version
+curl -s http://127.0.0.1:8000/up       # {"status":"up","version":"2.2.7"}  -- no nginx
+curl -s http://127.0.0.1:3102/up       # {"status":"up"}  -- nginx added the header
+curl -s https://<your-instance>/up     # {"status":"up"}  -- no version
 ```
 
-The first body is what a local probe returns when nothing in front of PHP adds a
-header. The version is withheld from the public side on purpose: `/up` is
-reachable through the tunnel, and an unconditional version string is free
-reconnaissance for anyone the moment a security advisory lands. The same URL
-therefore answers two different bodies depending on where you ask it from, and
-that asymmetry is the feature, not a bug — a request that carries a forwarding
-header (`X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP`, `Forwarded`) never
-gets the version, even if it arrives on the loopback socket or from a private
-address. `deploy/docker/nginx.conf` sets `X-Forwarded-For` on every request it
-proxies, so behind that nginx the local probe answers without a version too and
-`/opt/sijilna/deployed-tag` is the reading to rely on.
+The second body is not a defect. The version is withheld from the public side on
+purpose: `/up` is reachable through the tunnel, and an unconditional version
+string is free reconnaissance for anyone the moment a security advisory lands. A
+request that carries a forwarding header (`X-Forwarded-For`, `CF-Connecting-IP`,
+`X-Real-IP`, `Forwarded`) never gets the version, even if it arrives on the
+loopback socket or from a private address — and that last clause is what the
+nginx header is doing, since tunnel traffic arrives from the cloudflared
+container and its peer address already looks private. **Narrowing that header to
+a client-supplied one publishes the version to the internet.**
+
+What you prove the version from instead:
+
+- `/opt/sijilna/deployed-tag` — written by the deploy only after the health gate
+  passes, and reverted when a run rolls back, so it cannot record a version the
+  instance is not running.
+- `git -C /opt/sijilna/app rev-parse --short HEAD` — the commit that tag checked
+  out.
+- The newest released heading in `CHANGELOG.md`, which must equal
+  `'v'.Core::KRAYIN_VERSION`; `tests/Feature/VersionParityTest.php` enforces it,
+  so a heading that drifts fails the suite instead of misleading this reading.
 
 `status` is `up` with HTTP 200, or `down` with HTTP 500. It answers `up` only
 when both the database and the queue backend replied; it is a dependency check,
@@ -114,8 +127,8 @@ You are told, and you do not have to poll anything:
   not page you every three minutes.
 - **The state file is how the instance proves what it runs.** It is written only
   after the health gate passes and it is reverted if the rollback succeeds, so an
-  instance is never recorded as running a version it is not running. The version
-  probe in §3 shows the same fact from inside the application.
+  instance is never recorded as running a version it is not running. The commit
+  and the changelog heading in §3 say the same thing from inside the checkout.
 - **A failed upgrade that rolls back cleanly leaves you on the previous version,
   fully working.** The rollback re-runs the health gate itself; if that fails it
   says so loudly instead of reporting success.
@@ -132,7 +145,7 @@ command, both are in `deploy/README.md`, and neither is something a client does.
 | --- | --- |
 | When the upgrade window is, from the agreed cadence | Running the deploy, and holding the rollback |
 | What a release contains, from the changelog | Diagnosing a failed gate |
-| The version now running, by the probe in §3 | The database dump taken before each run |
+| The version now running, by the readings in §3 | The database dump taken before each run |
 
 The cadence and the person who approves the window are filled in per client on
 the handover sheet in `docs/client-guide/ar/16-limits-and-provider.md`; they are

@@ -398,19 +398,31 @@ sudo docker compose -f deploy/docker-compose.yml exec -T db sh -c \
 # 6. Errors from the app container (PHP warnings land here, not on the page)
 sudo docker compose -f deploy/docker-compose.yml logs --tail=60 app
 
-# 6b. Which version is actually running. The version is disclosed to a probe whose
-#     peer address is loopback or private (RFC1918, or IPv6 fc00::/7) AND that
-#     carries no X-Forwarded-For, CF-Connecting-IP, X-Real-IP or Forwarded header;
-#     every other probe answers {"status":"up"} alone, because /up is public
-#     through the tunnel and a version string is free reconnaissance the moment an
-#     advisory lands. The peer alone is no gate: tunnel traffic presents as
-#     127.0.0.1 or docker-private as well. deploy/docker/nginx.conf sets
-#     X-Forwarded-For on every PHP request, so no probe through it reports a
-#     version -- the tag the deploy recorded is the reading that proves what runs,
-#     and it must name the tag you meant to deploy.
+# 6b. The leak check. /up is public through the tunnel, so its body must never
+#     carry a version -- that string is free reconnaissance the moment an advisory
+#     lands. This is the assertion to re-run after anything touches the route.
+curl -s https://crm.mohamedlabs.com/up    # {"status":"up"}  -- no version, by design
+
+#     A local probe proves nothing about the version, and must not be read as if
+#     it did: deploy/docker/nginx.conf sets X-Forwarded-For on every PHP request,
+#     unconditionally, so the version is withheld from every request that reaches
+#     the app through nginx -- from 127.0.0.1:3102 included. That header is
+#     load-bearing security, not tidiness: tunnel traffic arrives from the
+#     cloudflared container, so its peer address already looks private, and this
+#     is the only thing between the version and the internet. Only `php artisan
+#     serve`, with no nginx in front, ever reaches the disclosing branch.
 curl -s http://127.0.0.1:3102/up          # {"status":"up"}  -- nginx supplied the header
-curl -s https://crm.mohamedlabs.com/up    # {"status":"up"}  -- no version
-cat /opt/sijilna/deployed-tag             # the tag you deployed
+
+#     So the running version is proved from the host, not from /up:
+cat /opt/sijilna/deployed-tag             # the tag deployed, and it must name the tag you meant
+#     That file is written by deploy/deploy.sh only after the health gate passes,
+#     and reverted when a run rolls back, so it cannot record a version the
+#     instance is not running. The commit follows the tag:
+git -C /opt/sijilna/app rev-parse --short HEAD   # the commit that tag checked out
+#     The version the code reports is the tag's own changelog heading: the newest
+#     released `## **vX.Y.Z ...**` in CHANGELOG.md must equal 'v'.Core::KRAYIN_VERSION,
+#     which tests/Feature/VersionParityTest.php enforces, so a heading that drifts
+#     fails the suite instead of misleading this reading.
 
 # 6c. The header, not the peer, withholds it: the version must disappear when one is
 #     present, whatever address the request arrived from.
