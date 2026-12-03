@@ -107,6 +107,48 @@ it('refuses to update a custom role so that it grants a menu leaf without its pa
         ->and($role->fresh()->permissions)->toBe(['dashboard']);
 });
 
+it('does not refuse a custom role that grants an ACL-only permission with no menu key', function () {
+    $response = test()->actingAs(getDefaultAdmin(), 'user')->post(route('admin.settings.roles.store'), [
+        'name' => 'ACL Only',
+        'description' => 'ACL only',
+        'permission_type' => 'custom',
+        'permissions' => ['leads.create'],
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    expect(Role::query()->where('name', 'ACL Only')->first()?->permissions)->toBe(['leads.create']);
+});
+
+it('does not refuse a custom role that grants several ACL-only permissions with no menu key', function () {
+    $response = test()->actingAs(getDefaultAdmin(), 'user')->post(route('admin.settings.roles.store'), [
+        'name' => 'ACL Only Deep',
+        'description' => 'ACL only deep',
+        'permission_type' => 'custom',
+        'permissions' => ['leads.create', 'leads.edit', 'leads.delete'],
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    expect(Role::query()->where('name', 'ACL Only Deep')->first()?->permissions)
+        ->toBe(['leads.create', 'leads.edit', 'leads.delete']);
+});
+
+it('refuses a nested menu leaf and names every missing menu ancestor', function () {
+    $response = test()->actingAs(getDefaultAdmin(), 'user')->post(route('admin.settings.roles.store'), [
+        'name' => 'Nested Leaf Without Parent',
+        'description' => 'Nested leaf without parent',
+        'permission_type' => 'custom',
+        'permissions' => ['dashboard', 'settings.user.roles'],
+    ]);
+
+    $response->assertSessionHasErrors('permissions');
+
+    expect(session('errors')->first('permissions'))
+        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => 'settings.user, settings']))
+        ->and(Role::query()->where('name', 'Nested Leaf Without Parent')->exists())->toBeFalse();
+});
+
 it('still creates a custom role that grants a parent together with its child', function () {
     $response = test()->actingAs(getDefaultAdmin(), 'user')->post(route('admin.settings.roles.store'), [
         'name' => 'Parent And Child',

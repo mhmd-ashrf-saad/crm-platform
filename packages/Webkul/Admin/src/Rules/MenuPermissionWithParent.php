@@ -28,6 +28,10 @@ class MenuPermissionWithParent implements ValidationRule
         $missing = [];
 
         foreach ($permissions as $permission) {
+            if (! isset($menuKeys[(string) $permission])) {
+                continue;
+            }
+
             $segments = explode('.', (string) $permission);
 
             while (count($segments) > 1) {
