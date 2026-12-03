@@ -1,4 +1,4 @@
-<!-- Context: navigation.md | Priority: critical | Version: 1.2 | Updated: 2026-12-01 -->
+<!-- Context: navigation.md | Priority: critical | Version: 1.3 | Updated: 2026-12-03 -->
 
 # Context Navigation
 
@@ -11,8 +11,8 @@ authoritative.
 
 | Category | Purpose | Files |
 | -------- | ------- | ----- |
-| [operations/](operations/navigation.md) | How this checkout is provisioned, served, stored, reset and branded; where the live homelab demo runs | environment-and-deployment, deployment-homelab, provisioning, database, demo-dataset, brand |
-| [guides/](guides/navigation.md) | Rules an agent must follow while working here | testing, agent-workflow-rules, rebrand-boundary |
+| [operations/](operations/navigation.md) | How this checkout is provisioned, served, stored, reset and branded; where the live homelab demo runs | environment-and-deployment, deployment-homelab, provisioning, database, demo-dataset, brand, app-timezone |
+| [guides/](guides/navigation.md) | Rules an agent must follow while working here | testing, agent-workflow-rules, codegraph-index, rebrand-boundary, arabic-terminology, arabic-naming-inventory, datagrid-column-seam, datagrid-label-search, assets-and-bundles, import-ledger |
 | [errors/](errors/navigation.md) | Failures that actually happened here, and how to detect each | lands-from-experience, installer-ignores-env-override, shared-evidence-directory-deleted, artisan-as-root-breaks-storage, observability-alert-traps, nginx-caches-upstream-ip |
 
 ## Entry points

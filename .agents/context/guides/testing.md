@@ -1,4 +1,4 @@
-<!-- Context: guides/testing.md | Priority: high | Version: 1.1 | Updated: 2026-11-30 -->
+<!-- Context: guides/testing.md | Priority: high | Version: 1.2 | Updated: 2026-12-03 -->
 
 # Testing
 
@@ -67,6 +67,26 @@ Before pushing, run both: `vendor/bin/pest --parallel`, and from
 it at an instance already serving the locale (`E2E_UI_LOCALE=ar`) unless you mean
 to change it.
 
+## Locating an element in the e2e suite
+
+Never match a datagrid row action by its **utility class list** — not an exact
+`@class` string, not a full CSS class chain. The utilities on that span move
+whenever hit-area or RTL work touches it: a 44px hit area replaced `p-1.5` with
+`inline-flex h-11 w-12`, and three locators asking for the whole class list
+resolved to zero nodes. That does not fail loudly; it times out, and CI spent
+90 s on it.
+
+Match the semantic part instead, with `contains(@class, …)`:
+
+```xpath
+//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]
+```
+
+The icon class says what the control does and `cursor-pointer` says it is
+clickable; neither is a spacing decision, so neither moves when the layout does.
+`locator/CoreLocators.ts`, `pages/settings/TagsPage.ts` and the webhook specs
+hold the pattern to copy.
+
 ## The double-env pin
 
 `phpunit.xml` pins the connection to `krayin_test` and **each key appears
@@ -117,4 +137,6 @@ in a commit. See [../errors/lands-from-experience.md](../errors/lands-from-exper
 ## Related
 
 - Live vs test database → [../operations/database.md](../operations/database.md)
+- What the grids render, and therefore what a spec asserts → [datagrid-column-seam.md](datagrid-column-seam.md)
+- A test asserting "today" must take the zone from the app → [../operations/app-timezone.md](../operations/app-timezone.md)
 - Pest conventions → `.github/skills/pest-testing/SKILL.md`

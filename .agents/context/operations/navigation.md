@@ -1,4 +1,4 @@
-<!-- Context: operations/navigation.md | Priority: high | Version: 1.2 | Updated: 2026-12-01 -->
+<!-- Context: operations/navigation.md | Priority: high | Version: 1.3 | Updated: 2026-12-03 -->
 
 # Operations
 
@@ -14,6 +14,7 @@ How this checkout is provisioned, served, stored and reset on this machine.
 | [database.md](database.md) | Live vs test database, migration locations, `db-reset` guards, the nightly backup regimen (`make backup`/`-verify`/`-rehearse`), its retention and its schedule |
 | [demo-dataset.md](demo-dataset.md) | The demo seeder: what the wipe destroys, the reserved-domain user boundary, demo accounts and their roles, the clear-text credentials file, idempotency |
 | [brand.md](brand.md) | Product name and Arabic form, domain, approved tagline and its placement, palette roles, logo asset paths, Arabic font and licence |
+| [app-timezone.md](app-timezone.md) | `APP_TIMEZONE` as one value across the templates, the config default and both CI workflows; the `app-timezone` meta a test reads; why a live instance is not migrated |
 
 ## Related
 

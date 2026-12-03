@@ -1,4 +1,4 @@
-<!-- Context: operations/provisioning.md | Priority: high | Version: 1.1 | Updated: 2026-12-01 -->
+<!-- Context: operations/provisioning.md | Priority: high | Version: 1.2 | Updated: 2026-12-03 -->
 
 # Provisioning
 
@@ -102,4 +102,5 @@ strings only.
 ## Related
 
 - Full runbook and all `KRAYIN_*` variables → `scripts/README.md`
+- The timezone as one value across templates, CI and the layouts → [app-timezone.md](app-timezone.md)
 - Database names and reset → [database.md](database.md)

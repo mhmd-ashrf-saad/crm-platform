@@ -1,4 +1,4 @@
-<!-- Context: guides/navigation.md | Priority: high | Version: 1.3 | Updated: 2026-11-29 -->
+<!-- Context: guides/navigation.md | Priority: high | Version: 1.4 | Updated: 2026-12-03 -->
 
 # Guides
 
@@ -8,7 +8,11 @@ Rules an agent must follow while working in this checkout.
 
 | File | Topic |
 | ---- | ----- |
-| [testing.md](testing.md) | Pest 3 suite, the `krayin_test` database, the double-env pin trap, the tracked cache file |
+| [testing.md](testing.md) | Pest 3 suite, the `krayin_test` database, the double-env pin trap, the tracked cache file, and the e2e locator rule (never match a row action by its utility classes) |
+| [datagrid-column-seam.md](datagrid-column-seam.md) | How a record becomes a cell: one resolver for screen and file, `export_closure` wherever a closure emits markup or an array, the string-typed value binder, money cells |
+| [datagrid-label-search.md](datagrid-label-search.md) | The toolbar search matching the label a cell shows: the derived label→identifier map, its `[]` opt-out, and why the raw `LIKE` is never removed |
+| [assets-and-bundles.md](assets-and-bundles.md) | Why editing a blade changes nothing: committed Vite bundles, Tailwind `content` globs, `emptyOutDir`, `npm ci` and the lockfiles |
+| [import-ledger.md](import-ledger.md) | `import_ledger`'s single writer, ids resolved after the write, and the transaction that makes a ledger failure roll the entity back |
 | [agent-workflow-rules.md](agent-workflow-rules.md) | Beads configuration, one-writer rule, hard rules, how to prove work |
 | [codegraph-index.md](codegraph-index.md) | The codegraph index: where it lives, the pinned sync command, and the surfaces it cannot answer for |
 | [rebrand-boundary.md](rebrand-boundary.md) | Where the rebrand stops: internals stay upstream, in-scope surfaces, MIT and trademark limits |
@@ -18,4 +22,5 @@ Rules an agent must follow while working in this checkout.
 ## Related
 
 - Test database provisioning → [../operations/database.md](../operations/database.md)
+- The application timezone a test's "today" must be derived from → [../operations/app-timezone.md](../operations/app-timezone.md)
 - Past failures → [../errors/lands-from-experience.md](../errors/lands-from-experience.md)
