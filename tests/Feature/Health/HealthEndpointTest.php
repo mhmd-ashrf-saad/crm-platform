@@ -97,13 +97,54 @@ it('withholds the version even when the forwarded address is itself loopback', f
     expect($response->json())->not->toHaveKey('version');
 });
 
-it('withholds the version from a private peer that carries no forwarded header', function () {
-    $response = test()->get('/up', ['REMOTE_ADDR' => '172.18.0.5']);
+it('reports the running version to a loopback peer read from the socket', function (string $peer) {
+    $response = test()->get('/up', ['REMOTE_ADDR' => $peer]);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->json('status'))->toBe('up')
+        ->and($response->json('version'))->toBe(Core::KRAYIN_VERSION);
+})->with([
+    'ipv4 loopback' => '127.0.0.1',
+    'ipv6 loopback' => '::1',
+]);
+
+it('reports the running version to a private peer that carries no forwarded header', function (string $peer) {
+    $response = test()->get('/up', ['REMOTE_ADDR' => $peer]);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->json('status'))->toBe('up')
+        ->and($response->json('version'))->toBe(Core::KRAYIN_VERSION);
+})->with([
+    'docker bridge 172.19.0.4' => '172.19.0.4',
+    'docker bridge 172.18.0.5' => '172.18.0.5',
+    'rfc1918 10.0.0.0/8' => '10.0.0.5',
+    'rfc1918 192.168.0.0/16' => '192.168.1.5',
+    'ipv6 unique local fd00::/8' => 'fd00::1',
+    'ipv4-mapped private peer' => '::ffff:172.19.0.4',
+]);
+
+it('withholds the version when a forwarded header arrives from a private peer', function (string $header) {
+    $response = test()->get('/up', ['REMOTE_ADDR' => '172.19.0.4', $header => '203.0.113.9']);
 
     expect($response->getStatusCode())->toBe(200)
         ->and($response->json('status'))->toBe('up')
         ->and($response->json())->not->toHaveKey('version');
-});
+})->with(['X-Forwarded-For', 'CF-Connecting-IP', 'X-Real-IP', 'Forwarded']);
+
+it('withholds the version from a peer that is neither loopback nor private', function (string $peer) {
+    $response = test()->get('/up', ['REMOTE_ADDR' => $peer]);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->json('status'))->toBe('up')
+        ->and($response->json())->not->toHaveKey('version');
+})->with([
+    'public ipv4' => '203.0.113.9',
+    'unspecified ipv4' => '0.0.0.0',
+    'empty peer' => '',
+    'malformed peer' => 'not-an-ip',
+    'public ipv6' => '2001:db8::1',
+    'link-local ipv6' => 'fe80::1',
+]);
 
 it('reports the application unhealthy in JSON without disclosing the version', function () {
     config([
