@@ -113,6 +113,7 @@ const UNTRANSLATED_KEYS = [
     'automation.events.created',
     'automation.events.updated',
     'automation.events.deleted',
+    'settings.roles.index.parent-permission-required',
 ];
 
 /**

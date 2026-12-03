@@ -755,6 +755,7 @@ return [
                 'delete-failed' => 'لا يمكن حذف الدور.',
                 'delete-success' => 'تم حذف الدور بنجاح.',
                 'last-delete-error' => 'مطلوب دور واحد على الأقل.',
+                'parent-permission-required' => 'امنح الصلاحية الأصلية أيضاً: :permission. لا يمكن منح عنصر قائمة فرعي بدون صلاحيته الأصلية.',
                 'settings' => 'الإعدادات',
                 'title' => 'الأدوار',
                 'update-success' => 'تم تحديث الدور بنجاح.',
