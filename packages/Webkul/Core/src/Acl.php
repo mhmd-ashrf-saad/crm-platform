@@ -95,9 +95,7 @@ class Acl
         return $aclConfig;
     }
 
-    /**
-     * Get all roles.
-     */
+    /** Route => every key claiming it; a route is granted by holding any one of them. */
     public function getRoles(): Collection
     {
         static $roles;
@@ -107,15 +105,10 @@ class Acl
         }
 
         $roles = collect($this->getAclConfig())
-            ->mapWithKeys(function ($role) {
-                if (is_array($role['route'])) {
-                    return collect($role['route'])->mapWithKeys(function ($route) use ($role) {
-                        return [$route => $role['key']];
-                    });
-                } else {
-                    return [$role['route'] => $role['key']];
-                }
-            });
+            ->flatMap(fn ($role) => collect(Arr::wrap($role['route']))
+                ->map(fn ($route) => ['route' => $route, 'key' => $role['key']]))
+            ->groupBy('route')
+            ->map(fn ($claims) => $claims->pluck('key')->unique()->values()->all());
 
         return $roles;
     }

@@ -106,11 +106,9 @@ class Bouncer
 
         $roles = acl()->getRoles();
 
-        /**
-         * Exact ACL mapping.
-         */
+        // Exact ACL mapping.
         if (isset($roles[$routeName])) {
-            bouncer()->allow($roles[$routeName]);
+            $this->authorizeRoute($roles[$routeName]);
 
             return;
         }
@@ -127,6 +125,13 @@ class Bouncer
          */
         if (! $this->isAuthorizedByFeature($routeName, $roles)) {
             abort(401, 'This action is unauthorized.');
+        }
+    }
+
+    protected function authorizeRoute(array $keys): void
+    {
+        if (! collect($keys)->contains(fn ($key) => bouncer()->hasPermission($key))) {
+            abort(401, 'This action is unauthorized');
         }
     }
 
@@ -182,7 +187,9 @@ class Bouncer
             $prefix = implode('.', $segments).'.';
 
             $featureKeys = collect($roles)
-                ->filter(fn ($key, $route) => str_starts_with($route, $prefix))
+                ->filter(fn ($keys, $route) => str_starts_with($route, $prefix))
+                ->flatten()
+                ->unique()
                 ->values();
 
             if ($featureKeys->isEmpty()) {
