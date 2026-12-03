@@ -1,5 +1,6 @@
 import Flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.css";
+import darkTheme from "flatpickr/dist/themes/dark.css?inline";
 
 export default {
     install: (app) => {
@@ -8,18 +9,17 @@ export default {
         const changeTheme = (theme) => {
             document.getElementById('flatpickr')?.remove();
 
-            if (theme === 'light') {
+            if (theme !== 'dark') {
                 return;
             }
 
-            const linkElement = document.createElement("link");
-            
-            linkElement.rel = "stylesheet";
-            linkElement.type = "text/css";
-            linkElement.href = `https://npmcdn.com/flatpickr/dist/themes/${theme}.css`;
-            linkElement.id = 'flatpickr';
+            // dark.css overrides the global .flatpickr-calendar rules, so it is attached only while dark is active.
+            const styleElement = document.createElement("style");
 
-            document.head.appendChild(linkElement);
+            styleElement.textContent = darkTheme;
+            styleElement.id = 'flatpickr';
+
+            document.head.appendChild(styleElement);
         };
 
         const currentTheme = document.documentElement.classList.contains("dark")
