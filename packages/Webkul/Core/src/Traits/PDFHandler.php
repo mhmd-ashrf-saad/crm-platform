@@ -21,9 +21,17 @@ trait PDFHandler
             $fileName = Str::random(32);
         }
 
+        $usesMpdf = in_array($direction = app()->getLocale(), ['ar', 'he']);
+
+        if (! $usesMpdf) {
+            // dompdf joins and orders nothing, so every Arabic value is rewritten as visual-order
+            // glyph forms here -- after the entity conversion below it matches no Arabic bytes.
+            $html = $this->adjustArabicAndPersianContent($html);
+        }
+
         $html = mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8');
 
-        if (in_array($direction = app()->getLocale(), ['ar', 'he'])) {
+        if ($usesMpdf) {
             $mPDF = new Mpdf([
                 'margin_left' => 0,
                 'margin_right' => 0,
@@ -35,33 +43,35 @@ trait PDFHandler
 
             $mPDF->SetDisplayMode('fullpage');
 
-            $mPDF->WriteHTML($this->adjustArabicAndPersianContent($html));
+            // mPDF shapes and orders Arabic itself; glyph forms here would reverse it twice.
+            $mPDF->WriteHTML($html);
 
             return response()->streamDownload(fn () => print ($mPDF->Output('', 'S')), $fileName.'.pdf');
         }
 
-        return Pdf::loadHTML($this->adjustArabicAndPersianContent($html))
+        return Pdf::loadHTML($html)
             ->setPaper('A4', 'portrait')
             ->set_option('defaultFont', 'Courier')
             ->download($fileName.'.pdf');
     }
 
-    /**
-     * Adjust arabic and persian content.
-     *
-     * @return string
-     */
+    /** Rewrite every Arabic text node as shaped glyphs in visual order. */
     protected function adjustArabicAndPersianContent(string $html)
     {
         $arabic = new Arabic;
 
-        $p = $arabic->arIdentify($html);
+        // Per text node, not per Arabic run: utf8Glyphs only orders a run against its neighbours
+        // inside one call, and a value split by a dash keeps the halves in reading order otherwise.
+        return preg_replace_callback('/>([^<]+)</', function ($match) use ($arabic) {
+            if (! $arabic->arIdentify($match[1])) {
+                return $match[0];
+            }
 
-        for ($i = count($p) - 1; $i >= 0; $i -= 2) {
-            $utf8ar = $arabic->utf8Glyphs(substr($html, $p[$i - 1], $p[$i] - $p[$i - 1]));
-            $html = substr_replace($html, $utf8ar, $p[$i - 1], $p[$i] - $p[$i - 1]);
-        }
+            // arPHP reads direction from the first character it gets, so a value's indentation must
+            // stay outside the call or the whole node is shaped left-to-right and never reordered.
+            preg_match('/^(\s*)(.*?)(\s*)$/su', $match[1], $parts);
 
-        return $html;
+            return '>'.$parts[1].$arabic->utf8Glyphs($parts[2], PHP_INT_MAX, false).$parts[3].'<';
+        }, $html) ?? $html;
     }
 }
