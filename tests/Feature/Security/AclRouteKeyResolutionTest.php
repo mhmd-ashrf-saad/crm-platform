@@ -40,6 +40,8 @@ it('keeps the intentional mailbox sharing across the six folder keys', function 
 it('lets a role holding only leads.create open the create form and submit it', function () {
     securityTestPipeline();
 
+    webFormAttributeFor('persons', 'organization_id');
+
     $user = aclRouteKeyUser(['leads', 'leads.create']);
 
     $form = test()->actingAs($user, 'user')->get(route('admin.leads.create'));
