@@ -81,20 +81,25 @@ why every deploy writes a dump **before** it touches anything.
 
 ## 3. How you prove which version is running, without a login
 
-`/up` answers with the running version **to a probe on the host only**:
+`/up` answers with the running version **to a loopback or private peer that
+carries no forwarding header**:
 
 ```bash
 curl -s http://127.0.0.1:3102/up       # {"status":"up","version":"2.2.7"}
 curl -s https://<your-instance>/up     # {"status":"up"}   -- no version
 ```
 
-The version is withheld from the public side on purpose: `/up` is reachable
-through the tunnel, and an unconditional version string is free reconnaissance
-for anyone the moment a security advisory lands. The same URL therefore answers
-two different bodies depending on where you ask it from, and that asymmetry is
-the feature, not a bug — a request that carries a forwarding header
-(`X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP`, `Forwarded`) never gets the
-version, even if it arrives on the loopback socket.
+The first body is what a local probe returns when nothing in front of PHP adds a
+header. The version is withheld from the public side on purpose: `/up` is
+reachable through the tunnel, and an unconditional version string is free
+reconnaissance for anyone the moment a security advisory lands. The same URL
+therefore answers two different bodies depending on where you ask it from, and
+that asymmetry is the feature, not a bug — a request that carries a forwarding
+header (`X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP`, `Forwarded`) never
+gets the version, even if it arrives on the loopback socket or from a private
+address. `deploy/docker/nginx.conf` sets `X-Forwarded-For` on every request it
+proxies, so behind that nginx the local probe answers without a version too and
+`/opt/sijilna/deployed-tag` is the reading to rely on.
 
 `status` is `up` with HTTP 200, or `down` with HTTP 500. It answers `up` only
 when both the database and the queue backend replied; it is a dependency check,

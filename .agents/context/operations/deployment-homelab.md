@@ -134,13 +134,13 @@ statement, or the queue backend its driver names is unreachable. Probe it as uid
 [../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md)).
 
 Since `crm-en5` (2026-12-01) it answers JSON: `200 {"status":"up"}` or `500
-{"status":"down"}`, adding `version` **only** to a probe on the loopback socket
-carrying no `X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP` or `Forwarded` —
-the peer address alone is no gate, since no `TrustProxies` is configured and
-nginx forwards no `X-Forwarded-*`, so tunnel traffic presents as `127.0.0.1` or
-docker-private and a private-range test would publish it. Prove both directions:
-`curl -s http://127.0.0.1:3102/up` shows the version, adding
-`-H 'X-Forwarded-For: 203.0.113.9'` does not.
+{"status":"down"}`, adding `version` **only** to a probe whose peer is loopback
+or private (RFC1918, IPv6 `fc00::/7`) **and** which carries no `X-Forwarded-For`,
+`CF-Connecting-IP`, `X-Real-IP` or `Forwarded`. The peer alone is no gate: no
+`TrustProxies` is configured, so tunnel traffic presents as `127.0.0.1` or
+docker-private too. `deploy/docker/nginx.conf` sets `X-Forwarded-For` on every PHP
+request, so no probe through it reports a version; read the running tag from
+`/opt/sijilna/deployed-tag` instead.
 
 Sentry is live: DSN in `/opt/sijilna/app/.env` only, `environment` from `APP_ENV`,
 `release` `sijilna-crm@<KRAYIN_VERSION>`, trace sampling `0.1` in production,

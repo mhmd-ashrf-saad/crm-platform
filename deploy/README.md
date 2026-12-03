@@ -398,18 +398,22 @@ sudo docker compose -f deploy/docker-compose.yml exec -T db sh -c \
 # 6. Errors from the app container (PHP warnings land here, not on the page)
 sudo docker compose -f deploy/docker-compose.yml logs --tail=60 app
 
-# 6b. Which version is actually running. The version is disclosed to a probe on the
-#     host ONLY: the same URL over the tunnel answers {"status":"up"} with no
-#     version, because /up is public through it and a version string is free
-#     reconnaissance the moment an advisory lands. Compare the number here with the
-#     tag in /opt/sijilna/deployed-tag -- they are two independent readings of the
-#     same fact, and a mismatch is a deploy that did not finish its rollback.
-curl -s http://127.0.0.1:3102/up          # {"status":"up","version":"2.2.7"}
+# 6b. Which version is actually running. The version is disclosed to a probe whose
+#     peer address is loopback or private (RFC1918, or IPv6 fc00::/7) AND that
+#     carries no X-Forwarded-For, CF-Connecting-IP, X-Real-IP or Forwarded header;
+#     every other probe answers {"status":"up"} alone, because /up is public
+#     through the tunnel and a version string is free reconnaissance the moment an
+#     advisory lands. The peer alone is no gate: tunnel traffic presents as
+#     127.0.0.1 or docker-private as well. deploy/docker/nginx.conf sets
+#     X-Forwarded-For on every PHP request, so no probe through it reports a
+#     version -- the tag the deploy recorded is the reading that proves what runs,
+#     and it must name the tag you meant to deploy.
+curl -s http://127.0.0.1:3102/up          # {"status":"up"}  -- nginx supplied the header
 curl -s https://crm.mohamedlabs.com/up    # {"status":"up"}  -- no version
-cat /opt/sijilna/deployed-tag
+cat /opt/sijilna/deployed-tag             # the tag you deployed
 
-# 6c. And the same probe must NOT disclose it. A forwarding header is what traffic
-#     from the tunnel carries; the version must disappear when one is present.
+# 6c. The header, not the peer, withholds it: the version must disappear when one is
+#     present, whatever address the request arrived from.
 curl -s -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:3102/up   # {"status":"up"}
 
 # 7. The scheduler is being called. A tick from the last minute is the only
