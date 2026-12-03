@@ -13,9 +13,9 @@ step telling you what to click, what you must see, and what a failure looks like
 >
 > **Not in this wave:** four commits landed after the pinned commit and get **no scenario** here —
 > `af71fbb8` (`crm-1tj`, ACL route→key), `384023c9` (`crm-bsh`, the flatpickr dark theme no longer
-> loads from a CDN — the findings table below still lists it as open), `b55f7f00` (`crm-w59`, English
-> PDF Arabic shaping, **partial**: it does not claim full coverage), and `4dfc42fa` (`crm-466`,
-> WebForm lockfile plus a bundle-URL guard). Read them with `git log` before signing the wave off.
+> loads from a CDN), `b55f7f00` (`crm-w59`, English PDF Arabic shaping, **partial**: it does not
+> claim full coverage), and `4dfc42fa` (`crm-466`, WebForm lockfile plus a bundle-URL guard). Read
+> them with `git log` before signing the wave off.
 >
 > **Landed since the first pass, and now covered:** `crm-o62` (import dry run) and `crm-1ra`
 > (dependency advisories) are both **closed and merged into `main`**. W2-S12 and W2-S13 below are
@@ -425,7 +425,7 @@ Three defects were found while preparing and correcting this document. They are 
 
 | Bead | Priority | What it is | Where it showed up |
 | --- | --- | --- | --- |
-| `crm-bsh` | P2 | Dark mode builds a `<link>` to `https://npmcdn.com/flatpickr/dist/themes/dark.css` at runtime (`Admin/src/Resources/assets/js/plugins/flatpickr.js:42`, duplicated in the WebForm package at `:19`), so the date picker hangs on any instance that cannot reach the CDN — and it is a third-party unpinned asset on an authenticated page | the dark-mode page you were on when you reported it |
+| `crm-bsh` | P2 | Dark mode builds a `<link>` to `https://npmcdn.com/flatpickr/dist/themes/dark.css` at runtime (`Admin/src/Resources/assets/js/plugins/flatpickr.js:42`, duplicated in the WebForm package at `:19`), so the date picker hangs on any instance that cannot reach the CDN — and it is a third-party unpinned asset on an authenticated page | the dark-mode page you were on when you reported it. **Fixed** in `384023c9` (merged, reviewed cross-family): the theme is compiled into the bundle, no request leaves the instance. Do not re-file it; the dark-mode toggle itself is still worth a click. |
 | `crm-dhg` | P3 | Unticking a parent in the role form silently discards a ticked child, then fails with an untranslated `required_if` message containing `permissions`, `permission type` and `custom` in English inside Arabic | W2-S8, first pass |
 | `crm-xea` | P3 | The Export button is still shown to a role without the export key, and the refusal may flash a blank message because the request asks for a blob | W2-S4 (known rough edge) |
 
