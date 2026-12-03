@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\RoleDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Rules\MenuPermissionWithParent;
 use Webkul\User\Contracts\Role;
 use Webkul\User\Repositories\RoleRepository;
 
@@ -54,7 +55,7 @@ class RoleController extends Controller
 
         if (request('permission_type') == 'custom') {
             $this->validate(request(), [
-                'permissions' => 'required',
+                'permissions' => ['required', new MenuPermissionWithParent],
             ]);
         }
 
@@ -138,6 +139,12 @@ class RoleController extends Controller
             'description' => 'required',
             'permissions' => 'required_if:permission_type,custom',
         ]);
+
+        if (request('permission_type') === 'custom') {
+            $this->validate(request(), [
+                'permissions' => [new MenuPermissionWithParent],
+            ]);
+        }
 
         $role = $this->roleRepository->findOrFail($id);
 

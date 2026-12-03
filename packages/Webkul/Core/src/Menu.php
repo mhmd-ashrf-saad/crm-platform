@@ -167,41 +167,70 @@ class Menu
         $menu = Arr::undot(Arr::dot($menuWithDotNotation));
 
         foreach ($menu as $menuItemKey => $menuItem) {
-            $this->addItem(new MenuItem(
-                key: $menuItemKey,
-                name: $this->getLabel($menuItemKey, $menuItem['name']),
-                route: $menuItem['route'],
-                url: $menuItem['url'],
-                sort: $menuItem['sort'],
-                icon: $menuItem['icon-class'],
-                info: trans($menuItem['info'] ?? ''),
-                children: $this->processSubMenuItems($menuItem),
-            ));
+            if (! $this->isMenuItem($menuItem)) {
+                foreach ($this->orphanedMenuItems($menuItem) as $orphan) {
+                    $this->addItem($orphan);
+                }
+
+                continue;
+            }
+
+            $this->addItem($this->makeMenuItem($menuItemKey, $menuItem));
         }
     }
 
-    /**
-     * Process sub menu items.
-     */
+    // Arr::undot() invents a container, holding no item keys, for a permitted leaf whose parent was filtered away.
+    private function isMenuItem(mixed $node): bool
+    {
+        return is_array($node) && isset($node['key'], $node['name'], $node['route']);
+    }
+
+    private function makeMenuItem(string $key, array $data): MenuItem
+    {
+        return new MenuItem(
+            key: $key,
+            name: $this->getLabel($key, $data['name']),
+            route: $data['route'],
+            url: $data['url'],
+            sort: $data['sort'],
+            icon: $data['icon-class'],
+            info: trans($data['info'] ?? ''),
+            children: $this->processSubMenuItems($data),
+        );
+    }
+
+    // Lift the granted descendants of a filtered-away parent, so a leaf still renders instead of crashing the menu.
+    private function orphanedMenuItems(array $nodes): array
+    {
+        $items = [];
+
+        foreach ($nodes as $node) {
+            if (! is_array($node)) {
+                continue;
+            }
+
+            if ($this->isMenuItem($node)) {
+                $items[] = $this->makeMenuItem($node['key'], $node);
+
+                continue;
+            }
+
+            $items = array_merge($items, $this->orphanedMenuItems($node));
+        }
+
+        return $items;
+    }
+
+    // Process sub menu items.
     private function processSubMenuItems($menuItem): Collection
     {
         return collect($menuItem)
             ->sortBy('sort')
             ->filter(fn ($value) => is_array($value))
-            ->map(function ($subMenuItem) {
-                $subSubMenuItems = $this->processSubMenuItems($subMenuItem);
-
-                return new MenuItem(
-                    key: $subMenuItem['key'],
-                    name: $this->getLabel($subMenuItem['key'], $subMenuItem['name']),
-                    route: $subMenuItem['route'],
-                    url: $subMenuItem['url'],
-                    sort: $subMenuItem['sort'],
-                    icon: $subMenuItem['icon-class'],
-                    info: trans($subMenuItem['info'] ?? ''),
-                    children: $subSubMenuItems,
-                );
-            });
+            ->flatMap(fn ($node) => $this->isMenuItem($node)
+                ? [$this->makeMenuItem($node['key'], $node)]
+                : $this->orphanedMenuItems($node))
+            ->values();
     }
 
     /**
