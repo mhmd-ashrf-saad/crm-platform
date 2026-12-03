@@ -29,6 +29,8 @@ function menuHierarchyUser(array $permissions): User
 }
 
 it('logs in and renders the admin for a role holding a menu leaf without its parent', function () {
+    securityTestPipeline();
+
     $user = menuHierarchyUser(['dashboard', 'mail.inbox']);
 
     $login = test()->post(route('admin.session.store'), [
@@ -49,6 +51,8 @@ it('logs in and renders the admin for a role holding a menu leaf without its par
 });
 
 it('renders a nested menu leaf whose every ancestor was filtered away', function () {
+    securityTestPipeline();
+
     $user = menuHierarchyUser(['dashboard', 'settings.user.roles']);
 
     test()->actingAs($user, 'user')->get(route('admin.dashboard.index'))
@@ -61,6 +65,8 @@ it('renders a nested menu leaf whose every ancestor was filtered away', function
 });
 
 it('keeps a granted parent and its child rendered as one submenu', function () {
+    securityTestPipeline();
+
     $user = menuHierarchyUser(['dashboard', 'settings', 'settings.user', 'settings.user.roles']);
 
     test()->actingAs($user, 'user')->get(route('admin.dashboard.index'))->assertOk();

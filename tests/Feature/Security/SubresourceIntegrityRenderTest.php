@@ -31,6 +31,8 @@ function assertRenderedSri(string $route, array $hashes, array $parameters = [])
 }
 
 it('emits the chart funnel hash on the dashboard', function () {
+    securityTestPipeline();
+
     assertRenderedSri('admin.dashboard.index', [
         'https://cdn.jsdelivr.net/npm/chartjs-chart-funnel@4.2.1/build/index.umd.min.js' => 'sha384-3s9Buv17hNMrULiw1fw1xLUac5oZZitue3rXD5XSWw8WACZcFJk1N79K4WeKwkDZ',
     ]);
