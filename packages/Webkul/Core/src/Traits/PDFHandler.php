@@ -87,7 +87,37 @@ trait PDFHandler
             // stay outside the call or the whole node is shaped left-to-right and never reordered.
             preg_match('/^(\s*)(.*?)(\s*)$/su', $text, $parts);
 
-            return '>'.$parts[1].htmlspecialchars($arabic->utf8Glyphs($parts[2], PHP_INT_MAX, false), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').$parts[3].'<';
+            $arabicRuns = $arabic->arIdentify($parts[2]);
+
+            $shaped = $arabic->utf8Glyphs($this->reorderNumbersInsideRuns($parts[2], $arabicRuns), PHP_INT_MAX, false);
+
+            return '>'.$parts[1].htmlspecialchars($shaped, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').$parts[3].'<';
         }, $html) ?? $html;
+    }
+
+    // Inside an Arabic run the shaper reverses the digit groups and separators of a number, so the
+    // same reversal is applied first: it is its own inverse and leaves `87,500.00` in logical order.
+    private function reorderNumbersInsideRuns(string $text, array $arabicRuns): string
+    {
+        if (! preg_match_all('/\d+(?:[.,]\d+)+/', $text, $numbers, PREG_OFFSET_CAPTURE)) {
+            return $text;
+        }
+
+        foreach ($numbers[0] as [$number, $offset]) {
+            for ($i = 0; $i < count($arabicRuns); $i += 2) {
+                if ($offset < $arabicRuns[$i] || $offset + strlen($number) > $arabicRuns[$i + 1]) {
+                    continue;
+                }
+
+                preg_match_all('/\d+|[.,]/', $number, $tokens);
+
+                // Swapping digit and separator order keeps the length, so the offsets stay valid.
+                $text = substr_replace($text, implode('', array_reverse($tokens[0])), $offset, strlen($number));
+
+                break;
+            }
+        }
+
+        return $text;
     }
 }
