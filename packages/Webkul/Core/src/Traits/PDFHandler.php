@@ -6,6 +6,7 @@ use ArPHP\I18N\Arabic;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 use Mpdf\Mpdf;
+use RuntimeException;
 
 trait PDFHandler
 {
@@ -72,27 +73,95 @@ trait PDFHandler
     {
         $arabic = new Arabic;
 
-        // Per text node, not per Arabic run: utf8Glyphs only orders a run against its neighbours
-        // inside one call, and a value split by a dash keeps the halves in reading order otherwise.
-        return preg_replace_callback('/>([^<]+)</', function ($match) use ($arabic) {
-            $text = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $shaped = '';
+        $offset = 0;
+        $length = strlen($html);
 
-            // Blade escapes `&` to `&amp;` and the shaper reads that markup as letters, so the
-            // node is decoded before shaping and re-escaped after.
-            if (! $arabic->arIdentify($text)) {
-                return $match[0];
+        while ($offset < $length) {
+            $tagStart = strpos($html, '<', $offset);
+
+            if ($tagStart === false) {
+                return $shaped.$this->shapeTextNode(substr($html, $offset), $arabic);
             }
 
-            // arPHP reads direction from the first character it gets, so a value's indentation must
-            // stay outside the call or the whole node is shaped left-to-right and never reordered.
-            preg_match('/^(\s*)(.*?)(\s*)$/su', $text, $parts);
+            $shaped .= $this->shapeTextNode(substr($html, $offset, $tagStart - $offset), $arabic);
 
-            $arabicRuns = $arabic->arIdentify($parts[2]);
+            $tagEnd = $this->markupEnd($html, $tagStart);
 
-            $shaped = $arabic->utf8Glyphs($this->reorderNumbersInsideRuns($parts[2], $arabicRuns), PHP_INT_MAX, false);
+            $tag = substr($html, $tagStart, $tagEnd - $tagStart + 1);
 
-            return '>'.$parts[1].htmlspecialchars($shaped, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').$parts[3].'<';
-        }, $html) ?? $html;
+            $shaped .= $tag;
+            $offset = $tagEnd + 1;
+
+            // CSS and JS hold braces and quotes a shaper would reverse, and none of it is visible text.
+            if (preg_match('/^<\s*(style|script)\b/i', $tag, $rawElement)) {
+                $rawEnd = stripos($html, '</'.$rawElement[1], $offset);
+                $rawEnd = $rawEnd === false ? $length : $rawEnd;
+
+                $shaped .= substr($html, $offset, $rawEnd - $offset);
+                $offset = $rawEnd;
+            }
+        }
+
+        return $shaped;
+    }
+
+    // A tag ends at its first `>` outside a quoted attribute value, and `-->` closes a comment; a
+    // document that never closes either is reported instead of being shipped unshaped.
+    private function markupEnd(string $html, int $start): int
+    {
+        if (substr($html, $start, 4) === '<!--') {
+            $end = strpos($html, '-->', $start + 4);
+
+            if ($end === false) {
+                throw new RuntimeException('PDF shaping found an unterminated comment.');
+            }
+
+            return $end + 2;
+        }
+
+        $quote = null;
+
+        for ($i = $start + 1; $i < strlen($html); $i++) {
+            $char = $html[$i];
+
+            if ($quote !== null) {
+                $quote = $char === $quote ? null : $quote;
+            } elseif ($char === '"' || $char === "'") {
+                $quote = $char;
+            } elseif ($char === '>') {
+                return $i;
+            }
+        }
+
+        throw new RuntimeException('PDF shaping found an unterminated tag, so the document cannot be walked.');
+    }
+
+    private function shapeTextNode(string $text, Arabic $arabic): string
+    {
+        if ($text === '') {
+            return '';
+        }
+
+        $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        // Blade escapes `&` to `&amp;` and the shaper reads that markup as letters, so the node is
+        // decoded before shaping and re-escaped after.
+        if (! preg_match('/^(\s*)(.*?)(\s*)$/su', $decoded, $parts)) {
+            throw new RuntimeException('PDF shaping could not read a text node: '.preg_last_error_msg());
+        }
+
+        $arabicRuns = $arabic->arIdentify($parts[2]);
+
+        if ($parts[2] === '' || $arabicRuns === []) {
+            return $text;
+        }
+
+        // Per text node, not per Arabic run: utf8Glyphs only orders a run against its neighbours
+        // inside one call, and a value split by a dash keeps the halves in reading order otherwise.
+        $shaped = $arabic->utf8Glyphs($this->reorderNumbersInsideRuns($parts[2], $arabicRuns), PHP_INT_MAX, false);
+
+        return $parts[1].htmlspecialchars($shaped, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').$parts[3];
     }
 
     // Inside an Arabic run the shaper reverses the digit groups and separators of a number, so the
