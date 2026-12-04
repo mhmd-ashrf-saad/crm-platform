@@ -30,7 +30,10 @@
 
             @if ((request()->view_type ?? "kanban") == "table")
                 <!-- Export Modal -->
-                <x-admin::datagrid.export :src="route('admin.leads.index')" />
+                <x-admin::datagrid.export
+                    :src="route('admin.leads.index')"
+                    permission="leads.export"
+                />
             @endif
 
             <!-- Create button for Leads -->
