@@ -37,11 +37,20 @@ it('accepts a pinned hash and passes over first-party and preconnect tags', func
         <script src="https://cdn.example.test/a.js" integrity="sha384-abc123+/=" crossorigin="anonymous"></script>
         <link rel="stylesheet" href="https://cdn.example.test/a.css" integrity="sha384-abc123+/=" crossorigin="anonymous">
         <link rel="preconnect" href="https://cdn.example.test" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap">
+        <link rel="stylesheet" href="{{ asset('fonts/web/fonts.css') }}">
         <script src="{{ vite()->asset('js/app.js') }}"></script>
         <script>console.log('inline');</script>
         {{-- <script src="https://cdn.example.test/commented-out.js"></script> --}}
         BLADE;
 
     expect(bladeSriViolations($guarded))->toBe([]);
+});
+
+it('no longer exempts a third-party font host, so self-hosting cannot silently regress', function () {
+    $googleFonts = <<<'BLADE'
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap">
+        <link rel="stylesheet" href="https://fonts.gstatic.com/s/inter/v20/latin.woff2">
+        BLADE;
+
+    expect(bladeSriViolations($googleFonts))->toHaveCount(2);
 });
