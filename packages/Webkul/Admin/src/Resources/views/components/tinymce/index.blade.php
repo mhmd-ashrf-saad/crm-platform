@@ -1,4 +1,14 @@
-@php($placeholders = app('\Webkul\Automation\Helpers\Entity')->getEmailTemplatePlaceholders())
+@php
+    $placeholders = app('\Webkul\Automation\Helpers\Entity')->getEmailTemplatePlaceholders();
+
+    $editorLocale = app()->getLocale();
+
+    $editorDirectionality = in_array(strtolower(explode('_', $editorLocale)[0]), ['ar', 'fa', 'he', 'ur'], true) ? 'rtl' : 'ltr';
+
+    $editorLanguagePack = "tinymce/langs/{$editorLocale}.js";
+
+    $editorLanguagePackExists = file_exists(public_path($editorLanguagePack));
+@endphp
 
 <v-tinymce {{ $attributes }}></v-tinymce>
 
@@ -177,7 +187,11 @@
                         image_advtab: true,
                         link_default_protocol: 'http',
                         link_default_target: '_blank',
-                        directionality: 'ltr',
+                        directionality: '{{ $editorDirectionality }}',
+                        @if ($editorLanguagePackExists)
+                            language: '{{ $editorLocale }}',
+                            language_url: '{{ asset($editorLanguagePack) }}',
+                        @endif
                         setup: (editor) => {
                             let toggleState = false;
 
