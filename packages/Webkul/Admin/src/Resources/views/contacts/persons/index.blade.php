@@ -17,6 +17,7 @@
                 <!-- Export Modal -->
                 <x-admin::datagrid.export
                     :src="route('admin.contacts.persons.index')"
+                    permission="contacts.persons.export"
                     :google-contacts-src="bouncer()->hasPermission('contacts.persons.export_google') ? route('admin.contacts.persons.google_export.store') : null"
                 />
 

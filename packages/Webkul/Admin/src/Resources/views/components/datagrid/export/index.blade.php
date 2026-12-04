@@ -1,10 +1,16 @@
-<v-datagrid-export {{ $attributes }}>
+@php
+    $exportControlVisible = ($permission ?? null) === null || bouncer()->hasPermission($permission);
+@endphp
+
+@if ($exportControlVisible)
+<v-datagrid-export {{ $attributes->except('permission') }}>
     <div class="transparent-button hover:bg-gray-200 dark:text-white dark:hover:bg-gray-800">
         <span class="icon-export text-xl text-gray-600"></span>
 
         @lang('admin::app.export.export')
     </div>
 </v-datagrid-export>
+@endif
 
 @pushOnce('scripts')
     <script

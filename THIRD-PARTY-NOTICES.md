@@ -116,6 +116,17 @@ available locally; the identifier below is that package's own.)
 
 None of the identifiers found on the JavaScript side is copyleft.
 
+### Vendored browser assets
+
+Committed under `public/` and served first-party, so no CDN hash is involved.
+
+| File | Source | Version | Licence |
+| ---- | ------ | ------- | ------- |
+| `public/tinymce/langs/ar.js` | Tiny's official community language pack, downloaded from `https://download.tiny.cloud/tinymce/community/languagepacks/6/ar.zip` | TinyMCE 6 | MIT — Tiny distributes the community language packs under the terms of the TinyMCE version they ship with, and `tinymce@6.6.2` declares MIT |
+
+The editor bundle itself is still loaded from cdnjs, pinned and hash-checked in
+`packages/Webkul/Admin/src/Resources/views/components/tinymce/index.blade.php`.
+
 ## Full texts
 
 Each dependency ships its own licence file, and that file — not this summary —
