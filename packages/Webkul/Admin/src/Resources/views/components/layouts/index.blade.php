@@ -70,7 +70,7 @@
     }}
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+        href="{{ asset('fonts/web/fonts.css') }}"
         rel="stylesheet"
     />
 

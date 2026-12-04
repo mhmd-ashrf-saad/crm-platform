@@ -4,10 +4,8 @@
 
 function bladeSriAllowedStylesheetHosts(): array
 {
-    // Keyed by host: a per-request stylesheet can never carry one fixed hash.
-    return [
-        'fonts.googleapis.com' => 'Google serves UA-dependent CSS here, so no fixed hash validates; self-host the fonts instead.',
-    ];
+    // Empty on purpose: nothing is exempt, so any third-party font host trips the guard below.
+    return [];
 }
 
 // The app's own Vite assets resolve to absolute URLs at render time; their hashes come from the build.

@@ -10,3 +10,6 @@
 !NotoSansSinhala-Bold.ttf
 !NotoSansSinhala-Regular.ttf
 !.gitignore
+# Self-hosted web fonts ship as a whole subtree (see public/fonts/web/SOURCES.md).
+!web/
+!web/**
