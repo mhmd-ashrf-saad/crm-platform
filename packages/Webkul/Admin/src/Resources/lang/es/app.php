@@ -1585,6 +1585,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID: \'%s\' no se encuentra en el sistema.',
+                            'duplicate-title' => 'El título \'%s\' ya existe para este contacto en el sistema.',
                         ],
                     ],
                 ],

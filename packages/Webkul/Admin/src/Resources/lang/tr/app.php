@@ -1585,6 +1585,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID: \'%s\' sistemde bulunamadı.',
+                            'duplicate-title' => 'Başlık \'%s\' bu kişi için sistemde zaten var.',
                         ],
                     ],
                 ],

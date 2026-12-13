@@ -10,6 +10,7 @@ use Webkul\Contact\Models\Person;
 use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 use Webkul\DataTransfer\Helpers\Importers\Leads\Importer as LeadsImporter;
+use Webkul\DataTransfer\Helpers\Importers\Persons\Importer as PersonsImporter;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Models\Import;
 use Webkul\Lead\Models\Lead;
@@ -245,6 +246,217 @@ CSV;
         ->start($batch);
 
     expect(ledgerRowsOf($import)->all())->toBe($afterFirstRun->all());
+});
+
+it('does not re-insert leads when the same batch runs twice', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $person = Person::create([
+        'name' => 'Retry Lead Contact',
+        'emails' => [['label' => 'work', 'value' => 'retry-lead-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id
+,Retry Lead One,From the spreadsheet,250,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+,Retry Lead Two,Also from the spreadsheet,300,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $titles = ['Retry Lead One', 'Retry Lead Two'];
+
+    expect(Lead::query()->whereIn('title', $titles)->count())->toBe(2);
+
+    $afterFirstRun = ledgerRowsOf($import);
+
+    expect($afterFirstRun)->toHaveCount(2);
+
+    $batch = $import->fresh()->batches()->first();
+
+    app(ImportHelper::class)
+        ->setImport($import->fresh())
+        ->start($batch);
+
+    expect(Lead::query()->whereIn('title', $titles)->count())->toBe(2)
+        ->and(ledgerRowsOf($import)->all())->toBe($afterFirstRun->all());
+});
+
+it('skips a lead row that already exists for the same contact', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $person = Person::create([
+        'name' => 'Colliding Lead Contact',
+        'emails' => [['label' => 'work', 'value' => 'colliding-lead-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $existing = Lead::create([
+        'title' => 'Colliding Lead',
+        'lead_value' => 100,
+        'status' => 1,
+        'user_id' => $admin->id,
+        'person_id' => $person->id,
+        'lead_source_id' => DB::table('lead_sources')->value('id'),
+        'lead_type_id' => DB::table('lead_types')->value('id'),
+        'lead_pipeline_id' => $pipeline->id,
+        'lead_pipeline_stage_id' => $stage->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id
+,Colliding Lead,Changed by the spreadsheet,999,1,{$admin->id},{$person->id},{$existing->lead_source_id},{$existing->lead_type_id},{$pipeline->id},{$stage->id}
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(1)
+        ->and(collect($import->fresh()->errors)->contains(fn ($error) => str_contains($error, 'Colliding Lead')))->toBeTrue();
+
+    startLedgerImport($import)->assertStatus(400);
+
+    expect(Lead::query()->where('title', 'Colliding Lead')->count())->toBe(1)
+        ->and((int) $existing->fresh()->lead_value)->toBe(100)
+        ->and(ledgerRowsOf($import))->toHaveCount(0);
+});
+
+it('creates a lead whose title exists for a different contact', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $firstPerson = Person::create([
+        'name' => 'First Title Contact',
+        'emails' => [['label' => 'work', 'value' => 'first-title-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Second Title Contact',
+        'emails' => [['label' => 'work', 'value' => 'second-title-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $existing = Lead::create([
+        'title' => 'Shared Title Lead',
+        'lead_value' => 100,
+        'status' => 1,
+        'user_id' => $admin->id,
+        'person_id' => $firstPerson->id,
+        'lead_source_id' => DB::table('lead_sources')->value('id'),
+        'lead_type_id' => DB::table('lead_types')->value('id'),
+        'lead_pipeline_id' => $pipeline->id,
+        'lead_pipeline_stage_id' => $stage->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id
+,Shared Title Lead,For the second contact,250,1,{$admin->id},{$secondPerson->id},{$existing->lead_source_id},{$existing->lead_type_id},{$pipeline->id},{$stage->id}
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $created = Lead::query()->where('title', 'Shared Title Lead')->where('person_id', $secondPerson->id)->first();
+
+    $rows = ledgerRowsOf($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(0)
+        ->and(Lead::query()->where('title', 'Shared Title Lead')->count())->toBe(2)
+        ->and($created)->not->toBeNull()
+        ->and($rows->all())->toBe([[
+            'entity_type' => 'leads',
+            'entity_id' => (int) $created->id,
+            'action' => 'create',
+            'source_identifier' => 'Shared Title Lead',
+        ]]);
+});
+
+it('skips the second of two identical lead rows in one file', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $person = Person::create([
+        'name' => 'Twin Lead Contact',
+        'emails' => [['label' => 'work', 'value' => 'twin-lead-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $row = ",Twin Lead,From the spreadsheet,250,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}";
+
+    $csv = "id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id\n{$row}\n{$row}";
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(1);
+
+    startLedgerImport($import)->assertOk();
+
+    expect(Lead::query()->where('title', 'Twin Lead')->count())->toBe(1)
+        ->and(ledgerRowsOf($import))->toHaveCount(1);
+});
+
+it('records only the newly created person when an insert email is shared', function () {
+    $admin = getDefaultAdmin();
+
+    Person::create([
+        'name' => 'Shared Existing Contact',
+        'emails' => [
+            ['label' => 'work', 'value' => 'shared-old-first@example.test'],
+            ['label' => 'home', 'value' => 'shared-new@example.test'],
+        ],
+        'contact_numbers' => [['label' => 'work', 'value' => '5560901']],
+        'user_id' => $admin->id,
+    ]);
+
+    $rows = [];
+
+    app(PersonsImporter::class)->savePersons([
+        'insert' => [
+            'shared-new@example.test' => [
+                'name' => 'Shared New Contact',
+                'emails' => json_encode([['label' => 'work', 'value' => 'shared-new@example.test']]),
+                'contact_numbers' => json_encode([['label' => 'work', 'value' => '5560902']]),
+                'organization_id' => null,
+                'job_title' => null,
+                'user_id' => $admin->id,
+                'unique_id' => "{$admin->id}||shared-new@example.test|5560902",
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ],
+    ], $rows);
+
+    $created = Person::query()->where('name', 'Shared New Contact')->first();
+
+    expect($created)->not->toBeNull()
+        ->and($rows)->toBe([[
+            'entity_type' => 'persons',
+            'entity_id' => (int) $created->id,
+            'action' => 'create',
+            'source_identifier' => 'shared-new@example.test',
+        ]]);
 });
 
 it('rolls the entity write back when the ledger write fails in the queued batch job', function () {

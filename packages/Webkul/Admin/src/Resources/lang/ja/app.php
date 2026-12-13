@@ -1587,6 +1587,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID「%s」がシステムに見つかりません。',
+                            'duplicate-title' => 'タイトル「%s」はこの連絡先についてすでにシステムに存在します。',
                         ],
                     ],
                 ],

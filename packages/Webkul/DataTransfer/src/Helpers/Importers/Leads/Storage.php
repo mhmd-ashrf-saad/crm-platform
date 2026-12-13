@@ -14,7 +14,7 @@ class Storage
     /**
      * Columns which will be selected from database.
      */
-    protected array $selectColumns = ['id', 'title'];
+    protected array $selectColumns = ['id', 'title', 'person_id'];
 
     /**
      * Create a new helper instance.
@@ -48,6 +48,7 @@ class Storage
             $this->set($lead->title, [
                 'id' => $lead->id,
                 'title' => $lead->title,
+                'person_id' => $lead->person_id,
             ]);
         }
     }
