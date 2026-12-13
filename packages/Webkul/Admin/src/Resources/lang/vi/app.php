@@ -1585,6 +1585,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID : \'%s\' không tìm thấy trong hệ thống.',
+                            'duplicate-title' => 'Tiêu đề \'%s\' đã tồn tại cho liên hệ này trong hệ thống.',
                         ],
                     ],
                 ],

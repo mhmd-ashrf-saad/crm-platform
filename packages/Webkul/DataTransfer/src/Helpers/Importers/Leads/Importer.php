@@ -25,6 +25,8 @@ class Importer extends AbstractImporter
      */
     const ERROR_ID_NOT_FOUND_FOR_DELETE = 'id_not_found_to_delete';
 
+    const ERROR_DUPLICATE_TITLE = 'duplicated_title';
+
     /**
      * Permanent entity columns.
      */
@@ -51,7 +53,11 @@ class Importer extends AbstractImporter
      */
     protected array $messages = [
         self::ERROR_ID_NOT_FOUND_FOR_DELETE => 'admin::app.settings.data-transfer.importers.leads.validation.errors.id-not-found',
+        self::ERROR_DUPLICATE_TITLE => 'admin::app.settings.data-transfer.importers.leads.validation.errors.duplicate-title',
     ];
+
+    /** Composite "title|person_id" keys already seen in the file being validated. */
+    protected array $seenLeadKeys = [];
 
     /**
      * Permanent entity columns.
@@ -122,6 +128,8 @@ class Importer extends AbstractImporter
      */
     public function validateData(): void
     {
+        $this->seenLeadKeys = [];
+
         $this->leadsStorage->init();
 
         parent::validateData();
@@ -196,6 +204,27 @@ class Importer extends AbstractImporter
                 $errorCode = array_key_first($failedAttributes[$attributeCode] ?? []);
 
                 $this->skipRow($rowNumber, $errorCode, $attributeCode, current($message));
+            }
+        }
+
+        if (
+            ! $this->errorHelper->isRowInvalid($rowNumber)
+            && empty($rowData['id'] ?? null)
+            && isset($rowData['title'], $rowData['person_id'])
+            && $rowData['title'] !== ''
+            && $rowData['person_id'] !== ''
+        ) {
+            $key = $rowData['title'].'|'.(int) $rowData['person_id'];
+
+            if ($this->isDuplicateLead($rowData['title'], (int) $rowData['person_id']) || isset($this->seenLeadKeys[$key])) {
+                $message = sprintf(
+                    trans($this->messages[self::ERROR_DUPLICATE_TITLE]),
+                    $rowData['title']
+                );
+
+                $this->skipRow($rowNumber, self::ERROR_DUPLICATE_TITLE, 'title', $message);
+            } else {
+                $this->seenLeadKeys[$key] = true;
             }
         }
 
@@ -529,6 +558,7 @@ class Importer extends AbstractImporter
                 [
                     'id',
                     'title',
+                    'person_id',
                 ]
             )->filter(fn ($lead) => $lead->id > $watermark);
 
@@ -536,6 +566,7 @@ class Importer extends AbstractImporter
                 $this->leadsStorage->set($lead->title, [
                     'id' => $lead->id,
                     'title' => $lead->title,
+                    'person_id' => $lead->person_id,
                 ]);
 
                 $ledgerRows[] = [
@@ -562,6 +593,13 @@ class Importer extends AbstractImporter
         if (isset($rowData['id'])) {
             $leads['update'][$rowData['id']] = $native;
 
+            return;
+        }
+
+        if (
+            isset($rowData['title'], $rowData['person_id'])
+            && $this->isDuplicateLead($rowData['title'], (int) $rowData['person_id'])
+        ) {
             return;
         }
 
@@ -678,6 +716,15 @@ class Importer extends AbstractImporter
     public function isTitleExist(string $title): bool
     {
         return $this->leadsStorage->has($title);
+    }
+
+    public function isDuplicateLead(string $title, int $personId): bool
+    {
+        $lead = $this->leadsStorage->get($title);
+
+        return $lead !== null
+            && isset($lead['person_id'])
+            && (int) $lead['person_id'] === $personId;
     }
 
     /**
