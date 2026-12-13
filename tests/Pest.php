@@ -63,9 +63,9 @@ expect()->extend('toBeOne', function () {
 /**
  * Get default admin which is created on fresh instance.
  *
- * The parallel test databases are migrated but not seeded, so the seeded administrator is not
- * always there to find; one is created when it is missing, rather than handing back null and
- * failing the caller on a property read.
+ * Parallel worker databases are seeded when created, but a stale one from before that
+ * existed can miss the seeded administrator; one is created when it is missing, rather
+ * than handing back null and failing the caller on a property read.
  *
  * @return User
  */

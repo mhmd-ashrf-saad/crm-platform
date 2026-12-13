@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Webkul\Core\Core;
+
+uses(DatabaseTransactions::class);
 
 it('reports the application healthy while the database and the queue answer', function () {
     test()->get('/up')->assertOk();

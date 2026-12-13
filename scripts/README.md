@@ -38,7 +38,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `stop` | Stops the dev server this checkout is running. |
 | `restart` | `stop` followed by `serve`. |
 | `status` | One screen of state: listener pid, `GET /` and `/admin/login` codes, live database counts, test database table count, container state. |
-| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed. Idempotent. |
+| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`). Idempotent. |
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
@@ -178,10 +178,16 @@ missing instead of leaving the suite to fail confusingly later.
 `bash scripts/prepare-test-db.sh --check` is the read-only dry run: it prints the resolved database,
 host, port, user and the action it would take, and writes nothing.
 
+Ensure mode (the default) also drops every stale parallel worker database matching
+`{pin}_test_<token>` and prints each name dropped: the `ParallelTesting::setUpTestDatabase`
+seed callback in `tests/TestCase.php` only fires when a worker database is created, so one
+left unseeded by an older run would stay unseeded until it is dropped and recreated. `--check`
+stays read-only and only reports how many exist.
+
 The script is idempotent, and both targets can be re-run at any time. `make test` migrates and seeds
 before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
-the schema and seed data a freshly provisioned instance has, without its administrator row. That is
-a different baseline from `make db-reset`, which also recreates the administrator. The script
+the schema and seed data a freshly provisioned instance has, administrator row included
+(`UserSeeder` inserts admin id=1, and `krayin_test.users` holds exactly that row). The script
 refuses, before it creates or migrates anything, when `bootstrap/cache/config.php` exists (a cached
 config beats both `.env` and `phpunit.xml`) and when the pin names the live database.
 
