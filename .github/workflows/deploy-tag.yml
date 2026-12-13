@@ -51,13 +51,10 @@ on:
     types: [completed]
     branches: [main]
 
-# One tagger at a time: four workflows finishing seconds apart would otherwise
-# race to create the same ref and the loser would get a 422. Deliberately NOT
-# cancel-in-progress -- every queued run re-reads the live state, and the last
-# one to run is the one with the most complete picture. Tag creation is
-# idempotent anyway, so a duplicate is noise, not a failure.
+# Per-commit group (crm-zg9): one sha's wakes serialise.
+# Insufficient alone; the name exclusion below is load-bearing (crm-gp6).
 concurrency:
-  group: deploy-tag-main
+  group: deploy-tag-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
@@ -153,24 +150,18 @@ jobs:
             #
             # One request per page, emitted as TSV: gh's embedded jq runs per
             # page, so nothing has to reassemble a paginated JSON body.
-            #
-            # This job's OWN check-run is excluded, because it is in progress
-            # by definition while this code runs. Without the exclusion the gate
-            # saw itself and always decided "still finishing" -- measured on the
-            # first real push of this workflow (2026-10-20, 73bc5df): three
-            # runs, each `pending: Tag the commit as deployable (in_progress)`,
-            # each exiting 0 with a notice, and no tag ever created.
-            # `details_url` carries this run's id, so matching on it excludes
-            # exactly this run whatever the job is later renamed to, and leaves
-            # every other workflow's check-runs -- including a second Deploy Tag
-            # run for that commit -- fully in scope.
             checks_tsv="${RUNNER_TEMP}/checks.tsv"
+            # crm-zg9/gp6: checker-job runs excluded by name (Actions-app only);
+            # details_url stays; keep checker names in step with reconcile.
             gh api --paginate \
               "repos/${REPO}/commits/${SHA}/check-runs?per_page=100" \
               --jq '.check_runs[]
                     | select((.details_url // "")
                              | contains("/runs/" + env.GITHUB_RUN_ID + "/")
                              | not)
+                    | select((.app.name // "") != "GitHub Actions"
+                             or (.name != "Tag the commit as deployable"
+                                 and .name != "Reconcile"))
                     | [.name, .status, (.conclusion // "none")] | @tsv' \
               > "$checks_tsv"
 
@@ -209,6 +200,7 @@ jobs:
               "repos/${REPO}/actions/runs?head_sha=${SHA}&per_page=100" \
               --jq '.workflow_runs[]
                     | select(.name != "Deploy Tag")
+                    | select(.name != "Reconcile Deploy Tags")
                     | [.name, .status, (.conclusion // "none")] | @tsv' \
               > "$runs_tsv"
 
