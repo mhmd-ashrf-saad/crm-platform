@@ -417,6 +417,48 @@ it('skips the second of two identical lead rows in one file', function () {
         ->and(ledgerRowsOf($import))->toHaveCount(1);
 });
 
+it('creates the valid twin when the first identical lead row fails an unrelated rule', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $person = Person::create([
+        'name' => 'Recovered Twin Contact',
+        'emails' => [['label' => 'work', 'value' => 'recovered-twin-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $bogusUserId = (int) DB::table('users')->max('id') + 100000;
+
+    $invalidRow = ",Recovered Twin Lead,From the spreadsheet,250,1,{$bogusUserId},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}";
+    $validRow = ",Recovered Twin Lead,From the spreadsheet,250,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}";
+
+    $csv = "id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id\n{$invalidRow}\n{$validRow}";
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(1)
+        ->and(collect($import->fresh()->errors)->contains(fn ($error) => str_contains($error, 'Recovered Twin Lead')))->toBeFalse();
+
+    startLedgerImport($import)->assertOk();
+
+    $created = Lead::query()->where('title', 'Recovered Twin Lead')->where('person_id', $person->id)->first();
+
+    expect(Lead::query()->where('title', 'Recovered Twin Lead')->count())->toBe(1)
+        ->and($created)->not->toBeNull()
+        ->and(ledgerRowsOf($import)->all())->toBe([[
+            'entity_type' => 'leads',
+            'entity_id' => (int) $created->id,
+            'action' => 'create',
+            'source_identifier' => 'Recovered Twin Lead',
+        ]]);
+});
+
 it('records only the newly created person when an insert email is shared', function () {
     $admin = getDefaultAdmin();
 

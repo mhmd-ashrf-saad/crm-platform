@@ -208,7 +208,8 @@ class Importer extends AbstractImporter
         }
 
         if (
-            empty($rowData['id'] ?? null)
+            ! $this->errorHelper->isRowInvalid($rowNumber)
+            && empty($rowData['id'] ?? null)
             && isset($rowData['title'], $rowData['person_id'])
             && $rowData['title'] !== ''
             && $rowData['person_id'] !== ''
