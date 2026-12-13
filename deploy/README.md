@@ -435,7 +435,7 @@ curl -s -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:3102/up   # {"status"
 curl -s -c /tmp/c.jar https://crm.mohamedlabs.com/admin/login -o /tmp/login.html
 TOKEN=$(grep -o 'name="_token" value="[^"]*"' /tmp/login.html | sed 's/.*value="//; s/"//')
 for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} \n" -b /tmp/c.jar -c /tmp/c.jar --data-urlencode "email=spray$i@example.invalid" --data-urlencode "password=wrong" --data-urlencode "_token=$TOKEN" https://crm.mohamedlabs.com/admin/login; done   # 21st: 429
-#     Repeat the last request from a second real address: not 429, a different bucket.
+#     Repeat the last request from a second real address, from a device on a different network (e.g. phone on mobile data): not 429, a different bucket.
 curl -s https://crm.mohamedlabs.com/up    # {"status":"up"} -- still no version through the tunnel
 
 # 7. The scheduler is being called. A tick from the last minute is the only
