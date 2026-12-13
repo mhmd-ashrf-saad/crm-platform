@@ -1,5 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+
+uses(DatabaseTransactions::class);
+
 it('can see the admin login page', function () {
     test()->get(route('admin.session.create'))
         ->assertOK();
