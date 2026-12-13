@@ -22,7 +22,7 @@
 - **اللغة إعداد عام واحد للمنصة كلها، لا لكل مستخدم:** تُقرأ في `app()->setLocale()` من `general.general.locale_settings.locale` داخل الوسيط `admin_locale` (`packages/Webkul/Admin/src/Http/Middleware/Locale.php:38-42`)، والوسيط مُسجَّل في `packages/Webkul/Admin/src/Providers/AdminServiceProvider.php:34,42,46`.
 - **الاتجاه RTL من سمة `dir` على التخطيط:** `dir="{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'rtl' : 'ltr' }}"` في `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php:6` و`.../anonymous.blade.php:5`. ليس إعداداً مستقلاً — يتبع اللغة.
 - **اللغات المتاحة للاختيار عشر:** `config/app.php:107-118` (`ar, en, es, fa, ja, ko, pt_BR, tr, vi, zh_CN`).
-- **في هذا الـ checkout بالذات `APP_LOCALE=en` و`APP_TIMEZONE=Africa/Cairo`:** في `.env` و`.env.example` كليهما، وافتراض `config/app.php:82` هو `Africa/Cairo` أيضاً — وكان `Asia/Kolkata` حتى 2026-11-04. أي أن الواجهة العربية **غير مُفعَّلة افتراضياً هنا** حتى يغيّرها المالك من الإعدادات. الافتراضيات في `config/app.php:82,95`.
+- **في هذا الـ checkout بالذات `APP_LOCALE=ar` و`APP_TIMEZONE=Africa/Cairo` و`APP_CURRENCY=EGP`:** في `.env` و`.env.example` كليهما، وافتراض `config/app.php:103` هو `Africa/Cairo` أيضاً — وكان `Asia/Kolkata` حتى 2026-11-04. أي أن الواجهة العربية **مُفعَّلة افتراضياً هنا**. الافتراضيات في `config/app.php:103,117,166`.
 - **قاعدة البيانات تحفظ توقيت الحائط المحلي، لا `UTC`:** لا `config/database.php` يضبط منطقة زمنية للجلسة، وEloquent يكتب `now()` كما هي، فما يكتبه النظام هو ساعة التطبيق نفسها. ولأن التطبيق كان على `Asia/Kolkata` (+5:30) والقاهرة على `+2`، فالسجل المكتوب قبل 2026-11-04 يقرأ **3 ساعات و30 دقيقة أكبر** من لحظته الحقيقية — وإن كُتب والقاهرة على توقيت الصيف `+3` — وهو ما كان قائماً حتى 2026-10-30 — فالفارق **ساعتان و30 دقيقة**. **لم يُعَد كتابة أي سجل** (قرار المشغّل): اطرح الفارق من الوقت المعروض لتصل إلى اللحظة الفعلية بتوقيت القاهرة؛ أما السجل المكتوب بعد التبديل فمعروض صحيحاً بلا طرح.
 - **البريد يُعرَض LTR عند العميل حتى في نشر عربي؛ أما ملف PDF العرض العربي فيُعرَض RTL.** لا تُعِد وعد RTL للبريد. أما ملف PDF فليس LTR: في `packages/Webkul/Core/src/Traits/PDFHandler.php:28-41`، إذا كانت اللغة `ar` أو `he` يُبنى الملف بـ`Mpdf` مع `SetDirectionality('ar')` و`WriteHTML($this->adjustArabicAndPersianContent($html))` (تشكيل ArPHP)، والمسار نفسه في `packages/Webkul/Admin/src/Http/Controllers/Lead/QuoteController.php:152-167`. وdompdf (`barryvdh/laravel-dompdf`) يُستعمل لباقي اللغات فقط. (مكدّس PDF: `mpdf/mpdf ^8.2` و`khaled.alshamaa/ar-php ^6.3` و`barryvdh/laravel-dompdf ^3.1` في `composer.json:12,17,26`.)
 - **الترجمة العربية للواجهة لا تعني ترجمة بيانات العميل.** أسماء مسارات المبيعات والمراحل والمصادر والأنواع تأتي من المُبدِّلات ومن إدخال المالك، وقد تكون عربية أو إنجليزية حسب لغة التثبيت (`$defaultLocale` في `packages/Webkul/Installer/src/Database/Seeders/Lead/PipelineSeeder.php:27`).
@@ -109,7 +109,7 @@
 - **زر الحفظ في كل شاشات التهيئة هو «حفظ التهيئة»** (`configuration.index.save-btn`)، ورسالة النجاح «تم حفظ التهيئة بنجاح.» — لا «حفظ الإعدادات».
 
 - **`/configuration/general/general`:**
-  - «إعدادات اللغة» — `locale`، قائمة منسدلة من `Webkul\Core\Core@locales`، الافتراضي `en` (الأسطر 30-45). **هذا هو المفتاح العام للغة.**
+  - «إعدادات اللغة» — `locale`، قائمة منسدلة من `Webkul\Core\Core@locales`، والافتراضي لغة التطبيق `config('app.locale')` (السطر 54) — أي `ar` هنا. **هذا هو المفتاح العام للغة.**
   - «شعار الإدارة» — `logo_image` (`mimes:bmp,jpeg,jpg,png,webp`) و`favicon_image` (`mimes:ico,jpeg,jpg,png,webp`) (الأسطر 46-68).
 - **`/configuration/general/settings`** (الأسطر 69-…):
   - «إعدادات قسم "مدعوم بواسطة"» — `show` و`label`.
@@ -130,20 +130,20 @@
 
 | المفتاح | القيمة في `.env` و`.env.example` هنا | الأثر |
 | --- | --- | --- |
-| `APP_LOCALE` | `en` | اللغة الافتراضية للمنصة؛ عربي يحتاج `ar` |
+| `APP_LOCALE` | `ar` | اللغة الافتراضية للمنصة؛ العربية هي الافتراضي هنا |
 | `APP_TIMEZONE` | `Africa/Cairo` | توقيت القاهرة، ويُكتَب به في قاعدة البيانات (توقيت حائط محلي لا `UTC`)؛ يُغيَّر إلى توقيت العميل إن اختلف |
-| `APP_CURRENCY` | `USD` | **عملة واحدة فقط** لكل مثبَّت؛ لا تعدّد عملات |
+| `APP_CURRENCY` | `EGP` | **عملة واحدة فقط** لكل مثبَّت؛ لا تعدّد عملات |
 | `APP_ADMIN_PATH` | فارغ → `admin` | مسار لوحة الإدارة (`config/app.php:67`) |
 | `NOTIFICATION_DRIVER` | `polling` | `polling \| reverb \| pusher` (`config/notifications.php:34`) |
 | `NOTIFICATION_POLL_INTERVAL` | `30` | ثواني بين طلبات المتصفح |
 | `QUEUE_CONNECTION` | `sync` | لا حاجة لعامل قائمة انتظار؛ البريد يُرسل داخل الطلب |
 | `MAIL_RECEIVER_DRIVER` | `sendgrid` | بلا `MAIL_RECEIVER_INBOUND_TOKEN` يبقى الويب هوك 503 |
 
-- **الافتراضيات مفاتيح `config/app.php`:** التوقيت السطر 82، اللغة 95، العملة 155، مسار الإدارة 67.
+- **الافتراضيات مفاتيح `config/app.php`:** التوقيت السطر 103، اللغة 117، العملة 166، مسار الإدارة 88.
 - **مفتاح طريقة الإشعار ومدّته لهما نصوص عربية مشحونة** (`configuration.index.general.settings.notifications.driver*` و`poll-interval*`) **لكن لا حقول لهما في `core_config.php`** — أي أنهما من `.env` فقط ولا تُغيَّران من الواجهة.
 - **لا شيء في هذا المستودع يُثبِّت مُجدولاً ولا عامل قائمة انتظار.** المهام المجدولة: `inbound-emails:process` كل 5 دقائق و`campaign:process` يومياً. بدون `schedule:run` على الخادم **لا يصل بريد وارد ولا تنطلق حملة، وبصمت تام**.
 - **النسخ الاحتياطي والاحتفاظ خارج الواجهة:** خط النشر يُفرّغ MySQL قبل كل نشر (يحتفظ بـ10)، وهناك تفريغ ليلي. **لا سياسة احتفاظ داخل CRM** — البريد والأنشطة والاستيرادات تنمو بلا حد.
-- **المُثبِّت ست خطوات عربية** (بداية/متطلبات الخادم/إعدادات المتجر/جاهز للتثبيت/إنشاء المسؤول/اكتمال التثبيت) وبعلامة «سجلنا»، واختياراته للقاعدة والعملة والتوقيت **دائمة** (العملة `env('APP_CURRENCY')` في `config/app.php:155` بلا شاشة، والتوقيت كذلك). **واللغة ليست دائمة:** هي إعداد عام واحد للمنصة كلها يتغيّر **بعد التثبيت** من **التهيئة ← عام ← عام ← إعدادات اللغة** — `general.general.locale_settings.locale` (`packages/Webkul/Admin/src/Config/core_config.php:19-31`) — ويقرؤه الوسيط `admin_locale` (§1). لكن التثبيت **عمل المزوّد**، فلا يأمر دليل العميل أحداً بتشغيله. نصوصه في `packages/Webkul/Installer/src/Resources/lang/ar/app.php`.
+- **المُثبِّت ست خطوات عربية** (بداية/متطلبات الخادم/إعدادات المتجر/جاهز للتثبيت/إنشاء المسؤول/اكتمال التثبيت) وبعلامة «سجلنا»، واختياراته للقاعدة والعملة والتوقيت **دائمة** (العملة `env('APP_CURRENCY')` في `config/app.php:166` بلا شاشة، والتوقيت كذلك). **واللغة ليست دائمة:** هي إعداد عام واحد للمنصة كلها يتغيّر **بعد التثبيت** من **التهيئة ← عام ← عام ← إعدادات اللغة** — `general.general.locale_settings.locale` (`packages/Webkul/Admin/src/Config/core_config.php:19-31`) — ويقرؤه الوسيط `admin_locale` (§1). لكن التثبيت **عمل المزوّد**، فلا يأمر دليل العميل أحداً بتشغيله. نصوصه في `packages/Webkul/Installer/src/Resources/lang/ar/app.php`.
 
 ### سقف رفع الملفات — ثلاث طبقات، ولا إعداد له في الواجهة (مُقاس 2026-10-29)
 
