@@ -14,6 +14,7 @@ use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Lead\Repositories\PipelineRepository;
 use Webkul\Lead\Repositories\SourceRepository;
 use Webkul\Lead\Repositories\TypeRepository;
+use Webkul\User\Repositories\UserRepository;
 use Webkul\WebForm\DataGrids\WebFormDataGrid;
 use Webkul\WebForm\Repositories\WebFormRepository;
 
@@ -31,7 +32,8 @@ class WebFormController extends Controller
         protected LeadRepository $leadRepository,
         protected PipelineRepository $pipelineRepository,
         protected SourceRepository $sourceRepository,
-        protected TypeRepository $typeRepository
+        protected TypeRepository $typeRepository,
+        protected UserRepository $userRepository
     ) {}
 
     /**
@@ -70,7 +72,11 @@ class WebFormController extends Controller
             }
         }
 
-        return view('admin::settings.web-forms.create', compact('attributes', 'pipelines', 'defaultPipelineId'));
+        $sources = $this->sourceRepository->all();
+
+        $users = $this->userRepository->all();
+
+        return view('admin::settings.web-forms.create', compact('attributes', 'pipelines', 'defaultPipelineId', 'sources', 'users'));
     }
 
     /**
@@ -84,6 +90,8 @@ class WebFormController extends Controller
             'submit_success_action' => 'required',
             'submit_success_content' => 'required',
             'lead_pipeline_id' => 'nullable|integer|exists:lead_pipelines,id',
+            'lead_source_id' => 'nullable|integer|exists:lead_sources,id',
+            'user_id' => 'nullable|integer|exists:users,id',
         ]);
 
         Event::dispatch('settings.web_forms.create.before');
@@ -114,7 +122,11 @@ class WebFormController extends Controller
 
         $defaultPipelineId = $this->pipelineRepository->getDefaultPipeline()?->id;
 
-        return view('admin::settings.web-forms.edit', compact('webForm', 'attributes', 'pipelines', 'defaultPipelineId'));
+        $sources = $this->sourceRepository->all();
+
+        $users = $this->userRepository->all();
+
+        return view('admin::settings.web-forms.edit', compact('webForm', 'attributes', 'pipelines', 'defaultPipelineId', 'sources', 'users'));
     }
 
     /**
@@ -128,6 +140,8 @@ class WebFormController extends Controller
             'submit_success_action' => 'required',
             'submit_success_content' => 'required',
             'lead_pipeline_id' => 'nullable|integer|exists:lead_pipelines,id',
+            'lead_source_id' => 'nullable|integer|exists:lead_sources,id',
+            'user_id' => 'nullable|integer|exists:users,id',
         ]);
 
         Event::dispatch('settings.web_forms.update.before', $id);

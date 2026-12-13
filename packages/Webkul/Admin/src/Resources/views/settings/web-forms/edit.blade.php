@@ -551,6 +551,54 @@
 
                                 <x-admin::form.control-group.error control-name="lead_pipeline_id" />
                             </x-admin::form.control-group>
+
+                            <x-admin::form.control-group class="!mt-6">
+                                <x-admin::form.control-group.label>
+                                    @lang('admin::app.settings.webforms.edit.source')
+                                </x-admin::form.control-group.label>
+
+                                <x-admin::form.control-group.control
+                                    type="select"
+                                    name="lead_source_id"
+                                    id="lead_source_id"
+                                    :value="old('lead_source_id') ?? $webForm->lead_source_id"
+                                    :label="trans('admin::app.settings.webforms.edit.source')"
+                                >
+                                    <option value=""></option>
+
+                                    @foreach ($sources as $source)
+                                        <option value="{{ $source->id }}">
+                                            {{ $source->name }}
+                                        </option>
+                                    @endforeach
+                                </x-admin::form.control-group.control>
+
+                                <x-admin::form.control-group.error control-name="lead_source_id" />
+                            </x-admin::form.control-group>
+
+                            <x-admin::form.control-group class="!mt-6">
+                                <x-admin::form.control-group.label>
+                                    @lang('admin::app.settings.webforms.edit.owner')
+                                </x-admin::form.control-group.label>
+
+                                <x-admin::form.control-group.control
+                                    type="select"
+                                    name="user_id"
+                                    id="user_id"
+                                    :value="old('user_id') ?? $webForm->user_id"
+                                    :label="trans('admin::app.settings.webforms.edit.owner')"
+                                >
+                                    <option value=""></option>
+
+                                    @foreach ($users as $user)
+                                        <option value="{{ $user->id }}">
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
+                                </x-admin::form.control-group.control>
+
+                                <x-admin::form.control-group.error control-name="user_id" />
+                            </x-admin::form.control-group>
                         </x-slot>
                     </x-admin::accordion>
                 </div>

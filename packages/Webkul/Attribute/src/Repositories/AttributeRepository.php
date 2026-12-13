@@ -16,6 +16,8 @@ class AttributeRepository extends Repository
     protected $restrictedWebFormAttributeCodes = [
         'lead_pipeline_id',
         'lead_pipeline_stage_id',
+        'lead_source_id',
+        'user_id',
     ];
 
     /**
