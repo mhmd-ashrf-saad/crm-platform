@@ -129,6 +129,15 @@ safe since `crm-lob`: the command skips the poll for a driver with no pollable m
 default) and exits 0 — see [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — the English quote PDF engine (crm-fcr)
+
+`Core/src/Traits/PDFHandler.php` gains an opt-in `forceMpdf` on `downloadPDF()`/`renderPdfContent()`;
+`Admin/src/Http/Controllers/Quote/QuoteController.php` (print) and `Lead/QuoteController.php` (emailed
+attachment) pass it, and `quotes/pdf.blade.php` right-aligns its English totals block under mPDF
+(`margin-left: auto`, 280px). The English quote document drew with dompdf, which filled a wrapped
+Arabic value's lines left to right so it read backwards; mPDF orders the lines. No override can
+reach the branch — it sits in the shared trait both quote controllers inherit.
+
 ### Why the locale values are edited in place
 
 `Illuminate\Translation\FileLoader::loadNamespaceOverrides()` merges each

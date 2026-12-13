@@ -278,7 +278,8 @@ class QuoteController extends Controller
 
         return $this->downloadPDF(
             view('admin::quotes.pdf', compact('quote'))->render(),
-            $this->pdfFileName($quote)
+            $this->pdfFileName($quote),
+            true,
         );
     }
 
