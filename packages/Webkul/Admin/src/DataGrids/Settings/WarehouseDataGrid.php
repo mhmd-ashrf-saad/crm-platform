@@ -122,6 +122,17 @@ class WarehouseDataGrid extends DataGrid
             ]);
         }
 
+        if (bouncer()->hasPermission('settings.inventory.warehouse')) {
+            $this->addAction([
+                'icon' => 'icon-product',
+                'title' => trans('admin::app.settings.warehouses.index.datagrid.products'),
+                'method' => 'GET',
+                'url' => function ($row) {
+                    return route('admin.settings.warehouses.products.index', $row->id);
+                },
+            ]);
+        }
+
         if (bouncer()->hasPermission('settings.inventory.warehouse.edit')) {
             $this->addAction([
                 'icon' => 'icon-edit',
