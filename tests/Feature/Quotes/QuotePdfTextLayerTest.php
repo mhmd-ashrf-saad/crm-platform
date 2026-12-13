@@ -96,6 +96,55 @@ function quotePdfTextLayer(string $bytes): string
     return (new Parser)->parseContent($bytes)->getText();
 }
 
+// Long product name, so the name column wraps: the order its lines extract in is the assertion.
+function quotePdfWrappedQuote(): Quote
+{
+    $user = quotePdfTextLayerActor();
+
+    $person = Person::create([
+        'name' => 'منى سعيد',
+        'emails' => [['value' => uniqid().'@example.com', 'label' => 'work']],
+        'user_id' => $user->id,
+    ]);
+
+    $longName = 'رخصة نظام إدارة العملاء المتكامل لإدارة علاقات العملاء — أساسية للمؤسسات الكبيرة والصغيرة';
+
+    $quote = Quote::create([
+        'subject' => 'عرض سعر',
+        'billing_address' => ['address' => 'الجيزة', 'postcode' => '12411', 'city' => 'الجيزة', 'state' => 'C', 'country' => 'EG'],
+        'shipping_address' => ['address' => 'الجيزة', 'postcode' => '12411', 'city' => 'الجيزة', 'state' => 'C', 'country' => 'EG'],
+        'sub_total' => 45000,
+        'discount_amount' => 0,
+        'tax_amount' => 6300,
+        'adjustment_amount' => 0,
+        'grand_total' => 51300,
+        'expired_at' => now()->addDays(30),
+        'user_id' => $user->id,
+        'person_id' => $person->id,
+    ]);
+
+    $product = Product::create([
+        'sku' => 'SLP-WRAP-'.uniqid(),
+        'name' => $longName,
+        'price' => 45000,
+        'quantity' => 1,
+    ]);
+
+    QuoteItem::create([
+        'sku' => 'SLP-WRAP-CORE',
+        'name' => $longName,
+        'quantity' => 1,
+        'price' => 45000,
+        'total' => 45000,
+        'discount_amount' => 0,
+        'tax_amount' => 6300,
+        'product_id' => $product->id,
+        'quote_id' => $quote->id,
+    ]);
+
+    return $quote->fresh();
+}
+
 // The bytes the emailed quote attaches, through the controller's own render path.
 function quotePdfEmailedContent(Quote $quote): string
 {
@@ -192,4 +241,28 @@ it('shapes the Arabic of a quote emailed as a PDF attachment', function () {
     expect($text)->toContain('ءﺎﻛﺮﺷ & ﺎﻨﻠﺠﺳ')
         ->and($text)->not->toContain('amp;')
         ->and($text)->not->toContain('gt;');
+});
+
+it('reads a wrapped Arabic product name head-first in the English quote document', function () {
+    app()->setLocale('en');
+
+    $lines = explode("\n", quotePdfTextLayer(quotePdfEmailedContent(quotePdfWrappedQuote())));
+
+    $headLine = null;
+    $tailLine = null;
+
+    foreach ($lines as $index => $line) {
+        if ($headLine === null && str_contains($line, 'مﺎﻈﻧ ﺔﺼﺧر')) {
+            $headLine = $index;
+        }
+
+        if ($tailLine === null && str_contains($line, 'ﺔﻴﺳﺎﺳأ') && $headLine !== null && $index > $headLine) {
+            $tailLine = $index;
+        }
+    }
+
+    // Before the switch the tail line extracted first (dompdf), so the name read backwards.
+    expect($headLine)->not->toBeNull()
+        ->and($tailLine)->not->toBeNull()
+        ->and($tailLine)->toBeGreaterThan($headLine);
 });

@@ -1,10 +1,9 @@
 <?php
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Smalot\PdfParser\Parser;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Contact\Models\Person;
-use Webkul\Core\Traits\PDFHandler;
 use Webkul\Product\Models\Product;
 use Webkul\Quote\Models\Quote;
 use Webkul\Quote\Models\QuoteItem;
@@ -251,44 +250,34 @@ it('takes each document\'s currency token from its own locale', function () {
         ->and(quotePdfHtml($quote, 'ar'))->toContain('ج.م.');
 });
 
-// dompdf shapes nothing, and the shaper it was handed an entity-encoded string it could not match:
-// the English PDF's own text layer held `ديعس ىنم` for `منى سعيد`, 0 presentation forms in 90 letters.
-it('shapes and orders every Arabic value before dompdf sees it', function () {
-    $handedToDompdf = '';
+it('renders the English quote through mPDF with Arabic shaped and ordered on the text layer', function () {
+    $quote = quotePdfQuote();
 
-    // A real wrapper, so the shaped markup is still rendered; only the handover is captured.
-    $wrapper = app('dompdf.wrapper');
+    app()->setLocale('en');
 
-    Pdf::shouldReceive('loadHTML')->once()->andReturnUsing(function (string $html) use (&$handedToDompdf, $wrapper) {
-        $handedToDompdf = $html;
+    $response = test()->actingAs($quote->user, 'user')->get(route('admin.quotes.print', $quote->id));
 
-        return $wrapper->loadHTML($html);
-    });
+    $response->assertOk();
 
-    $renderer = new class
-    {
-        use PDFHandler;
+    expect($response->baseResponse)->toBeInstanceOf(StreamedResponse::class);
 
-        public function render(string $html): void
-        {
-            $this->downloadPDF($html, 'pdf-shaping-probe');
-        }
-    };
+    $text = (new Parser)->parseContent($response->streamedContent())->getText();
 
-    $renderer->render(quotePdfHtml(quotePdfQuote(), 'en'));
-
-    // The shaper emits numeric entities, so the glyphs are read back the way the renderer reads them.
-    $decoded = html_entity_decode($handedToDompdf, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-    expect($decoded)->toContain('ﺪﻴﻌﺳ ﻰﻨﻣ')
-        ->and($decoded)->not->toContain('منى سعيد')
-        ->and($decoded)->toContain('ﺔﻴﺳﺎﺳأ');
-
-    // A dash-separated value must reverse as one run or its halves keep their reading order.
-    expect($decoded)->toContain('ﺔﻴﺳﺎﺳأ — ءﻼﻤﻌﻟا ةرادإ مﺎﻈﻧ ﺔﺼﺧر');
+    // mPDF shapes and orders the Arabic itself: presentation forms, visual order, no base letters.
+    expect($text)->toContain('ﺪﻴﻌﺳ ﻰﻨﻣ')
+        ->and($text)->not->toContain('منى سعيد')
+        ->and($text)->toContain('ﺔﻴﺳﺎﺳأ — ءﻼﻤﻌﻟا ةرادإ مﺎﻈﻧ ﺔﺼﺧر');
 
     // Western digits are the product's rule, not a side effect of the shaper's Arabic-Indic default.
-    expect($decoded)->not->toMatch('/[\x{0660}-\x{0669}]/u')
-        ->and($decoded)->toContain('87,500.00')
-        ->and($decoded)->toContain('97,250.00');
+    expect($text)->not->toMatch('/[\x{0660}-\x{0669}]/u')
+        ->and($text)->toContain('87,500.00')
+        ->and($text)->toContain('97,250.00');
+});
+
+it('pushes the English totals block to the right edge under mPDF', function () {
+    $quote = quotePdfQuote();
+
+    expect(quotePdfHtml($quote, 'en'))->toMatch('/\.summary table\.ltr\s*\{[^}]*margin-left:\s*auto/')
+        ->and(quotePdfHtml($quote, 'en'))->toMatch('/\.summary table\.ltr\s*\{[^}]*width:\s*280px/')
+        ->and(quotePdfHtml($quote, 'ar'))->toMatch('/\.summary table\.rtl\s*\{[^}]*margin-right:\s*480px/');
 });

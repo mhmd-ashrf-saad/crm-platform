@@ -142,6 +142,6 @@ class QuoteController extends Controller
 
     private function renderQuotePdfContent($quote): string
     {
-        return $this->renderPdfContent(view('admin::quotes.pdf', compact('quote'))->render());
+        return $this->renderPdfContent(view('admin::quotes.pdf', compact('quote'))->render(), true);
     }
 }
