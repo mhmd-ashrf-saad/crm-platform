@@ -16,8 +16,13 @@ class MenuPermissionWithParent implements ValidationRule
             return;
         }
 
+        $names = array_column(config('menu.admin', []), 'name', 'key');
+
         $fail(trans('admin::app.settings.roles.index.parent-permission-required', [
-            'permission' => implode(', ', $missing),
+            'permission' => implode(', ', array_map(
+                fn (string $parent) => isset($names[$parent]) ? trans($names[$parent]) : $parent,
+                $missing
+            )),
         ]));
     }
 

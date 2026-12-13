@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'İzin Türü',
                 ],
                 'parent-permission-required' => 'Üst izni de verin: :permission. Üst izni olmadan bir menü girişi verilemez.',
+                'permissions-required' => 'İzin türü özel olduğunda izin alanı zorunludur.',
             ],
             'create' => [
                 'access-control' => 'Erişim Kontrolü',

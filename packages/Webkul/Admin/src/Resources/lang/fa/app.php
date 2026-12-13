@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'نوع مجوز',
                 ],
                 'parent-permission-required' => 'دسترسی والد را نیز اعطا کنید: :permission. یک آیتم منو بدون آن قابل اعطا نیست.',
+                'permissions-required' => 'وقتی نوع مجوز سفارشی است، فیلد دسترسی‌ها الزامی است.',
             ],
             'create' => [
                 'access-control' => 'کنترل دسترسی',

@@ -770,6 +770,7 @@ return [
                     'permission-type' => '权限类型',
                 ],
                 'parent-permission-required' => '请同时授予父级权限：:permission。缺少父级权限时无法授予菜单项。',
+                'permissions-required' => '当权限类型为自定义时，权限字段必填。',
             ],
             'create' => [
                 'access-control' => '访问控制',

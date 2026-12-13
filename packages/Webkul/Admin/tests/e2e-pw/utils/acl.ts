@@ -48,6 +48,7 @@ export const ACL = {
     leadsView: "leads.view",
     leadsEdit: "leads.edit",
     leadsDelete: "leads.delete",
+    leadsExport: "leads.export",
 
     quotes: "quotes",
     quotesCreate: "quotes.create",

@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'Loại quyền',
                 ],
                 'parent-permission-required' => 'Hãy cấp cả quyền cha: :permission. Không thể cấp một mục menu mà thiếu quyền này.',
+                'permissions-required' => 'Trường quyền là bắt buộc khi loại quyền là tùy chỉnh.',
             ],
             'create' => [
                 'access-control' => 'Kiểm soát truy cập',

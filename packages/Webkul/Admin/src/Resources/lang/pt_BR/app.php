@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'Tipo de Permissão',
                 ],
                 'parent-permission-required' => 'Conceda também a permissão pai: :permission. Um item de menu não pode ser concedido sem ela.',
+                'permissions-required' => 'O campo de permissões é obrigatório quando o tipo de permissão é personalizado.',
             ],
             'create' => [
                 'access-control' => 'Controle de Acesso',

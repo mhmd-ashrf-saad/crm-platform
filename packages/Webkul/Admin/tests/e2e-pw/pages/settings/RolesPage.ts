@@ -93,8 +93,8 @@ export class RolesPage extends SettingsPage {
     /**
      * Tick an ACL key in the tree.
      *
-     * Selection is hierarchical in both directions: ticking a key also ticks its ancestors AND its
-     * whole subtree. Ticking `leads` therefore grants `leads.delete` too.
+     * Ticking ticks ancestors and subtree; unticking unchecks only that key, so ticked
+     * descendants stay ticked.
      *
      * Pass only the most specific keys a role should hold and let the ancestors follow — listing a
      * parent alongside its child silently widens the role far beyond what the test intended.
