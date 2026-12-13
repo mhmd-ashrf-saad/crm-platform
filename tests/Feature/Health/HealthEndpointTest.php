@@ -171,3 +171,15 @@ it('reports the application unhealthy in JSON without disclosing the version', f
         ->and($response->json('status'))->toBe('down')
         ->and($response->json())->not->toHaveKey('version');
 });
+
+it('withholds the version from a tunnel client behind the trusted peer', function () {
+    $response = test()->get('/up', [
+        'REMOTE_ADDR' => '172.19.0.4',
+        'X-Forwarded-For' => '203.0.113.10, 172.19.0.1',
+        'X-Forwarded-Proto' => 'https',
+    ]);
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($response->json('status'))->toBe('up')
+        ->and($response->json())->not->toHaveKey('version');
+});

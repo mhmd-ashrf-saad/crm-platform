@@ -428,6 +428,16 @@ git -C /opt/sijilna/app rev-parse --short HEAD   # the commit that tag checked o
 #     present, whatever address the request arrived from.
 curl -s -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:3102/up   # {"status":"up"}
 
+# 6d. The login limiter sees the real client, not the tunnel. Exhaust it from one
+#     real address (20 failed logins with rotating emails, then a 21st): the 21st
+#     is 429, and a second real address is not. This is the runtime proof no test
+#     can make, because it depends on what cloudflared actually sends.
+curl -s -c /tmp/c.jar https://crm.mohamedlabs.com/admin/login -o /tmp/login.html
+TOKEN=$(grep -o 'name="_token" value="[^"]*"' /tmp/login.html | sed 's/.*value="//; s/"//')
+for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} \n" -b /tmp/c.jar -c /tmp/c.jar --data-urlencode "email=spray$i@example.invalid" --data-urlencode "password=wrong" --data-urlencode "_token=$TOKEN" https://crm.mohamedlabs.com/admin/login; done   # 21st: 429
+#     Repeat the last request from a second real address: not 429, a different bucket.
+curl -s https://crm.mohamedlabs.com/up    # {"status":"up"} -- still no version through the tunnel
+
 # 7. The scheduler is being called. A tick from the last minute is the only
 #    proof; a scheduled feature with no tick never fires and says nothing about
 #    it. See "The scheduler must be called every minute".

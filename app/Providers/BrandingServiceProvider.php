@@ -52,13 +52,8 @@ class BrandingServiceProvider extends ServiceProvider
      * Force https for URLs generated behind the Cloudflare Tunnel.
      *
      * The tunnel terminates TLS at Cloudflare's edge and forwards plain HTTP to
-     * nginx (see deploy/docker-compose.yml), so `$request->isSecure()` is false
-     * and every url()/asset() call renders `http://...`. A browser on the https
-     * page then blocks those requests as mixed content, which breaks the login
-     * form's action and the admin assets. Laravel's usual lever is
-     * TrustProxies, but that is configured in bootstrap/app.php and this fork
-     * does not name the tunnel as a trusted proxy, so the scheme is forced here
-     * instead -- no core file is touched.
+     * nginx (see deploy/docker-compose.yml), so url() can render `http://...` and browsers block it as mixed content.
+     * Proxy trust in bootstrap/app.php resolves scheme/IP from forwarded headers; APP_FORCE_HTTPS stays for deployments where X-Forwarded-Proto never arrives.
      *
      * GATED ON AN EXPLICIT FLAG, default off: `make serve` runs this checkout on
      * http://127.0.0.1:8000, where forcing https would point every generated URL
