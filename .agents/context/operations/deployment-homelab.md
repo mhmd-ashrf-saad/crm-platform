@@ -110,9 +110,9 @@ statement, or the queue backend its driver names is unreachable. Probe it as uid
 Since `crm-en5` (2026-12-01) it answers JSON: `200 {"status":"up"}` or `500
 {"status":"down"}`, adding `version` **only** to a probe whose peer is loopback
 or private (RFC1918, IPv6 `fc00::/7`) **and** which carries no `X-Forwarded-For`,
-`CF-Connecting-IP`, `X-Real-IP` or `Forwarded` — the peer alone is no gate, since
-no `TrustProxies` is configured and tunnel traffic presents as `127.0.0.1` or
-docker-private. nginx's unconditional `X-Forwarded-For` is **load-bearing** for
+`CF-Connecting-IP`, `X-Real-IP` or `Forwarded` — the peer alone is no gate, since tunnel traffic presents as `127.0.0.1` or
+docker-private even though `TrustProxies` now trusts those peers for `request()->ip()`.
+nginx's unconditional `X-Forwarded-For` is **load-bearing** for
 exactly that reason: narrow it to a client-supplied header and the version is
 public. Read the running tag from `/opt/sijilna/deployed-tag`, not a local `/up`.
 

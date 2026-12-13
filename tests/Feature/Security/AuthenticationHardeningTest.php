@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
@@ -34,6 +35,18 @@ function makeAuthProbeUser(string $password = 'correct-horse-battery-staple', in
         'role_id' => $role->id,
         'view_permission' => 'global',
     ]);
+}
+
+function postLoginThroughTrustedPeer(string $email, string $clientIp, string $peer = '172.19.0.4', ?string $forwardedFor = null): int
+{
+    return test()->post('/admin/login', [
+        'email' => $email,
+        'password' => 'wrong-password',
+    ], [
+        'REMOTE_ADDR' => $peer,
+        'X-Forwarded-For' => $forwardedFor ?? $clientIp.', 172.19.0.1',
+        'X-Forwarded-Proto' => 'https',
+    ])->getStatusCode();
 }
 
 beforeEach(function () {
@@ -142,4 +155,63 @@ it('lets a correct sign-in clear earlier failures for those credentials', functi
         expect(test()->post('/admin/login', ['email' => $user->email, 'password' => 'wrong'])->getStatusCode())
             ->not->toBe(429, "failure {$attempt} after a successful sign-in should not be throttled");
     }
+});
+
+it('separates the address limiter per client behind the trusted peer', function () {
+    $clientA = '203.0.113.10';
+    $clientB = '203.0.113.11';
+
+    foreach (range(1, 20) as $attempt) {
+        expect(postLoginThroughTrustedPeer("spray{$attempt}@example.invalid", $clientA))
+            ->not->toBe(429, "attempt {$attempt} from client A should not yet be throttled");
+    }
+
+    expect(postLoginThroughTrustedPeer('spray21@example.invalid', $clientA))->toBe(429)
+        ->and(RateLimiter::attempts('admin-login-address|'.sha1($clientA)))->toBe(20);
+
+    $email = 'spray21@example.invalid';
+
+    expect(postLoginThroughTrustedPeer($email, $clientB))->not->toBe(429)
+        ->and(RateLimiter::attempts('admin-login-address|'.sha1($clientB)))->toBe(1)
+        ->and(sha1($clientA))->not->toBe(sha1($clientB));
+});
+
+it('scopes the credential limiter to the client address behind the trusted peer', function () {
+    $email = 'victim@example.invalid';
+
+    foreach (range(1, 5) as $attempt) {
+        expect(postLoginThroughTrustedPeer($email, '203.0.113.10'))
+            ->not->toBe(429, "attempt {$attempt} should not yet be throttled");
+    }
+
+    expect(postLoginThroughTrustedPeer($email, '203.0.113.10'))->toBe(429)
+        ->and(postLoginThroughTrustedPeer($email, '203.0.113.11'))->not->toBe(429);
+});
+
+it('ignores a spoofed forwarded chain from an untrusted peer', function () {
+    foreach (range(1, 20) as $attempt) {
+        expect(postLoginThroughTrustedPeer(
+            "spoof{$attempt}@example.invalid",
+            '203.0.113.99',
+            peer: '203.0.113.99',
+            forwardedFor: "198.51.100.{$attempt}",
+        ))->not->toBe(429, "attempt {$attempt} from the untrusted peer should not yet be throttled");
+    }
+
+    expect(RateLimiter::attempts('admin-login-address|'.sha1('203.0.113.99')))->toBe(20)
+        ->and(RateLimiter::attempts('admin-login-address|'.sha1('198.51.100.1')))->toBe(0)
+        ->and(postLoginThroughTrustedPeer('spoof21@example.invalid', '203.0.113.99', peer: '203.0.113.99', forwardedFor: '198.51.100.21'))->toBe(429);
+});
+
+it('never resolves the client from the left of an untrusted hop in the forwarded chain', function () {
+    foreach (range(1, 3) as $attempt) {
+        expect(postLoginThroughTrustedPeer(
+            "left{$attempt}@example.invalid",
+            '203.0.113.10',
+            forwardedFor: '198.51.100.1, 203.0.113.10, 172.19.0.1',
+        ))->not->toBe(429);
+    }
+
+    expect(RateLimiter::attempts('admin-login-address|'.sha1('203.0.113.10')))->toBe(3)
+        ->and(RateLimiter::attempts('admin-login-address|'.sha1('198.51.100.1')))->toBe(0);
 });
