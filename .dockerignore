@@ -63,13 +63,13 @@ storage
 # to neither (see "Rebuilding: only when it can possibly matter" in
 # deploy/README.md). The markdown changelog and documentation follow the same
 # rule.
-#
-# deploy/docker/* must NOT be added here: php.Dockerfile copies php.ini,
-# php-fpm.conf and entrypoint.sh into the image, and docker-compose.yml
-# bind-mounts nginx.conf into the `web` container.
+
+# Exception: only php.ini, php-fpm.conf, entrypoint.sh are COPYd by name;
+# nginx.conf is bind-mounted into web, so it is excluded here too.
 deploy/README.md
 deploy/deploy.sh
 deploy/docker-compose.yml
+deploy/docker/nginx.conf
 deploy/provision-instance.sh
 CHANGELOG.md
 tests

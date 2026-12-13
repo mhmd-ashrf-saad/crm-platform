@@ -377,7 +377,7 @@ curl -sI https://crm.mohamedlabs.com/admin/login | grep -i '^set-cookie:' | grep
 curl -sI https://crm.mohamedlabs.com/build/manifest.json | grep -ci '^x-content-type-options:'   # 1
 
 # 4. Containers, including the database healthcheck
-sudo docker compose -f deploy/docker-compose.yml ps          # all four Up; db and worker (healthy)
+sudo docker compose -f deploy/docker-compose.yml ps          # all four Up; db, worker and web (healthy)
 
 # 4b. Monitoring: Uptime Kuma checks https://crm.mohamedlabs.com/admin/login every
 #     60s (monitor 11, Telegram on failure). A DOWN there while the stack is up
@@ -1059,9 +1059,12 @@ this box, so there is no deploy credential in CI and no SSH key on a runner.
                    single-file mount pins an inode, so up -d cannot see that --
                    see "The single-file mount trap")
       6  gate      HTTP 200 from http://127.0.0.1:3102/admin/login, 60 probes
-                   2 s apart, and all four containers running (db and worker
-                   healthy); then the served nginx.conf must equal the tag's
-                   file, or the deploy fails (a stale nginx answers the same 200)
+                   2 s apart, and all four containers running (db, worker and
+                   web healthy -- web via its nginx-only /healthz); then the
+                   served nginx.conf must equal the tag's file AND the digest
+                   of what nginx parsed (`nginx -T`) must equal a throwaway
+                   container's digest of the same mounts, or the deploy fails
+                   (a stale nginx answers the same 200) -- fail-closed
       7  either    commit: state file = the tag, runner refreshed, exit 0
          or        rollback: previous ref + previous image, restore the
                    pre-deploy dump if this deploy added migrations, re-verify,
@@ -1141,15 +1144,20 @@ either way.
 
 The two lists are kept in step, and both carry the deploy-only files under
 `deploy/`: `deploy/deploy.sh`, `deploy/docker-compose.yml`,
-`deploy/provision-instance.sh`, `deploy/README.md` and every other `*.md`.
-Nothing in the image reads them — `php.Dockerfile` runs `COPY . .`, but no PHP
-code opens a compose file, the runner or a provision script — so an ops-only
-commit (a compose comment, a provisioner tweak, a docs fix) deploys in seconds
-instead of costing a `composer install`. `deploy/docker/*` stays an image input
-on purpose: the Dockerfile copies `php.ini`, `php-fpm.conf` and `entrypoint.sh`
-into the image, and `docker-compose.yml` bind-mounts `nginx.conf` into `web`.
-When you move a path between the two lists, move it in **both** the script and
-`.dockerignore`; one without the other is worse than neither.
+`deploy/docker/nginx.conf`, `deploy/provision-instance.sh`,
+`deploy/README.md` and every other `*.md`. Nothing in the image reads them —
+`php.Dockerfile` runs `COPY . .`, but no PHP code opens a compose file, the
+runner or a provision script — so an ops-only commit (a compose comment, a
+provisioner tweak, a docs fix, an nginx.conf-only change) deploys in seconds
+instead of costing a `composer install`. `deploy/docker/nginx.conf` is
+carved out for exactly that reason: the Dockerfile copies only `php.ini`,
+`php-fpm.conf` and `entrypoint.sh` into the image by name, while `nginx.conf`
+is bind-mounted into `web` by compose — the reconcile/gate below, not a
+rebuild, is what puts a new one in front of the site. `composer.lock` and
+`composer.json` are in neither list, ever, and the skip-build branch still
+rebuilds when no local `sijilna-app:latest` exists to reuse. When you move a
+path between the two lists, move it in **both** the script and `.dockerignore`;
+one without the other is worse than neither.
 
 ### Rollback, and why it is not a rebuild
 
@@ -1340,7 +1348,14 @@ instead of taking nginx down until the rollback reconciles it back.
 2. **Gate.** `assert_web_conf_served()` re-checks after the health gate and, on a
 mismatch, rolls back, writes the previous tag to the state file and exits non-zero
 through `die()`, which is the existing Telegram alert path. A deploy whose served
-configuration is not the checked-out tag can no longer log `done`.
+configuration is not the checked-out tag can no longer log `done`. The gate also
+compares a digest of `nginx -T` from the running `web` container against a
+throwaway `nginx:alpine` container given the checkout's conf plus web's
+`public`/`storage` mounts on the stack network — what nginx *parsed*, not only
+the mounted file (`crm-hlt`) — and fails closed when either digest cannot be
+produced. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
+half is sound only because reconcile has already recreated `web` onto the
+current inode before the gate runs.
 
 Costs and side effects: two `docker exec`s and no restart when `nginx.conf` did not
 change (so the "re-run changes nothing" property holds), and one `web` restart when

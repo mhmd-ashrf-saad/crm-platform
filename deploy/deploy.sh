@@ -631,9 +631,9 @@ restore_database() {
 # cost a full `composer install` (366 s and 500 s in two measured runs) for a
 # one-line change to, say, the compose file.
 #
-# deploy/docker/* is deliberately NOT here: php.Dockerfile COPYs php.ini,
-# php-fpm.conf and entrypoint.sh into the image, and nginx.conf is bind-mounted
-# into the `web` container. All four are real inputs.
+
+# Exception below: only php.ini, php-fpm.conf, entrypoint.sh are COPYd by name.
+# nginx.conf is bind-mounted into web, so it skips the build like the others.
 NON_IMAGE_GLOBS=(
     'docs/*' '.github/*' '.agents/*' '.ai/*' '.claude/*' '.codex/*'
     '.cursor/*' '.kilocode/*' '.beads/*' 'tests/*' 'bin/*' 'brand/*'
@@ -641,6 +641,7 @@ NON_IMAGE_GLOBS=(
     'node_modules/*' 'vendor/*' 'storage/*' '*.md' '*.hot' '.editorconfig'
     '.styleci.yml' '.gitignore' '.gitattributes' 'deploy/README.md'
     'deploy/deploy.sh' 'deploy/docker-compose.yml' 'deploy/provision-instance.sh'
+    'deploy/docker/nginx.conf'
 )
 
 image_inputs_changed() {
@@ -851,6 +852,25 @@ served_conf_hash() {
     printf '%s\n' "$out" | cut -d' ' -f1
 }
 
+# Honest limit: nginx -T re-reads the mounted file, so this is sound only via
+# ensure_web_conf_current recreating web onto the current inode first (crm-hlt).
+parsed_conf_digest() {
+    docker exec "$WEB_CONTAINER" nginx -T 2>/dev/null \
+        | sed -n '/^# configuration file /,$p' | sha256sum | cut -d' ' -f1
+}
+
+expected_parsed_conf_digest() {
+    local file net
+    file="$(nginx_conf_path)"
+    net="${INSTANCE_PROJECT}_default"
+    docker run --rm --network "$net" \
+        -v "$file:$NGINX_CONF_MOUNT:ro" \
+        -v "$APP_DIR/public:/var/www/html/public:ro" \
+        -v "$APP_DIR/storage:/var/www/html/storage:ro" \
+        "$WEB_IMAGE" nginx -T 2>/dev/null \
+        | sed -n '/^# configuration file /,$p' | sha256sum | cut -d' ' -f1
+}
+
 # Best-effort syntax check of the file BEFORE it is put in front of the site. A
 # config nginx refuses to load takes the site down until the rollback has reconciled
 # `web`, and a rollback is a bad place to discover a typo. The check runs in a
@@ -924,7 +944,14 @@ assert_web_conf_served() {
         log "webconf: GATE FAILED - checkout has ${want:-<unreadable>}, $WEB_CONTAINER serves ${got:-<unreadable>}"
         return 1
     fi
-    log "webconf: gate OK - $WEB_CONTAINER serves this tag's $NGINX_CONF_FILE (sha256 ${want:0:12})"
+    local want_parsed got_parsed
+    want_parsed="$(expected_parsed_conf_digest)" || want_parsed=""
+    got_parsed="$(parsed_conf_digest)" || got_parsed=""
+    if [[ -z "$want_parsed" || "$got_parsed" != "$want_parsed" ]]; then
+        log "webconf: GATE FAILED - parsed config digest mismatch (served ${got_parsed:-<unreadable>}, expected ${want_parsed:-<unreadable>})"
+        return 1
+    fi
+    log "webconf: gate OK - $WEB_CONTAINER serves this tag's $NGINX_CONF_FILE (sha256 ${want:0:12}, parsed ${want_parsed:0:12})"
     return 0
 }
 
@@ -937,6 +964,9 @@ deploy_forward() {
         compose build app || return 1
     elif [[ -n "$IMAGE_INPUT_LIST" ]]; then
         log "build: rebuilding $IMAGE (image inputs changed: $IMAGE_INPUT_LIST)"
+        compose build app || return 1
+    elif ! docker image inspect "$IMAGE:latest" >/dev/null 2>&1; then
+        log "build: rebuilding $IMAGE (no local $IMAGE:latest to reuse)"
         compose build app || return 1
     else
         # Not an approximation of a cached build: the image is built from this
