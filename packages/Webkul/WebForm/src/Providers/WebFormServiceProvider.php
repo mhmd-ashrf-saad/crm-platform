@@ -2,7 +2,10 @@
 
 namespace Webkul\WebForm\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class WebFormServiceProvider extends ServiceProvider
@@ -23,6 +26,9 @@ class WebFormServiceProvider extends ServiceProvider
         $this->registerVueSafeDirective();
 
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        RateLimiter::for('web-form-submit', fn (Request $request) => Limit::perMinute(10)
+            ->by($request->ip().'|'.$request->route('id')));
 
         $this->app->register(ModuleServiceProvider::class);
     }

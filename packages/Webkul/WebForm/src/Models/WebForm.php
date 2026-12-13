@@ -3,6 +3,8 @@
 namespace Webkul\WebForm\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Lead\Models\SourceProxy;
+use Webkul\User\Models\UserProxy;
 use Webkul\WebForm\Contracts\WebForm as WebFormContract;
 
 class WebForm extends Model implements WebFormContract
@@ -16,6 +18,8 @@ class WebForm extends Model implements WebFormContract
         'submit_success_content',
         'create_lead',
         'lead_pipeline_id',
+        'user_id',
+        'lead_source_id',
         'background_color',
         'form_background_color',
         'form_title_color',
@@ -29,5 +33,15 @@ class WebForm extends Model implements WebFormContract
     public function attributes()
     {
         return $this->hasMany(WebFormAttributeProxy::modelClass());
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(UserProxy::modelClass());
+    }
+
+    public function leadSource()
+    {
+        return $this->belongsTo(SourceProxy::modelClass(), 'lead_source_id');
     }
 }
