@@ -56,6 +56,8 @@ class RoleController extends Controller
         if (request('permission_type') == 'custom') {
             $this->validate(request(), [
                 'permissions' => ['required', new MenuPermissionWithParent],
+            ], [
+                'permissions.required' => trans('admin::app.settings.roles.index.permissions-required'),
             ]);
         }
 
@@ -138,6 +140,8 @@ class RoleController extends Controller
             'permission_type' => 'required|in:all,custom',
             'description' => 'required',
             'permissions' => 'required_if:permission_type,custom',
+        ], [
+            'permissions.required_if' => trans('admin::app.settings.roles.index.permissions-required'),
         ]);
 
         if (request('permission_type') === 'custom') {

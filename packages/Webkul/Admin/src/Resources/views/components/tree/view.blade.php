@@ -319,15 +319,17 @@
                 },
 
                 handleHierarchicalSelectionType(item) {
-                    this.handleAncestors(item);
+                    const wasSelected = this.has(item[this.valueField]);
 
                     this.handleCurrent(item);
 
-                    this.handleChildren(item);
-
-                    if (! this.has(item[this.valueField])) {
-                        this.unSelectAllChildren(item);
+                    if (wasSelected) {
+                        return;
                     }
+
+                    this.handleAncestors(item);
+
+                    this.selectAllChildren(item);
                 },
 
                 handleAncestors(item) {
@@ -342,26 +344,6 @@
                     this.toggle(item[this.valueField]);
                 },
 
-                handleChildren(item) {
-                    let selectedChildrenCount = this.countSelectedChildren(item);
-
-                    selectedChildrenCount ? this.unSelectAllChildren(item) : this.selectAllChildren(item);
-                },
-
-                countSelectedChildren(item, selectedCount = 0) {
-                    if (typeof item[this.childrenField] === 'object') {
-                        for (let childKey in item[this.childrenField]) {
-                            if (this.has(item[this.childrenField][childKey][this.valueField])) {
-                                ++selectedCount;
-                            }
-
-                            this.countSelectedChildren(item[this.childrenField][childKey], selectedCount);
-                        }
-                    }
-
-                    return selectedCount;
-                },
-
                 selectAllChildren(item) {
                     if (typeof item[this.childrenField] === 'object') {
                         for (let childKey in item[this.childrenField]) {
@@ -372,15 +354,6 @@
                     }
                 },
 
-                unSelectAllChildren(item) {
-                    if (typeof item[this.childrenField] === 'object') {
-                        for (let childKey in item[this.childrenField]) {
-                            this.unSelect(item[this.childrenField][childKey][this.valueField]);
-
-                            this.unSelectAllChildren(item[this.childrenField][childKey]);
-                        }
-                    }
-                },
             },
 
             render() {

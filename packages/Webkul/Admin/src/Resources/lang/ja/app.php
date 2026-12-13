@@ -771,6 +771,7 @@ return [
                     'permission-type' => '権限タイプ',
                 ],
                 'parent-permission-required' => '親権限も併せて付与してください: :permission。親権限なしではメニュー項目を付与できません。',
+                'permissions-required' => '権限タイプがカスタムの場合、権限フィールドが必要です。',
             ],
             'create' => [
                 'access-control' => 'アクセス制御',

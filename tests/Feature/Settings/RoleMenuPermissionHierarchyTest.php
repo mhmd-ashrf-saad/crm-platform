@@ -92,7 +92,7 @@ it('refuses to create a custom role that grants a menu leaf without its parent',
     $response->assertSessionHasErrors('permissions');
 
     expect(session('errors')->first('permissions'))
-        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => 'mail']))
+        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => trans('admin::app.layouts.mail.title')]))
         ->and(Role::query()->where('name', 'Leaf Without Parent')->exists())->toBeFalse();
 });
 
@@ -109,7 +109,7 @@ it('refuses to update a custom role so that it grants a menu leaf without its pa
     $response->assertSessionHasErrors('permissions');
 
     expect(session('errors')->first('permissions'))
-        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => 'mail']))
+        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => trans('admin::app.layouts.mail.title')]))
         ->and($role->fresh()->permissions)->toBe(['dashboard']);
 });
 
@@ -151,7 +151,7 @@ it('refuses a nested menu leaf and names every missing menu ancestor', function 
     $response->assertSessionHasErrors('permissions');
 
     expect(session('errors')->first('permissions'))
-        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => 'settings.user, settings']))
+        ->toBe(trans('admin::app.settings.roles.index.parent-permission-required', ['permission' => trans('admin::app.layouts.user').', '.trans('admin::app.layouts.settings')]))
         ->and(Role::query()->where('name', 'Nested Leaf Without Parent')->exists())->toBeFalse();
 });
 

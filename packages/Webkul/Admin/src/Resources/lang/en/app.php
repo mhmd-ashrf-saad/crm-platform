@@ -757,6 +757,7 @@ return [
                 'delete-success' => 'Role deleted successfully.',
                 'last-delete-error' => 'At least one role is required.',
                 'parent-permission-required' => 'Grant the parent permission as well: :permission. A menu entry cannot be granted without it.',
+                'permissions-required' => 'The permissions field is required when the permission type is custom.',
                 'settings' => 'Settings',
                 'title' => 'Roles',
                 'update-success' => 'Role updated successfully.',

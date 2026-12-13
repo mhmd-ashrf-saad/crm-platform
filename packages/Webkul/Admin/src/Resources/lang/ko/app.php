@@ -770,6 +770,7 @@ return [
                     'permission-type' => '권한 유형',
                 ],
                 'parent-permission-required' => '상위 권한도 함께 부여하세요: :permission. 상위 권한 없이는 메뉴 항목을 부여할 수 없습니다.',
+                'permissions-required' => '권한 유형이 사용자 지정인 경우 권한 필드가 필요합니다.',
             ],
             'create' => [
                 'access-control' => '접근 제어',
