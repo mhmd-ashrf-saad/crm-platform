@@ -1370,7 +1370,9 @@ current inode before the gate runs.
 Costs and side effects: two `docker exec`s and no restart when `nginx.conf` did not
 change (so the "re-run changes nothing" property holds), and one `web` restart when
 it did — the database and the app are excluded by `--no-deps`, and nginx comes back
-in well under a second.
+in well under a second. The parsed half of the gate adds a throwaway `nginx:alpine`
+`docker run` and two `nginx -T` runs (one in `web`, one in the throwaway) on every
+deploy; it restarts nothing.
 
 Why not mount the `conf.d` **directory** instead, which would make a reload pick up
 new content? Because the image ships exactly one file there (`default.conf`) and a
