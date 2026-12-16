@@ -461,16 +461,49 @@ must not be assumed.
 
 ### 3f. IMAP credentials
 
+The password lives in `.env` only (`IMAP_PASSWORD`): the IMAP settings screen has
+no password field, a migration deletes any password row an older screen stored,
+and a password typed into that screen on an older version is **no longer read** —
+an instance still relying on it stops polling until `IMAP_PASSWORD` is set.
 Rotate at the mailbox provider **first** (an app-specific password, if the provider
-offers one — never the client's main mailbox password), then `.env`, then recreate
-the app container. Verification is not a login test but an arrival test: send one
-message to the monitored address and confirm it appears as a lead or a conversation.
-**If scheduled tasks are not running, no inbound mail arrives and every screen still
-looks healthy** — check the scheduler before blaming the credential
+offers one — never the client's main mailbox password, and not OAuth2 for the
+first connection), then `.env`, then recreate the app container.
+
+The credential checklist before first go-live:
+
+- **Host, port and TLS** from the provider (`IMAP_HOST`, `IMAP_PORT`,
+  `IMAP_ENCRYPTION`), with certificate validation on (`IMAP_VALIDATE_CERT` — an
+  empty stored value falls back to this default and never silently disables it).
+- **Username** (`IMAP_USERNAME`) and the app password above.
+- **INBOX only** by default: `IMAP_FOLDERS` defaults to `INBOX` and
+  `IMAP_WINDOW_DAYS` to 10. Widen the folder list only deliberately — every
+  folder added is filed into the shared mailbox, Junk included.
+- Record **names only** in tickets and handover notes (host, username, mailbox
+  address) — never a password value.
+
+Verification is not a login test but an arrival test, and it runs on a **test
+mailbox first, never the client's live inbox**: set
+`MAIL_RECEIVER_DRIVER=webklex-imap`, confirm the scheduler timer is ticking
+([deploy/README.md](../../deploy/README.md) §scheduler), then send a reply in an
+existing thread and one fresh message and wait for a poll tick. The evidence is
+the stored row with zero manual linking —
+
+```sql
+SELECT message_id, lead_id, person_id, parent_id FROM emails ORDER BY id DESC LIMIT 5;
+```
+
+A thread reply inherits the root message's `lead_id` and `person_id` and points
+`parent_id` at it; a fresh message from a known sender links that `person_id`;
+with `INBOUND_CREATE_LEAD_FOR_UNKNOWN_SENDERS` off (the default) a fresh message
+from an unknown sender is stored with both null, and only an operator decision
+to enable that flag creates a person and a lead for it. **If scheduled tasks are
+not running, no inbound mail arrives and every screen still looks healthy** —
+check the scheduler before blaming the credential
 ([support-sla.md](support-sla.md) §4a).
 
-**DECISION** — the monitored mailbox address per client instance. Not recorded in
-this repository, and not to be invented here.
+**DECISION** — the monitored mailbox address per client instance, and whether
+unknown-sender mail creates a lead. Neither is recorded in this repository, and
+neither is to be invented here.
 
 ### 3g. `MAIL_RECEIVER_INBOUND_TOKEN`
 

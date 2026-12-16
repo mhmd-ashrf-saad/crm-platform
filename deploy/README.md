@@ -300,6 +300,43 @@ job's own output in `storage/logs/laravel.log` and in the journal. A timer with 
 installed service unit is silent, so `list-timers` printing nothing is the
 failure to look for.
 
+### Prove inbound mail after go-live (operator)
+
+A ticking timer only proves `schedule:run` fires; inbound mail is live only when
+a message arrives and links itself. On a **test mailbox first — never the
+client's live inbox**:
+
+1. In the instance `.env`, set `MAIL_RECEIVER_DRIVER=webklex-imap` and the
+   `IMAP_HOST` / `IMAP_PORT` / `IMAP_ENCRYPTION` / `IMAP_USERNAME` /
+   `IMAP_PASSWORD` values. The password exists only here: the settings screen
+   (`التهيئة ← إعدادات البريد الإلكتروني ← حساب IMAP`) accepts host, port,
+   encryption, certificate validation and username, and has no password field.
+   Leave `IMAP_FOLDERS` unset so the poll reads INBOX only, and
+   `IMAP_WINDOW_DAYS` unset for the 10-day default, unless this instance
+   deliberately widens either.
+2. Recreate the app container and confirm the timer above is ticking.
+3. Send two probes to the monitored address: a reply inside an existing thread
+   that is already linked to a lead or contact, and one fresh message.
+4. After the next poll tick (within five minutes; the job is registered
+   `withoutOverlapping()`, so a slow poll never stacks a second one), read the
+   newest stored rows:
+
+   ```sql
+   SELECT message_id, lead_id, person_id, parent_id FROM emails ORDER BY id DESC LIMIT 5;
+   ```
+
+   The reply inherits the thread root's `lead_id`/`person_id` and its
+   `parent_id` points at the root; the fresh message links the sender's
+   `person_id` when the sender is a known contact, and stays unlinked while
+   `INBOUND_CREATE_LEAD_FOR_UNKNOWN_SENDERS` is off (the default — enabling it
+   is an operator decision, since every unknown sender then becomes a lead).
+   Both probes must link with **zero manual linking**; a row that appears only
+   after someone links it by hand has not proved the poll.
+
+Record the provider host, username and mailbox address in the handover ticket —
+names only, never the password value
+([secrets-handling.md](../docs/ops/secrets-handling.md) §3f).
+
 ### The queue worker
 
 `deploy/docker-compose.yml` declares a fourth service, `worker`, running the same
