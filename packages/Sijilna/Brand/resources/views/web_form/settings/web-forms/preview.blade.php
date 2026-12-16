@@ -26,13 +26,13 @@
                     @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                         <img
                             class="w-max"
-                            src="{{ Storage::url($logo) }}"
+                            src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                             alt="{{ config('app.name') }}"
                         />
                     @else
                         <img
                             class="w-max"
-                            src="{{ route('sijilna.asset', ['file' => app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar.svg' : 'sijilna-wordmark.svg']) }}"
+                            src="{{ \Sijilna\Brand\Brand::assetUrlPath(app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar.svg' : 'sijilna-wordmark.svg') }}"
                             alt="{{ config('app.name') }}"
                         />
                     @endif

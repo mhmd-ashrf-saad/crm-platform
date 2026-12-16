@@ -47,14 +47,14 @@
     @if ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
         <link
             type="image/x-icon"
-            href="{{ Storage::url($favicon) }}"
+            href="{{ \Sijilna\Brand\Brand::storedUrlPath($favicon) }}"
             rel="shortcut icon"
             sizes="16x16"
         >
     @else
         <link
             type="image/x-icon"
-            href="{{ route('sijilna.asset', ['file' => 'sijilna-mark-favicon.svg']) }}"
+            href="{{ \Sijilna\Brand\Brand::assetUrlPath('sijilna-mark-favicon.svg') }}"
             rel="shortcut icon"
             sizes="16x16"
         />

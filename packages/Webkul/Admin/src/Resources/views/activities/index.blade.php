@@ -487,11 +487,17 @@
                                 delay: { show: 200, hide: 100 }
                             }"
                         >
-                            <div class="vuecal__event-title font-medium">
+                            <div
+                                class="vuecal__event-title font-medium"
+                                v-if="! event._isShort"
+                            >
                                 @{{ event.title }}
                             </div>
 
-                            <div class="vuecal__event-time text-sm">
+                            <div
+                                class="vuecal__event-time text-sm"
+                                v-if="! event._isShort"
+                            >
                                 {{-- Two forms: a phone-width column is too narrow for a range, so it
                                      shows the start time and the range comes back above 767px. --}}
                                 <bdi
@@ -503,6 +509,20 @@
                                     class="vuecal__event-time-range"
                                     dir="ltr"
                                 >@{{ formatTime(event.start) }} - @{{ formatTime(event.end) }}</bdi>
+                            </div>
+                        </div>
+
+                        <div
+                            v-if="event._isShort"
+                            class="vuecal__event-label"
+                            :style="{ backgroundColor: event._bgColor || '#0e90d9' }"
+                        >
+                            <div class="vuecal__event-title font-medium">
+                                @{{ event.title }}
+                            </div>
+
+                            <div class="vuecal__event-time text-sm">
+                                <bdi dir="ltr">@{{ formatTime(event.start) }} - @{{ formatTime(event.end) }}</bdi>
                             </div>
                         </div>
 
@@ -691,6 +711,17 @@
                             }
 
                             event.background = false;
+
+                            /**
+                             * A segment under 30 minutes has no room for the
+                             * title-and-time label inside its own bar (crm-kpu).
+                             * Flag it so the template renders that label
+                             * outside the bar instead; the bar's own height
+                             * still comes from its real start and end above.
+                             */
+                            const durationMs = new window['Date'](event.end) - new window['Date'](event.start);
+
+                            event._isShort = Number.isFinite(durationMs) && durationMs >= 0 && durationMs < (30 * 60 * 1000);
 
                             return event;
                         });
@@ -1037,7 +1068,11 @@
                 color: #fff !important;
                 cursor: pointer;
                 min-height: 20px;
-                overflow: hidden;
+                /* Visible so a short event's outside label (.vuecal__event-label)
+                   can sit below its bar; .vuecal__event-content keeps its own
+                   overflow hidden, so a long event's text still clips inside
+                   its bar. */
+                overflow: visible;
                 padding: 0;
                 transition: box-shadow 0.2s ease, transform 0.2s ease;
                 -webkit-user-select: none;
@@ -1063,6 +1098,39 @@
             .vuecal__event:hover .vuecal__event-content {
                 box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
                 filter: brightness(1.1);
+            }
+
+            /*
+             * The label of an event shorter than 30 minutes (crm-kpu). Its bar
+             * is a strip with no room for title and time, and clipping that
+             * label inside the strip left an unreadable line on the grid, so
+             * the label sits directly below the bar in the same colour, clear
+             * of the bar it names. Pointer events pass through to the grid
+             * and the event underneath; the title and time stay available in
+             * the bar's hover tooltip as well.
+             */
+            .vuecal__event-label {
+                position: absolute;
+                top: calc(100% + 2px);
+                inset-inline-start: 0;
+                z-index: 30;
+                min-width: 140px;
+                max-width: 220px;
+                padding: 4px 8px;
+                border-radius: 4px;
+                color: #fff;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+                pointer-events: none;
+            }
+
+            .vuecal__event:has(> .vuecal__event-label) {
+                min-height: 18px;
+                /* Above the next event down the column: the outside label
+                   sits over the grid below the bar, and a following event
+                   would otherwise paint over the label's time line. The
+                   label itself ignores pointer events, so the event under
+                   it stays clickable. */
+                z-index: 30;
             }
 
             .event-resize-handle {

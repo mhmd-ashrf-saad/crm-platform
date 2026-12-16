@@ -10,13 +10,13 @@
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
                     class="h-10 w-[110px]"
-                    src="{{ Storage::url($logo) }}"
+                    src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                     alt="{{ config('app.name') }}"
                 />
             @else
                 <img
                     class="w-max"
-                    src="{{ route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').(request()->cookie('dark_mode') ? '-reversed' : '').'.svg']) }}"
+                    src="{{ \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').(request()->cookie('dark_mode') ? '-reversed' : '').'.svg') }}"
                     alt="{{ config('app.name') }}"
                 />
             @endif

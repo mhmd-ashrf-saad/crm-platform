@@ -2,6 +2,8 @@
 
 namespace Sijilna\Brand;
 
+use Illuminate\Support\Facades\Storage;
+
 /**
  * The locked Sijilna brand constants.
  *
@@ -104,6 +106,50 @@ final class Brand
         'installer' => 'packages/Webkul/Installer/src/Resources/views',
         'web_form' => 'packages/Webkul/WebForm/src/Resources/views',
     ];
+
+    /**
+     * The path-only URL of a served brand asset, for a browser page.
+     *
+     * `route('sijilna.asset', ...)` expands against `APP_URL`, so a page
+     * served from any other origin -- a second port, a tunnel, a staging
+     * hostname -- pointed its wordmark and favicon at `APP_URL`'s instance
+     * (crm-kpu). Dropping the scheme and host leaves a path the browser
+     * resolves against the origin that served the page, which is the
+     * instance the visitor is actually looking at. Email keeps the
+     * absolute form on purpose: a mail client has no served origin to
+     * resolve against.
+     */
+    public static function assetUrlPath(string $file): string
+    {
+        return self::urlPath(route('sijilna.asset', ['file' => $file]));
+    }
+
+    /**
+     * The path-only URL of a stored brand image (a configured logo or
+     * favicon), for a browser page. Same reasoning as {@see assetUrlPath()}:
+     * `Storage::url()` expands against the disk URL, which is built from
+     * `APP_URL`, so the path is what must reach the page.
+     */
+    public static function storedUrlPath(string $path): string
+    {
+        if (str_starts_with($path, 'data:') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return self::urlPath(Storage::url($path));
+    }
+
+    /**
+     * Strip scheme and host from a generated URL, keeping path and query.
+     */
+    private static function urlPath(string $url): string
+    {
+        $parts = parse_url($url);
+
+        $path = '/'.ltrim((string) ($parts['path'] ?? ''), '/');
+
+        return isset($parts['query']) ? $path.'?'.$parts['query'] : $path;
+    }
 
     /**
      * The footer credit, in the interface language the product ships.
