@@ -15,8 +15,14 @@
                 <!-- Email Header -->
                 <div style="margin-bottom: 45px;">
                     <a href="{{ config('app.url') }}">
+                        {{--
+                            A white-labelled instance (crm-xj8) shows its own configured
+                            logo from the public disk; an unconfigured instance keeps the
+                            served house wordmark. Either way the address stays absolute:
+                            a mail client has no served origin to resolve a path against.
+                        --}}
                         <img
-                            src="{{ route('sijilna.asset', ['file' => app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar.svg' : 'sijilna-wordmark.svg']) }}"
+                            src="{{ config('sijilna.logo_custom') ? \Illuminate\Support\Facades\Storage::disk('public')->url(config('sijilna.logo_path')) : route('sijilna.asset', ['file' => app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar.svg' : 'sijilna-wordmark.svg']) }}"
                             alt="{{ config('app.name') }}"
                             style="height: 40px; width: 110px;"
                         />

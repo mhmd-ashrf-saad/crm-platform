@@ -36,6 +36,7 @@ class BrandingServiceProvider extends ServiceProvider
         $brandPath = $this->brandPath();
 
         $this->loadBrandConstants();
+        $this->resolveClientBrand();
         $this->disableVendorInstallTelemetry();
         $this->publishBrandRasterAssets($brandPath);
         $this->applyBrandConfigDefaults();
@@ -177,9 +178,16 @@ class BrandingServiceProvider extends ServiceProvider
      */
     protected function overrideFooterCredit(): void
     {
-        $credit = class_exists(Brand::class)
-            ? Brand::FOOTER_CREDIT
-            : 'مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.';
+        /*
+         * A white-labelled instance credits its own product name, as plain
+         * text: the validated name carries no markup, so it needs none of
+         * the house credit's span/link. With no client name configured the
+         * shipped house credit is byte-identical to before (crm-xj8).
+         */
+        $credit = config('sijilna.footer_credit')
+            ?? (class_exists(Brand::class)
+                ? Brand::FOOTER_CREDIT
+                : 'مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.');
 
         config([
             'settings.footer.label' => $credit,
@@ -276,13 +284,71 @@ class BrandingServiceProvider extends ServiceProvider
      */
     protected function applyBrandConfigDefaults(): void
     {
-        $color = class_exists(Brand::class) ? Brand::PRIMARY_COLOR : '#0B3C5D';
+        $color = config('sijilna.brand_color') ?? (class_exists(Brand::class) ? Brand::PRIMARY_COLOR : '#0B3C5D');
 
         config([
             'settings.menu_color.brand_color' => $color,
-            'general.admin_logo.logo_image' => class_exists(Brand::class) ? Brand::PUBLISHED_LOGO_PATH : 'sijilna/sijilna-wordmark-1024.png',
-            'general.admin_logo.favicon_image' => class_exists(Brand::class) ? Brand::PUBLISHED_FAVICON_PATH : 'sijilna/sijilna-favicon-48.png',
+            'general.admin_logo.logo_image' => config('sijilna.logo_path') ?? (class_exists(Brand::class) ? Brand::PUBLISHED_LOGO_PATH : 'sijilna/sijilna-wordmark-1024.png'),
+            'general.admin_logo.favicon_image' => config('sijilna.favicon_path') ?? (class_exists(Brand::class) ? Brand::PUBLISHED_FAVICON_PATH : 'sijilna/sijilna-favicon-48.png'),
         ]);
+    }
+
+    /**
+     * Resolve the per-client white-label values from `config/sijilna.php`
+     * (the `SIJILNA_BRAND_*` environment variables) and publish the resolved
+     * set where the existing brand layer already reads it (crm-xj8).
+     *
+     * Validation and the house fallbacks live in
+     * `Brand::resolveClientBrand()`; this method only feeds it the raw
+     * config plus a `public`-disk existence check and logs one warning per
+     * rejected field. With nothing configured the resolved set is exactly
+     * the house brand: every `sijilna.*` key below then holds the same
+     * value the constants held before this surface existed, and a stored
+     * `core_config` row (the Settings screen, or `sijilna:brand`) still
+     * wins over these config defaults on the surfaces that read rows.
+     *
+     * A configured product name also becomes `app.name`, so mail From
+     * names, page titles and the other `config('app.name')` surfaces carry
+     * the client name without a second variable to keep in step.
+     */
+    protected function resolveClientBrand(): void
+    {
+        if (! class_exists(Brand::class)) {
+            return;
+        }
+
+        $raw = (array) config('sijilna', []);
+
+        $resolved = Brand::resolveClientBrand($raw, function (string $path): bool {
+            try {
+                return Storage::disk('public')->exists($path);
+            } catch (\Throwable) {
+                return false;
+            }
+        });
+
+        foreach ($resolved['warnings'] as $warning) {
+            Log::warning('Sijilna branding: a configured brand value was rejected and the house value kept.', ['warning' => $warning]);
+        }
+
+        config([
+            'sijilna.name' => $resolved['name'] ?? Brand::NAME,
+            'sijilna.name_ar' => $resolved['name_ar'] ?? $resolved['name'] ?? Brand::NAME,
+            'sijilna.name_custom' => $resolved['name'] !== null,
+            'sijilna.brand_color' => $resolved['primary_color'],
+            'sijilna.brand_color_custom' => $resolved['primary_color_custom'],
+            'sijilna.logo_path' => $resolved['logo_path'],
+            'sijilna.logo_custom' => $resolved['logo_custom'],
+            'sijilna.favicon_path' => $resolved['favicon_path'],
+            'sijilna.favicon_custom' => $resolved['favicon_custom'],
+            'sijilna.tagline_en' => $resolved['tagline_en'],
+            'sijilna.tagline_ar' => $resolved['tagline_ar'],
+            'sijilna.footer_credit' => $resolved['name'] !== null ? 'مدعوم من '.$resolved['name'].'.' : null,
+        ]);
+
+        if ($resolved['name'] !== null) {
+            config(['app.name' => $resolved['name']]);
+        }
     }
 
     /**
@@ -327,16 +393,21 @@ class BrandingServiceProvider extends ServiceProvider
     protected function publishBrandStrings(): void
     {
         config([
-            'sijilna.name' => class_exists(Brand::class) ? Brand::NAME : 'Sijilna',
+            /*
+             * Name and colour were already resolved from any per-client
+             * configuration by resolveClientBrand() (crm-xj8); these
+             * fallbacks only fire if the Brand constants failed to load.
+             */
+            'sijilna.name' => config('sijilna.name') ?? (class_exists(Brand::class) ? Brand::NAME : 'Sijilna'),
             'sijilna.domain' => class_exists(Brand::class) ? Brand::DOMAIN : 'sijilna.com',
 
             /*
              * The approved identity colour, so the fork's own blades carry a
              * brand fallback instead of the vendor's `#0E90D9`.
              */
-            'sijilna.brand_color' => class_exists(Brand::class) ? Brand::PRIMARY_COLOR : '#0B3C5D',
-            'sijilna.tagline.en' => 'Every deal, on the record.',
-            'sijilna.tagline.ar' => 'كل فرصة لها سجل.',
+            'sijilna.brand_color' => config('sijilna.brand_color') ?? (class_exists(Brand::class) ? Brand::PRIMARY_COLOR : '#0B3C5D'),
+            'sijilna.tagline.en' => config('sijilna.tagline_en') ?? 'Every deal, on the record.',
+            'sijilna.tagline.ar' => config('sijilna.tagline_ar') ?? 'كل فرصة لها سجل.',
 
             /*
              * Installer caption under the wizard logo. The English wording is
