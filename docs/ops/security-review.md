@@ -270,8 +270,9 @@ upstream change, so each is recorded here and **not** attempted by this review.
   front controller also does `try_files $uri =404`, which is what stops
   PATH_INFO-style upload-to-RCE. Those two decisions are the reason the upload gap
   is not critical.
-- `client_max_body_size 64m` and `upload_max_filesize` are kept in step
-  deliberately (`deploy/docker/nginx.conf`).
+- `client_max_body_size 66m` is kept in step with `post_max_size` (66M),
+  which exceeds `upload_max_filesize` (64M) deliberately
+  (`deploy/docker/nginx.conf`, `deploy/docker/php.ini`).
 
 ### F13 — The installer is correctly sealed, and one file re-opens it — **high impact, low likelihood**
 
