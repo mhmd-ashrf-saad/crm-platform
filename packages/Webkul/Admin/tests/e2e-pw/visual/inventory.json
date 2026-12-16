@@ -10,8 +10,8 @@
         "dark"
     ],
     "surfaceCount": 13,
-    "cellCount": 66,
-    "skippedCellCount": 6,
+    "cellCount": 72,
+    "skippedCellCount": 0,
     "surfaces": [
         {
             "slug": "login",
@@ -79,7 +79,7 @@
         },
         {
             "slug": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "kind": "page",
             "anonymous": false,
             "honoursDark": true,
@@ -140,7 +140,7 @@
         },
         {
             "slug": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "kind": "page",
             "anonymous": false,
             "honoursDark": true,
@@ -172,19 +172,19 @@
         },
         {
             "slug": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
-            "kind": "page",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "kind": "element",
             "anonymous": false,
             "honoursDark": true,
             "darkNote": null,
-            "skip": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured",
+            "skip": null,
             "widths": [
                 360,
                 768,
                 1440
             ],
             "cells": 6,
-            "skippedCells": 6
+            "skippedCells": 0
         },
         {
             "slug": "drawer",
@@ -438,7 +438,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-dashboard-360-light.png",
@@ -447,7 +447,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-dashboard-360-dark.png",
@@ -456,7 +456,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-dashboard-768-light.png",
@@ -465,7 +465,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-dashboard-768-dark.png",
@@ -474,7 +474,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-dashboard-1440-light.png",
@@ -483,7 +483,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
+            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-dashboard-1440-dark.png",
@@ -600,7 +600,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-360-light.png",
@@ -609,7 +609,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-360-dark.png",
@@ -618,7 +618,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-768-light.png",
@@ -627,7 +627,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-768-dark.png",
@@ -636,7 +636,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-1440-light.png",
@@ -645,7 +645,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
+            "label": "/admin/leads?view_type=table — a datagrid listing",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-1440-dark.png",
@@ -708,57 +708,57 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-modal-360-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-modal-360-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-modal-768-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-modal-768-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-modal-1440-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/\u2318 K), open",
+            "label": "the mega-search modal (Ctrl/⌘ K), open",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-modal-1440-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "drawer",

@@ -172,13 +172,26 @@ const DASHBOARD_PATH = `/admin/dashboard?start=${ DASHBOARD_WINDOW.start }&end=$
 const DRAWER_PANEL = 'div[class*="z-[10003]"][class*="m-3"]';
 
 /**
- * The term typed into the mega-search modal, and why it is a shared substring rather than a name.
+ * The term filled into the mega-search modal.
  *
- * Every demo person and organization carries an address on `example.com`, so this matches several
- * records on any seeded instance while staying a single fixed string — the point is a repeatable
- * panel, not a clever one.
+ * `تجديد` — "renewal" — matches exactly two demo leads by title (`تجديد رخصة إدارة العملاء …`,
+ * `تجديد سنوي و5 مستخدمين …`) and two quotes by subject on the `DemoSeeder` dataset, giving section
+ * counts of 2/2/0/0/0/0: two real rows to gate and every badge state (active, inactive-with-count,
+ * zero) on screen at once. It is tied to those fixtures the way the dashboard window is tied to its
+ * dates, and for the same reason: a baseline needs a fixed panel, not a plausible one. The earlier
+ * choice, `example`, matched addresses on an older seed whose persons search no longer queries the
+ * email attribute, so on today's dataset it photographed the empty state and gated no rows at all.
  */
-const MEGA_SEARCH_TERM = "example";
+const MEGA_SEARCH_TERM = "تجديد";
+
+/**
+ * The mega-search modal's own panel: the teleported `max-w-[640px]` card inside the backdrop.
+ *
+ * The panel, not the page, is the surface — the entry below says why. Only the desktop component
+ * renders this modal (the mobile header search has no Ctrl/⌘ K modal), so the selector is unique
+ * at every width.
+ */
+const MODAL_PANEL = 'div[class*="max-w-[640px]"]';
 
 /**
  * Wait for the first *visible* match of a selector.
@@ -349,46 +362,62 @@ export const SURFACES: readonly VrSurface[] = [
     {
         slug: "modal",
         label: "the mega-search modal (Ctrl/⌘ K), open",
-        kind: "page",
+        /**
+         * An **element** crop of the panel, not a page capture, and that choice is the stabilisation.
+         *
+         * As a page this surface measured 1,800-4,200 differing pixels between runs of unchanged
+         * code, and the rows appeared to move. They were not moving on their own: the panel is
+         * `fixed` at `pt-[10vh]` over the dashboard, and a page capture first grows the viewport to
+         * the dashboard's full height, so the panel's position — and the height of its
+         * `max-h-[50vh]` results list — became a function of that grown height, which itself wobbles
+         * by a few pixels between loads (the dashboard's own residual instability). The blurred
+         * backdrop put the dashboard's re-rendering charts in the frame as well, still moving behind
+         * the blur when the capture landed. Cropping the panel fixes the viewport height at 900px,
+         * so `10vh` and `50vh` are constants, and it photographs the modal itself: the input, the
+         * hint, the tabs and their counts, and the results rows. What it no longer gates is the
+         * backdrop and the page behind it — the dim and the blur are asserted on computed style by
+         * `tests/mega-search-modal.spec.ts`, and the page behind is the `dashboard` surface's own
+         * baseline.
+         */
+        kind: "element",
+        selector: MODAL_PANEL,
         path: DASHBOARD_PATH,
         anonymous: false,
         widths: WIDTHS,
         honoursDark: true,
-        /**
-         * Declared, and deliberately not captured yet.
-         *
-         * Its chrome is stable (the input, the hint, the tabs, the close control, the backdrop) but
-         * its results list is not: two runs of unchanged code differed by 1,800-4,200 pixels, and the
-         * difference is the list's *rows moving*, not their contents changing colour. Typing a fixed
-         * query first did not settle it, and masking each avatar hid the colours while leaving the
-         * rows free to shift under the masks — the masks themselves landed at different heights.
-         *
-         * That is a product-side rendering question (the list re-renders on a debounce and animates
-         * its rows in), not something a baseline harness can paper over honestly. Skipping it keeps
-         * the other 66 cells a real gate instead of teaching people that "the modal ones fail".
-         */
-        skip:
-            "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads " +
-            "(measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured",
         prepare: async (page: Page) => {
             await page.keyboard.press("Control+k");
 
             await waitForVisibleFirst(page, "div[class*=\"z-[10004]\"]");
 
             /**
-             * A fixed query, typed into the focused modal input.
+             * Filled in one act by locator, scoped to the backdrop so it cannot land in the header
+             * field that shares the placeholder.
              *
-             * Left empty, the modal lists whatever it considers recent, and that list moved between
-             * runs: two captures of unchanged code showed the same rows shifted by a couple of
-             * pixels — 4,000 differing pixels inside the mask column, with the masks themselves at
-             * different heights. A query makes the panel's contents a function of the query rather
-             * than of session state: it is the same records, in the same order, every time.
+             * `fill` dispatches a single `input` event, so the 500ms debounce collapses to one
+             * search generation for the whole term. The settled state is then awaited on the DOM —
+             * all six section badges present (a badge renders only once its count has arrived, and
+             * `0` counts render too) and at least one result row for the active tab — rather than on
+             * a duration. Measured on a seeded instance: settled 780-830ms after the fill at every
+             * width, in both modes, with two panel screenshots 1.2s apart byte-identical.
+             *
+             * The previous prepare typed the term and slept on `networkidle` plus 900ms. That is a
+             * guess about when seven search requests have landed, and on a single-threaded server
+             * they land serially: the guess could expire mid-population, capturing the empty list
+             * in one run and the filled one in the next — the 1,800-4,200 pixel spread that kept
+             * these cells skipped. Waiting for the state the screenshot is of removes the guess.
              */
-            await page.keyboard.type(MEGA_SEARCH_TERM);
+            await page.locator('div[class*="z-[10004]"] input[type="text"]').first().fill(MEGA_SEARCH_TERM);
+
+            await page.waitForFunction(
+                () =>
+                    document.querySelectorAll("[data-modal-section-count]").length === 6 &&
+                    document.querySelectorAll("[data-modal-result]").length > 0,
+                undefined,
+                { timeout: 15_000 }
+            );
 
             await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
-
-            await page.waitForTimeout(900);
         },
     },
     {

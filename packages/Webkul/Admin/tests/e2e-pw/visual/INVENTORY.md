@@ -5,8 +5,8 @@
 Locale: **ar** (asserted on every capture, never pinned — see `visual/surfaces.ts`).
 Widths: 360, 768, 1440 px. Colour modes: light, dark.
 
-**66 baselines** across **12 of 13 surfaces**
-(78 cells if every surface existed at every width; 6 declared
+**72 baselines** across **13 of 13 surfaces**
+(78 cells if every surface existed at every width; 0 declared
 cells are skipped — see below).
 
 | Surface | What it is | Capture | 360 | 768 | 1440 | Dark? | Cells |
@@ -21,7 +21,7 @@ cells are skipped — see below).
 | `mobile-sidebar` | the mobile sidebar drawer, open | page | 360 | 768 | — | yes | 4 |
 | `datagrid-listing` | /admin/leads?view_type=table — a datagrid listing | page | 360 | 768 | 1440 | yes | 6 |
 | `record-detail` | the first lead's detail page (reached at /admin/leads/view/{id}) | page | 360 | 768 | 1440 | yes | 6 |
-| `modal` | the mega-search modal (Ctrl/⌘ K), open | page | 360 | 768 | 1440 | yes | 6 |
+| `modal` | the mega-search modal (Ctrl/⌘ K), open | element | 360 | 768 | 1440 | yes | 6 |
 | `drawer` | the datagrid filter drawer, open | page | 360 | 768 | 1440 | yes | 6 |
 | `public-web-form` | the public web form (rendered at /web-forms/forms/{form_id}/form.html) | page | 360 | 768 | 1440 | yes | 6 |
 
@@ -46,7 +46,7 @@ Both baselines exist and they are different images, but for a reason other than 
 
 ## Surfaces declared but not captured
 
-- `modal` (6 cells) — the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured
+- none
 
 ## Baselines, by cell
 
@@ -106,6 +106,12 @@ Both baselines exist and they are different images, but for a reason other than 
 - `baselines/ar-record-detail-768-dark.png`
 - `baselines/ar-record-detail-1440-light.png`
 - `baselines/ar-record-detail-1440-dark.png`
+- `baselines/ar-modal-360-light.png`
+- `baselines/ar-modal-360-dark.png`
+- `baselines/ar-modal-768-light.png`
+- `baselines/ar-modal-768-dark.png`
+- `baselines/ar-modal-1440-light.png`
+- `baselines/ar-modal-1440-dark.png`
 - `baselines/ar-drawer-360-light.png`
 - `baselines/ar-drawer-360-dark.png`
 - `baselines/ar-drawer-768-light.png`
