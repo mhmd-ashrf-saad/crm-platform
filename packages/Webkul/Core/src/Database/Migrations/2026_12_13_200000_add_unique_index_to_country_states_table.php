@@ -61,7 +61,10 @@ return new class extends Migration
 
         $keeper = $rows->first();
 
-        $seeded = $rows->contains(fn ($row) => in_array($row->name, self::SEEDED_AE_NAMES, true));
+        // Only a keeper still carrying a seeded name is renamed. A keeper
+        // a client renamed keeps its name even when siblings still carry
+        // seeded names; those siblings are deleted below either way.
+        $seeded = in_array($keeper->name, self::SEEDED_AE_NAMES, true);
 
         if ($seeded && $keeper->name !== self::COMBINED_NAME_AR) {
             DB::table('country_states')
