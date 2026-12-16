@@ -11,6 +11,7 @@ use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 use Webkul\DataTransfer\Helpers\Importers\Leads\Importer as LeadsImporter;
 use Webkul\DataTransfer\Helpers\Importers\Persons\Importer as PersonsImporter;
+use Webkul\DataTransfer\Helpers\Importers\Products\Importer as ProductsImporter;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Models\Import;
 use Webkul\Lead\Models\Lead;
@@ -616,6 +617,93 @@ it('records only the newly created person when an insert email is shared', funct
         ]]);
 });
 
+it('records only the newly created product when an insert SKU is already held', function () {
+    $existing = Product::create([
+        'name' => 'Pre-existing Ledger Product',
+        'sku' => 'LEDGER-EXISTING-9371',
+        'description' => 'Already in the catalogue',
+        'quantity' => 1,
+        'price' => 10,
+    ]);
+
+    $importer = app(LedgerProbeProductsImporter::class);
+
+    $importer->saveProducts([
+        'insert' => [
+            'LEDGER-NEW-9371' => [
+                'sku' => 'LEDGER-NEW-9371',
+                'name' => 'Created Ledger Product',
+                'description' => 'From the spreadsheet',
+                'quantity' => 2,
+                'price' => 20,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ],
+    ]);
+
+    $created = Product::query()->where('sku', 'LEDGER-NEW-9371')->first();
+
+    $importer->loadUnloadedSKUs(['LEDGER-EXISTING-9371']);
+
+    $rows = $importer->ledgerRowsForProducts([
+        'insert' => [
+            'LEDGER-EXISTING-9371' => [],
+            'LEDGER-NEW-9371' => [],
+        ],
+    ]);
+
+    expect($created)->not->toBeNull()
+        ->and($rows)->toBe([[
+            'entity_type' => 'products',
+            'entity_id' => (int) $created->id,
+            'action' => 'create',
+            'source_identifier' => 'LEDGER-NEW-9371',
+        ]]);
+});
+
+it('records a product create and update from one import file', function () {
+    $existing = Product::create([
+        'name' => 'Existing Imported Product',
+        'sku' => 'LEDGER-UPDATE-9371',
+        'description' => 'Before the spreadsheet',
+        'quantity' => 3,
+        'price' => 30,
+    ]);
+
+    $csv = <<<'CSV'
+sku,name,description,quantity,price
+LEDGER-UPDATE-9371,Renamed Imported Product,After the spreadsheet,4,40
+LEDGER-CREATE-9371,Fresh Imported Product,From the spreadsheet,5,50
+CSV;
+
+    $import = storeLedgerImport('products', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $created = Product::query()->where('sku', 'LEDGER-CREATE-9371')->first();
+
+    $rows = ledgerRowsOf($import)->sortBy('source_identifier')->values();
+
+    expect($created)->not->toBeNull()
+        ->and($existing->fresh()->name)->toBe('Renamed Imported Product')
+        ->and($rows->all())->toBe([
+            [
+                'entity_type' => 'products',
+                'entity_id' => (int) $created->id,
+                'action' => 'create',
+                'source_identifier' => 'LEDGER-CREATE-9371',
+            ],
+            [
+                'entity_type' => 'products',
+                'entity_id' => (int) $existing->id,
+                'action' => 'update',
+                'source_identifier' => 'LEDGER-UPDATE-9371',
+            ],
+        ]);
+});
+
 it('rolls the entity write back when the ledger write fails in the queued batch job', function () {
     $import = ledgerRollbackImport();
 
@@ -669,6 +757,14 @@ CSV;
     validateLedgerImport($import);
 
     return $import;
+}
+
+class LedgerProbeProductsImporter extends ProductsImporter
+{
+    public function ledgerRowsForProducts(array $products): array
+    {
+        return $this->productLedgerRows($products);
+    }
 }
 
 class ThrowingLedgerLeadsImporter extends LeadsImporter
