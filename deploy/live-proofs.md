@@ -84,8 +84,8 @@ Operator steps:
    example one new response header), and push it through the normal
    tag-and-deploy path. This is the same operator push as proof 1's world;
    it may be the same session, as a separate later tag.
-2. In the deploy log, confirm the build was skipped: `build: skipped, no
-   image inputs changed` and no `composer install` output. A rebuild here
+2. In the deploy log, confirm the build was skipped: `build: skipped, no image inputs changed`
+   and no `composer install` output. A rebuild here
    fails the proof even if the site ends up correct.
 3. Confirm `web` shows healthy in `docker ps` and that the new header is
    visible on the externally reachable URL (`curl -I https://<hostname>/`).
