@@ -2504,7 +2504,7 @@ return [
         'tags' => 'Thẻ',
         'tags-info' => 'Thêm, chỉnh sửa hoặc xóa thẻ khỏi CRM',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => 'Hiển thị biến môi trường WhatsApp nào đã được đặt, mà không bao giờ hiển thị giá trị bí mật.',
         'my-account' => 'Tài Khoản Của Tôi',
         'sign-out' => 'Đăng Xuất',
         'back' => 'Quay lại',

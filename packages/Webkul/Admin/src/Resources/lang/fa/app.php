@@ -2504,7 +2504,7 @@ return [
         'tags' => 'برچسب‌ها',
         'tags-info' => 'اضافه، ویرایش یا حذف برچسب‌ها از CRM',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => 'نشان می‌دهد کدام متغیرهای محیطی واتس‌اپ تنظیم شده‌اند، بی‌آنکه مقدار محرمانه‌ای نمایش داده شود.',
         'my-account' => 'حساب من',
         'sign-out' => 'خروج',
         'back' => 'برگشت',

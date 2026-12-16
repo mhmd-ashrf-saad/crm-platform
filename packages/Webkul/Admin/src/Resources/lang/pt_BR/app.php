@@ -2504,7 +2504,7 @@ return [
         'tags' => 'Tags',
         'tags-info' => 'Adicionar, editar ou excluir tags do CRM',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => 'Mostra quais variáveis de ambiente do WhatsApp estão definidas, sem nunca mostrar um valor secreto.',
         'my-account' => 'Minha conta',
         'sign-out' => 'Sair',
         'back' => 'Voltar',

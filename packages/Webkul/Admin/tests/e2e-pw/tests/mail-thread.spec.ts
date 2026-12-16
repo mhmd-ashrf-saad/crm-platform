@@ -156,17 +156,18 @@ test.describe.serial("mail thread and reply", () => {
     }
 
     /**
-     * The rendered mail body container.
+     * The rendered mail body container, scoped by the payload element it must hold.
      *
      * Vue consumes the `v-safe-html` directive attribute when it mounts the in-DOM template, so
      * `div[v-safe-html]` matches nothing in the live page even though the sanitized markup is
-     * rendered inside the element. The surviving identity is the container's
-     * `dark:text-gray-300` class from the blade, unioned with the attribute for the brief
-     * pre-mount window and pinned with `.first()` — the selector this suite used before the
-     * DB-seeded case narrowed it to the attribute alone.
+     * rendered inside the element. The container's surviving identity is its
+     * `dark:text-gray-300` class from the blade, but that class is shared with the mail view's
+     * header and sender blocks, so `.first()` lands on a header div with no payload in it. The
+     * `has` marker — the safe element each case's payload must survive as — keeps only the
+     * container that actually rendered the body.
      */
-    function mailBody(adminPage: any) {
-        return adminPage.locator('[v-safe-html], .dark\\:text-gray-300').first();
+    function mailBody(adminPage: any, marker: any) {
+        return adminPage.locator("div.dark\\:text-gray-300").filter({ has: marker });
     }
 
     /**
@@ -261,7 +262,7 @@ test.describe.serial("mail thread and reply", () => {
          * visible text instead — also asserted), and a present handler would mean it executed
          * above. Only an `img` with no `onerror` proves DOMPurify ran on live markup.
          */
-        const body = mailBody(adminPage);
+        const body = mailBody(adminPage, adminPage.locator('img[src="x"]'));
 
         const images = body.locator("img");
 
@@ -299,7 +300,7 @@ test.describe.serial("mail thread and reply", () => {
          * DOMPurify keeps safe markup but drops the handler, so the anchor survives and its
          * `onclick` does not.
          */
-        const body = mailBody(adminPage);
+        const body = mailBody(adminPage, adminPage.locator("a").filter({ hasText: "click" }));
 
         const handlersInBody = await body
             .locator("[onclick], [onerror], [onload]")
@@ -352,7 +353,7 @@ test.describe.serial("mail thread and reply", () => {
 
         expect(executed, "a DB-seeded mail body must never execute script in the admin's session").toBe(false);
 
-        const body = mailBody(adminPage);
+        const body = mailBody(adminPage, adminPage.locator('img[src="x"]'));
 
         await expect(body).toHaveCount(1);
 

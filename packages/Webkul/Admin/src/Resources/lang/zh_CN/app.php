@@ -2501,7 +2501,7 @@ return [
         'tags' => '标签',
         'tags-info' => '在 CRM 中添加、编辑或删除标签',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => '显示哪些 WhatsApp 环境变量已设置，绝不显示任何机密值。',
         'my-account' => '我的账户',
         'sign-out' => '退出登录',
         'back' => '返回',

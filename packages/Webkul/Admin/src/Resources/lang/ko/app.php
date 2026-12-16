@@ -2501,7 +2501,7 @@ return [
         'tags' => '태그',
         'tags-info' => 'CRM에서 태그를 추가, 수정 또는 삭제합니다',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => '어떤 WhatsApp 환경 변수가 설정되어 있는지 표시하며, 비밀 값은 절대 표시하지 않습니다.',
         'my-account' => '내 계정',
         'sign-out' => '로그아웃',
         'back' => '뒤로',

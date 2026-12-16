@@ -2504,7 +2504,7 @@ return [
         'tags' => 'Etiketler',
         'tags-info' => 'CRM’den etiketleri ekleyin, düzenleyin veya silin',
         'whatsapp' => 'WhatsApp',
-        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+        'whatsapp-info' => 'Hangi WhatsApp ortam değişkenlerinin ayarlandığını gösterir; gizli bir değeri asla göstermez.',
         'my-account' => 'Hesabım',
         'sign-out' => 'Çıkış Yap',
         'back' => 'Geri',
