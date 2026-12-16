@@ -157,9 +157,38 @@ class WebFormController extends Controller
         return redirect()->route('admin.settings.web_forms.index');
     }
 
-    /**
-     * Remove the specified email template from storage.
-     */
+    public function generateIntakeKey(int $id): RedirectResponse
+    {
+        $webForm = $this->webFormRepository->findOrFail($id);
+
+        $plainKey = 'lc_'.rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+
+        $webForm->forceFill([
+            'intake_key_hash' => hash('sha256', $plainKey),
+            'intake_key_last_used_at' => null,
+        ])->saveQuietly();
+
+        session()->flash('intake_key_generated', $plainKey);
+
+        session()->flash('success', trans('admin::app.settings.webforms.intake-key.generated'));
+
+        return redirect()->route('admin.settings.web_forms.edit', $id);
+    }
+
+    public function revokeIntakeKey(int $id): RedirectResponse
+    {
+        $webForm = $this->webFormRepository->findOrFail($id);
+
+        $webForm->forceFill([
+            'intake_key_hash' => null,
+            'intake_key_last_used_at' => null,
+        ])->saveQuietly();
+
+        session()->flash('success', trans('admin::app.settings.webforms.intake-key.revoked'));
+
+        return redirect()->route('admin.settings.web_forms.edit', $id);
+    }
+
     public function destroy(int $id): JsonResponse
     {
         $webForm = $this->webFormRepository->findOrFail($id);

@@ -17,6 +17,8 @@ class WebFormServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../Routes/routes.php');
 
+        $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
+
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'web_form');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'web_form');
@@ -29,6 +31,9 @@ class WebFormServiceProvider extends ServiceProvider
 
         RateLimiter::for('web-form-submit', fn (Request $request) => Limit::perMinute(10)
             ->by($request->ip().'|'.$request->route('id')));
+
+        RateLimiter::for('lead-capture-intake', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->ip().'|'.$request->route('form_id')));
 
         $this->app->register(ModuleServiceProvider::class);
     }

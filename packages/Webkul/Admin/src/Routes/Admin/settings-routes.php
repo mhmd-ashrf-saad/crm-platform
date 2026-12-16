@@ -122,6 +122,10 @@ Route::prefix('settings')->group(function () {
 
             Route::put('edit/{id}', 'update')->name('admin.settings.web_forms.update');
 
+            Route::post('edit/{id}/intake-key/generate', 'generateIntakeKey')->name('admin.settings.web_forms.intake_key.generate');
+
+            Route::post('edit/{id}/intake-key/revoke', 'revokeIntakeKey')->name('admin.settings.web_forms.intake_key.revoke');
+
             Route::delete('{id}', 'destroy')->name('admin.settings.web_forms.delete');
         });
     });

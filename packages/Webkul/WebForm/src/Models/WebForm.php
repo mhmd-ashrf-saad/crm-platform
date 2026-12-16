@@ -20,6 +20,8 @@ class WebForm extends Model implements WebFormContract
         'lead_pipeline_id',
         'user_id',
         'lead_source_id',
+        'intake_key_hash',
+        'intake_key_last_used_at',
         'background_color',
         'form_background_color',
         'form_title_color',
@@ -27,9 +29,14 @@ class WebForm extends Model implements WebFormContract
         'attribute_label_color',
     ];
 
-    /**
-     * The attributes that belong to the activity.
-     */
+    protected $hidden = [
+        'intake_key_hash',
+    ];
+
+    protected $casts = [
+        'intake_key_last_used_at' => 'datetime',
+    ];
+
     public function attributes()
     {
         return $this->hasMany(WebFormAttributeProxy::modelClass());
@@ -43,5 +50,10 @@ class WebForm extends Model implements WebFormContract
     public function leadSource()
     {
         return $this->belongsTo(SourceProxy::modelClass(), 'lead_source_id');
+    }
+
+    public function leadCaptureRequests()
+    {
+        return $this->hasMany(LeadCaptureRequestProxy::modelClass());
     }
 }

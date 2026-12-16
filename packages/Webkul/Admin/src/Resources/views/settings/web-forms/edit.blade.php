@@ -72,6 +72,58 @@
         </div>
     </x-admin::form>
 
+    <div class="box-shadow mt-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+        <p class="text-base font-semibold text-gray-800 dark:text-white">
+            @lang('admin::app.settings.webforms.intake-key.title')
+        </p>
+
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            @lang('admin::app.settings.webforms.intake-key.info')
+        </p>
+
+        @if (session('intake_key_generated'))
+            <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white">
+                @lang('admin::app.settings.webforms.intake-key.copy-now')
+            </p>
+            <input
+                type="text"
+                readonly
+                class="mt-2 w-full rounded border border-gray-300 px-2.5 py-2 text-sm"
+                value="{{ session('intake_key_generated') }}"
+            >
+        @endif
+
+        <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            @if ($webForm->intake_key_hash)
+                @lang('admin::app.settings.webforms.intake-key.configured')
+                @if ($webForm->intake_key_last_used_at)
+                    — @lang('admin::app.settings.webforms.intake-key.last-used'):
+                    {{ $webForm->intake_key_last_used_at }}
+                @endif
+            @else
+                @lang('admin::app.settings.webforms.intake-key.not-configured')
+            @endif
+        </p>
+
+        <div class="mt-3 flex gap-2.5">
+            <form method="POST" action="{{ route('admin.settings.web_forms.intake_key.generate', $webForm->id) }}">
+                @csrf
+                <button type="submit" class="secondary-button">
+                    {{ $webForm->intake_key_hash ? trans('admin::app.settings.webforms.intake-key.regenerate') : trans('admin::app.settings.webforms.intake-key.generate') }}
+                </button>
+            </form>
+
+            @if ($webForm->intake_key_hash)
+                <form method="POST" action="{{ route('admin.settings.web_forms.intake_key.revoke', $webForm->id) }}">
+                    @csrf
+                    <button type="submit" class="secondary-button">
+                        @lang('admin::app.settings.webforms.intake-key.revoke')
+                    </button>
+                </form>
+            @endif
+        </div>
+    </div>
+
     @pushOnce('scripts')
         <script
             type="text/x-template"

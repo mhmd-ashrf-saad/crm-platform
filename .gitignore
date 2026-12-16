@@ -25,6 +25,7 @@ npm-debug.log
 !/docs/legal/
 !/docs/design/
 !/docs/qa/
+!/docs/integrations/
 /playwright-report
 /public/css
 /public/js
