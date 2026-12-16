@@ -21,6 +21,7 @@ use Webkul\Admin\Http\Controllers\Settings\Warehouse\TagController as WarehouseT
 use Webkul\Admin\Http\Controllers\Settings\Warehouse\WarehouseController;
 use Webkul\Admin\Http\Controllers\Settings\WebFormController;
 use Webkul\Admin\Http\Controllers\Settings\WebhookController;
+use Webkul\Admin\Http\Controllers\Settings\WhatsAppController;
 use Webkul\Admin\Http\Controllers\Settings\WorkflowController;
 
 /**
@@ -105,6 +106,13 @@ Route::prefix('settings')->group(function () {
         Route::get('callback', 'callback')->name('admin.settings.google_contacts.callback');
 
         Route::post('disconnect', 'disconnect')->name('admin.settings.google_contacts.disconnect');
+    });
+
+    /**
+     * WhatsApp Routes.
+     */
+    Route::controller(WhatsAppController::class)->prefix('whatsapp')->group(function () {
+        Route::get('', 'index')->name('admin.settings.whatsapp.index');
     });
 
     /**

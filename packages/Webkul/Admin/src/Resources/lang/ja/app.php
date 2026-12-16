@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'ヘルプ',
         'leads' => 'リード',
         'lead' => 'リード',
@@ -958,6 +959,20 @@ return [
                 'connect-failed' => 'Googleアカウントに接続できませんでした。もう一度お試しください。',
                 'not-configured' => 'Google OAuthが設定されていません。先に必要な環境変数を設定してください。',
                 'disconnect-success' => 'Googleアカウントの接続を解除しました。',
+            ],
+        ],
+
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
             ],
         ],
 
@@ -2489,6 +2504,8 @@ return [
         'other-settings-info' => 'CRMのその他の設定を管理します',
         'tags' => 'タグ',
         'tags-info' => 'CRMのタグを追加・編集・削除します',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'マイアカウント',
         'sign-out' => 'サインアウト',
         'back' => '戻る',

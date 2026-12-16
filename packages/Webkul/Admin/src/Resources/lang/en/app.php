@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Help',
         'leads' => 'Leads',
         'lead' => 'Lead',
@@ -958,6 +959,20 @@ return [
                 'connect-failed' => 'Unable to connect your Google account. Please try again.',
                 'not-configured' => 'Google OAuth is not configured. Please set the required environment variables first.',
                 'disconnect-success' => 'Google account disconnected successfully.',
+            ],
+        ],
+
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
             ],
         ],
 
@@ -2529,6 +2544,8 @@ return [
         'other-settings-info' => 'Manage all your extra settings in the CRM',
         'tags' => 'Tags',
         'tags-info' => 'Add, edit or delete tags from CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'My Account',
         'sign-out' => 'Sign Out',
         'back' => 'Back',

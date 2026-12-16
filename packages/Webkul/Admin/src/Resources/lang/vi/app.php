@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Trợ giúp',
         'leads' => 'Những Khách hàng tiềm năng',
         'lead' => 'Khách hàng tiềm năng',
@@ -959,6 +960,20 @@ return [
                 'disconnect-success' => 'Đã ngắt kết nối tài khoản Google thành công.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
+            ],
+        ],
+
         'webforms' => [
         'intake-key' => [
             'title' => 'Lead Intake Webhook',
@@ -2487,6 +2502,8 @@ return [
         'other-settings-info' => 'Quản lý tất cả các cài đặt khác trong CRM',
         'tags' => 'Thẻ',
         'tags-info' => 'Thêm, chỉnh sửa hoặc xóa thẻ khỏi CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'Tài Khoản Của Tôi',
         'sign-out' => 'Đăng Xuất',
         'back' => 'Quay lại',

@@ -27,6 +27,10 @@ class WhatsAppServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/Config/whatsapp.php', 'whatsapp');
 
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/menu.php', 'menu.admin');
+
+        $this->mergeConfigFrom(dirname(__DIR__).'/Config/acl.php', 'acl');
+
         $this->app->bind(WhatsAppTransport::class, MetaWhatsAppTransport::class);
     }
 }

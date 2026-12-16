@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Yardım',
         'leads' => 'Potansiyeller',
         'lead' => 'Potansiyel',
@@ -959,6 +960,20 @@ return [
                 'disconnect-success' => 'Google hesabı bağlantısı başarıyla kesildi.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
+            ],
+        ],
+
         'webforms' => [
         'intake-key' => [
             'title' => 'Lead Intake Webhook',
@@ -2487,6 +2502,8 @@ return [
         'other-settings-info' => 'CRM’de tüm ekstra ayarlarınızı yönetin',
         'tags' => 'Etiketler',
         'tags-info' => 'CRM’den etiketleri ekleyin, düzenleyin veya silin',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'Hesabım',
         'sign-out' => 'Çıkış Yap',
         'back' => 'Geri',

@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => '帮助',
         'leads' => '线索',
         'lead' => '线索',
@@ -959,6 +960,20 @@ return [
                 'disconnect-success' => 'Google 账户已成功断开连接。',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
+            ],
+        ],
+
         'webforms' => [
         'intake-key' => [
             'title' => 'Lead Intake Webhook',
@@ -2484,6 +2499,8 @@ return [
         'other-settings-info' => '在 CRM 中管理您的所有附加设置',
         'tags' => '标签',
         'tags-info' => '在 CRM 中添加、编辑或删除标签',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => '我的账户',
         'sign-out' => '退出登录',
         'back' => '返回',

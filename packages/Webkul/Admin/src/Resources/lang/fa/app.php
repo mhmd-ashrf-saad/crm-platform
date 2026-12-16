@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'راهنما',
         'leads' => 'سرنخ‌ها',
         'lead' => 'سرنخ',
@@ -959,6 +960,20 @@ return [
                 'disconnect-success' => 'اتصال حساب Google با موفقیت قطع شد.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
+            ],
+        ],
+
         'webforms' => [
         'intake-key' => [
             'title' => 'Lead Intake Webhook',
@@ -2487,6 +2502,8 @@ return [
         'other-settings-info' => 'مدیریت همه تنظیمات اضافی در CRM',
         'tags' => 'برچسب‌ها',
         'tags-info' => 'اضافه، ویرایش یا حذف برچسب‌ها از CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'حساب من',
         'sign-out' => 'خروج',
         'back' => 'برگشت',

@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => '도움말',
         'leads' => '리드',
         'lead' => '리드',
@@ -959,6 +960,20 @@ return [
                 'disconnect-success' => 'Google 계정 연결이 해제되었습니다.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
+                'variable' => 'Variable',
+                'status' => 'Status',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+                'inbound' => 'Inbound webhook',
+                'outbound' => 'Outbound replies',
+                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
+            ],
+        ],
+
         'webforms' => [
         'intake-key' => [
             'title' => 'Lead Intake Webhook',
@@ -2484,6 +2499,8 @@ return [
         'other-settings-info' => 'CRM 내 추가 설정을 모두 관리합니다',
         'tags' => '태그',
         'tags-info' => 'CRM에서 태그를 추가, 수정 또는 삭제합니다',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => '내 계정',
         'sign-out' => '로그아웃',
         'back' => '뒤로',
