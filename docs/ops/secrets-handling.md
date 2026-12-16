@@ -65,6 +65,7 @@ or a leak does not get missed because the operator forgot one was live.
 | **`REDIS_PASSWORD`**, **`MEMCACHED_PASSWORD`** | `config/database.php`, `config/cache.php` | Only if a Redis or Memcached container is added. Both templates run `CACHE_DRIVER=file` and `SESSION_DRIVER=file` and deploy no such container |
 | **`PUSHER_APP_SECRET`**, **`REVERB_APP_SECRET`**, **`ABLY_KEY`** | `config/broadcasting.php:64-66` and the pusher block | Only if realtime broadcasting is deployed. It is not: `NOTIFICATION_DRIVER=polling` and the template says so in a comment above the empty Reverb block |
 | **`MAILGUN_SECRET`**, **`POSTMARK_TOKEN`**, **`LOG_SLACK_WEBHOOK_URL`**, **`PAPERTRAIL_URL`/`PORT`** | `config/mail.php`, `config/logging.php:59` | Only if that transport is chosen. None is set in either template. A Slack webhook URL is a credential: it is a bearer token in the path |
+| **`MAIL_DKIM_KEY`** (with `MAIL_DKIM_SELECTOR` / `MAIL_DKIM_DOMAIN` naming the selector) | `config/mail.php` (`mail.dkim.*`), read by the opt-in `DkimSigningTransport` | Only when app-side DKIM signing is switched on because the provider does not sign (provider CNAME delegation and app-side signing are mutually exclusive — never both). The key is a PEM or a `file://` path, **in `.env` or a key file only — never in the database, never committed**; a partial set of the three keys signs nothing and logs CRITICAL. Custody: §3e and [`email-deliverability.md`](email-deliverability.md) §4 |
 
 ### 1c. Credentials that are not env keys, and are easy to forget
 
@@ -435,7 +436,22 @@ Propose keeping it, because the documented restore path needs it.
 4. **Revoke the old key at the provider**, after a green send.
 5. **If the key was IP-restricted**, re-check the restriction: a rotated key
    restricted to the wrong address fails with `525 5.7.1 Unauthorized IP address`
-   (`deploy/README.md:468-470`).
+   (`deploy/README.md`, "Configure a provider", failure 1). On a new instance
+   the allow-list is set **before the first send** — see
+   [`email-deliverability.md`](email-deliverability.md) step 2.
+
+**App-side DKIM key (`MAIL_DKIM_KEY`), when that signing path is in use.**
+Unlike the SMTP key above, this credential is not issued by the provider: it
+lives in `.env` (a PEM) or behind a `file://` path to a key file, with the
+same file care as `.env` itself — **env or file only, never the database,
+never a tracked file**, and its value never appears in a runbook, a record
+table or a log excerpt ([`email-deliverability.md`](email-deliverability.md)
+§4). Rotate by generating a new key pair, publishing the new public half at
+the selector, switching `MAIL_DKIM_KEY` and recreating the app container,
+proving `dkim=pass` on a seed send, and only then dropping the old key. A
+leaked `.env` on an app-signing instance is a leaked signing key for that
+selector: treat it as a §6 leak of this key, not of the whole file's other
+secrets, unless the file itself is what leaked.
 
 **DECISION** — which SMTP provider and which sending domain each client instance
 uses, and who owns that account (the vendor or the client). The repository records

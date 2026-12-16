@@ -786,7 +786,12 @@ A run that reaches the relay ends with the relay's queue id, for example
 when nothing is listening / DNS or egress is blocked.
 
 Do not treat a green `make mail-test` as "the client will see it": it proves the
-relay accepted the message. Landing in the inbox is the records below.
+relay accepted the message. Landing in the inbox is the records below. For a
+new instance, work the ordered checklist in
+[`docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md)
+(sender inventory and the provider IP allow-list before the first send, SPF,
+DKIM, the DMARC ramp, seed-matrix proof); this section keeps the vendor
+instance's measured record.
 
 ### Deliverability records at Cloudflare
 
@@ -809,7 +814,11 @@ the one record a human still changes by hand.
 that the relay accepted a message — an SMTP `250 2.0.0 Ok: queued as <id>`.
 These records make inbox placement possible; nobody has yet observed one of these
 messages arriving in an inbox, so placement stays unproven until someone reads
-the received message's own headers.
+the received message's own headers. The `crm-dto` close reason (2026-10-23)
+records the same day's sending-path proof in shorthand ("template arrived" =
+the rendered mail reached the relay); the placement claim above governs, and
+[`docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md)
+reconciles the two statements with their dates.
 
 Read the current state with:
 
