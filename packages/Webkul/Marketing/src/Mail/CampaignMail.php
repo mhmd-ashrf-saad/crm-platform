@@ -6,7 +6,9 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 use Webkul\Marketing\Contracts\Campaign;
+use Webkul\Marketing\Support\UnsubscribeToken;
 
 class CampaignMail extends Mailable
 {
@@ -19,6 +21,14 @@ class CampaignMail extends Mailable
         public string $email,
         public Campaign $campaign
     ) {}
+
+    public function headers(): Headers
+    {
+        return new Headers(text: [
+            'List-Unsubscribe' => '<'.route('marketing.unsubscribe', UnsubscribeToken::generate($this->email)).'>',
+            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        ]);
+    }
 
     /**
      * Get the message envelope.

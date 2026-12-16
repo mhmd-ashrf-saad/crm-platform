@@ -35,6 +35,7 @@
 
 declare(strict_types=1);
 
+use App\Providers\MailDeliveryServiceProvider;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\SentMessage;
@@ -141,6 +142,27 @@ printf("mail-test: username %s  password %s (values are never printed)\n",
     config("mail.mailers.{$driver}.username") ? 'set' : 'empty',
     config("mail.mailers.{$driver}.password") ? 'set' : 'empty',
 );
+
+$messageIdDomain = strtolower(trim((string) (config('mail.domain') ?: '')));
+$fromAddress = trim((string) (config('mail.from.address') ?: ''));
+$fromDomain = str_contains($fromAddress, '@') ? strtolower(substr(strrchr($fromAddress, '@'), 1)) : '';
+
+printf("mail-test: message-id domain %s\n", $messageIdDomain !== '' ? $messageIdDomain : '(unset)');
+
+if ($fromAddress === '' || filter_var($fromAddress, FILTER_VALIDATE_EMAIL) === false) {
+    printf("mail-test: WARNING alignment: MAIL_FROM_ADDRESS is empty or invalid; set it to the provider-verified sending address.\n");
+} elseif ($messageIdDomain !== '' && $fromDomain !== $messageIdDomain) {
+    printf(
+        "mail-test: WARNING alignment: MAIL_FROM_ADDRESS domain (%s) differs from MAIL_DOMAIN (%s)%s; receivers align SPF/DKIM/DMARC on the From domain.\n",
+        $fromDomain,
+        $messageIdDomain,
+        $messageIdDomain === 'webkul.com' ? ' (the webkul.com fallback default)' : ''
+    );
+}
+
+if (MailDeliveryServiceProvider::isReservedMailDomain($fromDomain)) {
+    printf("mail-test: WARNING alignment: MAIL_FROM_ADDRESS domain (%s) is a reserved example/localhost domain nobody receives mail for.\n", $fromDomain);
+}
 
 if (in_array($driver, $deadEndDrivers, true)) {
     $fail(

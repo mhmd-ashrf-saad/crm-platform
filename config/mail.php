@@ -1,5 +1,10 @@
 <?php
 
+$mailFromAddress = (string) env('MAIL_FROM_ADDRESS', '');
+$derivedMailDomain = str_contains($mailFromAddress, '@')
+    ? trim(substr(strrchr($mailFromAddress, '@'), 1), " \t\n\r\0\x0B><\"'")
+    : '';
+
 return [
 
     /*
@@ -42,7 +47,7 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
-            'verify_peer' => false,
+            'verify_peer' => env('MAIL_VERIFY_PEER', false),
         ],
 
         'ses' => [
@@ -106,7 +111,13 @@ return [
     |
     */
 
-    'domain' => env('MAIL_DOMAIN', 'webkul.com'),
+    'domain' => env('MAIL_DOMAIN') ?: ($derivedMailDomain !== '' ? $derivedMailDomain : 'webkul.com'),
+
+    'dkim' => [
+        'selector' => env('MAIL_DKIM_SELECTOR'),
+        'domain' => env('MAIL_DKIM_DOMAIN'),
+        'key' => env('MAIL_DKIM_KEY'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

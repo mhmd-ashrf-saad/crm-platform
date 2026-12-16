@@ -50,6 +50,7 @@ class MailDeliveryServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->guardAgainstSilentMailer();
+        $this->guardAgainstMailAlignment();
     }
 
     /**
@@ -74,5 +75,46 @@ class MailDeliveryServiceProvider extends ServiceProvider
             .'MAIL_HOST/MAIL_PORT/MAIL_ENCRYPTION/MAIL_USERNAME/MAIL_PASSWORD of your provider '
             .'(see deploy/.env.deploy.example), then prove it with: make mail-test MAIL_TO=you@example.com'
         );
+    }
+
+    // Log-only: a misaligned sender must be impossible to miss, never a boot failure.
+    public function guardAgainstMailAlignment(): void
+    {
+        $from = trim((string) (config('mail.from.address') ?? ''));
+        $messageDomain = strtolower(trim((string) (config('mail.domain') ?? '')));
+        $issues = [];
+        $fromDomain = '';
+
+        if ($from === '' || filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
+            $issues[] = 'MAIL_FROM_ADDRESS is empty or not a valid email address; most relays reject mail with no usable From.';
+        } else {
+            $fromDomain = strtolower(substr(strrchr($from, '@'), 1));
+
+            if ($messageDomain !== '' && $fromDomain !== $messageDomain) {
+                $issues[] = $messageDomain === 'webkul.com'
+                    ? "MAIL_DOMAIN is unset and falls back to the webkul.com default while MAIL_FROM_ADDRESS uses {$fromDomain}; message-ids derived from MAIL_DOMAIN will not match the sender domain. Set MAIL_DOMAIN to {$fromDomain}."
+                    : "MAIL_FROM_ADDRESS domain {$fromDomain} differs from MAIL_DOMAIN {$messageDomain}; receivers SPF/DKIM/DMARC-align on the From domain, so the mismatch reads as a spoof. Set MAIL_DOMAIN to {$fromDomain} (or fix MAIL_FROM_ADDRESS).";
+            }
+
+            if (static::isReservedMailDomain($fromDomain)) {
+                $issues[] = "MAIL_FROM_ADDRESS domain {$fromDomain} is a reserved example/localhost domain nobody receives mail for. Set MAIL_FROM_ADDRESS and MAIL_DOMAIN to the provider-verified sending domain.";
+            }
+        }
+
+        foreach ($issues as $issue) {
+            Log::critical(
+                "mail alignment: {$issue} See deploy/.env.deploy.example, then prove it with: make mail-test MAIL_TO=you@example.com"
+            );
+        }
+    }
+
+    public static function isReservedMailDomain(string $domain): bool
+    {
+        return $domain === 'localhost'
+            || str_ends_with($domain, '.localhost')
+            || str_ends_with($domain, '.local')
+            || str_ends_with($domain, '.invalid')
+            || str_starts_with($domain, 'example.')
+            || str_ends_with($domain, '.example');
     }
 }
