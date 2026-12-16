@@ -209,6 +209,48 @@ CSV;
     expect(entityTableSnapshot())->toBe($before);
 });
 
+it('counts two same-title leads for different contacts as two creations', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $firstPerson = Person::create([
+        'name' => 'Dry Run First Title Contact',
+        'emails' => [['label' => 'work', 'value' => 'dry-run-first-title@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Dry Run Second Title Contact',
+        'emails' => [['label' => 'work', 'value' => 'dry-run-second-title@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id
+,Dry Run Shared Title,For the first contact,250,1,{$admin->id},{$firstPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+,Dry Run Shared Title,For the second contact,750,1,{$admin->id},{$secondPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+CSV;
+
+    $import = storeDryRunImport('leads', $csv);
+
+    validateDryRunImport($import);
+
+    $before = entityTableSnapshot();
+
+    test()
+        ->actingAs($admin, 'user')
+        ->get(route('admin.settings.data_transfer.imports.dry_run', $import->id))
+        ->assertOk()
+        ->assertJsonPath('summary.created', 2)
+        ->assertJsonPath('summary.skipped', 0);
+
+    expect(entityTableSnapshot())->toBe($before);
+});
+
 it('refuses a dry run before the file has been validated', function () {
     $csv = <<<'CSV'
 name,emails,user_id

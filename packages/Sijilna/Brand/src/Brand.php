@@ -2,6 +2,8 @@
 
 namespace Sijilna\Brand;
 
+use Illuminate\Support\Facades\Storage;
+
 /**
  * The locked Sijilna brand constants.
  *
@@ -106,6 +108,50 @@ final class Brand
     ];
 
     /**
+     * The path-only URL of a served brand asset, for a browser page.
+     *
+     * `route('sijilna.asset', ...)` expands against `APP_URL`, so a page
+     * served from any other origin -- a second port, a tunnel, a staging
+     * hostname -- pointed its wordmark and favicon at `APP_URL`'s instance
+     * (crm-kpu). Dropping the scheme and host leaves a path the browser
+     * resolves against the origin that served the page, which is the
+     * instance the visitor is actually looking at. Email keeps the
+     * absolute form on purpose: a mail client has no served origin to
+     * resolve against.
+     */
+    public static function assetUrlPath(string $file): string
+    {
+        return self::urlPath(route('sijilna.asset', ['file' => $file]));
+    }
+
+    /**
+     * The path-only URL of a stored brand image (a configured logo or
+     * favicon), for a browser page. Same reasoning as {@see assetUrlPath()}:
+     * `Storage::url()` expands against the disk URL, which is built from
+     * `APP_URL`, so the path is what must reach the page.
+     */
+    public static function storedUrlPath(string $path): string
+    {
+        if (str_starts_with($path, 'data:') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return self::urlPath(Storage::url($path));
+    }
+
+    /**
+     * Strip scheme and host from a generated URL, keeping path and query.
+     */
+    private static function urlPath(string $url): string
+    {
+        $parts = parse_url($url);
+
+        $path = '/'.ltrim((string) ($parts['path'] ?? ''), '/');
+
+        return isset($parts['query']) ? $path.'?'.$parts['query'] : $path;
+    }
+
+    /**
      * The footer credit, in the interface language the product ships.
      *
      * Register blue rgb(11, 60, 93) is #0B3C5D from the approved palette; the
@@ -139,4 +185,202 @@ final class Brand
      * that no longer carries it is an edit and is never rewritten.
      */
     public const FOOTER_CREDIT_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.';
+
+    /**
+     * The cream paper surface the primary colour is read as text on.
+     * A client primary must reach {@see self::MIN_BRAND_CONTRAST} against it
+     * (and therefore against white text placed on the colour itself),
+     * because `--brand-color` carries text on the paper surfaces in light
+     * mode and carries paper-coloured labels on filled controls. Dark mode
+     * uses the same token as an accent on dark surfaces, never as body text
+     * on them, so no dark-surface floor is imposed: the house navy itself
+     * would fail one and is the approved dark-mode accent.
+     */
+    public const PAPER_COLOR = '#FAF7F1';
+
+    /**
+     * WCAG contrast floor for a client-supplied primary colour.
+     */
+    public const MIN_BRAND_CONTRAST = 4.5;
+
+    /**
+     * Resolve the raw per-client brand values from instance configuration
+     * (`config/sijilna.php`, fed by `SIJILNA_BRAND_*` environment variables)
+     * into the values this instance renders, failing safe per field.
+     *
+     * crm-xj8: a client instance is re-branded by configuration alone —
+     * product name (and its Arabic form), one primary colour, logo and
+     * favicon paths on the `public` disk, and taglines — with no code edit
+     * and no client branch anywhere. There is deliberately NO derivation:
+     * a client supplies one complete primary colour or none; deriving a
+     * scale from a single hue was rejected because a derived shade can put
+     * unreadable text on the client's own colour, and the admin surfaces
+     * consume the single `--brand-color` token.
+     *
+     * Fail-safe, per field and never partial: an absent value keeps the
+     * house default silently; a present-but-invalid value (an unparseable
+     * colour, contrast below {@see self::MIN_BRAND_CONTRAST} against the
+     * paper, a name or tagline carrying markup or control characters, a
+     * logo path outside the `public` disk or naming a file that is not
+     * there) falls back to the house value for that field only and adds a
+     * warning naming the field and reason. Half-branded output is
+     * impossible by construction: every returned field is either the
+     * validated client value or the complete house value.
+     *
+     * @param  array<string, mixed>  $raw  raw values keyed `name`, `name_ar`,
+     *                                     `primary_color`, `logo_path`,
+     *                                     `favicon_path`, `tagline_en`, `tagline_ar`
+     * @param  callable(string): bool  $pathExists  whether a `public`-disk path exists
+     * @return array{name: ?string, name_ar: ?string, primary_color: string, primary_color_custom: bool, logo_path: string, logo_custom: bool, favicon_path: string, favicon_custom: bool, tagline_en: ?string, tagline_ar: ?string, warnings: list<string>}
+     */
+    public static function resolveClientBrand(array $raw, callable $pathExists): array
+    {
+        $warnings = [];
+
+        $name = self::resolveDisplayString($raw['name'] ?? null, 'name', 80, $warnings);
+        $nameAr = self::resolveDisplayString($raw['name_ar'] ?? null, 'name_ar', 80, $warnings);
+
+        $primaryColor = self::PRIMARY_COLOR;
+        $primaryColorCustom = false;
+        $candidateColor = $raw['primary_color'] ?? null;
+
+        if (is_string($candidateColor) && trim($candidateColor) !== '') {
+            $normalized = self::normalizeHexColor($candidateColor);
+
+            if ($normalized === null) {
+                $warnings[] = 'primary_color is not a #RGB or #RRGGBB colour; keeping the house colour.';
+            } elseif (self::contrastRatio($normalized, self::PAPER_COLOR) < self::MIN_BRAND_CONTRAST) {
+                $warnings[] = 'primary_color contrast against the paper surface is below '.self::MIN_BRAND_CONTRAST.'; keeping the house colour.';
+            } else {
+                $primaryColor = $normalized;
+                $primaryColorCustom = true;
+            }
+        }
+
+        [$logoPath, $logoCustom] = self::resolveAssetPath($raw['logo_path'] ?? null, self::PUBLISHED_LOGO_PATH, 'logo_path', $pathExists, $warnings);
+        [$faviconPath, $faviconCustom] = self::resolveAssetPath($raw['favicon_path'] ?? null, self::PUBLISHED_FAVICON_PATH, 'favicon_path', $pathExists, $warnings);
+
+        return [
+            'name' => $name,
+            'name_ar' => $nameAr,
+            'primary_color' => $primaryColor,
+            'primary_color_custom' => $primaryColorCustom,
+            'logo_path' => $logoPath,
+            'logo_custom' => $logoCustom,
+            'favicon_path' => $faviconPath,
+            'favicon_custom' => $faviconCustom,
+            'tagline_en' => self::resolveDisplayString($raw['tagline_en'] ?? null, 'tagline_en', 120, $warnings),
+            'tagline_ar' => self::resolveDisplayString($raw['tagline_ar'] ?? null, 'tagline_ar', 120, $warnings),
+            'warnings' => $warnings,
+        ];
+    }
+
+    /**
+     * Normalize `#RGB`/`#RRGGBB` (any case) to uppercase `#RRGGBB`; null when
+     * the value is not exactly one of those two shapes.
+     */
+    public static function normalizeHexColor(string $value): ?string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^#([0-9a-fA-F]{3})$/', $value, $matches) === 1) {
+            $short = $matches[1];
+
+            $value = '#'.$short[0].$short[0].$short[1].$short[1].$short[2].$short[2];
+        }
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? strtoupper($value) : null;
+    }
+
+    /**
+     * WCAG contrast ratio between two `#RRGGBB` colours, in [1, 21].
+     */
+    public static function contrastRatio(string $hexA, string $hexB): float
+    {
+        $luminance = function (string $hex): float {
+            $channels = [
+                hexdec(substr($hex, 1, 2)) / 255,
+                hexdec(substr($hex, 3, 2)) / 255,
+                hexdec(substr($hex, 5, 2)) / 255,
+            ];
+
+            $linear = array_map(
+                fn (float $channel): float => $channel <= 0.03928 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4,
+                $channels,
+            );
+
+            return 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+        };
+
+        $light = max($luminance($hexA), $luminance($hexB));
+        $dark = min($luminance($hexA), $luminance($hexB));
+
+        return ($light + 0.05) / ($dark + 0.05);
+    }
+
+    /**
+     * A present display string (product name or tagline) is accepted only as
+     * trimmed, markup-free, control-free text within its length; an absent
+     * or blank value is null with no warning, a rejected one is null with a
+     * warning.
+     *
+     * @param  list<string>  $warnings
+     */
+    protected static function resolveDisplayString(mixed $value, string $field, int $maxLength, array &$warnings): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if (mb_strlen($value) > $maxLength || preg_match('/[<>&\x00-\x1F\x7F]/', $value) === 1) {
+            $warnings[] = $field.' must be at most '.$maxLength.' characters with no markup or control characters; keeping the house value.';
+
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * A client logo/favicon is a path relative to the `public` disk naming
+     * an existing raster (the formats the Settings logo field accepts:
+     * bmp, jpeg, jpg, png, webp). Traversal, absolute paths and missing
+     * files fall back to the house path with a warning.
+     *
+     * @param  callable(string): bool  $pathExists
+     * @param  list<string>  $warnings
+     * @return array{0: string, 1: bool}
+     */
+    protected static function resolveAssetPath(mixed $value, string $fallback, string $field, callable $pathExists, array &$warnings): array
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return [$fallback, false];
+        }
+
+        $value = trim($value);
+        $segments = explode('/', $value);
+
+        $wellFormed = ! str_starts_with($value, '/')
+            && ! str_contains($value, '\\')
+            && ! str_contains($value, "\0")
+            && ! in_array('..', $segments, true)
+            && ! in_array('.', $segments, true)
+            && preg_match('/\.(bmp|jpe?g|png|webp)$/i', $value) === 1;
+
+        if (! $wellFormed) {
+            $warnings[] = $field.' must be a raster path relative to the public disk, with no traversal; keeping the house file.';
+
+            return [$fallback, false];
+        }
+
+        if (! $pathExists($value)) {
+            $warnings[] = $field.' names a file that is not on the public disk; keeping the house file.';
+
+            return [$fallback, false];
+        }
+
+        return [$value, true];
+    }
 }

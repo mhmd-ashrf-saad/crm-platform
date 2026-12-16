@@ -145,6 +145,7 @@
                                 <div
                                     v-if="optionType == 'options' && attributeType != 'lookup'"
                                     class="secondary-button text-sm"
+                                    data-e2e-add-attribute-option
                                     @click="$refs.addOptionsRow.toggle();swatchValue=''"
                                 >
                                     @lang('admin::app.settings.attributes.create.add-option')
@@ -547,6 +548,7 @@
 
                                 <x-admin::form.control-group.control
                                     type="text"
+                                    id="option_name"
                                     name="name"
                                     rules="required"
                                     :label="trans('admin::app.settings.attributes.create.option-name')"
@@ -564,6 +566,7 @@
                             <button
                                 type="submit"
                                 class="primary-button"
+                                data-e2e-save-attribute-option
                             >
                                 @lang('admin::app.settings.attributes.create.save-btn')
                             </button>

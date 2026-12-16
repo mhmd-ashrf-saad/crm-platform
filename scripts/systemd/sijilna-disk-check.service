@@ -1,0 +1,31 @@
+# sijilna-disk-check.service -- hourly disk-usage threshold check (crm-2aw).
+#
+# A systemd USER unit, like crm-platform-backup.service, because the Telegram
+# credentials it may send with live in a file only the operator's user can read
+# (/opt/homelab/backup.env) and the state file belongs beside the other user
+# units' state. This is a TEMPLATE: @CHECKOUT@ is replaced with the absolute
+# path of this checkout at install time. Install with the commands in
+# deploy/README.md, "Logs, retention, uploads and disk":
+#
+#   mkdir -p ~/.config/systemd/user
+#   sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.service \
+#     > ~/.config/systemd/user/sijilna-disk-check.service
+#   sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.timer \
+#     > ~/.config/systemd/user/sijilna-disk-check.timer
+#   systemctl --user daemon-reload && systemctl --user enable --now sijilna-disk-check.timer
+#
+# A breach makes the unit fail (exit 1 from the script), so the breach is also
+# visible without the alert being read: `systemctl --user status
+# sijilna-disk-check.service` and `journalctl --user -u sijilna-disk-check`.
+[Unit]
+Description=Sijilna CRM disk-usage threshold check with Telegram alert
+Documentation=file:@CHECKOUT@/deploy/README.md
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@CHECKOUT@
+ExecStart=/bin/bash @CHECKOUT@/scripts/check-disk-usage.sh
+# A df and at most one curl: the bound only exists so a hung curl cannot pin
+# the unit forever (the script already caps curl at 20s).
+TimeoutStartSec=5min

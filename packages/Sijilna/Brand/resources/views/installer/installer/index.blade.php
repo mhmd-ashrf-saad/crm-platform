@@ -24,7 +24,7 @@
 
         <link
             type="image/x-icon"
-            href="{{ route('sijilna.asset', ['file' => 'sijilna-mark-favicon.svg']) }}"
+            href="{{ \Sijilna\Brand\Brand::assetUrlPath('sijilna-mark-favicon.svg') }}"
             rel="shortcut icon"
             sizes="16x16"
         />
@@ -124,7 +124,7 @@
                     <div class="m-auto grid h-[100vh] max-w-[362px] items-end">
                         <div class="grid gap-4">
                             <img
-                                src="{{ route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg']) }}"
+                                src="{{ \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg') }}"
                                 alt="@lang('installer::app.installer.index.krayin-logo')"
                             >
 

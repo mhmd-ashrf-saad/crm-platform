@@ -14,9 +14,12 @@ use Webkul\Lead\Repositories\PipelineRepository;
 use Webkul\Lead\Repositories\ProductRepository as LeadProductRepository;
 use Webkul\Lead\Repositories\SourceRepository;
 use Webkul\Lead\Repositories\TypeRepository;
+use Webkul\Product\Models\ProductInventory;
 use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Quote\Repositories\QuoteRepository;
 use Webkul\Tag\Repositories\TagRepository;
+use Webkul\Warehouse\Repositories\LocationRepository;
+use Webkul\Warehouse\Repositories\WarehouseRepository;
 use Webkul\WebForm\Repositories\WebFormAttributeRepository;
 use Webkul\WebForm\Repositories\WebFormRepository;
 
@@ -94,6 +97,8 @@ class DemoSalesSeeder
         protected QuoteRepository $quoteRepository,
         protected ActivityRepository $activityRepository,
         protected WebFormRepository $webFormRepository,
+        protected WarehouseRepository $warehouseRepository,
+        protected LocationRepository $locationRepository,
     ) {}
 
     /**
@@ -109,6 +114,9 @@ class DemoSalesSeeder
         $context['organizations'] = $this->seedOrganizations($context);
         $context['persons'] = $this->seedPersons($context);
         $context['products'] = $this->seedProducts($context);
+        $context['warehouse'] = $this->seedWarehouses();
+        $this->seedInventories($context);
+        $this->seedDemoAttribute();
         $context['tags'] = $this->seedTags($context);
         $context['leads'] = $this->seedLeads($context);
 
@@ -359,6 +367,110 @@ class DemoSalesSeeder
         }
 
         return $ids;
+    }
+
+    /**
+     * The demo warehouse and its locations, through the repositories the settings screens use.
+     *
+     * Before this, the seeder created no warehouse at all, so the warehouse view route had no id
+     * to resolve against a freshly seeded instance and its locations table could not be measured
+     * (`warehouseId=unresolved`, bead `crm-a6x`).
+     *
+     * @return array{warehouse_id: int, location_ids: array<int, int>}
+     */
+    protected function seedWarehouses(): array
+    {
+        $fixture = DemoFixtures::warehouses()[0];
+
+        $warehouse = $this->warehouseRepository->create([
+            'entity_type' => 'warehouses',
+            'name' => $fixture['name'],
+            'description' => $fixture['description'],
+            'contact_name' => $fixture['contact_name'],
+            'contact_emails' => $fixture['contact_emails'],
+            'contact_numbers' => $fixture['contact_numbers'],
+            'contact_address' => $fixture['contact_address'],
+        ]);
+
+        $locationIds = [];
+
+        foreach ($fixture['locations'] as $name) {
+            $locationIds[] = $this->locationRepository->create([
+                'name' => $name,
+                'warehouse_id' => $warehouse->id,
+            ])->id;
+        }
+
+        return [
+            'warehouse_id' => $warehouse->id,
+            'location_ids' => $locationIds,
+        ];
+    }
+
+    /**
+     * A stock row for every seeded product: one at the warehouse, one at a location in rotation.
+     *
+     * `product_inventories` used to be empty in the demo dataset, so the product view's inventory
+     * table rendered its wrapper and columns with zero rows and measured nothing (bead `crm-a6x`).
+     * Quantities come from the product fixtures themselves, so the stock a screen shows is the
+     * quantity the same fixture declared for the product.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    protected function seedInventories(array $context): void
+    {
+        $warehouseId = $context['warehouse']['warehouse_id'];
+        $locationIds = $context['warehouse']['location_ids'];
+
+        foreach (DemoFixtures::products() as $index => $fixture) {
+            $quantity = (int) $fixture['quantity'];
+            $allocated = $quantity >= 2 ? 1 : 0;
+
+            ProductInventory::create([
+                'product_id' => $context['products'][$fixture['sku']],
+                'warehouse_id' => $warehouseId,
+                'warehouse_location_id' => null,
+                'in_stock' => $quantity,
+                'allocated' => $allocated,
+            ]);
+
+            ProductInventory::create([
+                'product_id' => $context['products'][$fixture['sku']],
+                'warehouse_id' => $warehouseId,
+                'warehouse_location_id' => $locationIds[$index % count($locationIds)],
+                'in_stock' => intdiv($quantity, 2),
+                'allocated' => 0,
+            ]);
+        }
+    }
+
+    /**
+     * The demo-owned attribute carrying options, so its edit screen renders the options table.
+     *
+     * This is the one attribute the seeder creates rather than reads; every installed attribute
+     * survives untouched (see `DemoFixtures::demoAttribute()` for why it exists and how
+     * `DemoWiper` scopes its removal on the next run).
+     */
+    protected function seedDemoAttribute(): void
+    {
+        $fixture = DemoFixtures::demoAttribute();
+
+        app(AttributeRepository::class)->create([
+            'code' => $fixture['code'],
+            'name' => $fixture['name'],
+            'type' => $fixture['type'],
+            'entity_type' => $fixture['entity_type'],
+            'lookup_type' => null,
+            'validation' => null,
+            'is_required' => 0,
+            'is_unique' => 0,
+            'quick_add' => 0,
+            'is_user_defined' => 1,
+            'options' => array_map(
+                fn (string $name) => ['name' => $name],
+                $fixture['options']
+            ),
+        ]);
     }
 
     /**

@@ -300,6 +300,43 @@ job's own output in `storage/logs/laravel.log` and in the journal. A timer with 
 installed service unit is silent, so `list-timers` printing nothing is the
 failure to look for.
 
+### Prove inbound mail after go-live (operator)
+
+A ticking timer only proves `schedule:run` fires; inbound mail is live only when
+a message arrives and links itself. On a **test mailbox first — never the
+client's live inbox**:
+
+1. In the instance `.env`, set `MAIL_RECEIVER_DRIVER=webklex-imap` and the
+   `IMAP_HOST` / `IMAP_PORT` / `IMAP_ENCRYPTION` / `IMAP_USERNAME` /
+   `IMAP_PASSWORD` values. The password exists only here: the settings screen
+   (`التهيئة ← إعدادات البريد الإلكتروني ← حساب IMAP`) accepts host, port,
+   encryption, certificate validation and username, and has no password field.
+   Leave `IMAP_FOLDERS` unset so the poll reads INBOX only, and
+   `IMAP_WINDOW_DAYS` unset for the 10-day default, unless this instance
+   deliberately widens either.
+2. Recreate the app container and confirm the timer above is ticking.
+3. Send two probes to the monitored address: a reply inside an existing thread
+   that is already linked to a lead or contact, and one fresh message.
+4. After the next poll tick (within five minutes; the job is registered
+   `withoutOverlapping()`, so a slow poll never stacks a second one), read the
+   newest stored rows:
+
+   ```sql
+   SELECT message_id, lead_id, person_id, parent_id FROM emails ORDER BY id DESC LIMIT 5;
+   ```
+
+   The reply inherits the thread root's `lead_id`/`person_id` and its
+   `parent_id` points at the root; the fresh message links the sender's
+   `person_id` when the sender is a known contact, and stays unlinked while
+   `INBOUND_CREATE_LEAD_FOR_UNKNOWN_SENDERS` is off (the default — enabling it
+   is an operator decision, since every unknown sender then becomes a lead).
+   Both probes must link with **zero manual linking**; a row that appears only
+   after someone links it by hand has not proved the poll.
+
+Record the provider host, username and mailbox address in the handover ticket —
+names only, never the password value
+([secrets-handling.md](../docs/ops/secrets-handling.md) §3f).
+
 ### The queue worker
 
 `deploy/docker-compose.yml` declares a fourth service, `worker`, running the same
@@ -341,6 +378,79 @@ the same `docker-php-ext-install` line as `bcmath`/`intl`/`pdo_mysql`, and
 The worker does nothing until `QUEUE_CONNECTION` is `database`: with the `sync`
 default every job still runs inside the request that dispatched it. Switching the
 driver is a separate deploy window, deliberately not part of this change.
+
+## Logs, retention, uploads and disk growth
+
+Four different logs grow on an instance, and each has its own stated retention;
+none of them is the image's or the container's problem to solve by accident.
+
+| Log | Where it lands | Retention |
+| --- | --- | --- |
+| Application (Laravel) | `storage/logs/laravel-<date>.log` in the checkout | **Newest 14 daily files** (`LOG_DAILY_DAYS`): on the first write of a new day the rotating handler deletes every daily file past the newest 14, which at one file per day is a 14-day retention (a day with no log write produces no file) |
+| Container stdout (nginx access/error, PHP errors, MySQL, the worker) | Docker's json-file driver on the host | **10 MiB x 5 files per container** (`x-sijilna-logging` in `deploy/docker-compose.yml`), about 50 MiB per container at most |
+| Deploy log | `/var/log/sijilna-deploy.log` on the host | Capped in place at 1 MiB by `deploy.sh` itself (`cap_log`, newest half kept); it needs no host logrotate and no write access to `/var/log` |
+| Scheduler / unit output | The systemd journal | The journal's own host-wide rotation; nothing here adds a second mechanism |
+
+The application log is the change worth naming: the `stack` channel used to end
+at Laravel's `single` handler, so `storage/logs/laravel.log` grew without limit
+on every instance. It now ends at `daily` (`config/logging.php`), and the
+retention is raised or lowered with `LOG_DAILY_DAYS` in the instance's `.env`
+followed by recreating `app` and `worker`. An instance upgraded in place keeps
+its old unbounded `laravel.log`: the handler stops writing it, nothing deletes
+it, and removing that one file by hand is the whole migration. The `emergency`
+channel still names that path for bootstrap-time failures Laravel reports
+outside the channel stack.
+
+Uploads and generated files do not live in the image. `app` and `worker`
+bind-mount the checkout's `storage/` directory (`../storage` in
+`deploy/docker-compose.yml`), so activity attachments, imported files, avatars,
+mail attachments and every other file the `public` disk stores survive an image
+rebuild, a container recreate and a `deploy.sh` tag checkout — the checkout
+directory is preserved across deploys and `git checkout` does not delete the
+ignored `storage/` contents. Quote and dashboard PDFs are generated per request
+(and, for an emailed quote, built in memory for the attachment); nothing
+generated is stored only inside a container layer. A second instance gets its
+own instance directory and therefore its own `storage/`; two instances never
+share one. The one thing that must never happen to this directory is the
+volume-prune family of commands, which destroy the database volume beside it —
+see "What it never does" in `deploy/deploy.sh`.
+
+The disk itself is watched by `scripts/check-disk-usage.sh`, a threshold check
+rather than a dashboard: it prints one line per watched path and, at or above
+the threshold (default 85 percent), sends one Telegram alert through the same
+credentials `deploy.sh` uses, then exits non-zero so the unit shows failed
+without anyone reading the message. A one-alert-per-day cooldown per path
+(`DISK_ALERT_COOLDOWN_SECONDS`, default 86400) keeps an hourly timer from
+repeating itself into a muted chat. Exit codes are `0` below threshold, `1` at
+or above it, and `2` when a path cannot be measured — an unreadable disk is a
+failure, never a pass. Configuration is by environment (`DISK_WARN_PERCENT`,
+`DISK_CHECK_PATHS`, `DISK_ALERT_ENV`, `DISK_ALERT_STATE_FILE`) or by flags
+(`--threshold`, repeatable `--path`); `--dry-run` sends nothing and touches no
+state file, and is the proof path:
+
+```bash
+bash scripts/check-disk-usage.sh --threshold 100   # below any real breach: exit 0
+bash scripts/check-disk-usage.sh --threshold 0 --dry-run
+# DISK ALERT: / is NN% used (... KiB available), threshold 0%
+# alert: dry-run, would send for /: ...                # exit 1
+```
+
+Install the hourly user timer the same way as the backup units (`@CHECKOUT@`
+is this checkout's absolute path on the instance host):
+
+```bash
+mkdir -p ~/.config/systemd/user
+sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.service \
+  > ~/.config/systemd/user/sijilna-disk-check.service
+sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.timer \
+  > ~/.config/systemd/user/sijilna-disk-check.timer
+systemctl --user daemon-reload && systemctl --user enable --now sijilna-disk-check.timer
+systemctl --user list-timers sijilna-disk-check.timer   # next/last run, not silence
+```
+
+Watching `/` also watches the database volume and `storage/`, because on this
+host they share the one disk; point `DISK_CHECK_PATHS` at the instance
+directory as well when an instance disk is mounted separately.
 
 ## Verify
 
@@ -467,6 +577,12 @@ host. It is the same application, the same image build and the same four
 services — what differs is the identity, and the identity is seven `SIJILNA_*`
 keys in `deploy/.env`:
 
+When the second instance is the staging stack, [staging.md](staging.md) is
+its difference list against production and its release-rehearsal procedure;
+[staging-rehearsal.sh](staging-rehearsal.sh) runs the credential-free part of
+a rehearsal (provision dry run, compose render, loopback probes) without
+writing or starting anything.
+
 | `deploy/.env` key | Compose uses it for | Live instance (default) | `crm-test` |
 | ----------------- | ------------------- | ----------------------- | ---------- |
 | `SIJILNA_PROJECT` | compose project name (and the `sijilna_default` network) | `sijilna` | `sijilna-test` |
@@ -526,7 +642,10 @@ Required: `SIJILNA_INSTANCE_HOSTNAME`, `SIJILNA_INSTANCE_DIR`, `SIJILNA_PROJECT`
 pair is neither asked for nor used.
 
 Optional: `SIJILNA_DB_PASSWORD` and `SIJILNA_DB_ROOT_PASSWORD` (otherwise 48
-hex characters are generated), `SIJILNA_REPO_URL` and `SIJILNA_GIT_REF`
+hex characters are generated; in external-MySQL mode `SIJILNA_DB_PASSWORD` is
+required and never generated — see "External MySQL" below),
+`SIJILNA_DB_HOST` and `SIJILNA_DB_PORT` (a pre-existing MySQL server instead of
+the bundled db container; unset keeps the bundled stack), `SIJILNA_REPO_URL` and `SIJILNA_GIT_REF`
 (defaults `git@github.com:mhmd-ashrf-saad/crm-platform.git` and `main`, so a
 private clone needs the deploy key described under "What lives where"),
 `SIJILNA_HEALTH_ATTEMPTS` / `SIJILNA_HEALTH_INTERVAL`, `SIJILNA_MIN_FREE_MB`,
@@ -577,6 +696,73 @@ rebuilds the image only when its inputs changed; the `app` container is moved
 onto the new image explicitly, because on this host's containerd image store
 `up -d` alone can leave the old container running (same defect `deploy.sh`
 handles — see "The containerd image-store trap").
+
+### External MySQL: a server that already has one
+
+Setting `SIJILNA_DB_HOST` (and optionally `SIJILNA_DB_PORT`, default 3306)
+points the instance at a pre-existing MySQL server instead of creating the
+bundled `db` container and its volume (crm-s42):
+
+```bash
+sudo SIJILNA_INSTANCE_HOSTNAME=crm-test.mohamedlabs.com \
+     SIJILNA_INSTANCE_DIR=/opt/sijilna-test/app \
+     SIJILNA_PROJECT=sijilna-test \
+     SIJILNA_WEB_PORT=3103 \
+     SIJILNA_DB_HOST=127.0.0.1 \
+     SIJILNA_DB_PORT=3306 \
+     SIJILNA_DB_NAME=sijilna_test \
+     SIJILNA_DB_USER=sijilna_test \
+     SIJILNA_DB_PASSWORD='<the existing server user's password>' \
+     KRAYIN_ADMIN_EMAIL='admin@client.test' \
+     KRAYIN_ADMIN_PASSWORD='<chosen>' \
+     bash deploy/provision-instance.sh
+```
+
+What changes and what does not:
+
+- **No `db` container, no volume.** `deploy/docker-compose.external-db.yml`
+  is layered over the main file: the `db` service gets a profile that is
+  never activated and `depends_on` is reset on `app`/`worker`. The main
+  compose file is unchanged, so the bundled stack (and the live instance)
+  resolves byte-identically. Every later compose command for an external
+  instance must include `-f deploy/docker-compose.external-db.yml` after the
+  main file — without it, compose starts the bundled db on an empty volume
+  beside your server. The script prints this in its closing next-steps.
+- **The server must be reachable from inside the containers.** A loopback
+  `SIJILNA_DB_HOST` is written into `.env` as `host.docker.internal` (127.0.0.1
+  inside a container is the container), and the override maps that name to
+  the host gateway. So the server must listen on an interface the docker
+  bridge can reach — `bind-address=127.0.0.1` alone is not enough — and the
+  database user's grant must cover that origin (a user created only for
+  `'localhost'` cannot sign in from a container; `'%'` or the bridge subnet
+  can). A non-loopback address is used as given. The same reachability rule
+  applies when the pre-existing server is itself a container: publishing its
+  port on `127.0.0.1` alone is not reachable through the host gateway (the
+  connection times out) — publish it on the bridge gateway address as well.
+- **The user is yours to create; the database may be.** Provisioning creates
+  no server user and needs `SIJILNA_DB_PASSWORD` explicitly on a fresh
+  instance (it is never generated, because a generated one would not match
+  the server). If the named database does not exist, a real run creates it
+  with `CREATE DATABASE IF NOT EXISTS` when the credentials may; `--dry-run`
+  only reports. If they may not, it refuses with the `CREATE DATABASE`
+  statement for a privileged account to run.
+- **An empty target, or this instance's own database — nothing else.** Before
+  anything is built or started the script probes the server, signs in, and
+  counts the target database's tables. A non-empty target with no
+  `storage/installed` marker refuses: a first boot would run the installer,
+  and its `migrate:fresh` drops every table in that database. With the marker
+  present the database is treated as this instance's own and reused as-is.
+  No other database on the server is named in any statement, and the only
+  write ever made there is the `CREATE DATABASE IF NOT EXISTS` above.
+- **`DB_ROOT_PASSWORD` becomes a placeholder.** Compose still interpolates
+  it from the base file even though no `db` service starts, so a fresh
+  external `.env` carries a generated value that nothing uses. It is not a
+  credential for your server — that is `DB_USERNAME`/`DB_PASSWORD`.
+
+The preflight signs in from the host, which proves the host-side path; the
+health gate (200 on `/admin/login`, production mode, no debug trace) is what
+proves the container-side path end to end, because the entrypoint refuses to
+serve until MySQL answers on the address the containers resolved.
 
 ### The tunnel rule and the DNS record are yours to add
 
@@ -671,11 +857,14 @@ script:
    refuse, because that judgement belongs to the operator. Watch `free -m`
    after the first boot: swap pressure is what makes the OOM killer choose a
    victim, and the victim can be the live instance's PHP-FPM workers.
-2. **Backups.** The nightly restic run stages `/opt/sijilna` and dumps the
-   `sijilna` database. It does not know about `/opt/sijilna-test` or
-   `sijilna_test`, so a second instance is **not backed up at all** until
-   `/opt/homelab/homelab-backup.sh` is extended. Do that before it holds
-   anything worth keeping.
+2. **Backups.** The nightly restic run stages `/opt/sijilna` and, via
+   `deploy/backup-databases.sh`, dumps every database in that instance's
+   container. It still does not know about a second instance: call the same
+   script for it from `/opt/homelab/homelab-backup.sh` with its own container
+   and staging directory (`SIJILNA_DB_CONTAINER=sijilna-test-db
+   SIJILNA_STAGING_DIR=/var/lib/homelab-staging/sijilna-test-databases bash
+   deploy/backup-databases.sh`) and add that directory to the restic set,
+   before the second instance holds anything worth keeping.
 3. **The deploy pipeline.** `deploy/deploy.sh` is written for exactly one
    instance: it hardcodes `sijilna-db` / `sijilna-app` / `sijilna-web`, the
    `sijilna-app` image, `HEALTH_URL=http://127.0.0.1:3102/admin/login`, the state
@@ -786,7 +975,12 @@ A run that reaches the relay ends with the relay's queue id, for example
 when nothing is listening / DNS or egress is blocked.
 
 Do not treat a green `make mail-test` as "the client will see it": it proves the
-relay accepted the message. Landing in the inbox is the records below.
+relay accepted the message. Landing in the inbox is the records below. For a
+new instance, work the ordered checklist in
+[`docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md)
+(sender inventory and the provider IP allow-list before the first send, SPF,
+DKIM, the DMARC ramp, seed-matrix proof); this section keeps the vendor
+instance's measured record.
 
 ### Deliverability records at Cloudflare
 
@@ -809,7 +1003,11 @@ the one record a human still changes by hand.
 that the relay accepted a message — an SMTP `250 2.0.0 Ok: queued as <id>`.
 These records make inbox placement possible; nobody has yet observed one of these
 messages arriving in an inbox, so placement stays unproven until someone reads
-the received message's own headers.
+the received message's own headers. The `crm-dto` close reason (2026-10-23)
+records the same day's sending-path proof in shorthand ("template arrived" =
+the rendered mail reached the relay); the placement claim above governs, and
+[`docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md)
+reconciles the two statements with their dates.
 
 Read the current state with:
 
@@ -1360,19 +1558,26 @@ mismatch, rolls back, writes the previous tag to the state file and exits non-ze
 through `die()`, which is the existing Telegram alert path. A deploy whose served
 configuration is not the checked-out tag can no longer log `done`. The gate also
 compares a digest of `nginx -T` from the running `web` container against a
-throwaway `nginx:alpine` container given the checkout's conf plus web's
+throwaway container given the checkout's conf plus web's
 `public`/`storage` mounts on the stack network — what nginx *parsed*, not only
 the mounted file (`crm-hlt`) — and fails closed when either digest cannot be
-produced. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
+produced. That throwaway runs the image ID the running `web` container was
+created from (`docker inspect -f {{.Image}}`), never the floating
+`nginx:alpine` tag: the tag can move on a shared host between `web`'s creation
+and the gate (a second instance's provisioning pulls it again), and a different
+nginx build dumps a different stock `nginx -T`, which would fail a container
+that is serving correctly and rollback-loop every timer tick (`crm-8kb`).
+If the running image cannot be resolved, the gate fails closed rather than
+falling back to the tag. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
 half is sound only because reconcile has already recreated `web` onto the
 current inode before the gate runs.
 
 Costs and side effects: two `docker exec`s and no restart when `nginx.conf` did not
 change (so the "re-run changes nothing" property holds), and one `web` restart when
 it did — the database and the app are excluded by `--no-deps`, and nginx comes back
-in well under a second. The parsed half of the gate adds a throwaway `nginx:alpine`
-`docker run` and two `nginx -T` runs (one in `web`, one in the throwaway) on every
-deploy; it restarts nothing.
+in well under a second. The parsed half of the gate adds a throwaway `docker run`
+(from the running `web` container's image ID) and two `nginx -T` runs (one in
+`web`, one in the throwaway) on every deploy; it restarts nothing.
 
 Why not mount the `conf.d` **directory** instead, which would make a reload pick up
 new content? Because the image ships exactly one file there (`default.conf`) and a
@@ -1497,6 +1702,32 @@ process on top of that; it is capped at 192 MB and idles at a fraction of it.
 If the box starts swapping, lower `pm.max_children` in `php-fpm.conf` to 3
 before touching MySQL's buffer pool: a slow CRM is better than an OOM kill.
 
+### Optional per-client container memory limits
+
+The caps above are sizing guidance, not kernel limits: by default no container
+in this stack has a hard memory cap. A per-client instance can set one as
+configuration — `SIJILNA_DB_MEMORY_LIMIT`, `SIJILNA_APP_MEMORY_LIMIT`,
+`SIJILNA_WORKER_MEMORY_LIMIT` and `SIJILNA_WEB_MEMORY_LIMIT` in its `.env`
+(each a docker size such as `512m` or `1g`; unset means unbounded, exactly as
+before). `deploy/docker-compose.yml` interpolates them as `mem_limit` with a
+default of `0`, which renders no limit, so an `.env` that sets none resolves
+identically to the historical stack. `deploy/provision-instance.sh` validates
+the values, records the ones that are set in the instance `.env`, and refuses
+a re-run that asks for a different set than the `.env` already records —
+change them deliberately in the `.env` and recreate the affected service.
+
+The development stack has the same option for its MySQL container:
+`KRAYIN_DB_MEMORY_LIMIT` in `scripts/provision-dev.sh`, applied as
+`docker run --memory` when the container is created. On a reuse run a
+requested limit that differs from the running container's warns (with the
+container's real limit from `docker inspect`) instead of silently pretending;
+recreating the container on the same named volume is what changes it.
+
+A limit is a ceiling the kernel enforces per container, not a reservation:
+under load a container that reaches it is OOM-killed rather than borrowing a
+neighbour's headroom, which is the point — one busy client instance cannot
+starve the others on a small host.
+
 ## Backups
 
 The `sijilna-db-data` volume is never copied: a Docker named volume lives under
@@ -1510,21 +1741,40 @@ Since 2026-10-20 the host's nightly restic run covers this deployment
 | What | Where it lands in the snapshot |
 | ---- | ---- |
 | the whole `/opt/sijilna` tree, **including `.env`** | `/var/lib/homelab-staging/sijilna/` |
-| a logical dump of the `sijilna` database | `/var/lib/homelab-staging/sijilna-mysql.sql` |
+| a logical dump of **every** database the instance holds, one `<database>.sql` each, with a `<database>.manifest` beside it | `/var/lib/homelab-staging/sijilna-databases/` |
 
-The dump is taken *inside* `sijilna-db` with `mysqldump --single-transaction
---quick --routines --triggers --events --databases`: a consistent InnoDB snapshot
-with no table locks, streaming rather than buffering, keeping the objects a plain
-data dump drops, and naming the schema so an import needs no `CREATE DATABASE`.
-The credentials come from the container's own environment through `MYSQL_PWD`, so
-they never appear in argv or in the log. The run fails unless the dump ends with
-mysqldump's `-- Dump completed` trailer and is non-empty — exit status alone does
-not prove a complete dump.
+The dumps are staged by `deploy/backup-databases.sh`, which the homelab
+script calls as the first step of its existing run — this extends the
+pre-existing restic set, it is not a second backup job:
 
-If `sijilna-db` is stopped at 03:00 the dump is skipped with a loud warning and
-the run still succeeds, because the stack may have been stopped deliberately.
-That night's snapshot then has the tree but no SQL, so restoring from it needs the
-previous night's dump.
+```bash
+# in /opt/homelab/homelab-backup.sh, before the restic invocation:
+bash /opt/sijilna/app/deploy/backup-databases.sh
+# (add /var/lib/homelab-staging/sijilna-databases to the paths it snapshots)
+```
+
+The script discovers every non-system schema in `sijilna-db` (`SHOW DATABASES`
+minus the MySQL system schemas), so a database added beside the first is backed
+up the same night with no edit anywhere — whichever topology a second client
+instance later gets, this covers every database *in this container*. Each dump
+is taken *inside* `sijilna-db` with `mysqldump --single-transaction --quick
+--routines --triggers --events --set-gtid-purged=OFF --databases`: a consistent
+InnoDB snapshot with no table locks, streaming rather than buffering, keeping
+the objects a plain data dump drops, and naming the schema so an import needs
+no `CREATE DATABASE`. The credentials come from the container's own environment
+through `MYSQL_PWD`, so they never appear in argv or in the log. Each dump is
+validated before it is staged (non-empty, `-- Dump completed` trailer) and
+promoted atomically at mode `0600` beside a manifest carrying its sha256, byte
+size, table count and the row counts of the tables that matter — the numbers a
+restore must reproduce. Run `bash deploy/backup-databases.sh --list` on the
+host to see what tonight's run would dump, without dumping.
+
+A backup that did not happen is **loud now**: if `sijilna-db` is stopped at
+03:00, discovery finds no database, or any one dump fails, the staging script
+exits non-zero and the restic run fails and alerts, rather than snapshotting a
+tree whose SQL is missing or stale. One database failing does not stop the
+others being staged, but the run still fails and the staged set must be treated
+as incomplete until a clean run replaces it.
 
 `.env` is in the snapshot on purpose: `APP_KEY` is what decrypts the encrypted
 columns in the restored database, so a restore without it yields a site that runs
@@ -1536,10 +1786,36 @@ the key together.
 # restore (fresh target, never over the live tree)
 sudo restic restore latest --target /var/tmp/restore
 sudo cp -a /var/tmp/restore/var/lib/homelab-staging/sijilna/app/. /opt/sijilna/app/
-# then, against a FRESH volume, import the dump and start the stack
-sudo docker exec -i sijilna-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root' \
-  < /var/tmp/restore/var/lib/homelab-staging/sijilna-mysql.sql
+# then, against a FRESH volume, import each dump and start the stack
+for sql in /var/tmp/restore/var/lib/homelab-staging/sijilna-databases/*.sql; do
+  sudo docker exec -i sijilna-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root' < "$sql"
+done
 ```
+
+### Prove the restore before you need it
+
+`deploy/restore-rehearsal-volume.sh` rehearses exactly that, without touching
+the live stack: it verifies each staged dump against its manifest's sha256,
+starts a throwaway MySQL on its own scratch volume (no published port, names
+that must contain `rehearsal` and must not equal the live container or
+volume), imports every dump, and compares the table count and tracked row
+counts with the manifest. The scratch container and volume are removed
+afterwards (`--keep` leaves them for inspection).
+
+```bash
+# on the homelab, against last night's staged set:
+bash /opt/sijilna/app/deploy/restore-rehearsal-volume.sh
+# -> rehearsal: OK databases=sijilna ... tables+rows match manifests
+```
+
+Expected duration: about 11 seconds end to end at the dataset size rehearsed
+when this was written (scratch MySQL ready in 8.5 s, import and counts 2.2 s
+for two databases, 63 tables) — budget a few minutes on the homelab, and
+re-measure there with the timings the script prints. If any staged dump's sha256
+disagrees with its manifest, or any count does not reproduce, the rehearsal
+exits non-zero — treat that night's snapshot as unproven until a clean staging
+run and rehearsal pass. (A manifest dumped while the instance was writing is
+marked `counts_stable=no`; its counts may legitimately disagree.)
 
 ## Working inside the stack
 

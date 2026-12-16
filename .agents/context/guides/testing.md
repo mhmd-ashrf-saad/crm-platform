@@ -1,4 +1,4 @@
-<!-- Context: guides/testing.md | Priority: high | Version: 1.2 | Updated: 2026-12-03 -->
+<!-- Context: guides/testing.md | Priority: high | Version: 1.3 | Updated: 2026-12-16 -->
 
 # Testing
 
@@ -27,6 +27,22 @@ test-db` refuses for the same cached-config reason, before it creates or migrate
 anything — otherwise it would create, migrate and seed whatever database the
 cache names while its guards read `phpunit.xml`.
 
+**One `make test-db` at a time per MySQL server.** Every worktree pins
+`krayin_test` and all lanes share the one `crm-platform-mysql` container, so
+ensure mode cannot tell its own stale `{pin}_test_*` worker databases from
+another lane's live ones by name alone. It therefore refuses — on both the PDO
+route and the docker fallback, before dropping or migrating anything — when
+`information_schema.processlist` shows a live connection to a worker
+database, and names the databases it refused on. The fix is to wait for the
+other lane's `pest --parallel` run to finish and re-run `make test-db`; the
+worker databases are disposable, so nothing is lost by waiting.
+`bash scripts/prepare-test-db.sh --check` stays read-only and reports
+`active_worker_databases` (with each name) so a lane can see whether an
+ensure run would refuse before starting one. The check is a snapshot just
+before the purge: a worker process that connects after it can still lose its
+database to a later purge, so do not start a parallel run against a server
+where another lane is about to provision the test database.
+
 Current result on this machine (2026-11-30): `make test` exits **0**,
 `352 passed (1195 assertions)`, zero deprecations. "Deprecated" was Pest's marker
 for tests that trigger framework deprecation notices — the old baseline read
@@ -50,9 +66,9 @@ more than once. Three ways that happens:
   `krayin_test`. `ParallelSeedBaselineTest` pins that baseline. The callback
   only fires on creation, so a worker database left over from before seeding
   existed stays unseeded: `make test-db` (ensure mode) drops every
-  `{pin}_test_*` database and prints each name; `--check` only reports the
-  count. Never put a literal seeded id in a fixture: interpolate
-  `getDefaultAdmin()->id`.
+  `{pin}_test_*` database that has no live connection and prints each name;
+  `--check` only reports the stale and active counts. Never put a literal
+  seeded id in a fixture: interpolate `getDefaultAdmin()->id`.
 - **Two files must never take `DatabaseTransactions`.**
   `InstallerTargetDatabaseTest` and `InstallerWebMigrationFenceTest` open
   their own PDO connection and CREATE/DROP DATABASE, and DDL implicit-commits,

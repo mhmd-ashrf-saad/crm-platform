@@ -145,6 +145,55 @@ function quotePdfWrappedQuote(): Quote
     return $quote->fresh();
 }
 
+// A long name with figures worth breaking: a zero discount token is too short to prove the column holds.
+function quotePdfLongNameFigureQuote(): Quote
+{
+    $user = quotePdfTextLayerActor();
+
+    $person = Person::create([
+        'name' => 'منى سعيد',
+        'emails' => [['value' => uniqid().'@example.com', 'label' => 'work']],
+        'user_id' => $user->id,
+    ]);
+
+    $longName = 'رخصة نظام إدارة العملاء المتكامل لإدارة علاقات العملاء — أساسية للمؤسسات الكبيرة والصغيرة';
+
+    $quote = Quote::create([
+        'subject' => 'عرض سعر',
+        'billing_address' => ['address' => 'الجيزة', 'postcode' => '12411', 'city' => 'الجيزة', 'state' => 'C', 'country' => 'EG'],
+        'shipping_address' => ['address' => 'الجيزة', 'postcode' => '12411', 'city' => 'الجيزة', 'state' => 'C', 'country' => 'EG'],
+        'sub_total' => 45000,
+        'discount_amount' => 2500,
+        'tax_amount' => 6300,
+        'adjustment_amount' => 0,
+        'grand_total' => 48800,
+        'expired_at' => now()->addDays(30),
+        'user_id' => $user->id,
+        'person_id' => $person->id,
+    ]);
+
+    $product = Product::create([
+        'sku' => 'SLP-FIG-'.uniqid(),
+        'name' => $longName,
+        'price' => 45000,
+        'quantity' => 1,
+    ]);
+
+    QuoteItem::create([
+        'sku' => 'SLP-FIG-CORE',
+        'name' => $longName,
+        'quantity' => 1,
+        'price' => 45000,
+        'total' => 45000,
+        'discount_amount' => 2500,
+        'tax_amount' => 6300,
+        'product_id' => $product->id,
+        'quote_id' => $quote->id,
+    ]);
+
+    return $quote->fresh();
+}
+
 // The bytes the emailed quote attaches, through the controller's own render path.
 function quotePdfEmailedContent(Quote $quote): string
 {
@@ -265,4 +314,26 @@ it('reads a wrapped Arabic product name head-first in the English quote document
     expect($headLine)->not->toBeNull()
         ->and($tailLine)->not->toBeNull()
         ->and($tailLine)->toBeGreaterThan($headLine);
+});
+
+it('keeps discount and tax figures whole beside a twice-demo-length product name', function () {
+    app()->setLocale('en');
+
+    $bytes = quotePdfEmailedContent(quotePdfLongNameFigureQuote());
+
+    $page = (new Parser)->parseContent($bytes)->getPages()[0];
+
+    // Rendered-position probe: each figure token must sit in a single text chunk, at one position.
+    $chunks = [];
+
+    foreach ($page->getDataTm() as $item) {
+        $chunks[] = trim((string) $item[1]);
+    }
+
+    foreach (['2,500.00', '6,300.00', '48,800.00', 'Quantity', 'Discount'] as $token) {
+        expect(collect($chunks)->contains(fn ($chunk) => str_contains($chunk, $token)))->toBeTrue("{$token} extracted split across lines");
+    }
+
+    expect($page->getText())->toContain('2,500.00')
+        ->and($page->getText())->toContain('6,300.00');
 });

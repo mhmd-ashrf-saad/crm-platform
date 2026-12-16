@@ -166,17 +166,19 @@ it('declares a width for every line-item column and gives the widest one to the 
 
     expect($itemsHead)->not->toBeEmpty();
 
-    preg_match_all('/width:\s*([\d.]+)%/', $itemsHead[1], $widths);
+    preg_match_all('/width:\s*([\d.]+)mm/', $itemsHead[1], $widths);
 
     $declared = array_map('floatval', $widths[1]);
 
     /**
-     * Eight columns, and the declared widths must add up to the table: the spare width is the point
-     * of the fix, so a column that loses its width silently hands the shortfall back to the
-     * product-name column, which is exactly how the name ended up one word per line.
+     * Eight columns in absolute widths, and the declared widths must fit the 577pt (~204mm) table:
+     * a declared sum over the table makes mPDF shrink every column proportionally, which hollows
+     * the figure columns out from under their number tokens. Percentage widths did exactly that at
+     * twice the demo name's length: the discount column's 7% measured 27pt of content against a
+     * 51pt token, and its digits broke mid-number (`crm-7d9`).
      */
     expect($declared)->toHaveCount(8)
-        ->and(array_sum($declared))->toBe(100.0)
+        ->and(array_sum($declared))->toBeLessThanOrEqual(204.0)
         ->and($declared[1])->toBe(max($declared));
 
     // The name cell is the wide one, and the longest name is in it unwrapped.

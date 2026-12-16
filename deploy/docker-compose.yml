@@ -35,6 +35,15 @@
 #     SIJILNA_DB_VOLUME      the data volume      default: sijilna-db-data
 #     SIJILNA_WEB_PORT       published loopback   default: 3102
 #
+# OPTIONAL PER-CLIENT MEMORY LIMITS (crm-0m1). Each service also interpolates
+# a memory limit -- SIJILNA_DB_MEMORY_LIMIT, SIJILNA_APP_MEMORY_LIMIT,
+# SIJILNA_WORKER_MEMORY_LIMIT, SIJILNA_WEB_MEMORY_LIMIT -- with a default of
+# 0, which compose renders as no `mem_limit` at all, so an .env that sets none
+# resolves exactly as before (unbounded, as the stack always was). Values are
+# docker memory sizes (`512m`, `1g`, or a plain byte count); a limit of 0 or
+# an absent key means unlimited. deploy/provision-instance.sh validates and
+# records them; the live instance sets none of them, like the identity keys.
+#
 # a second instance sets all seven to its own values in its own .env; see
 # "Second instance" in deploy/README.md. The image name is part of the identity
 # on purpose: two instances sharing `sijilna-app:latest` means the second
@@ -52,10 +61,24 @@
 # alias points at a different database.
 name: ${SIJILNA_PROJECT:-sijilna}
 
+# Container log rotation (crm-2aw): without a cap, the json-file driver grows
+# every container's stdout log without limit, and nginx/PHP-FPM log there
+# (deploy/docker/nginx.conf writes access/error logs to /dev/stdout|stderr).
+# 10 MiB x 5 files bounds each container at ~50 MiB; raise both numbers here
+# only for a container whose `docker compose logs` history is read forensically.
+x-sijilna-logging: &sijilna-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
     image: mysql:8.4
     container_name: ${SIJILNA_DB_CONTAINER:-sijilna-db}
+    logging: *sijilna-logging
+    # Optional per-client cap (crm-0m1); 0/unset = unbounded, as before.
+    mem_limit: ${SIJILNA_DB_MEMORY_LIMIT:-0}
     # DB_DATABASE, DB_USERNAME, DB_PASSWORD and DB_ROOT_PASSWORD are declared
     # below as ${...} forms, which compose interpolates from deploy/.env. There
     # is deliberately NO env_file here: mounting the whole application
@@ -106,6 +129,8 @@ services:
       dockerfile: deploy/docker/php.Dockerfile
     image: ${SIJILNA_IMAGE:-sijilna-app}:latest
     container_name: ${SIJILNA_APP_CONTAINER:-sijilna-app}
+    logging: *sijilna-logging
+    mem_limit: ${SIJILNA_APP_MEMORY_LIMIT:-0}
     # The container environment. The first-boot administrator pair
     # (KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD) is read from here too; remove
     # them after the first successful boot.
@@ -135,6 +160,8 @@ services:
     image: ${SIJILNA_IMAGE:-sijilna-app}:latest
     # Derived from the project so a second instance's worker cannot collide.
     container_name: ${SIJILNA_PROJECT:-sijilna}-worker
+    logging: *sijilna-logging
+    mem_limit: ${SIJILNA_WORKER_MEMORY_LIMIT:-0}
     # Both overridden: the image ENTRYPOINT runs migrate --force, and with no
     # storage/installed marker the installer's migrate:fresh.
     entrypoint: ['php']
@@ -174,6 +201,8 @@ services:
   web:
     image: nginx:alpine
     container_name: ${SIJILNA_WEB_CONTAINER:-sijilna-web}
+    logging: *sijilna-logging
+    mem_limit: ${SIJILNA_WEB_MEMORY_LIMIT:-0}
     ports:
       # Loopback ONLY: the Cloudflare Tunnel connects from this host. Never
       # 0.0.0.0:3102 -- that publishes the CRM to the entire LAN. A second

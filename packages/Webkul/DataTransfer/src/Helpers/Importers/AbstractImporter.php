@@ -5,6 +5,7 @@ namespace Webkul\DataTransfer\Helpers\Importers;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
@@ -13,6 +14,7 @@ use Webkul\DataTransfer\Contracts\Import as ImportContract;
 use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Error;
 use Webkul\DataTransfer\Helpers\Import;
+use Webkul\DataTransfer\Helpers\ImportLedgerSnapshot;
 use Webkul\DataTransfer\Helpers\Source;
 use Webkul\DataTransfer\Jobs\Import\Completed as CompletedJob;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
@@ -566,8 +568,15 @@ abstract class AbstractImporter
 
         $records = [];
 
+        // Fingerprint each written record as this batch left it, so a later undo
+        // can prove it untouched (crm-bue). Delete rows have no record left to
+        // fingerprint. The column guard keeps a code-first rollout importable
+        // before its migration has run; those rows simply carry no snapshot and
+        // are therefore refused by undo.
+        $withSnapshot = Schema::hasColumn('import_ledger', 'snapshot_hash');
+
         foreach ($rows as $row) {
-            $records[] = [
+            $record = [
                 'import_id' => $this->import->id,
                 'import_batch_id' => $batch->id,
                 'entity_type' => $row['entity_type'],
@@ -576,6 +585,15 @@ abstract class AbstractImporter
                 'source_identifier' => Str::substr((string) $row['source_identifier'], 0, 191),
                 'created_at' => $now,
             ];
+
+            if ($withSnapshot && ($row['action'] ?? null) !== 'delete') {
+                $record['snapshot_hash'] = ImportLedgerSnapshot::hash(
+                    (string) $row['entity_type'],
+                    (int) $row['entity_id']
+                );
+            }
+
+            $records[] = $record;
         }
 
         DB::table('import_ledger')->insertOrIgnore($records);

@@ -704,3 +704,102 @@
         font-size: 16px;
     }
 }
+
+/**
+ * Stacked line items for the create-form editors (lead products, quote items).
+ *
+ * Below `xl` (1240px, the breakpoint the shared datagrid switches to cards at) the
+ * editors' table rows become cards: the header row is hidden, each field stacks with
+ * its label taken from the cell's `data-label`, and the remove action sits in the
+ * card's corner instead of a trailing column. The markup -- and therefore every
+ * input name and the submitted payload -- is unchanged; only the presentation
+ * below `xl` differs, so a phone user no longer scrolls sideways inside the editor
+ * to compare a line's product with its price and quantity.
+ *
+ * The label column is the cell's own `::before`, not a second rendered copy of the
+ * control: duplicating the Vue controls for a mobile layout would duplicate their
+ * input names in the form submission.
+ */
+@media (max-width: 1239.98px) {
+    table.line-items-table {
+        border: 0;
+        background: transparent;
+    }
+
+    table.line-items-table,
+    table.line-items-table tbody,
+    table.line-items-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    table.line-items-table thead {
+        display: none;
+    }
+
+    table.line-items-table tbody tr {
+        position: relative;
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        background: #ffffff;
+    }
+
+    .dark table.line-items-table tbody tr {
+        border-color: #1f2937;
+        background: #111827;
+    }
+
+    table.line-items-table td {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        width: 100%;
+        padding: 0.375rem 0;
+        white-space: normal;
+    }
+
+    table.line-items-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .dark table.line-items-table td::before {
+        color: #d1d5db;
+    }
+
+    table.line-items-table td:first-child {
+        padding-inline-end: 3rem;
+    }
+
+    table.line-items-table td > * {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    table.line-items-table td input,
+    table.line-items-table td select,
+    table.line-items-table td textarea {
+        width: 100%;
+        min-width: 0;
+    }
+
+    table.line-items-table td.line-items-action {
+        position: absolute;
+        top: 0.5rem;
+        inset-inline-end: 0.5rem;
+        width: auto;
+        padding: 0;
+    }
+
+    table.line-items-table td.line-items-action::before {
+        content: none;
+    }
+
+    table.line-items-table td.line-items-action > * {
+        flex: none;
+    }
+}

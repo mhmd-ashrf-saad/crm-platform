@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
 <html
+    class="{{ request()->cookie('dark_mode') ? 'dark' : '' }}"
     lang="{{ app()->getLocale() }}"
     dir="{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'rtl' : 'ltr' }}"
 >
@@ -76,7 +77,7 @@
     {!! view_render_event('admin.layout.head') !!}
 </head>
 
-<body>
+<body class="dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <div id="app">

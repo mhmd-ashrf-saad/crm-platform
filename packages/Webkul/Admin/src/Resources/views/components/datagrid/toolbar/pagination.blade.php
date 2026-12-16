@@ -49,7 +49,11 @@
                         <x-slot:menu>
                             <x-admin::dropdown.menu.item
                                 v-for="perPageOption in available.meta.per_page_options"
+                                tabindex="0"
+                                role="menuitem"
                                 @click="changePerPageOption(perPageOption)"
+                                @keydown.enter.prevent="changePerPageOption(perPageOption)"
+                                @keydown.space.prevent="changePerPageOption(perPageOption)"
                             >
                                 @{{ perPageOption }}
                             </x-admin::dropdown.menu.item>
@@ -74,14 +78,24 @@
                     <div class="flex items-center gap-1">
                         <div
                             class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border border-transparent p-1.5 text-center text-gray-600 transition-all marker:shadow hover:bg-gray-200 active:border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800"
+                            tabindex="0"
+                            role="button"
+                            aria-label="@lang('admin::app.common.previous-page')"
                             @click="changePage('previous')"
+                            @keydown.enter.prevent="changePage('previous')"
+                            @keydown.space.prevent="changePage('previous')"
                         >
                             <span class="icon-left-arrow rtl:icon-right-arrow text-2xl"></span>
                         </div>
 
                         <div
                             class="inline-flex w-full max-w-max cursor-pointer appearance-none items-center justify-between gap-x-1 rounded-md border border-transparent p-1.5 text-center text-gray-600 transition-all marker:shadow hover:bg-gray-200 active:border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800"
+                            tabindex="0"
+                            role="button"
+                            aria-label="@lang('admin::app.common.next-page')"
                             @click="changePage('next')"
+                            @keydown.enter.prevent="changePage('next')"
+                            @keydown.space.prevent="changePage('next')"
                         >
                             <span class="icon-right-arrow rtl:icon-left-arrow text-2xl"></span>
                         </div>

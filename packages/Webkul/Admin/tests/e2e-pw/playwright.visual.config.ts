@@ -50,7 +50,7 @@ export default defineConfig({
              * One threshold for the whole matrix: zero per-pixel tolerance, and forty differing
              * pixels of slack — 0.003% of a 1440px-wide dashboard.
              *
-             * The slack is not a guess. With every known-random region masked (the avatars, see
+             * The slack is not a guess. With the mega-search results list masked (see
              * `visual.spec.ts`), two runs of unchanged code still differed by 15-25 pixels on the
              * dashboard: single-pixel horizontal runs on rows 335-336 and 904-906, i.e. two card
              * borders sitting one pixel lower in one run than the other. That is chart height

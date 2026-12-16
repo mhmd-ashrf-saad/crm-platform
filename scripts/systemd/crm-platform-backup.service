@@ -22,6 +22,14 @@
 # The script owns its own refusals (no container, no database, no credential, a backup directory inside
 # the checkout that is not gitignored), so a broken instance fails loudly in the journal rather than
 # writing a dump of something else.
+#
+# Per-client fan-out and the off-host copy are environment, set by the operator in a drop-in once a
+# real destination exists (crm-7rj) -- this template deliberately names no destination:
+#   systemctl --user edit crm-platform-backup.service
+#     [Service]
+#     Environment=BACKUP_DATABASES=client_a client_b
+#     Environment=BACKUP_OFFSITE_RSYNC=user@offhost.example:/srv/backups/crm-platform
+# Without them the nightly run dumps DB_DATABASE only, on this host, and warns that it did.
 [Unit]
 Description=Sijilna CRM nightly database dump (crm-platform-mysql) with manifest and retention
 Documentation=file:@CHECKOUT@/scripts/README.md

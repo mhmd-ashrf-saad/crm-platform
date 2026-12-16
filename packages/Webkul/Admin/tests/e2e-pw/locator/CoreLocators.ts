@@ -323,7 +323,10 @@ export default class CoreLocators {
         this.composeMailButton = page.getByRole("button", { name: "Compose Mail" });
         this.createOrganizationButton = page.getByRole("link", { name: "Create Organization" });
         this.saveOrganizationButton = page.getByRole("button", { name: "Save Organization" });
-        this.deleteButton = page.getByRole("button", { name: "Delete" });
+        // The mass-delete toolbar button is a real <button>; datagrid row actions are
+        // role="button" spans named "Delete" since the keyboard-accessibility pass, so a
+        // role-based match resolves to the toolbar button plus every row icon.
+        this.deleteButton = page.locator('button:text-is("Delete")');
         this.leadProductSelect = page.locator('.mb-4.\\!mb-0 > div > .relative.inline-block > .relative').first();
         this.leadProductAddMoreButton = page.locator('//button[@class="flex max-w-max items-center gap-2 text-brandColor"]');
         this.leadOrganizationSelect = page.locator("div").filter({ hasText: /^Click to add$/ }).nth(2);

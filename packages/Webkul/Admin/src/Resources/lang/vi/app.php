@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Trợ giúp',
         'leads' => 'Những Khách hàng tiềm năng',
         'lead' => 'Khách hàng tiềm năng',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'Đã ngắt kết nối tài khoản Google thành công.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Hiển thị mỗi cài đặt WhatsApp đã được cấu hình hay chưa. Giá trị không bao giờ hiển thị tại đây nên màn hình này an toàn để chia sẻ với bộ phận hỗ trợ.',
+                'inbound' => 'Webhook đến',
+                'inbound-ready' => 'Có thể xác minh cuộc gọi từ Meta: bí mật ứng dụng và token xác minh đã được đặt.',
+                'inbound-not-ready' => 'Chưa thể xác minh cuộc gọi từ Meta: hãy đặt WHATSAPP_APP_SECRET và WHATSAPP_VERIFY_TOKEN.',
+                'outbound' => 'Tin nhắn trả lời đi',
+                'outbound-ready' => 'Có thể gửi trả lời: token truy cập và ID số điện thoại đã được đặt.',
+                'outbound-not-ready' => 'Chưa thể gửi trả lời: hãy đặt WHATSAPP_ACCESS_TOKEN và WHATSAPP_PHONE_NUMBER_ID.',
+                'configured' => 'Đã cấu hình',
+                'not-configured' => 'Chưa cấu hình',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'Webhook tiếp nhận khách hàng tiềm năng',
+                'info' => 'Tiếp nhận máy chủ tới máy chủ: tạo khóa và gửi dưới dạng tiêu đề X-Lead-Capture-Key tới POST /api/v1/web-forms/{id}/intake. Khóa chỉ hiển thị một lần; chỉ mã băm của nó được lưu.',
+                'configured' => 'Đã cấu hình một khóa.',
+                'not-configured' => 'Chưa cấu hình khóa nào.',
+                'last-used' => 'Lần dùng cuối',
+                'generate' => 'Tạo khóa',
+                'regenerate' => 'Tạo lại khóa',
+                'revoke' => 'Thu hồi khóa',
+                'copy-now' => 'Sao chép khóa này ngay — sẽ không hiển thị lại:',
+                'generated' => 'Đã tạo khóa tiếp nhận. Hãy sao chép ngay; sẽ không hiển thị lại.',
+                'revoked' => 'Đã thu hồi khóa tiếp nhận.',
+            ],
+
             'index' => [
                 'title' => 'Biểu mẫu Web',
                 'create-btn' => 'Tạo Biểu mẫu Web',
@@ -1868,6 +1898,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Bỏ qua đến nội dung chính',
+        'close' => 'Đóng',
+        'edit' => 'Chỉnh sửa',
+        'delete' => 'Xóa',
+        'select-all-records' => 'Chọn tất cả bản ghi',
+        'previous-page' => 'Trang trước',
+        'next-page' => 'Trang tiếp theo',
+        'sorted-ascending' => 'Đã sắp xếp tăng dần',
+        'sorted-descending' => 'Đã sắp xếp giảm dần',
         'custom-attributes' => [
             'add-more' => 'Thêm Nữa',
             'address' => 'Địa Chỉ',
@@ -2464,6 +2503,8 @@ return [
         'other-settings-info' => 'Quản lý tất cả các cài đặt khác trong CRM',
         'tags' => 'Thẻ',
         'tags-info' => 'Thêm, chỉnh sửa hoặc xóa thẻ khỏi CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Hiển thị biến môi trường WhatsApp nào đã được đặt, mà không bao giờ hiển thị giá trị bí mật.',
         'my-account' => 'Tài Khoản Của Tôi',
         'sign-out' => 'Đăng Xuất',
         'back' => 'Quay lại',

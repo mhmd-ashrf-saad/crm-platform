@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => '도움말',
         'leads' => '리드',
         'lead' => '리드',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'Google 계정 연결이 해제되었습니다.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => '각 WhatsApp 설정이 구성되었는지 표시합니다. 값은 여기에 표시되지 않으므로 이 화면은 지원팀과 공유해도 안전합니다.',
+                'inbound' => '수신 웹후크',
+                'inbound-ready' => 'Meta 콜백을 검증할 수 있습니다. 앱 비밀 정보와 검증 토큰이 설정되어 있습니다.',
+                'inbound-not-ready' => '아직 Meta 콜백을 검증할 수 없습니다. WHATSAPP_APP_SECRET와 WHATSAPP_VERIFY_TOKEN을 설정하세요.',
+                'outbound' => '발신 답장',
+                'outbound-ready' => '답장을 보낼 수 있습니다. 액세스 토큰과 전화번호 ID가 설정되어 있습니다.',
+                'outbound-not-ready' => '아직 답장을 보낼 수 없습니다. WHATSAPP_ACCESS_TOKEN과 WHATSAPP_PHONE_NUMBER_ID를 설정하세요.',
+                'configured' => '구성됨',
+                'not-configured' => '구성되지 않음',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => '리드 접수 웹후크',
+                'info' => '서버 간 접수: 키를 생성해 X-Lead-Capture-Key 헤더로 POST /api/v1/web-forms/{id}/intake에 전송합니다. 키는 한 번만 표시되며 해시만 저장됩니다.',
+                'configured' => '키가 구성되어 있습니다.',
+                'not-configured' => '구성된 키가 없습니다.',
+                'last-used' => '마지막 사용',
+                'generate' => '키 생성',
+                'regenerate' => '키 재생성',
+                'revoke' => '키 폐기',
+                'copy-now' => '이 키를 지금 복사하세요. 다시 표시되지 않습니다:',
+                'generated' => '접수 키가 생성되었습니다. 지금 복사하세요. 다시 표시되지 않습니다.',
+                'revoked' => '접수 키가 폐기되었습니다.',
+            ],
+
             'index' => [
                 'title' => '웹 폼',
                 'create-btn' => '웹 폼 생성',
@@ -1868,6 +1898,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => '본문으로 건너뛰기',
+        'close' => '닫기',
+        'edit' => '편집',
+        'delete' => '삭제',
+        'select-all-records' => '모든 레코드 선택',
+        'previous-page' => '이전 페이지',
+        'next-page' => '다음 페이지',
+        'sorted-ascending' => '오름차순 정렬됨',
+        'sorted-descending' => '내림차순 정렬됨',
         'custom-attributes' => [
             'add-more' => '추가',
             'address' => '주소',
@@ -2461,6 +2500,8 @@ return [
         'other-settings-info' => 'CRM 내 추가 설정을 모두 관리합니다',
         'tags' => '태그',
         'tags-info' => 'CRM에서 태그를 추가, 수정 또는 삭제합니다',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => '어떤 WhatsApp 환경 변수가 설정되어 있는지 표시하며, 비밀 값은 절대 표시하지 않습니다.',
         'my-account' => '내 계정',
         'sign-out' => '로그아웃',
         'back' => '뒤로',

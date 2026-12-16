@@ -388,12 +388,6 @@ return [
                 'type' => 'text',
                 'default' => config('imap.accounts.default.username'),
             ],
-            [
-                'name' => 'password',
-                'title' => 'admin::app.configuration.index.email.imap.account.password',
-                'type' => 'password',
-                'default' => config('imap.accounts.default.password'),
-            ],
         ],
     ],
 ];

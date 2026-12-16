@@ -75,6 +75,11 @@
                 <template v-if="allowEdit">
                     <i
                         @click="toggle"
+                        @keydown.enter.prevent="toggle"
+                        @keydown.space.prevent="toggle"
+                        tabindex="0"
+                        role="button"
+                        aria-label="@lang('admin::app.common.custom-attributes.update-contact-title')"
                         class="icon-edit cursor-pointer rounded p-0.5 text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 ltr:mr-1 rtl:ml-1"
                     ></i>
                 </template>
@@ -125,6 +130,11 @@
 
                                         <i
                                             v-if="contactNumbers.length > 1"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="@lang('admin::app.common.delete')"
+                                            @keydown.enter.prevent="remove(contactNumber)"
+                                            @keydown.space.prevent="remove(contactNumber)"
                                             class="icon-delete ml-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
                                             @click="remove(contactNumber)"
                                         ></i>

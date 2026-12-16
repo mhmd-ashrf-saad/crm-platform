@@ -355,6 +355,12 @@ Breadcrumbs::for('settings.google_contacts', function (BreadcrumbTrail $trail) {
     $trail->push(trans('admin::app.settings.google-contacts.index.title'), route('admin.settings.google_contacts.index'));
 });
 
+// Settings > WhatsApp
+Breadcrumbs::for('settings.whatsapp', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(trans('admin::app.settings.whatsapp.index.title'), route('admin.settings.whatsapp.index'));
+});
+
 // Settings > Web Form
 Breadcrumbs::for('settings.web_forms', function (BreadcrumbTrail $trail) {
     $trail->parent('settings');

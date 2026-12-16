@@ -1,0 +1,18 @@
+From: Known Person <known.person@example.test>
+To: sales@example.test
+Subject: Attachment
+Message-ID: <attachment-9681@example.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----9681"
+
+------9681
+Content-Type: text/plain; charset=UTF-8
+
+See attached.
+------9681
+Content-Type: text/plain; name="note.txt"
+Content-Disposition: attachment; filename="note.txt"
+Content-Transfer-Encoding: base64
+
+aGVsbG8=
+------9681--

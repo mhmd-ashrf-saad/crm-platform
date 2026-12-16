@@ -35,6 +35,9 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 #                the stop signal, `--timeout` never fires and a hung job is forever
 #   pdo_mysql -- the MySQL driver; the base image ships mysqlnd but no PDO driver
 #   zip       -- phpspreadsheet and webklex/php-imap
+#   mailparse -- PECL; Webkul\Email\Helpers\Parser calls mailparse_* for the
+#                Sendgrid inbound-parse webhook, so without it that driver
+#                fatals on the first posted message
 #
 # The -dev packages below are kept installed on purpose: purging libicu-dev with
 # --auto-remove also removes the runtime libicu that the freshly built intl.so
@@ -57,7 +60,9 @@ RUN set -eux; \
         pcntl \
         pdo_mysql \
         zip; \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/*; \
+    pecl install mailparse; \
+    docker-php-ext-enable mailparse
 
 # Composer 2, from the official image, so the host needs no composer install.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

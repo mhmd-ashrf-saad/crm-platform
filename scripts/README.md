@@ -38,7 +38,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `stop` | Stops the dev server this checkout is running. |
 | `restart` | `stop` followed by `serve`. |
 | `status` | One screen of state: listener pid, `GET /` and `/admin/login` codes, live database counts, test database table count, container state. |
-| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`). Idempotent. |
+| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
@@ -183,6 +183,13 @@ Ensure mode (the default) also drops every stale parallel worker database matchi
 seed callback in `tests/TestCase.php` only fires when a worker database is created, so one
 left unseeded by an older run would stay unseeded until it is dropped and recreated. `--check`
 stays read-only and only reports how many exist.
+
+Because every worktree pins the same test database and shares one MySQL server, ensure mode
+first refuses — naming the databases — when a worker database has a live connection
+(`information_schema.processlist`): another lane's running `pest --parallel` workers are in
+use, not stale, and dropping them mid-run is the failure this guards (crm-z9s). Wait for that
+run to finish and re-run `make test-db`; `--check` reports `active_worker_databases` so a lane
+can tell beforehand whether an ensure run would refuse.
 
 The script is idempotent, and both targets can be re-run at any time. `make test` migrates and seeds
 before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
@@ -496,8 +503,8 @@ make backup-rehearse   # -> bash scripts/restore-rehearsal.sh
 | --- | --- |
 | Writes | `$HOME/backups/crm-platform/<db>-<YYYYMMDDTHHMMSSZ>.sql.gz` and `<same>.manifest` |
 | Reads | the live database with `mysqldump` inside the container, as the `.env` user |
-| Flags | `--verify [FILE]`, `--list`, `--help` |
-| Environment | `BACKUP_DIR` (`$HOME/backups/crm-platform`), `KEEP_DAILY` 14, `KEEP_WEEKLY` 8, `KEEP_MONTHLY` 6, `DB_CONTAINER`, and the usual `DB_*` (caller's environment wins over `.env`) |
+| Flags | `--verify [FILE]`, `--list`, `--sync-offsite`, `--help` |
+| Environment | `BACKUP_DIR` (`$HOME/backups/crm-platform`), `KEEP_DAILY` 14, `KEEP_WEEKLY` 8, `KEEP_MONTHLY` 6, `DB_CONTAINER`, the usual `DB_*` (caller's environment wins over `.env`), plus `BACKUP_DATABASES`, `BACKUP_OFFSITE_DIR` and `BACKUP_OFFSITE_RSYNC` (below) |
 
 Details that matter:
 
@@ -520,6 +527,21 @@ Details that matter:
   restic does it, so any policy that keeps a file keeps it. At one dump a day that settles at roughly
   20–24 files. Only names matching the timestamp pattern are ever deleted; a hand-taken dump such as
   `krayin-2026-11-05-1422.sql` does not match and is never touched (`--list` says so explicitly).
+  The buckets are **per database**: each client keeps its own daily/weekly/monthly set, so one
+  client's dump can never crowd another client's out of the same day bucket.
+- **Per-client fan-out.** `BACKUP_DATABASES="client_a client_b"` dumps each named database in turn
+  (one client's failure does not stop the others, and the run as a whole still fails). Unset, only
+  `DB_DATABASE` is dumped, exactly as before. Names are restricted to `[A-Za-z0-9_-]` so the dump
+  filename pattern retention prunes by always holds.
+- **Off-host copy.** Set `BACKUP_OFFSITE_DIR=<dir on another host/mount>` or
+  `BACKUP_OFFSITE_RSYNC=<user@host:/path/>` and every new dump and manifest are copied there and
+  proved by sha256 at the destination before the run may report OK; a failed or unverifiable copy
+  fails that database's dump (the local file stays). The manifest records `offsite_destination`,
+  `offsite_sha256` and `offsite_copied_at`. `--sync-offsite` backfills every managed dump already in
+  `BACKUP_DIR` the same way. Neither variable has a default destination — provisioning the off-host
+  machine or bucket, and setting the variables for the nightly timer, is an operator step (see
+  crm-7rj). For the systemd user timer, add `Environment=` lines in a drop-in
+  (`systemctl --user edit crm-platform-backup.service`).
 - **The destination is checked, not assumed.** The directory is created mode 700 and each file 600,
   because a dump holds live client rows and every user's bcrypt password hash. A `BACKUP_DIR` inside
   the checkout is refused unless `git check-ignore` proves the path is ignored — `storage/backups/`
@@ -593,11 +615,30 @@ For the default provisioned instance that is container `crm-platform-mysql`, use
 `krayin`; a second install uses the `KRAYIN_DB_CONTAINER` / `KRAYIN_DB_USER` / `KRAYIN_DB_NAME` values
 from its own recipe above, and `scripts/backup-db.sh` picks those up from its own `.env` with no flags.
 
-Two things this repository still does not do, and never claims: **no dump is copied off this host**
-(the database and its backups share one disk, so a dead disk takes both), and **no restore has been
-rehearsed on a client instance** — only on the development database. Keep `APP_KEY` with the dump:
+One thing this repository still does not do, and never claims: **no restore has been rehearsed on a
+client instance** — only on the development database. An off-host copy now happens whenever
+`BACKUP_OFFSITE_DIR` or `BACKUP_OFFSITE_RSYNC` is configured, but until an operator provisions a
+real destination and sets one of those variables, dumps remain on this host's disk only. Keep `APP_KEY` with the dump:
 restoring the data without it leaves encrypted values unreadable, and the manifest's `app_key_sha256`
 is how you check you have the right one.
+
+## Disk usage: threshold check
+
+`scripts/check-disk-usage.sh` measures each watched path with `df` and alerts at a stated usage threshold (default `DISK_WARN_PERCENT=85`, paths from `DISK_CHECK_PATHS`, default `/`), sending one Telegram alert per breached path per cooldown (`DISK_ALERT_COOLDOWN_SECONDS`, default one day) through the same `/opt/homelab/backup.env` credentials `deploy.sh` uses. Exit codes are `0` below threshold, `1` at or above it, and `2` when a path cannot be measured. `--dry-run` reports and exits exactly as a real run would, without sending or touching `DISK_ALERT_STATE_FILE` — `--threshold 0 --dry-run` is the proof path. `scripts/systemd/sijilna-disk-check.{service,timer}` run it hourly as a systemd user timer; install commands and the retention table it belongs to are in `deploy/README.md` ("Logs, retention, uploads and disk growth"). `tests/Unit/LogRotationDiskCheckTest.php` drives the script black-box with synthetic thresholds and state files.
+## Deliverability DNS check: `scripts/check-deliverability-dns.sh`
+
+Read-only, credential-free form of step 8 in
+[`../docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md):
+`scripts/check-deliverability-dns.sh <domain> [--expect-spf-include <token>] [--dkim-selector <name>] [--expect-dmarc-policy none|quarantine|reject]`
+resolves SPF (exactly one record, expected includes, closing qualifier),
+DMARC (one record, published `p=`, `rua` present) and each DKIM selector
+(delegated CNAME or app-side TXT, live non-revoked key), prints the MX set
+as information, and exits 0 only when every requested check passes (2 on
+usage error or missing `dig`). It never prints the provider ownership TXT
+or DKIM key material. A green run proves the records are published; inbox
+placement still needs the runbook's seed matrix, and a DMARC ramp still
+needs a human `rua` review. `DIG_BIN` overrides the `dig` executable so
+tests and offline mirrors can answer from fixtures.
 
 ## Known gaps in the generated `.env`
 

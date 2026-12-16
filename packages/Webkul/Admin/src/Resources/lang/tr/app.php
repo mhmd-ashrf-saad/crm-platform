@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Yardım',
         'leads' => 'Potansiyeller',
         'lead' => 'Potansiyel',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'Google hesabı bağlantısı başarıyla kesildi.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Her WhatsApp ayarının yapılandırılıp yapılandırılmadığını gösterir. Değerler burada asla görüntülenmez; bu ekran destekle paylaşmak için güvenlidir.',
+                'inbound' => 'Gelen webhook',
+                'inbound-ready' => 'Meta geri çağrıları doğrulanabilir: uygulama gizli anahtarı ve doğrulama belirteci ayarlanmış.',
+                'inbound-not-ready' => 'Meta geri çağrıları henüz doğrulanamıyor: WHATSAPP_APP_SECRET ve WHATSAPP_VERIFY_TOKEN ayarlayın.',
+                'outbound' => 'Giden yanıtlar',
+                'outbound-ready' => 'Yanıtlar gönderilebilir: erişim belirteci ve telefon numarası kimliği ayarlanmış.',
+                'outbound-not-ready' => 'Yanıtlar henüz gönderilemiyor: WHATSAPP_ACCESS_TOKEN ve WHATSAPP_PHONE_NUMBER_ID ayarlayın.',
+                'configured' => 'Yapılandırıldı',
+                'not-configured' => 'Yapılandırılmadı',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'Potansiyel müşteri alım webhooku',
+                'info' => 'Sunucudan sunucuya alım: bir anahtar oluşturun ve X-Lead-Capture-Key başlığı olarak POST /api/v1/web-forms/{id}/intake adresine gönderin. Anahtar bir kez gösterilir; yalnızca özeti saklanır.',
+                'configured' => 'Bir anahtar yapılandırıldı.',
+                'not-configured' => 'Yapılandırılmış anahtar yok.',
+                'last-used' => 'Son kullanım',
+                'generate' => 'Anahtar oluştur',
+                'regenerate' => 'Anahtarı yenile',
+                'revoke' => 'Anahtarı iptal et',
+                'copy-now' => 'Bu anahtarı şimdi kopyalayın; tekrar gösterilmeyecek:',
+                'generated' => 'Alım anahtarı oluşturuldu. Şimdi kopyalayın; tekrar gösterilmeyecek.',
+                'revoked' => 'Alım anahtarı iptal edildi.',
+            ],
+
             'index' => [
                 'title' => 'Web Formları',
                 'create-btn' => 'Web Formu Oluştur',
@@ -1868,6 +1898,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Ana içeriğe geç',
+        'close' => 'Kapat',
+        'edit' => 'Düzenle',
+        'delete' => 'Sil',
+        'select-all-records' => 'Tüm kayıtları seç',
+        'previous-page' => 'Önceki sayfa',
+        'next-page' => 'Sonraki sayfa',
+        'sorted-ascending' => 'Artan sırada sıralandı',
+        'sorted-descending' => 'Azalan sırada sıralandı',
         'custom-attributes' => [
             'add-more' => 'Daha Fazla Ekle',
             'address' => 'Adres',
@@ -2464,6 +2503,8 @@ return [
         'other-settings-info' => 'CRM’de tüm ekstra ayarlarınızı yönetin',
         'tags' => 'Etiketler',
         'tags-info' => 'CRM’den etiketleri ekleyin, düzenleyin veya silin',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Hangi WhatsApp ortam değişkenlerinin ayarlandığını gösterir; gizli bir değeri asla göstermez.',
         'my-account' => 'Hesabım',
         'sign-out' => 'Çıkış Yap',
         'back' => 'Geri',

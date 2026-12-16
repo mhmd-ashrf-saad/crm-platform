@@ -1,0 +1,8 @@
+From: New Sender <new.sender@example.invalid>
+To: sales@example.test
+Subject: Hello
+Message-ID: <new-sender-9681@example.invalid>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hello from a new sender.

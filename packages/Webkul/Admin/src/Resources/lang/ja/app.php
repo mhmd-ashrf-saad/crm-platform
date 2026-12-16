@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'ヘルプ',
         'leads' => 'リード',
         'lead' => 'リード',
@@ -961,7 +962,36 @@ return [
             ],
         ],
 
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => '各 WhatsApp 設定が構成されているかを表示します。値はここに表示されないため、この画面はサポートと共有しても安全です。',
+                'inbound' => '受信 Webhook',
+                'inbound-ready' => 'Meta からのコールバックを検証できます。アプリシークレットと検証トークンが設定されています。',
+                'inbound-not-ready' => 'Meta からのコールバックをまだ検証できません。WHATSAPP_APP_SECRET と WHATSAPP_VERIFY_TOKEN を設定してください。',
+                'outbound' => '送信返信',
+                'outbound-ready' => '返信を送信できます。アクセストークンと電話番号 ID が設定されています。',
+                'outbound-not-ready' => '返信をまだ送信できません。WHATSAPP_ACCESS_TOKEN と WHATSAPP_PHONE_NUMBER_ID を設定してください。',
+                'configured' => '構成済み',
+                'not-configured' => '未構成',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'リード受付 Webhook',
+                'info' => 'サーバー間受付：キーを生成し、X-Lead-Capture-Key ヘッダーとして POST /api/v1/web-forms/{id}/intake に送信します。キーは一度だけ表示され、保存されるのはハッシュのみです。',
+                'configured' => 'キーが構成されています。',
+                'not-configured' => 'キーは構成されていません。',
+                'last-used' => '最終使用',
+                'generate' => 'キーを生成',
+                'regenerate' => 'キーを再生成',
+                'revoke' => 'キーを失効',
+                'copy-now' => 'このキーを今すぐコピーしてください。再表示されません：',
+                'generated' => '受付キーを生成しました。今すぐコピーしてください。再表示されません。',
+                'revoked' => '受付キーを失効しました。',
+            ],
+
             'index' => [
                 'title' => 'Webフォーム',
                 'create-btn' => 'Webフォームを作成',
@@ -1870,6 +1900,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'メインコンテンツへスキップ',
+        'close' => '閉じる',
+        'edit' => '編集',
+        'delete' => '削除',
+        'select-all-records' => 'すべてのレコードを選択',
+        'previous-page' => '前のページ',
+        'next-page' => '次のページ',
+        'sorted-ascending' => '昇順にソート済み',
+        'sorted-descending' => '降順にソート済み',
         'custom-attributes' => [
             'add-more' => 'さらに追加',
             'address' => '住所',
@@ -2466,6 +2505,8 @@ return [
         'other-settings-info' => 'CRMのその他の設定を管理します',
         'tags' => 'タグ',
         'tags-info' => 'CRMのタグを追加・編集・削除します',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'どの WhatsApp 環境変数が設定されているかを表示し、シークレット値が表示されることはありません。',
         'my-account' => 'マイアカウント',
         'sign-out' => 'サインアウト',
         'back' => '戻る',

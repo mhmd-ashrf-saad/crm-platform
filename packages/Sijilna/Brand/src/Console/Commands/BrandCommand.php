@@ -55,15 +55,23 @@ class BrandCommand extends Command
          * `general.settings.footer.show` keeps its existing semantics (`show`
          * defaults to 1 in code; a row that turned it off stays off).
          */
+        /*
+         * The seeded values are the RESOLVED brand (crm-xj8): the provider
+         * has already folded any per-client `SIJILNA_BRAND_*` configuration
+         * into `sijilna.*`, so seeding them here makes a white-labelled
+         * instance's Settings screen show — and keep — the client's own
+         * colour, logo and footer wording instead of the house values.
+         * With nothing configured these are the house constants, unchanged.
+         */
         $fields = [
-            'general.settings.footer.label' => Brand::FOOTER_CREDIT,
+            'general.settings.footer.label' => config('settings.footer.label') ?? Brand::FOOTER_CREDIT,
         ];
 
         foreach ([
             'general.settings.footer.show' => 1,
-            'general.settings.menu_color.brand_color' => Brand::PRIMARY_COLOR,
-            'general.general.admin_logo.logo_image' => Brand::PUBLISHED_LOGO_PATH,
-            'general.general.admin_logo.favicon_image' => Brand::PUBLISHED_FAVICON_PATH,
+            'general.settings.menu_color.brand_color' => config('sijilna.brand_color') ?? Brand::PRIMARY_COLOR,
+            'general.general.admin_logo.logo_image' => config('sijilna.logo_path') ?? Brand::PUBLISHED_LOGO_PATH,
+            'general.general.admin_logo.favicon_image' => config('sijilna.favicon_path') ?? Brand::PUBLISHED_FAVICON_PATH,
         ] as $code => $value) {
             if (! $this->hasRow($configurationRepository, $code)) {
                 $fields[$code] = $value;

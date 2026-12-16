@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => '管理者ロール',
                 'administrator' => '管理者',
+                'manager' => 'マネージャー',
+                'manager-role' => 'マネージャーロール',
+                'restricted-user' => '制限付きユーザー',
+                'restricted-user-role' => '制限付きユーザーロール',
             ],
         ],
 

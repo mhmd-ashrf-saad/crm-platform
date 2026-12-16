@@ -120,36 +120,31 @@ async function maybePerturb(page: Page, surface: VrSurface): Promise<void> {
 }
 
 /**
- * Every avatar is masked before comparison, and this is a product defect, not a harness convenience.
+ * Avatars are compared unmasked since `crm-122`.
  *
- * `components/avatar/index.blade.php` computes its colours with `Math.random()`:
+ * `components/avatar/index.blade.php` used to compute its colours with `Math.random()`, so the same
+ * person was yellow on one page load and blue on the next — measured on the dashboard, a single
+ * 36px-wide column of the "top persons" list differed by 3,210 pixels between two runs of unchanged
+ * code. Those avatars were masked here while that defect stood. The palette is now derived from the
+ * name, so the same person renders in the same colours on every load and the masks are gone: avatar
+ * colours are gated like everything else on the page.
  *
- *     colorClasses() {
- *         let index = Math.floor(Math.random() * this.colors.background.length);
- *
- * so the same person is yellow on one page load and blue on the next. Measured on the dashboard,
- * comparing two runs of unchanged code: a single 36px-wide column of the "top persons" list differed
- * by 3,210 pixels — the same four people, the same initials, four different colours. The record
- * detail's 36x36px avatar differed by 1,065 pixels the same way. Nothing else about the page moved.
- *
- * A gate that fails on its own randomness teaches people to re-baseline on reflex, so the random
- * region is masked (Playwright paints it over) and the rest of the page is still compared pixel for
- * pixel. The proper fix — deriving the colour from the name, which is stable and readable — is an
- * application change and belongs with the rebrand work, not inside the baseline harness.
+ * Baselines captured while the colours were random hold masked avatar regions, so the surfaces that
+ * contain avatars (dashboard, datagrid listing, record detail, drawer) need one `vr:baseline`
+ * regeneration against an instance serving the deterministic component before their comparisons
+ * mean anything again.
  */
-const RANDOMISED_AVATAR = "div.rounded-full.min-w-9";
 
 /**
- * The mega-search modal's results list, masked, and the honest reason it has to be.
+ * The mega-search modal's results rows are deliberately **not** masked.
  *
- * It re-renders on a debounced keystroke and its rows animate in, so the frame that lands in the
- * file depends on where in that debounce the capture happened to arrive: two runs of unchanged code
- * differed by 1,800-3,000 pixels inside this one element, and typing a fixed query first (`example`)
- * reduced the spread without removing it. Everything else about the modal is compared — the input,
- * the keyboard hint, the tabs and their counts, the footer, the close control and the backdrop —
- * so the surface is still gated; what is not gated is the one list whose render timing is not stable.
+ * They were, while the modal's prepare waited on a duration instead of a state: the frame could land
+ * mid-population, so masking the list was the only honest option and the rows went ungated. The
+ * prepare now fills the term and waits until all six section badges and the active tab's rows are in
+ * the DOM (`./surfaces.ts`), which measured byte-identical panel frames about 800ms after the fill at
+ * every width — so the rows are compared like everything else. Masking them now would hide exactly
+ * what this surface exists to gate.
  */
-const SEARCH_RESULTS_LIST = 'div[class*="max-h-[50vh]"]';
 
 /**
  * Photograph one cell, after checking that the page is the one the matrix thinks it is.
@@ -199,7 +194,6 @@ async function capture(page: Page, surface: VrSurface, width: VrWidth, mode: VrM
 
     await expect(target).toHaveScreenshot(name, {
         timeout: 60_000,
-        mask: [page.locator(RANDOMISED_AVATAR), page.locator(SEARCH_RESULTS_LIST)],
     });
 }
 

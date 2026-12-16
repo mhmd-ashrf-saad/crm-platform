@@ -11,8 +11,8 @@
                 <img
                     src="{{ 
                         request()->cookie('dark_mode') 
-                        ? route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'-reversed.svg']) 
-                        : route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg']) 
+                        ? \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'-reversed.svg') 
+                        : \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg') 
                     }}"
                     class="w-40 ltr:pr-16 rtl:pl-16"
                 >

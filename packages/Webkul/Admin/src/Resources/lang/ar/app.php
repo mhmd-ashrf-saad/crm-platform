@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'واتساب',
         'help' => 'المساعدة',
         'leads' => 'الفرص',
         'lead' => 'الفرصة',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'تم فصل حساب Google بنجاح.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'يُظهر ما إذا كان كل إعداد من إعدادات WhatsApp قد تمت تهيئته. لا تُعرض القيم هنا أبدًا، لذا فهذه الشاشة آمنة للمشاركة مع الدعم.',
+                'inbound' => 'الخادم الوارد (Webhook)',
+                'inbound-ready' => 'يمكن التحقق من إشعارات Meta: تم ضبط سر التطبيق ورمز التحقق.',
+                'inbound-not-ready' => 'لا يمكن التحقق من إشعارات Meta بعد: اضبط WHATSAPP_APP_SECRET و WHATSAPP_VERIFY_TOKEN.',
+                'outbound' => 'الردود الصادرة',
+                'outbound-ready' => 'يمكن إرسال الردود: تم ضبط رمز الوصول ومعرّف رقم الهاتف.',
+                'outbound-not-ready' => 'لا يمكن إرسال الردود بعد: اضبط WHATSAPP_ACCESS_TOKEN و WHATSAPP_PHONE_NUMBER_ID.',
+                'configured' => 'تمت التهيئة',
+                'not-configured' => 'غير مهيأ',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'ربط استلام الفرص',
+                'info' => 'استلام من خادم إلى خادم: أنشئ مفتاحاً وأرسله في ترويسة X-Lead-Capture-Key إلى POST /api/v1/web-forms/{id}/intake. يُعرض المفتاح مرة واحدة فقط؛ يُحفظ تجزئته فقط.',
+                'configured' => 'يوجد مفتاح مُعدّ.',
+                'not-configured' => 'لا يوجد مفتاح مُعدّ.',
+                'last-used' => 'آخر استخدام',
+                'generate' => 'إنشاء مفتاح',
+                'regenerate' => 'إعادة إنشاء المفتاح',
+                'revoke' => 'إلغاء المفتاح',
+                'copy-now' => 'انسخ هذا المفتاح الآن — لن يُعرض مرة أخرى:',
+                'generated' => 'تم إنشاء مفتاح الاستلام. انسخه الآن؛ لن يُعرض مرة أخرى.',
+                'revoked' => 'تم إلغاء مفتاح الاستلام.',
+            ],
+
             'index' => [
                 'title' => 'نماذج الويب',
                 'create-btn' => 'إنشاء نموذج ويب',
@@ -1898,6 +1928,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'تخطي إلى المحتوى الرئيسي',
+        'close' => 'إغلاق',
+        'edit' => 'تعديل',
+        'delete' => 'حذف',
+        'select-all-records' => 'تحديد كل السجلات',
+        'previous-page' => 'الصفحة السابقة',
+        'next-page' => 'الصفحة التالية',
+        'sorted-ascending' => 'مرتب تصاعديًا',
+        'sorted-descending' => 'مرتب تنازليًا',
         'custom-attributes' => [
             'add-more' => 'أضف المزيد',
             'address' => 'العنوان',
@@ -2494,6 +2533,8 @@ return [
         'other-settings-info' => 'إدارة جميع إعداداتك الإضافية في نظام CRM',
         'tags' => 'الوسوم',
         'tags-info' => 'إضافة أو تعديل أو حذف الوسوم من نظام CRM',
+        'whatsapp' => 'واتساب',
+        'whatsapp-info' => 'يعرض ما إذا كان كل متغير بيئة لواتساب مضبوطاً، دون عرض أي قيمة سرية أبداً.',
         'my-account' => 'حسابي',
         'sign-out' => 'تسجيل الخروج',
         'back' => 'رجوع',

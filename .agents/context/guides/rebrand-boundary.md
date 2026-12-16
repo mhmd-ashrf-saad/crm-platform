@@ -65,15 +65,20 @@ Every core Krayin file this tree changes on purpose is listed here; merge debt i
 | `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | One line, 318: the iCal `PRODID`, `PRODID:-//Krayincrm//Krayincrm//EN` → `PRODID:-//Sijilna//Sijilna//EN` | The string is hardcoded in a helper with no config key, view or lang surface, and calendar clients render it. |
 | `tests/Feature/Security/HtmlSanitizationTest.php` | The sanitisation fixture's URL and text swapped to the brand domain (`krayincrm.com`/`Krayin` → `sijilna.com`/`Sijilna`) | A test fixture has no view or config surface to override; the file sits at an upstream path a `2.2` merge also owns. |
 | `AGENTS.md` | Fork identity in the header (3 lines) plus a 17-line "Rebrand boundary" subsection, on a file the fork had already expanded from upstream's 70 lines to 274 at `HEAD` (+204 lines, commit `b9d80f3a`); 297 lines in the working tree | Agent instructions are read directly; nothing loads them as an overridable surface. A merge collides on the whole fork project section, rebrand or not. |
-| `packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php` | The header now prints the brand wordmark — `packages/Sijilna/Brand/resources/assets/sijilna-wordmark-ar.svg` for a right-to-left document, `sijilna-wordmark.svg` otherwise, chosen the way the login, mail and error blades choose theirs — resolved with `base_path()` and guarded by `is_file()`, in normal flow above the title; and the line-item table states every column's width while its six figure columns give up 12px of horizontal padding each, so the product-name column holds ~173pt of content instead of ~26pt. `crm-892`; carries the commit that adds this row | The brand *mark* is reached from core code here rather than from an override because the fix is not only the mark: the same view's line-item table was over-constrained, and a whole-file copy of a 700-line PDF template to add a logo would fork a document that upstream owns in full — the copy would then miss upstream's own changes to it. The asset is read as a local `base_path()` path, never the `sijilna.asset` route, because dompdf fetches no remote URLs and mPDF would issue an HTTP request into the application it renders inside. |
+| `packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php` | The header now prints the brand wordmark — `packages/Sijilna/Brand/resources/assets/sijilna-wordmark-ar.svg` for a right-to-left document, `sijilna-wordmark.svg` otherwise, chosen the way the login, mail and error blades choose theirs — resolved with `base_path()` and guarded by `is_file()`, in normal flow above the title; and the line-item table states every column's width while its six figure columns give up 12px of horizontal padding each, so the product-name column holds ~173pt of content instead of ~26pt. `crm-892`; carries the commit that adds this row. The percentage widths that row introduced were reworked to absolute mm widths summing inside the 577pt table (figure columns at their measured token minima, the name column widest at 54mm) after `crm-7d9` measured mPDF shrinking the percentage columns until discount digits broke mid-number beside a twice-demo-length name | The brand *mark* is reached from core code here rather than from an override because the fix is not only the mark: the same view's line-item table was over-constrained, and a whole-file copy of a 700-line PDF template to add a logo would fork a document that upstream owns in full — the copy would then miss upstream's own changes to it. The asset is read as a local `base_path()` path, never the `sijilna.asset` route, because dompdf fetches no remote URLs and mPDF would issue an HTTP request into the application it renders inside. |
 | `packages/Webkul/DataGrid/src/DataGrid.php`, `packages/Webkul/Admin/src/Config/acl.php`, six `packages/Webkul/Admin/src/DataGrids/**` grids and `packages/Webkul/User/src/Database/Migrations/2026_11_29_000000_grant_export_permissions_to_custom_roles.php` | A security fix (`crm-hb1`), not branding: `DataGrid` gains `getExportPermissionKey()` (null by default) and refuses `processExportRequest()` with a 401 when the declared key is missing; `acl.php` gains six `*.export` keys whose route names sit outside the `admin.*` tree; the six client-data grids declare their key; the migration grants each new key to custom roles already holding that module's view key | Export has no route of its own — it is a query flag on the grid's index route, dispatched inside the shared base class — so there is no route, middleware or view to override, and a `custom` role's permission list is database data no override reaches. |
 
 | `packages/Webkul/Installer/src/Helpers/DatabaseManager.php` and `packages/Webkul/Installer/src/Console/Commands/Installer.php` (the data half of `destructiveTargetProblem()` now delegating) | `crm-rkf`: the web installer's `migrate:fresh` is fenced on the data it would destroy — `installation.completed` or administrator rows — before the call, and answers a readable 409 instead of wiping; the CLI's own data fence moved onto `DatabaseManager` so one copy serves both paths. `crm-7ov` edited the same command unrecorded; this row covers both files | The destructive call and both of its callers are core classes. `InstallerController` reaches `migration()` through the container binding, and a view or config surface cannot wrap a `migrate:fresh` that the class performs on itself; the fence has to sit on the call site or it is decoration. |
 | `packages/Webkul/Core/src/Traits/Sanitizer.php` | `sanitizeSvg()` now drops an upload the sanitizer rejects instead of storing a regex-scrubbed copy of it, with the sanitizer's `getXmlIssues()` logged through `logger()->warning()`; the exception path logs the throwable through `logger()->error()` instead of its message string. Forced by `enshrined/svg-sanitize` 1.1.1, which returns `false` for input it will not vouch for (DTD entity, non-SVG root, `<use>` bomb) where 0.22.0 returned half-cleaned markup. `crm-1ra` | The trait **is** the integration point — `sanitizeSvg()` is the whole vendor-call wrapper, and four call sites (`TinyMCEController`, `AttributeValueRepository`, `Core`, `CoreConfigRepository`) inherit it, so there is no seam to override: a replacement would have to be pulled in by editing all four callers. |
 
+| `packages/Webkul/Admin/src/Resources/views/components/layouts/anonymous.blade.php`, `packages/Webkul/WebForm/src/Resources/views/components/layouts/index.blade.php`, the three core `sessions/*.blade.php` views, and their `packages/Sijilna/Brand/` overrides | `crm-ei8`: both layouts server-render the `dark` class on `<html>` from the `dark_mode` cookie (the authenticated admin layout already did) and carry `dark:bg-gray-950` on `<body>`, so the `dark:` utilities the session, error and web-form views already shipped stop being dormant; the session views also pick the dark logo mark under the cookie and dim the powered-by line in dark | Each layout and session view exists twice — core and Brand override, the override replacing the core file wholesale — so a one-sided edit would never render (the Brand copies are the ones served); the core copies are edited in the same change so removing an override cannot silently lose dark mode. The anonymous surfaces have no config or provider seam that could inject the class: it is rendered in the layout's `<html>` tag, exactly where the admin layout renders it. |
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php` and its Brand override | One `<meta name="app-timezone">` beside the existing `currency` meta, publishing `config('app.timezone')` so a client-side date can be built in the zone the server rendered it in | Not branding: the admin date-range e2e spec has to read the app's own clock from the page, and a page-wide fact belongs in the layout. The meta is written into both copies because the Brand override replaces this file wholesale — a core-only edit would never render. |
 
+| `packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php` and its Brand override (`packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php`) | `crm-zt2`: both mail layouts now open with `lang="{{ app()->getLocale() }}"` and `dir="{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'rtl' : 'ltr' }}"` — the same expression the Brand admin layouts use — so Arabic and Persian mail (account created, password reset, and stored workflow-email bodies rendered through `emails.common.index`) renders right-to-left instead of inheriting the bare `<html xmlns="http://www.w3.org/1999/xhtml">` with no direction. The Brand override already switched the wordmark by locale; it lacked only the direction. | The direction is a property of the mail document itself, not branding, and the fallback core layout must carry it too: the Brand override replaces this file wholesale when the Brand package loads, so a Brand-only edit would leave the core fallback rendering LTR chrome. Both copies are edited so neither path can regress. |
+| `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php` and its Brand override, `components/modal/index.blade.php`, `components/drawer/index.blade.php`, `components/datagrid/{table,column-settings,toolbar/pagination}.blade.php`, `components/form/control-group/controls/inline/{email,phone}.blade.php` and the nine Admin lang files | `crm-uk0` keyboard pass, not branding: skip link + `<main id="main-content">` + `:focus-visible` ring in both layout copies; dialog trap/Escape/focus-return in modal and drawer; keyboard-operable sortable headers, row actions, sr-only peer checkboxes, pagination/column-settings controls and inline edit/delete icons; nine `admin::app.common.*` labels in every locale | The layout is replaced wholesale by the Brand override, so the layout edit is written into both copies or it never renders. The modal, drawer, datagrid and inline controls are the shared components every admin surface renders — a page-level override cannot reach them, and forking whole-file copies of the modal/datagrid would miss upstream's own changes to screens the keyboard pass does not touch. |
+
 | `packages/Webkul/WebForm/src/Http/Controllers/WebFormController.php`, new `packages/Webkul/WebForm/src/Services/LeadCaptureService.php`, `packages/Webkul/WebForm/src/Routes/routes.php`, `packages/Webkul/WebForm/src/Providers/WebFormServiceProvider.php`, `packages/Webkul/WebForm/src/Models/WebForm.php`, the `2026_12_13_213529` web_forms migration, `packages/Webkul/Attribute/src/Repositories/AttributeRepository.php` (restricted codes), `packages/Webkul/Admin/src/Http/Controllers/Settings/WebFormController.php` + create/edit blades + `webforms.{create,edit}.{source,owner}` in all nine Admin locales, and both preview blades (core and the `packages/Sijilna/Brand/` override) | `crm-5t4` slice A: a named `web-form-submit` rate limiter (10/min/IP+form) on the public POST, a hidden honeypot input in both preview copies that silently drops bot-filled submissions with the normal success shape, `user_id`/`lead_source_id` columns on `web_forms` with admin Source/Owner selects so a submission lands on the form's own source and owner (lead and new person), the seeded-source fallback matched across every installer locale instead of the literal English name, and the capture logic extracted to `LeadCaptureService` with the controller delegating | The submission logic, route, limiter registration, schema and admin CRUD are core code with no override surface; the preview blade exists twice and the Brand copy replaces the core one wholesale, so the honeypot had to land in both or it would never render. |
+| `packages/Webkul/Admin/src/Http/Controllers/Settings/WhatsAppController.php`, new `packages/Webkul/Admin/src/Resources/views/settings/whatsapp/index.blade.php`, the WhatsApp group in `packages/Webkul/Admin/src/Routes/Admin/settings-routes.php`, `settings.whatsapp` in `routes/breadcrumbs.php`, and `whatsapp`/`whatsapp-info` plus `settings.whatsapp.*` in all nine `packages/Webkul/Admin/src/Resources/lang/<locale>/app.php` files | `crm-2vi.3` slice 3: a read-only Settings → WhatsApp status screen showing `WHATSAPP_*` variable names with configured booleans only (the new `Webkul\WhatsApp\Services\WhatsAppSettingsStatus` never returns a value); menu and ACL keys are registered from the WhatsApp package's own `Config/menu.php`/`acl.php`, following the Google Contacts precedent | The route has to sit inside the admin settings group so the Bouncer and the `user` guard apply, and the view and its strings are Admin surfaces: the WhatsApp package is view-less by design, so per the localization rule its settings strings live in Admin rather than in a new package lang namespace. No Brand override is involved. |
 
 A `2.2` merge sees more than this table: `git diff --name-only upstream/2.2`
 also lists pre-existing fork work the rebrand did not touch — `.agents/context/**`,
@@ -131,6 +136,18 @@ safe since `crm-lob`: the command skips the poll for a driver with no pollable m
 default) and exits 0 — see [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — the quote PDF line-item widths (crm-7d9)
+
+`quotes/pdf.blade.php` declares its eight line-item columns in mm (22/54/21/16/21/22/21/24, summing
+to 201mm inside the 577.28pt table) instead of percentages summing to 100%. mPDF shrank the
+percentage columns proportionally when a name twice the demo length made the table over-constrained,
+hollowing the discount column to ~27pt of content against a ~51pt number token until its digits
+broke mid-number; `white-space: nowrap` did not save it, because mPDF breaks the word anyway once
+the column is narrower than the token. Absolute widths at the measured minima (a nine-character
+amount is 17.9mm at 10pt, the `Discount` header 17.5mm bold) keep every figure token whole while
+the elastic name column absorbs the slack, and the demo name still prints on one line. Proved on
+the extracted text layer (`QuotePdfTextLayerTest`), not the HTML handed to mPDF.
+
 ## Core edits outside the rebrand — the English quote PDF engine (crm-fcr)
 
 `Core/src/Traits/PDFHandler.php` gains an opt-in `forceMpdf` on `downloadPDF()`/`renderPdfContent()`;
@@ -176,6 +193,25 @@ test failure instead of a silent regression.
 **crm-941 is satisfied in substance — operator ruling, 2026-10-17.** The layer
 exists (`packages/Sijilna/Brand` plus the provider) and per-client branding is
 configuration, so these 21 core Webkul edits are unavoidable, not an oversight.
+
+## Core edits outside the rebrand — the shared inbound email store (crm-968.1)
+
+`Email/src/InboundEmailProcessor/` gains `InboundMessage` (the normalised DTO both adapters
+build) and `InboundMessageStore` (dedup by Message-ID, thread match via To → In-Reply-To →
+References resolved to the thread root, lead/person inheritance from that root, person-by-sender
+linking, HtmlFilter sanitisation, and the `uploads.mail_attachment_max_kb` cap). Both processors
+delegate to the store: `WebklexImapEmailProcessor` maps folder/flags/date/IMAP attachments, and
+`SendgridEmailProcessor` maps the mailparse `Parser` output and converts its helper attachments to
+`UploadedFile` for `AttachmentRepository`. `Contact/src/Repositories/PersonRepository.php` gains
+`findByEmailAddress()` (exact, case-insensitive), extracted from the WebForm controller, which and
+`LeadCaptureService` now delegate to. No branding surface is touched; this is recorded because the
+processors and both WebForm call sites are core Krayin files. Slice 2 (crm-968.2) then hardened
+the IMAP processor in the same core package: lazy connection, folder allow-list and poll window,
+per-message error isolation, `validate_cert` parsing that falls back on a stored empty value, the
+IMAP password field removed from `Admin` core config with a migration deleting its stored rows
+(the password now comes from `IMAP_PASSWORD` only), flat `reference_ids`, unknown folders filed
+as inbox, the poll scheduled `withoutOverlapping()`, and `inboundParse()` resolving the Sendgrid
+processor explicitly. Live mailbox proof stays with crm-968.4.
 
 ## Overtaken — `CHANGELOG.md` is edited
 
@@ -254,6 +290,78 @@ Upstream Krayin CRM is MIT licensed, so forking and rebranding are permitted —
 see `LICENSE` and `THIRD-PARTY-NOTICES.md`. MIT grants **no trademark rights**,
 so the upstream name must never be used in any way that implies this product is
 official, endorsed or sponsored by Webkul Software.
+
+## Written allowlist for crm-rvj (audit of 2026-12-16)
+
+Epic `crm-rvj` requires that a grep across user-facing surfaces returns no
+Krayin or Webkul branding outside PHP namespaces and `vendor/`, and that what
+may remain is written down here. This section is that allowlist: every
+category below is permitted to keep matching, with its reason. Anything that
+matches outside these categories on a surface a user, a mail recipient or a
+PDF reader can see is a defect, and `tests/Feature/RebrandRegressionTest.php`
+is the regression gate that fails on it.
+
+### How the audit was run
+
+- Effective Blade/Vue surfaces: every tracked `*.blade.php`/`*.vue` file,
+  with core files that have a `packages/Sijilna/Brand/` override treated as
+  shadowed (the override is what renders). Remaining hits were only the
+  internal identifiers in category 3 below.
+- Lang values, not keys: every string value in the Admin and Installer
+  `app.php` files for all ten locales (`en`, `ar`, `es`, `fa`, `ja`, `ko`,
+  `pt_BR`, `tr`, `vi`, `zh_CN`) was checked for `krayin|webkul`
+  (case-insensitive). Result: zero values. Keys such as `krayin-info` keep
+  their names; only values reach a user.
+- Repo identity: `git grep -i krayin -- README.md composer.json .env.example`
+  returns only categories 1, 3, 5, 6 and 8 below (internal paths, command
+  and environment-variable names, legal attribution and provenance wording);
+  `.env.example` returns nothing.
+- Mail, PDF and favicon: the email layout, login/session, error, help,
+  installer and web-form layouts render through Brand overrides; the quote
+  PDF prints the Sijilna wordmark; the favicon is served from
+  `sijilna-mark-favicon.svg`. The dashboard PDF brand mark is pinned by
+  `RebrandRegressionTest`.
+- Rendered proof: `RebrandRegressionTest` renders the admin login page and
+  the public web form (and its embed script) through the HTTP kernel and
+  asserts no vendor mark survives. Served-page evidence against a running
+  instance belongs to the retirement slice (`crm-rvj.2`).
+
+### What may remain, and why
+
+1. **PHP namespaces, `packages/Webkul/**` paths and composer dependency
+   names.** Excluded by the epic itself; renaming them is a later,
+   separately approved step (`crm-rvj.3`), never part of de-branding.
+2. **The `vendor/` tree and `config/krayin-vite.php`.** Third-party code and
+   a build-config filename; neither renders user-facing text.
+3. **Internal identifiers inside effective blades.** Class strings such as
+   `app('Webkul\Attribute\Repositories\AttributeRepository')`, `use`
+   statements, translation-key names (`krayin-info`, `krayin-logo`),
+   HTML/`@php` comments and a TODO mention. None is visible text: the
+   translated values behind those keys carry the Sijilna brand.
+4. **Shadowed core blades.** Core copies under a Brand override (for example
+   the core installer blade's `images/krayin-logo.svg` reference and the
+   core session blades' vendor links) still contain vendor marks, but the
+   override is what renders. The regression test scans the effective file
+   and fails if an override is deleted, because the scan then falls back to
+   the core copy.
+5. **Legal attribution.** `LICENSE` retains the Webkul Software copyright as
+   MIT requires, and the README "Licence and attribution" section names the
+   upstream origin while stating no affiliation or endorsement. That is a
+   legal notice, not branding.
+6. **Provenance wording in repo identity.** The `composer.json` description
+   ("built on Krayin CRM") and the README attribution section describe where
+   the code came from; the package name itself is `sijilna/crm`. Changing
+   the description changes the composer content hash, so it moves with the
+   retirement slice (`crm-rvj.2`) rather than riding along here.
+7. **The five accepted residuals** listed above (installer console advert
+   and banner, `storage_path` marker filenames, the unreachable vendor logo
+   route/controller, the `krayin-crm:*` command signatures, and the info
+   toast's `#0E90D9` severity tint). The list stays exactly five; the
+   installer's outbound vendor POST is fixed, not residual.
+8. **Internal documents, tests and scripts.** `.agents/context/**`,
+   `AGENTS.md`, this guide, the brand package README, test fixtures and
+   operator scripts name the upstream project when recording what was
+   changed or how the machinery works. They are not shipped to end users.
 
 ## Related
 

@@ -1,0 +1,22 @@
+# sijilna-disk-check.timer -- run the disk-usage check hourly (crm-2aw).
+#
+# Hourly, because df is cheap and a disk filling overnight should be reported
+# before the morning, not at the next weekly glance; the script's own
+# DISK_ALERT_COOLDOWN_SECONDS (default one day) is what stops the hourly runs
+# from repeating one Telegram alert. Persistent=true means a breach during
+# downtime is reported at the next boot instead of silently skipped.
+# This is a TEMPLATE; see sijilna-disk-check.service for the @CHECKOUT@
+# substitution and the install commands.
+[Unit]
+Description=Hourly Sijilna CRM disk-usage check
+Documentation=file:@CHECKOUT@/deploy/README.md
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=300
+AccuracySec=1min
+Unit=sijilna-disk-check.service
+
+[Install]
+WantedBy=timers.target

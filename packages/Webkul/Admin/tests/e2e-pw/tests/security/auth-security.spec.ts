@@ -94,10 +94,16 @@ test.describe("admin authentication hardening", () => {
     test("ends the session on logout so the dashboard is no longer reachable", async ({ adminPage }) => {
         await expect(adminPage).toHaveURL(/\/admin\/dashboard/);
 
-        const profileToggle = adminPage.getByRole("banner").getByRole("button").last();
+        /**
+         * The toggle and the link come from the page object, and opening the menu is asserted
+         * there before the click: the previous form — the last `button` in the banner, clicked
+         * blind — intermittently left the menu shut and burned the whole test timeout waiting
+         * for a Sign Out link that never appeared (crm-0dy).
+         */
+        const admin = new AdminPage(adminPage);
 
-        await profileToggle.click();
-        await adminPage.getByRole("link", { name: "Sign Out" }).click();
+        await admin.openProfileMenu();
+        await admin.signOutLink.click();
 
         await expect(adminPage).toHaveURL(/\/admin\/login/);
 

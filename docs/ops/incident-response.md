@@ -1,8 +1,8 @@
 # Incident response — data loss, database outage, and the order people are told
 
 > **Status:** draft for operator review. §6 (restore rehearsal) **has been
-> performed** on 2026-11-09 against this checkout's live database, and its result
-> row is filled in with measured counts and timings.
+> performed** on 2026-11-09 and again on 2026-12-16 against this checkout's live
+> database, and its result rows are filled in with measured counts and timings.
 > **Applies to:** any client instance, and the vendor's own demo instance.
 > **Companions:** [support-sla.md](support-sla.md) (severity and hours),
 > [security-review.md](security-review.md),
@@ -263,6 +263,7 @@ database is a thousand times larger.
 | Rehearsal | Date | Dump source | Row counts before/after | Elapsed | Result |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-09 | `make backup` of live `krayin` (61 tables, 52 KB gz) restored into `krayin_backup_rehearsal` | leads 27/27, persons 19/19, organizations 8/8, products 12/12, quotes 10/10, quote_items 22/22, activities 486/486, emails 9/9, users 14/14, tables 61/61 | 4.5 s wall clock (dump 0.3 s, verify 0.1 s, restore 2.1 s, login 0.7 s) | **PASS** — manifest verified, counts equal, administrator signed in, live database unchanged, scratch database dropped |
+| 2 | 2026-12-16 | Nightly `krayin-20261216T004459Z.sql.gz` (61 tables, 52,438 bytes gz) restored into `krayin_7u7_rehearsal` | leads 27/27, persons 19/19, organizations 8/8, products 12/12, quotes 10/10, quote_items 22/22, activities 486/486, emails 9/9, users 16/16, tables 61/61 (restored vs manifest; live activities had since moved to 488 on new writes) | ~2.5 s (verify 0.077 s, restore 1.749 s, login 0.611 s) | **PASS** — manifest verified 7/7, counts equal, administrator signed in against restored data, live database unchanged during the rehearsal, scratch database dropped and confirmed absent |
 
 **How to re-run it** (do this before quoting a restore time to anyone, and after
 any change to the schema or the container): `make backup && make backup-rehearse`.

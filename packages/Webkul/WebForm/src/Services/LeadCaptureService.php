@@ -26,7 +26,7 @@ class LeadCaptureService
         protected TypeRepository $typeRepository,
     ) {}
 
-    public function capture($webForm): void
+    public function capture($webForm): array
     {
         $exposedAttributes = $this->exposedAttributes($webForm);
 
@@ -35,25 +35,31 @@ class LeadCaptureService
         $person = $this->findPersonBySubmittedEmail();
 
         if ($person) {
-            request()->request->add(['persons' => array_merge(request('persons') ?? [], ['id' => $person->id])]);
+            request()->merge(['persons' => array_merge(request('persons') ?? [], ['id' => $person->id])]);
         }
 
         app(WebFormRequest::class);
 
         if ($webForm->create_lead) {
-            $this->captureLead($webForm);
-        } elseif (! $person) {
-            $this->capturePerson($webForm);
+            $lead = $this->captureLead($webForm);
+
+            return ['lead' => $lead, 'person' => $lead?->person ?? $person];
         }
+
+        if (! $person) {
+            $person = $this->capturePerson($webForm);
+        }
+
+        return ['lead' => null, 'person' => $person];
     }
 
-    protected function captureLead($webForm): void
+    protected function captureLead($webForm)
     {
-        request()->request->add(['entity_type' => 'leads']);
+        request()->merge(['entity_type' => 'leads']);
 
         Event::dispatch('lead.create.before');
 
-        $data = request('leads');
+        $data = request('leads') ?? [];
 
         $data['entity_type'] = 'leads';
 
@@ -94,15 +100,17 @@ class LeadCaptureService
         $lead = $this->leadRepository->create($data);
 
         Event::dispatch('lead.create.after', $lead);
+
+        return $lead;
     }
 
-    protected function capturePerson($webForm): void
+    protected function capturePerson($webForm)
     {
         Event::dispatch('contacts.person.create.before');
 
-        $data = request('persons');
+        $data = request('persons') ?? [];
 
-        request()->request->add(['entity_type' => 'persons']);
+        request()->merge(['entity_type' => 'persons']);
 
         $data['entity_type'] = 'persons';
 
@@ -113,6 +121,8 @@ class LeadCaptureService
         $person = $this->personRepository->create($data);
 
         Event::dispatch('contacts.person.create.after', $person);
+
+        return $person;
     }
 
     public function resolveLeadSource($webForm): ?Source
@@ -183,7 +193,7 @@ class LeadCaptureService
                 continue;
             }
 
-            request()->request->set($entityType, Arr::only($submitted, $codes));
+            request()->merge([$entityType => Arr::only($submitted, $codes)]);
         }
     }
 
@@ -198,14 +208,6 @@ class LeadCaptureService
             return null;
         }
 
-        $needle = mb_strtolower($email);
-
-        return $this->personRepository
-            ->getModel()
-            ->whereRaw('LOWER(CAST(emails AS CHAR)) LIKE ?', ['%'.addcslashes($needle, '%_\\').'%'])
-            ->get()
-            ->first(fn ($person) => collect($person->emails)->contains(
-                fn ($personEmail) => mb_strtolower($personEmail['value'] ?? '') === $needle
-            ));
+        return $this->personRepository->findByEmailAddress($email);
     }
 }

@@ -39,7 +39,8 @@ are never written into the repository.
 ## The matrix
 
 3 widths (360, 768, 1440 px) × 2 colour modes (light, dark) × 13 surfaces, which is 78 cells at the
-full cross-product. **66 baselines exist; 6 are declared and skipped** (see "Known gaps").
+full cross-product. **72 baselines exist** — every declared cell is captured; the sidebar and mobile
+sidebar are narrower than the matrix by design (see `surfaces.ts`).
 
 | Surface | What it is |
 | ------- | ---------- |
@@ -49,7 +50,7 @@ full cross-product. **66 baselines exist; 6 are declared and skipped** (see "Kno
 | `header`, `sidebar`, `mobile-sidebar` | the chrome: header crop, desktop sidebar crop (1440 only — it is `max-lg:hidden`), mobile sidebar drawer (360/768 only) |
 | `datagrid-listing`, `record-detail`, `drawer` | a listing, a record page, the filter drawer |
 | `public-web-form` | the public form, at its own `/web-forms/forms/{id}/form.html` URL |
-| `modal` | the mega-search modal — **skipped**, see below |
+| `modal` | the mega-search modal (Ctrl/⌘ K), open — the panel cropped, see "Determinism" |
 
 `inventory.json` and `INVENTORY.md` are the authoritative list; both are written from
 `surfaces.ts` by `inventory.spec.ts`, so the ledger cannot drift from the captures.
@@ -93,8 +94,9 @@ true it should fail rather than silently look in an empty directory.
 
 ## Determinism: what it took
 
-Two consecutive `vr:compare` runs on unchanged code: **67 passed, 6 skipped, exit 0**, twice.
-Getting there needed four things, each measured rather than guessed:
+Two consecutive `vr:compare` runs on unchanged code: **67 passed, 6 skipped, exit 0**, twice — that was
+the set before the modal cells were enabled; bullet 5 below records their measurement.
+Getting there needed five things, each measured rather than guessed:
 
 1. **No `fullPage: true` on page surfaces.** The viewport is grown until the document fits, then the
    viewport is captured. Three consecutive screenshots of the same settled dashboard at 360px:
@@ -109,16 +111,32 @@ Getting there needed four things, each measured rather than guessed:
 2. **A stability gate**: two consecutive screenshots must be byte-identical before the frame is
    handed to `toHaveScreenshot`, with `caret: "hide"` and `animations: "disabled"` in *both* the gate
    and the assertion.
-3. **The randomised regions are masked.** `components/avatar/index.blade.php` picks its colours with
-   `Math.random()`, so the same person is yellow on one load and blue on the next (measured: 3,210
-   differing pixels in one 36px column of the dashboard's "top persons", and 1,065 in the record
-   page's avatar). Those avatars are masked; everything else on those pages is still compared.
-   **This is a product defect worth fixing** — derive the colour from the name — and doing so is
-   follow-up work, not part of this bead.
+3. **Avatars are deterministic, so they are no longer masked.** `components/avatar/index.blade.php`
+   used to pick its colours with `Math.random()`, so the same person was yellow on one load and blue
+   on the next (measured: 3,210 differing pixels in one 36px column of the dashboard's "top
+   persons", and 1,065 in the record page's avatar), and those avatars were masked while that stood.
+   `crm-122` derives the palette pair from the name instead, so the avatar colours are stable across
+   loads and are compared like everything else on the page; the avatar masks are dropped. The
+   baselines captured under the random colours hold masked avatar regions, so the surfaces that
+   contain avatars (`dashboard`, `datagrid-listing`, `record-detail`, `drawer`) need one
+   `vr:baseline` regeneration against an instance serving the deterministic component, after which
+   two `vr:compare` runs must agree before the gate is trusted again.
 4. **A pinned dashboard window.** The dashboard's date range defaults to "the last 30 days", so
    without `?start=&end=` every capture is a photograph of today and the baseline would fail the
    next morning. The window is pinned to 2026-10-01…2026-10-31 through the same query parameters the
    product's own date filter uses.
+5. **The mega-search modal waits for its settled state, and is cropped to its panel.** Its prepare
+   used to type a query and sleep on `networkidle` plus 900ms; on a single-threaded server the
+   seven search requests land serially, so the sleep could expire mid-population and two runs of
+   unchanged code differed by 1,800-4,200 pixels. It now fills `تجديد` by locator (two demo leads;
+   section counts 2/2/0/0/0/0) and waits for the DOM state the screenshot is of — all six section
+   badges rendered and the active tab's rows present — measured settled in 780-830ms at every width
+   and mode. And it is an element crop of the panel at the fixed 900px viewport height, not a page
+   capture: the panel sits at `pt-[10vh]` with a `max-h-[50vh]` list, and page capture grows the
+   viewport to the dashboard's full height, making both a function of a height that wobbles between
+   loads. With the rows waited on, the results-list mask is gone, so the rows are gated. The six
+   cells were captured against a scratch instance seeded with `DemoSeeder` in Arabic; the baseline
+   capture plus two consecutive `vr:compare` runs passed 6/6 with exit 0 each time.
 
 The comparison tolerance is `threshold: 0` and `maxDiffPixels: 40` — 0.003% of a 1440px dashboard.
 That slack absorbs the one residual instability measured after all of the above (15-25 pixels: two
@@ -154,7 +172,7 @@ command (`--config=tests/e2e-pw/playwright.config.ts`) does not see it at all. T
 reason for the separate config: nothing below requires editing a shard.
 
 1. **Its own job, not a 16th shard.** Screenshot comparison is serial, stateful and slow (about 4-5
-   minutes for 66 cells against one `php artisan serve`); spreading it across shards would multiply
+   minutes for 72 cells against one `php artisan serve`); spreading it across shards would multiply
    the install cost by fifteen and let two shards fight over one single-threaded server.
 2. **Runs on pull requests and nightly, not on every push.** PR-only catches the change before it
    merges; a nightly run catches drift the PR did not have (a dependency, a font, a browser build).
@@ -196,17 +214,16 @@ recorded decision rather than an omission.
 
 ## Known gaps, recorded
 
-- **The mega-search modal is declared but skipped.** Its chrome is stable, but its results list
-  re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200
-  differing pixels over unchanged code). Typing a fixed query first reduced the spread without
-  removing it, and masking each avatar left the rows free to slide under the masks. The six cells are
-  counted as skipped by `vr:coverage` and printed with this reason by the runner.
-- **No dark mode on the public pages.** The anonymous layout and the web-form layout never put the
-  `dark` class on `<html>` and never read the `dark_mode` cookie, so `login`, `forget-password`,
-  `reset-password` and `public-web-form` have byte-identical light and dark baselines. They are
-  captured in both modes so that the day dark support lands, the comparison shows it.
-  `error-404` is the exception: it reads the cookie only to swap the logo, so its two baselines
-  differ by the mark and not by the theme.
+- **The mega-search modal baseline is its panel only.** The backdrop, the dim and the blur over the
+  page behind are not in the image — as a page capture the `vh`-positioned panel inherits the grown
+  dashboard height's wobble (see Determinism bullet 5). The dim and the blur are asserted on computed
+  style by `tests/mega-search-modal.spec.ts`, and the page behind the modal is the `dashboard`
+  surface's own baseline.
+- **Dark mode on the public pages (`crm-ei8`).** The anonymous layout and the web-form layout now
+  put the `dark` class on `<html>` from the `dark_mode` cookie, exactly as the authenticated admin
+  layout does, so `login`, `forget-password`, `reset-password`, `error-404` and `public-web-form`
+  render their existing `dark:` utilities instead of capturing the light document twice. Their
+  dark baselines predate the change and differ until the next deliberate `vr:baseline` refresh.
 - **Arabic only.** This set is `ar` (which is also RTL). English baselines do not exist; adding them
   is a `VR_LOCALE=en` run into a second locale prefix once an instance or a pin provides English.
 - **One dataset.** The baselines contain the seeded demo records (27 leads, 19 persons, 2 web

@@ -1,0 +1,10 @@
+From: Known Person <Known.Person@Example.Test>
+To: sales@example.test
+Subject: Re: Quote
+In-Reply-To: <root-9681@example.test>
+References: <root-9681@example.test>
+Message-ID: <reply-9681@example.test>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<p>Thanks, please send the updated quote.</p>

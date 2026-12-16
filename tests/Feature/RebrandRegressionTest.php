@@ -330,19 +330,21 @@ function rebrandPublishedBrandMark(string $configField): string
  *
  * The brand package's own blades prefer the configured
  * `general.general.admin_logo.*` path — the published raster the dashboard PDF
- * also embeds — and fall back to `route('sijilna.asset')` when no path is set.
+ * also embeds — and fall back to the served brand asset when no path is set.
  * Both branches resolve inside the fork, so pinning whichever one is live is as
  * strict as pinning the literal fallback URL used while the key was unset, and
  * it additionally fails when a configured path was never published, which is
- * the state that renders a broken image.
+ * the state that renders a broken image. The pinned form is the path-only URL
+ * the blades render (crm-kpu): a page served from a non-`APP_URL` origin
+ * resolves it against its own origin instead of the configured one.
  */
 function rebrandRenderedBrandMark(string $configField, string $fallbackAsset): string
 {
     if (! core()->getConfigData($configField)) {
-        return route('sijilna.asset', ['file' => $fallbackAsset]);
+        return Brand::assetUrlPath($fallbackAsset);
     }
 
-    return Storage::url(rebrandPublishedBrandMark($configField));
+    return Brand::storedUrlPath(rebrandPublishedBrandMark($configField));
 }
 
 /**

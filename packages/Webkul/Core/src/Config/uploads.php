@@ -9,9 +9,14 @@
  * only mean something when they are at least as large as PHP's own limits:
  *
  *   host PHP (dev):        deploy/docker/php.ini documents the same values for the container
- *                          (upload_max_filesize = 64M, post_max_size = 64M) and the host
- *                          equivalent is written down in docs/client-guide/ar/16-limits-and-provider.md.
- *   nginx (container):     client_max_body_size 64m in deploy/docker/nginx.conf.
+ *                          (upload_max_filesize = 64M, post_max_size = 66M; the host file
+ *                          must carry the same pair, see docs/client-guide/ar/16-limits-and-provider.md).
+ *   nginx (container):     client_max_body_size 66m in deploy/docker/nginx.conf.
+ *
+ * post_max_size must strictly exceed both upload_max_filesize and the
+ * max_size_kb ceiling below: a request at the ceiling also carries the
+ * multipart fields and boundaries, so equal values reject the very file
+ * the application says is allowed, before validation can answer.
  *
  * Values are kilobytes, which is the unit Laravel's `max:` rule uses for files.
  */

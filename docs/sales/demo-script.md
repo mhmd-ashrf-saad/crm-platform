@@ -101,7 +101,7 @@ Why: shows capability without promising scheduler reliability.
 
 ## What not to show
 
-- WhatsApp inbox: open bead `crm-2vi`; not shipped.
+- WhatsApp inbox: the channel code ships (`crm-2vi` slices 1–4: signed webhook, inbox rows, contact linking, window-checked replies, settings status), but no live number is procured on the demo (`crm-2vi.3` slice 5) — do not demo a live WhatsApp exchange.
 - Inbound email as "fully synced IMAP": open bead `crm-968`; only configured inbound parsing exists.
 - Live automation/scheduler: open beads `crm-7y0`, `crm-86i`; show configuration only.
 - CSV/Excel import as a finished migration tool: open bead `crm-o62`.
@@ -115,7 +115,7 @@ Why: shows capability without promising scheduler reliability.
 ## If they ask about X
 
 - **CSV/Excel import of existing data:** Basic import screens exist (`/admin/settings/data-transfer/imports`), but full client data migration is open bead `crm-o62`. Migration service is priced from 8,000 EGP.
-- **WhatsApp:** Open bead `crm-2vi`; not shipped.
+- **WhatsApp:** The inbox channel is built and fixture-proven but has no live Meta number on this demo; a real exchange waits on operator procurement (`crm-2vi.3` slice 5). Do not promise a live demo of it.
 - **Inbound email via IMAP:** Open bead `crm-968`. Outbound email works; do not promise mailbox sync.
 - **Roles and permission groups:** Roles and data scopes ship; advanced permission groups are open bead `crm-px1`.
 - **Scheduler reliability:** Open beads `crm-7y0` and `crm-86i`; do not claim campaigns or reminders fire reliably.

@@ -1,6 +1,7 @@
 <?php
 
 use Database\Seeders\Demo\DemoCredentials;
+use Database\Seeders\Demo\DemoFixtures;
 use Database\Seeders\Demo\DemoIdentity;
 use Database\Seeders\Demo\DemoSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -359,7 +360,10 @@ it('gives every quote line items and a total that matches them', function () {
 it('fills every module it claims to fill', function () {
     seedDemoDataset();
 
-    expect(DB::table('leads')->count())->toBeGreaterThan(20)
+    expect(DB::table('warehouses')->where('name', 'مستودع الرياض الرئيسي')->count())->toBe(1)
+        ->and(DB::table('warehouse_locations')->pluck('name')->all())
+        ->toBe(['الرف A-12', 'الرف B-03', 'المنطقة الباردة 1', 'المنطقة الباردة 2'])
+        ->and(DB::table('leads')->count())->toBeGreaterThan(20)
         ->and(DB::table('organizations')->count())->toBeGreaterThan(5)
         ->and(DB::table('persons')->count())->toBeGreaterThan(10)
         ->and(DB::table('products')->count())->toBeGreaterThan(10)
@@ -385,6 +389,32 @@ it('fills every module it claims to fill', function () {
     expect(DB::table('emails')->whereNull('parent_id')->count())->toBeGreaterThan(2)
         ->and(DB::table('emails')->where('is_read', 0)->count())->toBeGreaterThan(0)
         ->and(DB::table('emails')->whereNotNull('parent_id')->count())->toBeGreaterThan(2);
+
+    /**
+     * Every seeded product holds stock at the demo warehouse, so the product view's inventory
+     * table renders rows instead of an empty wrapper (bead `crm-a6x`).
+     */
+    $unstockedProducts = DB::table('products')
+        ->whereNotExists(fn ($query) => $query
+            ->select(DB::raw(1))
+            ->from('product_inventories')
+            ->whereColumn('product_inventories.product_id', 'products.id'))
+        ->count();
+
+    $demoAttributeId = DB::table('attributes')
+        ->where('code', DemoFixtures::demoAttribute()['code'])
+        ->where('entity_type', DemoFixtures::demoAttribute()['entity_type'])
+        ->value('id');
+
+    expect($unstockedProducts)->toBe(0)
+        ->and($demoAttributeId)->not->toBeNull()
+        ->and(DB::table('product_inventories')->count())->toBeGreaterThan(DB::table('products')->count())
+        /**
+         * The demo attribute's options are what make the attribute edit screen render its
+         * options table; without them the audit measured the surrounding form (bead `crm-a6x`).
+         */
+        ->and(DB::table('attribute_options')->where('attribute_id', $demoAttributeId)->count())
+        ->toBe(count(DemoFixtures::demoAttribute()['options']));
 
     /**
      * Tags are attached to more than one kind of record.
@@ -449,16 +479,44 @@ it('leaves installed reference data exactly as the installer seeded it', functio
     $stages = DB::table('lead_pipeline_stages')->count();
     $sources = DB::table('lead_sources')->count();
     $types = DB::table('lead_types')->count();
-    $attributes = DB::table('attributes')->count();
+    $attributesBefore = DB::table('attributes')->orderBy('id')
+        ->get(['id', 'code', 'name', 'type', 'entity_type', 'lookup_type'])
+        ->map(fn ($row) => (array) $row)
+        ->all();
     $roles = DB::table('roles')->count();
 
     seedDemoDataset();
+
+    /**
+     * Every pre-existing attribute row is byte-identical afterwards. The seeder adds exactly one
+     * attribute of its own (the demo `select` carrying options the audit needs, bead `crm-a6x`);
+     * that one addition is the deliberate exception to "attributes are read, never created", so
+     * it is asserted as an addition beside the untouched installed rows rather than hidden inside
+     * a count that would silently absorb a second new attribute later.
+     */
+    $attributesAfter = DB::table('attributes')->orderBy('id')
+        ->get(['id', 'code', 'name', 'type', 'entity_type', 'lookup_type'])
+        ->map(fn ($row) => (array) $row)
+        ->all();
+
+    $installedRowsAfter = array_values(array_filter(
+        $attributesAfter,
+        fn (array $row) => $row['code'] !== DemoFixtures::demoAttribute()['code']
+    ));
+
+    $demoRows = array_values(array_filter(
+        $attributesAfter,
+        fn (array $row) => $row['code'] === DemoFixtures::demoAttribute()['code']
+    ));
 
     expect(DB::table('lead_pipelines')->count())->toBe($pipelines)
         ->and(DB::table('lead_pipeline_stages')->count())->toBe($stages)
         ->and(DB::table('lead_sources')->count())->toBe($sources)
         ->and(DB::table('lead_types')->count())->toBe($types)
-        ->and(DB::table('attributes')->count())->toBe($attributes)
+        ->and($installedRowsAfter)->toBe($attributesBefore)
+        ->and($demoRows)->toHaveCount(1)
+        ->and($demoRows[0]['type'])->toBe('select')
+        ->and($demoRows[0]['entity_type'])->toBe('leads')
         ->and(DB::table('roles')->count())->toBe($roles)
         ->and(DB::table('email_templates')->whereIn('name', ['Activity created', 'Activity modified'])->count())
         ->toBe(2);

@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => '帮助',
         'leads' => '线索',
         'lead' => '线索',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'Google 账户已成功断开连接。',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => '显示每个 WhatsApp 设置是否已配置。此处从不显示具体值，因此此屏幕可以安全地分享给支持人员。',
+                'inbound' => '传入 Webhook',
+                'inbound-ready' => '可以验证 Meta 回调：应用机密和验证令牌均已设置。',
+                'inbound-not-ready' => '尚无法验证 Meta 回调：请设置 WHATSAPP_APP_SECRET 和 WHATSAPP_VERIFY_TOKEN。',
+                'outbound' => '回复消息',
+                'outbound-ready' => '可以发送回复：访问令牌和电话号码 ID 均已设置。',
+                'outbound-not-ready' => '尚无法发送回复：请设置 WHATSAPP_ACCESS_TOKEN 和 WHATSAPP_PHONE_NUMBER_ID。',
+                'configured' => '已配置',
+                'not-configured' => '未配置',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => '潜在客户接收 Webhook',
+                'info' => '服务器到服务器接收：生成密钥并作为 X-Lead-Capture-Key 标头发送到 POST /api/v1/web-forms/{id}/intake。密钥只显示一次，仅存储其哈希。',
+                'configured' => '已配置一个密钥。',
+                'not-configured' => '尚未配置密钥。',
+                'last-used' => '最后使用',
+                'generate' => '生成密钥',
+                'regenerate' => '重新生成密钥',
+                'revoke' => '撤销密钥',
+                'copy-now' => '请立即复制此密钥，不会再次显示：',
+                'generated' => '接收密钥已生成。请立即复制，不会再次显示。',
+                'revoked' => '接收密钥已撤销。',
+            ],
+
             'index' => [
                 'title' => '网页表单',
                 'create-btn' => '创建网页表单',
@@ -1868,6 +1898,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => '跳至主要内容',
+        'close' => '关闭',
+        'edit' => '编辑',
+        'delete' => '删除',
+        'select-all-records' => '选择全部记录',
+        'previous-page' => '上一页',
+        'next-page' => '下一页',
+        'sorted-ascending' => '已按升序排序',
+        'sorted-descending' => '已按降序排序',
         'custom-attributes' => [
             'add-more' => '继续添加',
             'address' => '地址',
@@ -2461,6 +2500,8 @@ return [
         'other-settings-info' => '在 CRM 中管理您的所有附加设置',
         'tags' => '标签',
         'tags-info' => '在 CRM 中添加、编辑或删除标签',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => '显示哪些 WhatsApp 环境变量已设置，绝不显示任何机密值。',
         'my-account' => '我的账户',
         'sign-out' => '退出登录',
         'back' => '返回',

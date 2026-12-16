@@ -7,9 +7,9 @@
      */
     $sijilnaLocaleSuffix = app()->getLocale() === 'ar' ? '-ar' : '';
 
-    $sijilnaLogoLight = route('sijilna.asset', ['file' => 'sijilna-wordmark'.$sijilnaLocaleSuffix.'.svg']);
+    $sijilnaLogoLight = \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.$sijilnaLocaleSuffix.'.svg');
 
-    $sijilnaLogoDark = route('sijilna.asset', ['file' => 'sijilna-wordmark'.$sijilnaLocaleSuffix.'-reversed.svg']);
+    $sijilnaLogoDark = \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.$sijilnaLocaleSuffix.'-reversed.svg');
 @endphp
 
 <header class="sticky top-0 z-[10001] flex items-center justify-between gap-1 border-b border-gray-300 bg-white px-4 py-2.5 transition-all dark:border-gray-800 dark:bg-gray-900">  
@@ -27,7 +27,7 @@
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
                     class="h-10"
-                    src="{{ Storage::url($logo) }}"
+                    src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                     id="logo-image"
                     alt="{{ config('app.name') }}"
                 />
@@ -104,7 +104,7 @@
                 <div class="flex items-center gap-1.5 border border-x-0 border-b-gray-300 px-5 py-2.5 dark:border-gray-800">
                     @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                         <img
-                            src="{{ Storage::url($logo) }}"
+                            src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                             id="logo-image"
                             alt="{{ config('app.name') }}"
                             width="24"

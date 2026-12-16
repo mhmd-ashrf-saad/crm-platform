@@ -46,6 +46,11 @@ class Importer extends AbstractImporter
     protected mixed $attributes = [];
 
     /**
+     * Highest product id before this batch's insert; only ids above it were created here.
+     */
+    protected ?int $insertWatermark = null;
+
+    /**
      * Valid csv columns.
      */
     protected array $validColumnNames = [
@@ -305,6 +310,10 @@ class Importer extends AbstractImporter
     {
         $rows = [];
 
+        // The SKU reload also returns a product that already held this SKU, so only
+        // creations above the pre-insert watermark belong to this batch (crm-rpc).
+        $watermark = $this->insertWatermark ?? 0;
+
         foreach (['update' => 'update', 'insert' => 'create'] as $key => $action) {
             foreach (array_keys($products[$key] ?? []) as $sku) {
                 $product = $this->skuStorage->get($sku);
@@ -313,9 +322,13 @@ class Importer extends AbstractImporter
                     continue;
                 }
 
+                if ($action === 'create' && (int) $product['id'] <= $watermark) {
+                    continue;
+                }
+
                 $rows[] = [
                     'entity_type' => 'products',
-                    'entity_id' => $product['id'],
+                    'entity_id' => (int) $product['id'],
                     'action' => $action,
                     'source_identifier' => $sku,
                 ];
@@ -357,6 +370,8 @@ class Importer extends AbstractImporter
 
         if (! empty($products['insert'])) {
             $this->createdItemsCount += count($products['insert']);
+
+            $this->insertWatermark = (int) DB::table('products')->max('id');
 
             $this->productRepository->insert($products['insert']);
 

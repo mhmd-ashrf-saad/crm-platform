@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'Administrator Role',
                 'administrator' => 'Administrator',
+                'manager' => 'Manager',
+                'manager-role' => 'Manager Role',
+                'restricted-user' => 'Restricted User',
+                'restricted-user-role' => 'Restricted User Role',
             ],
         ],
 

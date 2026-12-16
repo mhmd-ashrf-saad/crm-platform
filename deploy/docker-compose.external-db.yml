@@ -1,0 +1,47 @@
+# Sijilna CRM -- external-MySQL override (crm-s42).
+#
+#   docker compose -f deploy/docker-compose.yml \
+#                  -f deploy/docker-compose.external-db.yml up -d --build
+#
+# Stacks the app against a MySQL server that already exists on the host (or
+# elsewhere reachable), instead of the bundled `db` service. Used only when
+# deploy/provision-instance.sh is given SIJILNA_DB_HOST; the main compose file
+# is unchanged, so the bundled stack -- including the live homelab instance --
+# resolves exactly as before (`docker compose config` byte-identical).
+#
+# Three moves, and why each is needed:
+#
+#   * `db` gets a profile this deployment never activates, so compose does not
+#     create the container or its data volume. The profile name is descriptive,
+#     not a switch anyone should pass: activating it would start a second,
+#     empty MySQL beside the external one.
+#   * `depends_on` is reset on `app` and `worker`. Without the reset they wait
+#     for `db: service_healthy`, which in this mode can never report healthy
+#     because the service does not exist.
+#   * `host.docker.internal:host-gateway` is added to `app` and `worker` so an
+#     external server reached through a loopback address (written into .env as
+#     host.docker.internal by the provisioning script) is reachable from
+#     inside the containers.
+#
+# The `!reset` tag needs Docker Compose v2.24 or newer; this host runs newer,
+# and deploy/provision-instance.sh refuses to start an external stack whose
+# rendered config still contains a `db` service.
+#
+# DB_ROOT_PASSWORD in .env is still interpolated by the base file even though
+# `db` never starts, so an external instance carries a generated value that
+# nothing uses. It is a placeholder for compose's interpolation, not a
+# credential for the external server -- the server's own credentials are
+# DB_USERNAME / DB_PASSWORD.
+services:
+  db:
+    profiles: ['sijilna-external-db']
+
+  app:
+    depends_on: !reset []
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+  worker:
+    depends_on: !reset []
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'

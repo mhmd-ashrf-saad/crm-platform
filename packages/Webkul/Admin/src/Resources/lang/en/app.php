@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Help',
         'leads' => 'Leads',
         'lead' => 'Lead',
@@ -961,7 +962,36 @@ return [
             ],
         ],
 
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Shows whether each WhatsApp setting is configured. Values are never displayed here, so this screen is safe to share for support.',
+                'inbound' => 'Inbound webhook',
+                'inbound-ready' => 'Meta callbacks can be verified: the app secret and verify token are set.',
+                'inbound-not-ready' => 'The webhook cannot verify Meta callbacks yet: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN.',
+                'outbound' => 'Outbound replies',
+                'outbound-ready' => 'Replies can be sent: the access token and phone number id are set.',
+                'outbound-not-ready' => 'Replies cannot be sent yet: set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID.',
+                'configured' => 'Configured',
+                'not-configured' => 'Not configured',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'Lead Intake Webhook',
+                'info' => 'Server-to-server intake: generate a key, send it as the X-Lead-Capture-Key header to POST /api/v1/web-forms/{id}/intake. The key is shown once; only its hash is stored.',
+                'configured' => 'A key is configured.',
+                'not-configured' => 'No key is configured.',
+                'last-used' => 'Last used',
+                'generate' => 'Generate key',
+                'regenerate' => 'Regenerate key',
+                'revoke' => 'Revoke key',
+                'copy-now' => 'Copy this key now — it will not be shown again:',
+                'generated' => 'Intake key generated. Copy it now; it will not be shown again.',
+                'revoked' => 'Intake key revoked.',
+            ],
+
             'index' => [
                 'title' => 'Webforms',
                 'create-btn' => 'Create Webform',
@@ -1900,6 +1930,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Skip to main content',
+        'close' => 'Close',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'select-all-records' => 'Select all records',
+        'previous-page' => 'Previous page',
+        'next-page' => 'Next page',
+        'sorted-ascending' => 'Sorted ascending',
+        'sorted-descending' => 'Sorted descending',
         'custom-attributes' => [
             'add-more' => 'Add More',
             'address' => 'Address',
@@ -2506,6 +2545,8 @@ return [
         'other-settings-info' => 'Manage all your extra settings in the CRM',
         'tags' => 'Tags',
         'tags-info' => 'Add, edit or delete tags from CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
         'my-account' => 'My Account',
         'sign-out' => 'Sign Out',
         'back' => 'Back',

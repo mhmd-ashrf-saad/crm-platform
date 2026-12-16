@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'whatsapp' => 'WhatsApp',
         'help' => 'Ayuda',
         'leads' => 'Clientes potenciales',
         'lead' => 'Cliente potencial',
@@ -959,7 +960,36 @@ return [
                 'disconnect-success' => 'Cuenta de Google desconectada con éxito.',
             ],
         ],
+        'whatsapp' => [
+            'index' => [
+                'title' => 'WhatsApp',
+                'info' => 'Muestra si cada ajuste de WhatsApp está configurado. Los valores nunca se muestran aquí, así que esta pantalla es segura para compartir con soporte.',
+                'inbound' => 'Webhook entrante',
+                'inbound-ready' => 'Las llamadas de Meta pueden verificarse: el secreto de la aplicación y el token de verificación están configurados.',
+                'inbound-not-ready' => 'Aún no se pueden verificar las llamadas de Meta: configura WHATSAPP_APP_SECRET y WHATSAPP_VERIFY_TOKEN.',
+                'outbound' => 'Respuestas salientes',
+                'outbound-ready' => 'Se pueden enviar respuestas: el token de acceso y el ID del número de teléfono están configurados.',
+                'outbound-not-ready' => 'Aún no se pueden enviar respuestas: configura WHATSAPP_ACCESS_TOKEN y WHATSAPP_PHONE_NUMBER_ID.',
+                'configured' => 'Configurado',
+                'not-configured' => 'No configurado',
+            ],
+        ],
+
         'webforms' => [
+            'intake-key' => [
+                'title' => 'Webhook de recepción de clientes potenciales',
+                'info' => 'Recepción servidor a servidor: genera una clave y envíala como el encabezado X-Lead-Capture-Key a POST /api/v1/web-forms/{id}/intake. La clave se muestra una sola vez; solo se guarda su hash.',
+                'configured' => 'Hay una clave configurada.',
+                'not-configured' => 'No hay ninguna clave configurada.',
+                'last-used' => 'Último uso',
+                'generate' => 'Generar clave',
+                'regenerate' => 'Regenerar clave',
+                'revoke' => 'Revocar clave',
+                'copy-now' => 'Copia esta clave ahora: no se volverá a mostrar:',
+                'generated' => 'Clave de recepción generada. Cópiala ahora; no se volverá a mostrar.',
+                'revoked' => 'Clave de recepción revocada.',
+            ],
+
             'index' => [
                 'title' => 'Webforms',
                 'create-btn' => 'Crear Webform',
@@ -1868,6 +1898,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Saltar al contenido principal',
+        'close' => 'Cerrar',
+        'edit' => 'Editar',
+        'delete' => 'Eliminar',
+        'select-all-records' => 'Seleccionar todos los registros',
+        'previous-page' => 'Página anterior',
+        'next-page' => 'Página siguiente',
+        'sorted-ascending' => 'Ordenado ascendente',
+        'sorted-descending' => 'Ordenado descendente',
         'custom-attributes' => [
             'add-more' => 'Añadir Más',
             'address' => 'Dirección',
@@ -2464,6 +2503,8 @@ return [
         'other-settings-info' => 'Administra todas tus configuraciones adicionales en el CRM',
         'tags' => 'Etiquetas',
         'tags-info' => 'Agregar, editar o eliminar etiquetas del CRM',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp-info' => 'Muestra qué variables de entorno de WhatsApp están definidas, sin mostrar nunca un valor secreto.',
         'my-account' => 'Mi Cuenta',
         'sign-out' => 'Cerrar Sesión',
         'back' => 'Volver',

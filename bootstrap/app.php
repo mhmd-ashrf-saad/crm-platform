@@ -42,9 +42,11 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $adminPath = trim(env('APP_ADMIN_PATH', 'admin'), '/');
 
+        // One-click unsubscribe is HMAC-authenticated; mail clients POST it with no session/CSRF token.
         $middleware->validateCsrfTokens(except: [
             $adminPath.'/mail/inbound-parse',
             $adminPath.'/web-forms/forms/*',
+            'marketing/unsubscribe/*',
         ]);
 
         $middleware->api(prepend: [

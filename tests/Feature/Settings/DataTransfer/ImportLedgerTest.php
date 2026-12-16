@@ -11,9 +11,11 @@ use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
 use Webkul\DataTransfer\Helpers\Import as ImportHelper;
 use Webkul\DataTransfer\Helpers\Importers\Leads\Importer as LeadsImporter;
 use Webkul\DataTransfer\Helpers\Importers\Persons\Importer as PersonsImporter;
+use Webkul\DataTransfer\Helpers\Importers\Products\Importer as ProductsImporter;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Models\Import;
 use Webkul\Lead\Models\Lead;
+use Webkul\Product\Models\Product;
 
 uses(DatabaseTransactions::class);
 
@@ -387,6 +389,120 @@ CSV;
         ]]);
 });
 
+it('creates two leads when one batch carries the same title for two different contacts', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $note = webFormAttributeFor('leads', 'batch_note');
+
+    $firstPerson = Person::create([
+        'name' => 'Batch First Contact',
+        'emails' => [['label' => 'work', 'value' => 'batch-first-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Batch Second Contact',
+        'emails' => [['label' => 'work', 'value' => 'batch-second-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id,batch_note
+,Batch Shared Title,For the first contact,250,1,{$admin->id},{$firstPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},For the first contact
+,Batch Shared Title,For the second contact,750,1,{$admin->id},{$secondPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},For the second contact
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $first = Lead::query()->where('title', 'Batch Shared Title')->where('person_id', $firstPerson->id)->first();
+    $second = Lead::query()->where('title', 'Batch Shared Title')->where('person_id', $secondPerson->id)->first();
+
+    $notes = DB::table('attribute_values')
+        ->where('attribute_id', $note->id)
+        ->where('entity_type', 'leads')
+        ->whereIn('entity_id', [$first?->id, $second?->id])
+        ->pluck('text_value', 'entity_id');
+
+    $rows = ledgerRowsOf($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(0)
+        ->and(Lead::query()->where('title', 'Batch Shared Title')->count())->toBe(2)
+        ->and($first)->not->toBeNull()
+        ->and($second)->not->toBeNull()
+        ->and($first->description)->toBe('For the first contact')
+        ->and((int) $first->lead_value)->toBe(250)
+        ->and($second->description)->toBe('For the second contact')
+        ->and((int) $second->lead_value)->toBe(750)
+        ->and($notes->get((int) $first->id))->toBe('For the first contact')
+        ->and($notes->get((int) $second->id))->toBe('For the second contact')
+        ->and($rows)->toHaveCount(2)
+        ->and($rows->pluck('entity_id')->sort()->values()->all())->toBe([(int) $first->id, (int) $second->id])
+        ->and($rows->pluck('source_identifier')->unique()->values()->all())->toBe(['Batch Shared Title']);
+});
+
+it('links each product to the lead of the contact it arrived with when titles match', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $firstPerson = Person::create([
+        'name' => 'Product First Contact',
+        'emails' => [['label' => 'work', 'value' => 'product-first-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Product Second Contact',
+        'emails' => [['label' => 'work', 'value' => 'product-second-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $firstProduct = Product::create(['name' => 'Batch Product One', 'sku' => 'batch-product-one', 'price' => 10]);
+    $secondProduct = Product::create(['name' => 'Batch Product Two', 'sku' => 'batch-product-two', 'price' => 20]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id,product
+,Product Shared Title,For the first contact,250,1,{$admin->id},{$firstPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},"id={$firstProduct->id},price=10,quantity=2"
+,Product Shared Title,For the second contact,750,1,{$admin->id},{$secondPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},"id={$secondProduct->id},price=20,quantity=3"
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    app(ImportHelper::class)
+        ->setImport($import->fresh())
+        ->link($import->fresh()->batches()->first());
+
+    $first = Lead::query()->where('title', 'Product Shared Title')->where('person_id', $firstPerson->id)->first();
+    $second = Lead::query()->where('title', 'Product Shared Title')->where('person_id', $secondPerson->id)->first();
+
+    $links = DB::table('lead_products')
+        ->whereIn('lead_id', [$first?->id, $second?->id])
+        ->orderBy('lead_id')
+        ->get()
+        ->map(fn ($link) => [(int) $link->lead_id, (int) $link->product_id, (int) $link->quantity]);
+
+    expect($first)->not->toBeNull()
+        ->and($second)->not->toBeNull()
+        ->and($links->all())->toBe([
+            [(int) $first->id, (int) $firstProduct->id, 2],
+            [(int) $second->id, (int) $secondProduct->id, 3],
+        ]);
+});
+
 it('skips the second of two identical lead rows in one file', function () {
     $pipeline = securityTestPipeline();
     $stage = $pipeline->stages()->first();
@@ -501,6 +617,93 @@ it('records only the newly created person when an insert email is shared', funct
         ]]);
 });
 
+it('records only the newly created product when an insert SKU is already held', function () {
+    $existing = Product::create([
+        'name' => 'Pre-existing Ledger Product',
+        'sku' => 'LEDGER-EXISTING-9371',
+        'description' => 'Already in the catalogue',
+        'quantity' => 1,
+        'price' => 10,
+    ]);
+
+    $importer = app(LedgerProbeProductsImporter::class);
+
+    $importer->saveProducts([
+        'insert' => [
+            'LEDGER-NEW-9371' => [
+                'sku' => 'LEDGER-NEW-9371',
+                'name' => 'Created Ledger Product',
+                'description' => 'From the spreadsheet',
+                'quantity' => 2,
+                'price' => 20,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ],
+    ]);
+
+    $created = Product::query()->where('sku', 'LEDGER-NEW-9371')->first();
+
+    $importer->loadUnloadedSKUs(['LEDGER-EXISTING-9371']);
+
+    $rows = $importer->ledgerRowsForProducts([
+        'insert' => [
+            'LEDGER-EXISTING-9371' => [],
+            'LEDGER-NEW-9371' => [],
+        ],
+    ]);
+
+    expect($created)->not->toBeNull()
+        ->and($rows)->toBe([[
+            'entity_type' => 'products',
+            'entity_id' => (int) $created->id,
+            'action' => 'create',
+            'source_identifier' => 'LEDGER-NEW-9371',
+        ]]);
+});
+
+it('records a product create and update from one import file', function () {
+    $existing = Product::create([
+        'name' => 'Existing Imported Product',
+        'sku' => 'LEDGER-UPDATE-9371',
+        'description' => 'Before the spreadsheet',
+        'quantity' => 3,
+        'price' => 30,
+    ]);
+
+    $csv = <<<'CSV'
+sku,name,description,quantity,price
+LEDGER-UPDATE-9371,Renamed Imported Product,After the spreadsheet,4,40
+LEDGER-CREATE-9371,Fresh Imported Product,From the spreadsheet,5,50
+CSV;
+
+    $import = storeLedgerImport('products', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $created = Product::query()->where('sku', 'LEDGER-CREATE-9371')->first();
+
+    $rows = ledgerRowsOf($import)->sortBy('source_identifier')->values();
+
+    expect($created)->not->toBeNull()
+        ->and($existing->fresh()->name)->toBe('Renamed Imported Product')
+        ->and($rows->all())->toBe([
+            [
+                'entity_type' => 'products',
+                'entity_id' => (int) $created->id,
+                'action' => 'create',
+                'source_identifier' => 'LEDGER-CREATE-9371',
+            ],
+            [
+                'entity_type' => 'products',
+                'entity_id' => (int) $existing->id,
+                'action' => 'update',
+                'source_identifier' => 'LEDGER-UPDATE-9371',
+            ],
+        ]);
+});
+
 it('rolls the entity write back when the ledger write fails in the queued batch job', function () {
     $import = ledgerRollbackImport();
 
@@ -554,6 +757,14 @@ CSV;
     validateLedgerImport($import);
 
     return $import;
+}
+
+class LedgerProbeProductsImporter extends ProductsImporter
+{
+    public function ledgerRowsForProducts(array $products): array
+    {
+        return $this->productLedgerRows($products);
+    }
 }
 
 class ThrowingLedgerLeadsImporter extends LeadsImporter

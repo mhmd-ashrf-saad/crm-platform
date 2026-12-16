@@ -21,6 +21,7 @@ use Webkul\Admin\Http\Controllers\Settings\Warehouse\TagController as WarehouseT
 use Webkul\Admin\Http\Controllers\Settings\Warehouse\WarehouseController;
 use Webkul\Admin\Http\Controllers\Settings\WebFormController;
 use Webkul\Admin\Http\Controllers\Settings\WebhookController;
+use Webkul\Admin\Http\Controllers\Settings\WhatsAppController;
 use Webkul\Admin\Http\Controllers\Settings\WorkflowController;
 
 /**
@@ -108,6 +109,13 @@ Route::prefix('settings')->group(function () {
     });
 
     /**
+     * WhatsApp Routes.
+     */
+    Route::controller(WhatsAppController::class)->prefix('whatsapp')->group(function () {
+        Route::get('', 'index')->name('admin.settings.whatsapp.index');
+    });
+
+    /**
      * WebForms Routes.
      */
     Route::controller(WebFormController::class)->prefix('web-forms')->group(function () {
@@ -121,6 +129,10 @@ Route::prefix('settings')->group(function () {
             Route::get('edit/{id?}', 'edit')->name('admin.settings.web_forms.edit');
 
             Route::put('edit/{id}', 'update')->name('admin.settings.web_forms.update');
+
+            Route::post('edit/{id}/intake-key/generate', 'generateIntakeKey')->name('admin.settings.web_forms.intake_key.generate');
+
+            Route::post('edit/{id}/intake-key/revoke', 'revokeIntakeKey')->name('admin.settings.web_forms.intake_key.revoke');
 
             Route::delete('{id}', 'destroy')->name('admin.settings.web_forms.delete');
         });

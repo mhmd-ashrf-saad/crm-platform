@@ -1,4 +1,4 @@
-<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.1 | Updated: 2026-12-13 -->
+<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.2 | Updated: 2026-12-16 -->
 
 # The Import Ledger
 
@@ -33,15 +33,29 @@ outlive a rollback.
   retried batch does not re-insert and its attribute values attach to the
   original lead. The `MAX(id)` watermark stays as the ledger floor. The same
   title for a different contact still creates a distinct lead — title alone is
-  not unique by design, so it is never an update key.
+  not unique by design, so it is never an update key. That pair keys every
+  within-batch structure too (pending inserts, attribute values, lead
+  storage, product linking), so two same-title rows for different contacts in
+  one batch stay two leads rather than collapsing onto the last row.
 - **Both import paths are transactional.** The synchronous path is wrapped by
   `Import::start()`; the queued one by `Jobs\Import\ImportBatch` in
   `DB::transaction()`. Removing that wrap breaks the rollback claim silently —
   `tests/Feature/Settings/DataTransfer/ImportLedgerTest.php` is what fails.
-- **No before-image column.** Reversing an update needs the previous values, and
-  storing them belongs to the undo work this table unblocks, not to the table.
-  Adding a column is a migration; adding one without the undo consumer is dead
-  weight.
+- **Reversal (`crm-bue`).** `ImportReverser` plus
+  `php artisan data-transfer:reverse-import {id} --dry-run` consume the ledger.
+  Only `create` rows reverse: updates are refused (no before-image was ever
+  stored) and deletes are already gone. Each create/update row now also carries
+  `snapshot_hash` — a hash of the entity row plus its `attribute_values` as the
+  batch left them, taken by `recordLedger()` in the same transaction — and a
+  creation is deleted only when that hash still matches and no related records
+  (quotes, activities, tags, leads, emails, inventories, quote items, …) exist
+  for it. Everything else is refused per row with a reason: modified since
+  import, has related records, or no snapshot (rows written before the snapshot
+  column existed can never be proved untouched, so undo refuses them by
+  default). Reversal removes the entity's `attribute_values` explicitly (no FK)
+  and stamps `reversed_at`, making a second undo an `already-reversed` report.
+  There is deliberately no admin UI yet; the artisan command is the operator
+  surface.
 
 ## Related
 

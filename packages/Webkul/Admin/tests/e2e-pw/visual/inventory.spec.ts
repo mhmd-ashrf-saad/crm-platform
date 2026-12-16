@@ -106,11 +106,9 @@ ${ ragged.length ? ragged.join("\n") : "- none" }
 
 ## Surfaces where the two colour modes are the same document
 
-These render inside \`components/layouts/anonymous.blade.php\` (or the web form's own layout), whose
-\`<html>\` tag carries no \`dark\` class and never reads the \`dark_mode\` cookie. Their \`dark:\`
-utilities exist but no ancestor ever gets the class, so the light and dark baselines are
-pixel-identical. Captured in both modes anyway, because the moment one of these pages gains dark
-support the comparison has to show it:
+Surfaces whose registry entry records no dark support at all (\`honoursDark: false\` with no
+\`darkNote\`), populated from \`surfaces.ts\` on every run — currently none, since the anonymous
+and web-form layouts render the \`dark\` class from the \`dark_mode\` cookie like the admin layout:
 
 ${ noDark.length ? noDark.join("\n") : "- none" }
 

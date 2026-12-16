@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'دور المسؤول',
                 'administrator' => 'مسؤول',
+                'manager' => 'مدير',
+                'manager-role' => 'دور المدير',
+                'restricted-user' => 'مستخدم مقيّد',
+                'restricted-user-role' => 'دور المستخدم المقيّد',
             ],
         ],
 

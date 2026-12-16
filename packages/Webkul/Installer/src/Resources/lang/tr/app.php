@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'Yönetici Rolü',
                 'administrator' => 'Yönetici',
+                'manager' => 'Yönetici',
+                'manager-role' => 'Yönetici Rolü',
+                'restricted-user' => 'Kısıtlı Kullanıcı',
+                'restricted-user-role' => 'Kısıtlı Kullanıcı Rolü',
             ],
         ],
 

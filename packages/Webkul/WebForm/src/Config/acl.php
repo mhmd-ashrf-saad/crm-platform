@@ -19,7 +19,7 @@ return [
     ], [
         'key' => 'settings.other_settings.web_forms.edit',
         'name' => 'web_form::app.acl.edit',
-        'route' => ['admin.settings.web_forms.edit', 'admin.settings.web_forms.update'],
+        'route' => ['admin.settings.web_forms.edit', 'admin.settings.web_forms.update', 'admin.settings.web_forms.intake_key.generate', 'admin.settings.web_forms.intake_key.revoke'],
         'sort' => 3,
     ], [
         'key' => 'settings.other_settings.web_forms.delete',

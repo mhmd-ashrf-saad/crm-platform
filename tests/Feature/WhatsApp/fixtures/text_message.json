@@ -1,0 +1,39 @@
+{
+    "object": "whatsapp_business_account",
+    "entry": [
+        {
+            "id": "102290123456789",
+            "changes": [
+                {
+                    "field": "messages",
+                    "value": {
+                        "messaging_product": "whatsapp",
+                        "metadata": {
+                            "display_phone_number": "15551234567",
+                            "phone_number_id": "1234567890"
+                        },
+                        "contacts": [
+                            {
+                                "profile": {
+                                    "name": "Mona Hassan"
+                                },
+                                "wa_id": "2010987654321"
+                            }
+                        ],
+                        "messages": [
+                            {
+                                "from": "2010987654321",
+                                "id": "wamid.HBgMMjAxMDk4NzY1NDMyMRUCABIEEhgSP2V4YW1wbGUtdGV4dA==",
+                                "timestamp": "1765800000",
+                                "type": "text",
+                                "text": {
+                                    "body": "Hello, I would like to ask about my order."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

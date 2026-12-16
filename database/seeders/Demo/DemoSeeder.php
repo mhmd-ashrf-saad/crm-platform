@@ -25,7 +25,11 @@ use Webkul\User\Models\User;
  *   are ever deleted, and every other user row is asserted byte-identical after the run. The
  *   operator logs in with one of those rows.
  * - **Installed reference data survives.** Pipelines, stages, sources, types, roles, attributes and
- *   the installer's email templates are read, never recreated and never deleted.
+ *   the installer's email templates are read, never recreated and never deleted — with one
+ *   deliberate exception: the demo owns a single `select` attribute carrying options
+ *   (`DemoFixtures::demoAttribute()`), because no installed attribute has any and the attribute
+ *   screens' options table could otherwise never be shown on the demo dataset. Its removal on a
+ *   re-run is scoped to its `demo_` code.
  * - **Re-running is safe.** Same record set, same links, every time; the wipe happens first, inside
  *   the same transaction as the rebuild.
  * - **Dates are relative to today,** so the dashboard date-range report, "this month" and the
@@ -67,6 +71,9 @@ class DemoSeeder extends Seeder
         'organizations',
         'persons',
         'products',
+        'warehouses',
+        'warehouse_locations',
+        'product_inventories',
         'leads',
         'lead_products',
         'quotes',

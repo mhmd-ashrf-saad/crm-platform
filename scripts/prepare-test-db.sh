@@ -14,7 +14,10 @@
 #     exported DB_* value wins over .env -- what artisan is handed below is exactly what it reads.
 #   * The database is created if absent, the application user is granted access, and the migrations
 #     and seeders run against it.
-#   * Ensure mode drops every stale parallel worker database ({pin}_test_<token>); --check only reports the count.
+#   * Ensure mode drops every stale parallel worker database ({pin}_test_<token>), but refuses
+#     first when any worker database has a live connection (information_schema.processlist):
+#     every worktree pins the same test database and shares one MySQL server, so another lane's
+#     `pest --parallel` workers are in use, not stale. --check only reports the counts.
 #   * Creation is attempted over PDO first, because PDO behaves identically on a CI runner and on a
 #     developer machine and needs no host `mysql` client. The privileged credentials are
 #     DB_ROOT_PASSWORD when it is set (the local container's root), otherwise the application user
@@ -164,6 +167,14 @@ $workerDatabases = function (PDO $pdo) use ($workerPattern): array {
     $statement->execute([$workerPattern]);
     return $statement->fetchAll(PDO::FETCH_COLUMN);
 };
+// A worker database with a live connection belongs to a running parallel test process, not to
+// the stale leftovers ensure mode purges. Visibility follows PROCESS privilege: root sees every
+// session and the application user sees its own, and parallel workers connect as that user.
+$activeWorkerDatabases = function (PDO $pdo) use ($workerPattern): array {
+    $statement = $pdo->prepare('SELECT DISTINCT db FROM information_schema.processlist WHERE db LIKE ? AND id <> CONNECTION_ID() ORDER BY db');
+    $statement->execute([$workerPattern]);
+    return array_values(array_filter($statement->fetchAll(PDO::FETCH_COLUMN), fn ($db) => $db !== null && $db !== ''));
+};
 
 foreach ($candidates as [$user, $pass, $label]) {
     $key = $user . "\0" . $pass;
@@ -192,6 +203,16 @@ foreach ($candidates as [$user, $pass, $label]) {
         }
         $workers = $workerDatabases($pdo);
         $workerCount = count($workers);
+        $activeWorkers = $activeWorkerDatabases($pdo);
+        if ($mode === 'ensure' && $activeWorkers !== []) {
+            // Exit 3, not a credential failure: trying the next candidate or the docker route
+            // would reach the same live worker databases and drop them just the same.
+            foreach ($activeWorkers as $activeWorker) {
+                echo "ACTIVE_WORKER_DB={$activeWorker}\n";
+            }
+            fwrite(STDERR, 'refusing to drop parallel worker database(s) with live connections: ' . implode(', ', $activeWorkers) . "\n");
+            exit(3);
+        }
         $droppedWorkers = [];
         if ($mode === 'ensure') {
             foreach ($workers as $worker) {
@@ -210,6 +231,10 @@ foreach ($candidates as [$user, $pass, $label]) {
         echo 'CREATED=' . (($existedAfter && !$existedBefore) ? '1' : '0') . "\n";
         echo "TABLES={$tables}\n";
         echo "WORKER_DBS={$workerCount}\n";
+        echo 'ACTIVE_WORKERS=' . count($activeWorkers) . "\n";
+        foreach ($activeWorkers as $activeWorker) {
+            echo "ACTIVE_WORKER_DB={$activeWorker}\n";
+        }
         foreach ($droppedWorkers as $worker) {
             echo "DROPPED_WORKER_DB={$worker}\n";
         }
@@ -241,6 +266,17 @@ run_docker() {
         -e "CREATE DATABASE IF NOT EXISTS \`$quoted_db\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON \`$quoted_db\`.* TO '$quoted_user'@'%'; FLUSH PRIVILEGES;"
     local schema_names schema_name dropped_workers=0
     schema_names="$(docker exec -e MYSQL_PWD="$DB_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot -N -B -e "SELECT schema_name FROM information_schema.schemata;" | tr -d '\r')"
+    # Same live-worker refusal as the PDO route, checked before any DROP: a worker database
+    # another lane is testing against is in use, not stale (crm-z9s).
+    local active_names active_name
+    active_names="$(docker exec -e MYSQL_PWD="$DB_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot -N -B -e "SELECT DISTINCT db FROM information_schema.processlist WHERE db IS NOT NULL AND db <> '';" | tr -d '\r')"
+    while IFS= read -r active_name; do
+        case "$active_name" in
+            "$TEST_DB"_test_*)
+                refuse "parallel worker database '$active_name' has a live connection (another lane may be running pest --parallel against it); wait for that run to finish, then re-run make test-db"
+                ;;
+        esac
+    done <<< "$active_names"
     while IFS= read -r schema_name; do
         case "$schema_name" in
             "$TEST_DB"_test_*)
@@ -272,6 +308,7 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
         tables="$(printf '%s\n' "$check_output" | sed -nE 's/^TABLES=//p')"
         route="$(printf '%s\n' "$check_output" | sed -nE 's/^ROUTE=//p')"
         workers="$(printf '%s\n' "$check_output" | sed -nE 's/^WORKER_DBS=//p')"
+        active_workers="$(printf '%s\n' "$check_output" | sed -nE 's/^ACTIVE_WORKERS=//p')"
         if [ "$existed" = "1" ]; then
             echo "check: exists=yes tables=$tables route=$route"
             echo "check: action=migrate and seed '$TEST_DB' (the database already exists)"
@@ -280,10 +317,20 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
             echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed"
         fi
         echo "check: stale_worker_databases=${workers:-unknown} (dropped on ensure / make test-db)"
+        if [ "${active_workers:-0}" != "0" ]; then
+            echo "check: active_worker_databases=${active_workers} (ensure would refuse to drop these; a parallel test run holds them)"
+            while IFS= read -r active_name; do
+                [ -n "$active_name" ] || continue
+                echo "check: active_worker_database=$active_name"
+            done <<< "$(printf '%s\n' "$check_output" | sed -nE 's/^ACTIVE_WORKER_DB=//p')"
+        else
+            echo "check: active_worker_databases=0"
+        fi
     else
         echo "check: exists=unknown route=none"
         echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed (existence could not be verified read-only)"
         echo "check: stale_worker_databases=unknown (could not be counted read-only)"
+        echo "check: active_worker_databases=unknown (could not be counted read-only)"
     fi
     echo "check: read-only - nothing was written"
     exit 0
@@ -291,7 +338,12 @@ fi
 
 # ---------------------------------------------------------------------- ensure
 ROUTE=""
-if ensure_output="$(run_pdo ensure)"; then
+ensure_status=0
+ensure_output="$(run_pdo ensure 2>&1)" || ensure_status=$?
+if [ "$ensure_status" -eq 3 ]; then
+    active_list="$(printf '%s\n' "$ensure_output" | sed -nE 's/^ACTIVE_WORKER_DB=//p' | awk 'NR == 1 { printf "%s", $0; next } { printf ", %s", $0 }')"
+    refuse "parallel worker database(s) with live connections: ${active_list}; another lane may be running pest --parallel against them - wait for that run to finish, then re-run make test-db"
+elif [ "$ensure_status" -eq 0 ]; then
     ROUTE="$(printf '%s\n' "$ensure_output" | sed -nE 's/^ROUTE=//p')"
     CREATED="$(printf '%s\n' "$ensure_output" | sed -nE 's/^CREATED=//p')"
     dropped_count="$(printf '%s\n' "$ensure_output" | sed -nE 's/^DROPPED_WORKERS=//p')"
@@ -301,6 +353,7 @@ if ensure_output="$(run_pdo ensure)"; then
     done <<< "$(printf '%s\n' "$ensure_output" | sed -nE 's/^DROPPED_WORKER_DB=//p')"
     [ "${dropped_count:-0}" = "0" ] || echo "prepare-test-db: dropped $dropped_count stale parallel worker database(s)"
 else
+    printf '%s\n' "$ensure_output" >&2
     echo "prepare-test-db: PDO could not create '$TEST_DB'; trying container '$DB_CONTAINER'" >&2
     run_docker
     ROUTE="docker-exec"

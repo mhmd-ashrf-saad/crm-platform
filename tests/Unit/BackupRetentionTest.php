@@ -331,6 +331,124 @@ it('verifies the newest dump when no file is named', function () use ($run, $mak
     }
 });
 
+/**
+ * Parse every managed dump line of `--list` as [name => keep|prune], any client prefix.
+ */
+$retentionMapAny = function (string $output): array {
+    preg_match_all('/^(\S+\.sql\.gz)\s+\d+\s+(keep|prune)$/m', $output, $matches, PREG_SET_ORDER);
+    $map = [];
+    foreach ($matches as $m) {
+        $map[$m[1]] = $m[2];
+    }
+
+    return $map;
+};
+
+it('keeps each client database under its own retention buckets', function () use ($run, $makeDir, $removeDir, $retentionMapAny) {
+    // Two clients dumped on the same two days. KEEP_DAILY=1 must keep one dump PER CLIENT:
+    // buckets keyed by day alone would keep only one client's newest dump and prune the
+    // other's sole dump of the day.
+    $dir = $makeDir([]);
+
+    try {
+        foreach (['client_a-20261109T030000Z', 'client_a-20261108T030000Z', 'client_b-20261109T030000Z', 'client_b-20261108T030000Z'] as $name) {
+            touch($dir.'/'.$name.'.sql.gz');
+            touch($dir.'/'.$name.'.manifest');
+        }
+
+        [$status, $output] = $run($dir, ['--list'], [
+            'KEEP_DAILY' => 1, 'KEEP_WEEKLY' => 0, 'KEEP_MONTHLY' => 0,
+        ]);
+
+        expect($status)->toBe(0);
+        $map = $retentionMapAny($output);
+
+        expect($map)->toHaveCount(4)
+            ->and($map['client_a-20261109T030000Z.sql.gz'])->toBe('keep')
+            ->and($map['client_a-20261108T030000Z.sql.gz'])->toBe('prune')
+            ->and($map['client_b-20261109T030000Z.sql.gz'])->toBe('keep')
+            ->and($map['client_b-20261108T030000Z.sql.gz'])->toBe('prune');
+    } finally {
+        $removeDir($dir);
+    }
+});
+
+it('copies managed dumps and manifests to the off-host directory and verifies their sha256', function () use ($run, $makeDir, $removeDir, $makeVerifiableDump) {
+    $dir = $makeDir([]);
+    $offsite = sys_get_temp_dir().'/crm-offsite-test-'.bin2hex(random_bytes(6));
+
+    try {
+        $name = $makeVerifiableDump($dir, '20261109T120000Z');
+        touch($dir.'/krayin-2026-11-05-1422.sql');
+
+        [$status, $output] = $run($dir, ['--sync-offsite'], ['BACKUP_OFFSITE_DIR' => $offsite]);
+
+        expect($status)->toBe(0)
+            ->and($output)->toContain('offsite: OK '.$name)
+            ->and($output)->toContain('OK offsite sync');
+
+        $copied = $offsite.'/'.$name;
+        expect(file_exists($copied))->toBeTrue()
+            ->and(hash_file('sha256', $copied))->toBe(hash_file('sha256', $dir.'/'.$name))
+            ->and(file_exists($offsite.'/krayin-20261109T120000Z.manifest'))->toBeTrue()
+            // A hand-taken dump is not this script's to copy or prune.
+            ->and(file_exists($offsite.'/krayin-2026-11-05-1422.sql'))->toBeFalse();
+    } finally {
+        $removeDir($dir);
+        $removeDir($offsite);
+    }
+});
+
+it('refuses to sync offsite when no destination is configured', function () use ($run, $makeDir, $removeDir, $makeVerifiableDump) {
+    $dir = $makeDir([]);
+
+    try {
+        $makeVerifiableDump($dir, '20261109T120000Z');
+
+        [$status, $output] = $run($dir, ['--sync-offsite']);
+
+        expect($status)->not->toBe(0)
+            ->and($output)->toContain('no off-host destination configured');
+    } finally {
+        $removeDir($dir);
+    }
+});
+
+it('refuses to copy a dump that has no manifest', function () use ($run, $makeDir, $removeDir) {
+    $dir = $makeDir([]);
+    $offsite = sys_get_temp_dir().'/crm-offsite-test-'.bin2hex(random_bytes(6));
+
+    try {
+        touch($dir.'/krayin-20261109T120000Z.sql.gz');
+
+        [$status, $output] = $run($dir, ['--sync-offsite'], ['BACKUP_OFFSITE_DIR' => $offsite]);
+
+        expect($status)->not->toBe(0)
+            ->and($output)->toContain('manifest missing')
+            ->and(file_exists($offsite.'/krayin-20261109T120000Z.sql.gz'))->toBeFalse();
+    } finally {
+        $removeDir($dir);
+        $removeDir($offsite);
+    }
+});
+
+it('fails the offsite sync when the destination cannot be created', function () use ($run, $makeDir, $removeDir, $makeVerifiableDump) {
+    $dir = $makeDir([]);
+    $offsiteFile = tempnam(sys_get_temp_dir(), 'crm-offsite-file-');
+
+    try {
+        $makeVerifiableDump($dir, '20261109T120000Z');
+
+        [$status, $output] = $run($dir, ['--sync-offsite'], ['BACKUP_OFFSITE_DIR' => $offsiteFile]);
+
+        expect($status)->not->toBe(0)
+            ->and($output)->toMatch('/FAIL|could not create/');
+    } finally {
+        $removeDir($dir);
+        @unlink($offsiteFile);
+    }
+});
+
 it('refuses an unknown option and documents itself on --help', function () use ($run, $makeDir, $removeDir) {
     $dir = $makeDir([]);
 
@@ -342,6 +460,8 @@ it('refuses an unknown option and documents itself on --help', function () use (
         expect($status)->toBe(0)
             ->and($help)->toContain('Usage:')
             ->and($help)->toContain('--verify')
+            ->and($help)->toContain('--sync-offsite')
+            ->and($help)->toContain('BACKUP_OFFSITE_DIR')
             ->and($help)->toContain('RETENTION IS EXPLICIT AND ENFORCED HERE');
     } finally {
         $removeDir($dir);

@@ -3,6 +3,7 @@
 namespace Webkul\DataTransfer\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Webkul\DataTransfer\Console\Commands\ReverseImport;
 
 class DataTransferServiceProvider extends ServiceProvider
 {
@@ -12,6 +13,12 @@ class DataTransferServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                ReverseImport::class,
+            ]);
+        }
     }
 
     /**

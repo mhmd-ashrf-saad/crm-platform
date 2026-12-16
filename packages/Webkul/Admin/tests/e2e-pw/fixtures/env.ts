@@ -188,7 +188,17 @@ export function pinDatabase(): PinDatabase {
             );
         }
 
-        return { database: EXPORTED_DATABASE, fromEnvFile: false };
+        /**
+         * An exported database equal to `.env`'s own, on the instance `.env` describes, is the
+         * env-file case under another spelling: its value arrived by export, but it is still
+         * `.env`'s database and still this instance's. Helpers that refuse to write `.env`'s
+         * database without an explicit allow flag (seed-mail.php) must see it that way, or the
+         * ordinary CI shape — database present in the worker environment — can never seed.
+         */
+        return {
+            database: EXPORTED_DATABASE,
+            fromEnvFile: suiteDrivesEnvInstance && EXPORTED_DATABASE === ENV_FILE_DATABASE,
+        };
     }
 
     if (suiteDrivesEnvInstance && ENV_FILE_DATABASE) {

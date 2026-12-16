@@ -65,6 +65,28 @@ class AttributeForm extends FormRequest
     }
 
     /**
+     * The validation messages' names for the submitted attributes, in the active locale.
+     *
+     * Without this, Laravel prettifies the field code, so a required Arabic field
+     * announced itself in Latin. The names come from the attribute models, whose
+     * `name` accessor already resolves a system attribute's seeded name into the
+     * active locale.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        $attributes = $this->attributeRepository->scopeQuery(function ($query) {
+            $query = $query->whereIn('code', array_keys(request()->all()))
+                ->where('entity_type', request('entity_type'));
+
+            return $query;
+        })->get();
+
+        return $attributes->pluck('name', 'code')->toArray();
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array

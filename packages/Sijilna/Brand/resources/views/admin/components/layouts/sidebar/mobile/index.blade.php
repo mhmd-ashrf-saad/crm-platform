@@ -20,14 +20,14 @@
                 @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                     <img
                         class="h-10"
-                        src="{{ Storage::url($logo) }}"
+                        src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                         id="logo-image"
                         alt="{{ config('app.name') }}"
                     />
                 @else
                     <img
                         class="h-10"
-                        src="{{ request()->cookie('dark_mode') ? route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'-reversed.svg']) : route('sijilna.asset', ['file' => 'sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg']) }}"
+                        src="{{ request()->cookie('dark_mode') ? \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'-reversed.svg') : \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg') }}"
                         id="logo-image"
                         alt="{{ config('app.name') }}"
                     />

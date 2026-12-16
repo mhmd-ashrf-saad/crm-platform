@@ -10,15 +10,15 @@
         "dark"
     ],
     "surfaceCount": 13,
-    "cellCount": 66,
-    "skippedCellCount": 6,
+    "cellCount": 72,
+    "skippedCellCount": 0,
     "surfaces": [
         {
             "slug": "login",
             "label": "/admin/login",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -34,7 +34,7 @@
             "label": "/admin/forget-password",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -50,7 +50,7 @@
             "label": "/admin/reset-password/{token}",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -66,8 +66,8 @@
             "label": "the 404 page (public request, error view)",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
-            "darkNote": "the `dark_mode` cookie swaps the logo to `dark-logo.svg` but never sets the `dark` class, so its light and dark baselines differ only by the mark",
+            "honoursDark": true,
+            "darkNote": null,
             "skip": null,
             "widths": [
                 360,
@@ -173,18 +173,18 @@
         {
             "slug": "modal",
             "label": "the mega-search modal (Ctrl/⌘ K), open",
-            "kind": "page",
+            "kind": "element",
             "anonymous": false,
             "honoursDark": true,
             "darkNote": null,
-            "skip": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured",
+            "skip": null,
             "widths": [
                 360,
                 768,
                 1440
             ],
             "cells": 6,
-            "skippedCells": 6
+            "skippedCells": 0
         },
         {
             "slug": "drawer",
@@ -207,7 +207,7 @@
             "label": "the public web form (rendered at /web-forms/forms/{form_id}/form.html)",
             "kind": "page",
             "anonymous": false,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -712,8 +712,8 @@
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-modal-360-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
@@ -721,8 +721,8 @@
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-modal-360-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
@@ -730,8 +730,8 @@
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-modal-768-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
@@ -739,8 +739,8 @@
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-modal-768-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
@@ -748,8 +748,8 @@
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-modal-1440-light.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "modal",
@@ -757,8 +757,8 @@
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-modal-1440-dark.png",
-            "skipped": true,
-            "skipReason": "the mega-search results list re-renders on a debounced keystroke and its rows shift between loads (measured: 1,800-4,200 differing pixels over unchanged code), so the cells are declared but not captured"
+            "skipped": false,
+            "skipReason": null
         },
         {
             "surface": "drawer",

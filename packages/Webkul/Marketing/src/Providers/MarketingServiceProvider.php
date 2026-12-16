@@ -15,6 +15,8 @@ class MarketingServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
 
+        $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
+
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $schedule->command('campaign:process')->daily()->sentryMonitor();
         });

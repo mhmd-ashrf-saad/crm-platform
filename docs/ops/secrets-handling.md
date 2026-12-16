@@ -58,12 +58,16 @@ or a leak does not get missed because the operator forgot one was live.
 | Secret | Read by | When it becomes live |
 | --- | --- | --- |
 | **`IMAP_USERNAME` / `IMAP_PASSWORD`** | `config/imap.php` (`IMAP_*` keys) via `webklex/laravel-imap` | When inbound mail is pulled over IMAP instead of the webhook. The templates ship a placeholder host and no credential (`.env.example:83-88`, `deploy/.env.deploy.example:146-151`) |
+| **Per-form intake key** (`X-Lead-Capture-Key`) | SHA-256 hash in `web_forms.intake_key_hash` (indexed, hidden from serialization); the plaintext is shown **once** when an admin generates/regenerates it on the form's edit screen. This **is** a secret, unlike the published `form_id` (§1d) | When a form's intake webhook is used (`POST /api/v1/web-forms/{form_id}/intake`). Per form, not per instance: revoking or regenerating one form's key breaks only that form's integration. Comparison is `hash_equals` over the stored hash |
 | **`MAIL_RECEIVER_INBOUND_TOKEN`** | `config/mail-receiver.php:35`, enforced by `VerifyInboundEmailToken` | When a mail provider posts to `POST /{admin}/mail/inbound-parse`. Unset, the endpoint answers **503**, not 403, so the provider retries instead of dropping the message (`packages/Webkul/Admin/src/Http/Middleware/VerifyInboundEmailToken.php:44-55`) |
+| **`WHATSAPP_APP_SECRET` / `WHATSAPP_VERIFY_TOKEN` / `WHATSAPP_ACCESS_TOKEN`** (and the non-secret `WHATSAPP_PHONE_NUMBER_ID`) | `packages/Webkul/WhatsApp/src/Config/whatsapp.php` | When the WhatsApp Business channel is procured from Meta (direct Cloud API; [../integrations/whatsapp.md](../integrations/whatsapp.md)). The app secret verifies inbound webhook signatures, the verify token is the handshake shared secret, and the access token must be a **permanent system-user token** — a leaked access token can send as the business number and read its webhook traffic until revoked at Meta, so it is rotated at Meta first and in `.env` second (§3). Empty, the webhook answers 503 and outbound refuses loudly. The settings screen shows only whether each key is set, never a value |
 | **`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`** | `config/services.php:34-36` | When Google Contacts / Google login is configured. The client factory treats the feature as off until all three of id, secret and redirect URI are filled (`packages/Webkul/GoogleContact/src/Services/GoogleClientFactory.php:25-27`) |
 | **`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`** | `config/filesystems.php` | Only if `FILESYSTEM_DISK` is moved off its default. The default is `public` (`config/filesystems.php:16`), so the AWS keys are dead weight today |
 | **`REDIS_PASSWORD`**, **`MEMCACHED_PASSWORD`** | `config/database.php`, `config/cache.php` | Only if a Redis or Memcached container is added. Both templates run `CACHE_DRIVER=file` and `SESSION_DRIVER=file` and deploy no such container |
 | **`PUSHER_APP_SECRET`**, **`REVERB_APP_SECRET`**, **`ABLY_KEY`** | `config/broadcasting.php:64-66` and the pusher block | Only if realtime broadcasting is deployed. It is not: `NOTIFICATION_DRIVER=polling` and the template says so in a comment above the empty Reverb block |
+| **`WHATSAPP_ACCESS_TOKEN`**, **`WHATSAPP_APP_SECRET`**, **`WHATSAPP_VERIFY_TOKEN`**, **`WHATSAPP_PHONE_NUMBER_ID`** | `packages/Webkul/WhatsApp/src/Config/whatsapp.php` | When a WhatsApp Business number is configured for the inbox (`docs/integrations/whatsapp.md`). Unset, the webhook answers **503** and outbound replies fail loudly instead of sending without a token. The access token sends **as the business number** if leaked; the app secret is what stops forged inbound messages from becoming inbox rows; the verify token only guards the one-time registration handshake. `WHATSAPP_PHONE_NUMBER_ID` is an identifier, not a credential on its own. Rotation: mint a new system-user token / app secret at Meta, swap the `.env` value, recreate the app container, then re-run the handshake test message. The settings screen shows only whether each is set — never a value |
 | **`MAILGUN_SECRET`**, **`POSTMARK_TOKEN`**, **`LOG_SLACK_WEBHOOK_URL`**, **`PAPERTRAIL_URL`/`PORT`** | `config/mail.php`, `config/logging.php:59` | Only if that transport is chosen. None is set in either template. A Slack webhook URL is a credential: it is a bearer token in the path |
+| **`MAIL_DKIM_KEY`** (with `MAIL_DKIM_SELECTOR` / `MAIL_DKIM_DOMAIN` naming the selector) | `config/mail.php` (`mail.dkim.*`), read by the opt-in `DkimSigningTransport` | Only when app-side DKIM signing is switched on because the provider does not sign (provider CNAME delegation and app-side signing are mutually exclusive — never both). The key is a PEM or a `file://` path, **in `.env` or a key file only — never in the database, never committed**; a partial set of the three keys signs nothing and logs CRITICAL. Custody: §3e and [`email-deliverability.md`](email-deliverability.md) §4 |
 
 ### 1c. Credentials that are not env keys, and are easy to forget
 
@@ -99,7 +103,7 @@ of them was assumed to be a credential before this document was written.
 | **`MAIL_FROM_ADDRESS`, `MAIL_DOMAIN`** | Public by design: they are the SPF/DKIM/DMARC domain |
 | **`GOOGLE_CLIENT_ID`** | Sent to Google in a browser redirect. The **secret** half is `GOOGLE_CLIENT_SECRET` |
 | **`SESSION_COOKIE`** | A per-instance cookie *name*, written by provisioning so two instances on one host do not evict each other's sessions (`config/session.php:130`) |
-| **A web form's `form_id`** | **This is the one the bead was wrong about.** This codebase ships **no API key, no client-side token and no shared secret for web forms.** `form_id` is `Str::random(50)` (`packages/Webkul/WebForm/src/Repositories/WebFormRepository.php:44`) and it is *published*: `GET web-forms/forms/{id}/form.js` serves the embed script that contains it, to anyone, with no authentication (`packages/Webkul/WebForm/src/Routes/routes.php:7`, inside a group that carries only `web` and `admin_locale` at `:6`, and the submission route at `:11`). It is an identifier inside a public URL, so it must not be treated as a credential and it buys no protection. What actually limits a form is which attributes the admin placed on it — the controller reduces a submission to exactly those codes (`WebFormController::restrictSubmissionToExposedAttributes`). Spam protection is a throttle (10/min/IP+form) plus a hidden honeypot, not a credential ([security-review.md](security-review.md) F14) |
+| **A web form's `form_id`** | **This is the one the bead was wrong about.** This codebase ships **no API key, no client-side token and no shared secret for web forms.** `form_id` is `Str::random(50)` (`packages/Webkul/WebForm/src/Repositories/WebFormRepository.php:44`) and it is *published*: `GET web-forms/forms/{id}/form.js` serves the embed script that contains it, to anyone, with no authentication (`packages/Webkul/WebForm/src/Routes/routes.php:7`, inside a group that carries only `web` and `admin_locale` at `:6`, and the submission route at `:11`). It is an identifier inside a public URL, so it must not be treated as a credential and it buys no protection. What actually limits a form is which attributes the admin placed on it — the controller reduces a submission to exactly those codes (`WebFormController::restrictSubmissionToExposedAttributes`). Spam protection is a throttle (10/min/IP+form) plus a hidden honeypot, not a credential ([security-review.md](security-review.md) F14). The server-to-server intake webhook is the exception that proves the distinction: it carries a real per-form key (§1b), stored only as a hash and shown once |
 
 `git ls-files | grep -E '(^|/)\.env'` returns exactly two files, `.env.example` and
 `deploy/.env.deploy.example`, and neither contains a key literal
@@ -434,7 +438,22 @@ Propose keeping it, because the documented restore path needs it.
 4. **Revoke the old key at the provider**, after a green send.
 5. **If the key was IP-restricted**, re-check the restriction: a rotated key
    restricted to the wrong address fails with `525 5.7.1 Unauthorized IP address`
-   (`deploy/README.md:468-470`).
+   (`deploy/README.md`, "Configure a provider", failure 1). On a new instance
+   the allow-list is set **before the first send** — see
+   [`email-deliverability.md`](email-deliverability.md) step 2.
+
+**App-side DKIM key (`MAIL_DKIM_KEY`), when that signing path is in use.**
+Unlike the SMTP key above, this credential is not issued by the provider: it
+lives in `.env` (a PEM) or behind a `file://` path to a key file, with the
+same file care as `.env` itself — **env or file only, never the database,
+never a tracked file**, and its value never appears in a runbook, a record
+table or a log excerpt ([`email-deliverability.md`](email-deliverability.md)
+§4). Rotate by generating a new key pair, publishing the new public half at
+the selector, switching `MAIL_DKIM_KEY` and recreating the app container,
+proving `dkim=pass` on a seed send, and only then dropping the old key. A
+leaked `.env` on an app-signing instance is a leaked signing key for that
+selector: treat it as a §6 leak of this key, not of the whole file's other
+secrets, unless the file itself is what leaked.
 
 **DECISION** — which SMTP provider and which sending domain each client instance
 uses, and who owns that account (the vendor or the client). The repository records
@@ -443,16 +462,49 @@ must not be assumed.
 
 ### 3f. IMAP credentials
 
+The password lives in `.env` only (`IMAP_PASSWORD`): the IMAP settings screen has
+no password field, a migration deletes any password row an older screen stored,
+and a password typed into that screen on an older version is **no longer read** —
+an instance still relying on it stops polling until `IMAP_PASSWORD` is set.
 Rotate at the mailbox provider **first** (an app-specific password, if the provider
-offers one — never the client's main mailbox password), then `.env`, then recreate
-the app container. Verification is not a login test but an arrival test: send one
-message to the monitored address and confirm it appears as a lead or a conversation.
-**If scheduled tasks are not running, no inbound mail arrives and every screen still
-looks healthy** — check the scheduler before blaming the credential
+offers one — never the client's main mailbox password, and not OAuth2 for the
+first connection), then `.env`, then recreate the app container.
+
+The credential checklist before first go-live:
+
+- **Host, port and TLS** from the provider (`IMAP_HOST`, `IMAP_PORT`,
+  `IMAP_ENCRYPTION`), with certificate validation on (`IMAP_VALIDATE_CERT` — an
+  empty stored value falls back to this default and never silently disables it).
+- **Username** (`IMAP_USERNAME`) and the app password above.
+- **INBOX only** by default: `IMAP_FOLDERS` defaults to `INBOX` and
+  `IMAP_WINDOW_DAYS` to 10. Widen the folder list only deliberately — every
+  folder added is filed into the shared mailbox, Junk included.
+- Record **names only** in tickets and handover notes (host, username, mailbox
+  address) — never a password value.
+
+Verification is not a login test but an arrival test, and it runs on a **test
+mailbox first, never the client's live inbox**: set
+`MAIL_RECEIVER_DRIVER=webklex-imap`, confirm the scheduler timer is ticking
+([deploy/README.md](../../deploy/README.md) §scheduler), then send a reply in an
+existing thread and one fresh message and wait for a poll tick. The evidence is
+the stored row with zero manual linking —
+
+```sql
+SELECT message_id, lead_id, person_id, parent_id FROM emails ORDER BY id DESC LIMIT 5;
+```
+
+A thread reply inherits the root message's `lead_id` and `person_id` and points
+`parent_id` at it; a fresh message from a known sender links that `person_id`;
+with `INBOUND_CREATE_LEAD_FOR_UNKNOWN_SENDERS` off (the default) a fresh message
+from an unknown sender is stored with both null, and only an operator decision
+to enable that flag creates a person and a lead for it. **If scheduled tasks are
+not running, no inbound mail arrives and every screen still looks healthy** —
+check the scheduler before blaming the credential
 ([support-sla.md](support-sla.md) §4a).
 
-**DECISION** — the monitored mailbox address per client instance. Not recorded in
-this repository, and not to be invented here.
+**DECISION** — the monitored mailbox address per client instance, and whether
+unknown-sender mail creates a lead. Neither is recorded in this repository, and
+neither is to be invented here.
 
 ### 3g. `MAIL_RECEIVER_INBOUND_TOKEN`
 
