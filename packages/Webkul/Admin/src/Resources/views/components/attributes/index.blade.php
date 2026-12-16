@@ -20,11 +20,11 @@
 
         $validations = implode('|', array_filter($validations));
 
-        $key = 'installer::app.seeders.attributes.'.$attribute->entity_type.'.'.str_replace('_', '-', $attribute->code);
-        $label = trans($key);
-        if ($label === $key) {
-            $label = $attribute->name;
-        }
+        // The model's `name` accessor resolves a system attribute's seeded (install-locale)
+        // name into the active locale and keeps a deliberate rename, so the label is read
+        // from the model instead of re-deriving the seeder key here -- which also used to
+        // override a renamed attribute with the seeded translation.
+        $label = $attribute->name;
     @endphp
 
     <x-admin::form.control-group class="mb-2.5 w-full">
