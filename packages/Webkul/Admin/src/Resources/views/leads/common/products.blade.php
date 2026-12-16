@@ -10,7 +10,7 @@
 
             <div class="block w-full">
                 <!-- Table -->
-                <x-admin::table>
+                <x-admin::table class="line-items-table">
                     {!! view_render_event('admin.leads.create.products.form_controls.table.head.before') !!}
 
                     <!-- Table Head -->
@@ -83,7 +83,7 @@
     >
         <x-admin::table.thead.tr>
             <!-- Product Name -->
-            <x-admin::table.td>
+            <x-admin::table.td :data-label="trans('admin::app.leads.common.products.product-name')">
                 <x-admin::form.control-group class="!mb-0">
                     <x-admin::lookup
                         ::src="src"
@@ -107,7 +107,10 @@
             </x-admin::table.td>
 
             <!-- Product Quantity -->
-            <x-admin::table.td class="text-right">
+            <x-admin::table.td
+                class="text-right"
+                :data-label="trans('admin::app.leads.common.products.quantity')"
+            >
                 <x-admin::form.control-group>
                     <x-admin::form.control-group.control
                         type="inline"
@@ -123,7 +126,10 @@
             </x-admin::table.td>
 
             <!-- Price -->
-            <x-admin::table.td class="text-right">
+            <x-admin::table.td
+                class="text-right"
+                :data-label="trans('admin::app.leads.common.products.price')"
+            >
                 <x-admin::form.control-group>
                     <x-admin::form.control-group.control
                         type="inline"
@@ -140,7 +146,10 @@
             </x-admin::table.td>
 
             <!-- Amount -->
-            <x-admin::table.td class="text-right">
+            <x-admin::table.td
+                class="text-right"
+                :data-label="trans('admin::app.leads.common.products.amount')"
+            >
                 <x-admin::form.control-group>
                     <x-admin::form.control-group.control
                         type="inline"
@@ -157,7 +166,7 @@
             </x-admin::table.td>
 
             <!-- Action -->
-            <x-admin::table.td class="text-right">
+            <x-admin::table.td class="line-items-action text-right">
                 <x-admin::form.control-group >
                     <i
                         @click="removeProduct"

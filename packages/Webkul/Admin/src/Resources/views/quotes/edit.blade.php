@@ -309,7 +309,7 @@
             <div class="flex flex-col gap-4">
                 <div class="block w-full">
                     <!-- Table -->
-                    <x-admin::table>
+                    <x-admin::table class="line-items-table">
                         <!-- Table Head -->
                         <x-admin::table.thead>
                             <x-admin::table.thead.tr>
@@ -474,7 +474,7 @@
         >
             <x-admin::table.thead.tr>
                 <!-- Quote Product Name -->
-                <x-admin::table.td>
+                <x-admin::table.td :data-label="trans('admin::app.quotes.create.product-name')">
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::lookup
                             ::src="src"
@@ -493,7 +493,10 @@
                 </x-admin::table.td>
 
                 <!-- Quantity -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.quantity')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -511,7 +514,10 @@
                 </x-admin::table.td>
 
                 <!-- Price -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.price')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -531,7 +537,10 @@
                 </x-admin::table.td>
 
                 <!-- Total -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.amount')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -551,7 +560,10 @@
                 </x-admin::table.td>
 
                 <!-- Discount Amount -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.discount')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -571,7 +583,10 @@
                 </x-admin::table.td>
 
                 <!-- Tax Amount -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.tax')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -589,7 +604,10 @@
                 </x-admin::table.td>
 
                 <!-- Total with Discount -->
-                <x-admin::table.td class="!px-2 ltr:text-right rtl:text-left">
+                <x-admin::table.td
+                    class="!px-2 ltr:text-right rtl:text-left"
+                    :data-label="trans('admin::app.quotes.create.total')"
+                >
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
                             type="inline"
@@ -606,7 +624,7 @@
                 <!-- Action -->
                 <x-admin::table.td
                     v-if="$parent.products.length > 1"
-                    class="!p-2 !px-2 ltr:text-right rtl:text-left"
+                    class="line-items-action !p-2 !px-2 ltr:text-right rtl:text-left"
                 >
                     <x-admin::form.control-group class="!mb-0">
                         <i
