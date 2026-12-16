@@ -347,6 +347,7 @@ test('uploads live on the host storage mount, outside every image (crm-2aw)', fu
     expect(deploy_service('app')['volumes'])->toContain('../storage:/var/www/html/storage')
         ->and(deploy_service('worker')['volumes'])->toContain('../storage:/var/www/html/storage')
         ->and(deploy_service('web')['volumes'])->toContain('../storage:/var/www/html/storage:ro');
+});
 
 test('the application log ends at the daily handler with a stated retention (crm-2aw)', function () {
     // The stack used to end at `single`, one file growing without limit; the
@@ -354,6 +355,7 @@ test('the application log ends at the daily handler with a stated retention (crm
     expect(config('logging.channels.stack.channels'))->toBe(['daily'])
         ->and((int) config('logging.channels.daily.days'))->toBe(14)
         ->and(config('logging.channels.daily.driver'))->toBe('daily');
+});
 
 test('the disk check ships as an hourly user timer with a persistent catch-up (crm-2aw)', function () {
     $timer = deploy_source('scripts/systemd/sijilna-disk-check.timer');
@@ -364,84 +366,6 @@ test('the disk check ships as an hourly user timer with a persistent catch-up (c
         ->and($timer)->toContain('Unit=sijilna-disk-check.service')
         ->and($service)->toContain('ExecStart=/bin/bash @CHECKOUT@/scripts/check-disk-usage.sh')
         ->and(deploy_source('scripts/check-disk-usage.sh'))->toContain('DISK_WARN_PERCENT');
-test('every deployment service interpolates an optional memory limit defaulting to unbounded', function () {
-    foreach ([
-        'db' => 'SIJILNA_DB_MEMORY_LIMIT',
-        'app' => 'SIJILNA_APP_MEMORY_LIMIT',
-        'worker' => 'SIJILNA_WORKER_MEMORY_LIMIT',
-        'web' => 'SIJILNA_WEB_MEMORY_LIMIT',
-    ] as $service => $variable) {
-        expect((string) (deploy_service($service)['mem_limit'] ?? ''))
-            ->toBe('${'.$variable.':-0}');
-
-test('docker compose renders a set memory limit and none when unset', function () {
-    [$composeStatus] = [0];
-    $probe = [];
-    exec('command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1', $probe, $composeStatus);
-    if ($composeStatus !== 0) {
-        $this->markTestSkipped('docker compose is not available in this environment');
-
-    // Compose refuses to render while the app service's env_file is absent;
-    // in a real deployment deploy/.env is the documented symlink to ../.env.
-    $link = base_path('deploy/.env');
-    $createdLink = false;
-    if (! file_exists($link) && file_exists(base_path('.env'))) {
-        symlink(base_path('.env'), $link);
-        $createdLink = true;
-
-    $env = 'DB_DATABASE=test DB_USERNAME=test DB_PASSWORD=testpass123 DB_ROOT_PASSWORD=testroot123 ';
-    $flags = '-f '.escapeshellarg(base_path('deploy/docker-compose.yml')).' config';
-
-    $unset = [];
-    $unsetStatus = 0;
-    exec($env.'docker compose '.$flags.' 2>/dev/null', $unset, $unsetStatus);
-    $set = [];
-    $setStatus = 0;
-    exec($env.'SIJILNA_DB_MEMORY_LIMIT=512m SIJILNA_APP_MEMORY_LIMIT=1g docker compose '.$flags.' 2>/dev/null', $set, $setStatus);
-
-    $unsetText = implode("\n", $unset);
-    $setText = implode("\n", $set);
-
-    // 512m in bytes; an unset limit must render no mem_limit at all so the
-    // historical unbounded stack is unchanged.
-    if ($createdLink) {
-        unlink($link);
-
-    expect($unsetStatus)->toBe(0)
-        ->and($unsetText)->not->toContain('mem_limit')
-        ->and($setStatus)->toBe(0)
-        ->and($setText)->toContain('mem_limit: "536870912"')
-        ->and($setText)->toContain('mem_limit: "1073741824"');
-
-test('provisioning refuses a malformed or zero memory limit before touching docker', function () {
-    $base = 'SIJILNA_INSTANCE_HOSTNAME=client.example.test SIJILNA_INSTANCE_DIR=/tmp/crm-0m1-nonexistent '
-        .'SIJILNA_PROJECT=sijilna-0m1 SIJILNA_WEB_PORT=3199 SIJILNA_DB_NAME=sijilna_0m1 SIJILNA_DB_USER=sijilna_0m1 '
-        ."KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='password123' ";
-
-    foreach (['SIJILNA_DB_MEMORY_LIMIT=12x' => 'must be a docker memory size', 'SIJILNA_APP_MEMORY_LIMIT=0' => 'would mean unlimited'] as $assignment => $message) {
-        $output = [];
-        $status = 0;
-        exec($base.$assignment.' bash '.escapeshellarg(base_path('deploy/provision-instance.sh')).' --dry-run 2>&1', $output, $status);
-        expect($status)->toBe(1)
-            ->and(implode("\n", $output))->toContain($message);
-
-    $output = [];
-    $status = 0;
-    exec('KRAYIN_DB_MEMORY_LIMIT=bogus bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1', $output, $status);
-    expect($status)->toBe(1)
-        ->and(implode("\n", $output))->toContain('KRAYIN_DB_MEMORY_LIMIT must be a docker memory size');
-
-test('provision-dev.sh dry run reports a requested memory limit', function () {
-    exec(
-        'KRAYIN_DB_MEMORY_LIMIT=512m bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1',
-        $output,
-        $status
-    );
-    $text = implode("\n", $output);
-
-    expect($status)->toBe(0)
-        ->and($text)->toContain('KRAYIN_DB_MEMORY_LIMIT=512m')
-        ->and($text)->toContain('check-env: read-only - nothing was written');
 });
 
 test('provision-dev.sh gets past the refusal only with the opt-in, and its dry run writes nothing', function () {
@@ -531,4 +455,139 @@ test('provision-instance.sh refuses a non-numeric external MySQL port before doc
 
     expect($status)->toBe(1)
         ->and(implode("\n", $output))->toContain('SIJILNA_DB_PORT must be a number');
+});
+
+test('every deployment service interpolates an optional memory limit defaulting to unbounded', function () {
+    foreach ([
+        'db' => 'SIJILNA_DB_MEMORY_LIMIT',
+        'app' => 'SIJILNA_APP_MEMORY_LIMIT',
+        'worker' => 'SIJILNA_WORKER_MEMORY_LIMIT',
+        'web' => 'SIJILNA_WEB_MEMORY_LIMIT',
+    ] as $service => $variable) {
+        expect((string) (deploy_service($service)['mem_limit'] ?? ''))
+            ->toBe('${'.$variable.':-0}');
+    }
+});
+
+test('docker compose renders a set memory limit and none when unset', function () {
+    [$composeStatus] = [0];
+    $probe = [];
+    exec('command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1', $probe, $composeStatus);
+    if ($composeStatus !== 0) {
+        $this->markTestSkipped('docker compose is not available in this environment');
+    }
+
+    // Compose refuses to render while the app service's env_file is absent;
+    // in a real deployment deploy/.env is the documented symlink to ../.env.
+    $link = base_path('deploy/.env');
+    $createdLink = false;
+    if (! file_exists($link) && file_exists(base_path('.env'))) {
+        symlink(base_path('.env'), $link);
+        $createdLink = true;
+    }
+
+    $env = 'DB_DATABASE=test DB_USERNAME=test DB_PASSWORD=testpass123 DB_ROOT_PASSWORD=testroot123 ';
+    $flags = '-f '.escapeshellarg(base_path('deploy/docker-compose.yml')).' config';
+
+    $unset = [];
+    $unsetStatus = 0;
+    exec($env.'docker compose '.$flags.' 2>/dev/null', $unset, $unsetStatus);
+    $set = [];
+    $setStatus = 0;
+    exec($env.'SIJILNA_DB_MEMORY_LIMIT=512m SIJILNA_APP_MEMORY_LIMIT=1g docker compose '.$flags.' 2>/dev/null', $set, $setStatus);
+
+    $unsetText = implode("\n", $unset);
+    $setText = implode("\n", $set);
+
+    // 512m in bytes; an unset limit must render no mem_limit at all so the
+    // historical unbounded stack is unchanged.
+    if ($createdLink) {
+        unlink($link);
+    }
+
+    expect($unsetStatus)->toBe(0)
+        ->and($unsetText)->not->toContain('mem_limit')
+        ->and($setStatus)->toBe(0)
+        ->and($setText)->toContain('mem_limit: "536870912"')
+        ->and($setText)->toContain('mem_limit: "1073741824"');
+});
+
+test('provisioning refuses a malformed or zero memory limit before touching docker', function () {
+    $base = 'SIJILNA_INSTANCE_HOSTNAME=client.example.test SIJILNA_INSTANCE_DIR=/tmp/crm-0m1-nonexistent '
+        .'SIJILNA_PROJECT=sijilna-0m1 SIJILNA_WEB_PORT=3199 SIJILNA_DB_NAME=sijilna_0m1 SIJILNA_DB_USER=sijilna_0m1 '
+        ."KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='password123' ";
+
+    foreach (['SIJILNA_DB_MEMORY_LIMIT=12x' => 'must be a docker memory size', 'SIJILNA_APP_MEMORY_LIMIT=0' => 'would mean unlimited'] as $assignment => $message) {
+        $output = [];
+        $status = 0;
+        exec($base.$assignment.' bash '.escapeshellarg(base_path('deploy/provision-instance.sh')).' --dry-run 2>&1', $output, $status);
+        expect($status)->toBe(1)
+            ->and(implode("\n", $output))->toContain($message);
+    }
+
+    $output = [];
+    $status = 0;
+    exec('KRAYIN_DB_MEMORY_LIMIT=bogus bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1', $output, $status);
+    expect($status)->toBe(1)
+        ->and(implode("\n", $output))->toContain('KRAYIN_DB_MEMORY_LIMIT must be a docker memory size');
+});
+
+test('provision-dev.sh dry run reports a requested memory limit', function () {
+    $output = [];
+    $status = 0;
+    exec(
+        'KRAYIN_DB_MEMORY_LIMIT=512m bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1',
+        $output,
+        $status
+    );
+    $text = implode("\n", $output);
+
+    expect($status)->toBe(0)
+        ->and($text)->toContain('KRAYIN_DB_MEMORY_LIMIT=512m')
+        ->and($text)->toContain('check-env: read-only - nothing was written');
+});
+
+test('staging-rehearsal.sh --identity separates the staging identity from production', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('deploy/staging-rehearsal.sh')).' --identity 2>&1', $output, $status);
+
+    $text = implode("\n", $output);
+
+    expect($status)->toBe(0)
+        ->and($text)->toContain('sijilna-test')
+        ->and($text)->toContain('crm-test.mohamedlabs.com')
+        ->and($text)->toContain('127.0.0.1:3103')
+        ->and($text)->toContain('sijilna_test')
+        // Production is the compose defaults, stated beside staging so the two
+        // loopback ports and projects can never be confused.
+        ->and($text)->toContain('crm.mohamedlabs.com')
+        ->and($text)->toContain('127.0.0.1:3102');
+});
+
+test('staging-rehearsal.sh refuses an unknown argument instead of guessing', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('deploy/staging-rehearsal.sh')).' --launch-everything 2>&1', $output, $status);
+
+    expect($status)->toBe(2)
+        ->and(implode("\n", $output))->toContain('unknown argument');
+});
+
+test('the staging difference list states every area where staging is not production', function () {
+    $doc = deploy_source('deploy/staging.md');
+
+    // Each of these is a real divergence (see deploy/README.md "What is NOT
+    // automated for a second instance"); a difference list that omits one
+    // claims a staging rehearsal proved more than it did.
+    foreach (['scheduler', 'backups', 'deploy.sh', 'Monitoring', 'Mail', 'Memory', 'TLS'] as $area) {
+        expect($doc)->toContain($area);
+    }
+
+    expect($doc)->toContain('sijilna_test')
+        ->and($doc)->toContain('3103')
+        ->and($doc)->toContain('--require-live')
+        ->and($doc)->toContain('is not evidence that staging exists');
 });

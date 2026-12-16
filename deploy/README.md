@@ -540,6 +540,12 @@ host. It is the same application, the same image build and the same four
 services — what differs is the identity, and the identity is seven `SIJILNA_*`
 keys in `deploy/.env`:
 
+When the second instance is the staging stack, [staging.md](staging.md) is
+its difference list against production and its release-rehearsal procedure;
+[staging-rehearsal.sh](staging-rehearsal.sh) runs the credential-free part of
+a rehearsal (provision dry run, compose render, loopback probes) without
+writing or starting anything.
+
 | `deploy/.env` key | Compose uses it for | Live instance (default) | `crm-test` |
 | ----------------- | ------------------- | ----------------------- | ---------- |
 | `SIJILNA_PROJECT` | compose project name (and the `sijilna_default` network) | `sijilna` | `sijilna-test` |
