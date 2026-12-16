@@ -976,19 +976,19 @@ return [
         ],
 
         'webforms' => [
-        'intake-key' => [
-            'title' => 'Lead Intake Webhook',
-            'info' => 'Server-to-server intake: generate a key, send it as the X-Lead-Capture-Key header to POST /api/v1/web-forms/{id}/intake. The key is shown once; only its hash is stored.',
-            'configured' => 'A key is configured.',
-            'not-configured' => 'No key is configured.',
-            'last-used' => 'Last used',
-            'generate' => 'Generate key',
-            'regenerate' => 'Regenerate key',
-            'revoke' => 'Revoke key',
-            'copy-now' => 'Copy this key now — it will not be shown again:',
-            'generated' => 'Intake key generated. Copy it now; it will not be shown again.',
-            'revoked' => 'Intake key revoked.',
-        ],
+            'intake-key' => [
+                'title' => 'Lead Intake Webhook',
+                'info' => 'Server-to-server intake: generate a key, send it as the X-Lead-Capture-Key header to POST /api/v1/web-forms/{id}/intake. The key is shown once; only its hash is stored.',
+                'configured' => 'A key is configured.',
+                'not-configured' => 'No key is configured.',
+                'last-used' => 'Last used',
+                'generate' => 'Generate key',
+                'regenerate' => 'Regenerate key',
+                'revoke' => 'Revoke key',
+                'copy-now' => 'Copy this key now — it will not be shown again:',
+                'generated' => 'Intake key generated. Copy it now; it will not be shown again.',
+                'revoked' => 'Intake key revoked.',
+            ],
 
             'index' => [
                 'title' => '网页表单',
