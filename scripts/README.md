@@ -625,6 +625,20 @@ is how you check you have the right one.
 ## Disk usage: threshold check
 
 `scripts/check-disk-usage.sh` measures each watched path with `df` and alerts at a stated usage threshold (default `DISK_WARN_PERCENT=85`, paths from `DISK_CHECK_PATHS`, default `/`), sending one Telegram alert per breached path per cooldown (`DISK_ALERT_COOLDOWN_SECONDS`, default one day) through the same `/opt/homelab/backup.env` credentials `deploy.sh` uses. Exit codes are `0` below threshold, `1` at or above it, and `2` when a path cannot be measured. `--dry-run` reports and exits exactly as a real run would, without sending or touching `DISK_ALERT_STATE_FILE` — `--threshold 0 --dry-run` is the proof path. `scripts/systemd/sijilna-disk-check.{service,timer}` run it hourly as a systemd user timer; install commands and the retention table it belongs to are in `deploy/README.md` ("Logs, retention, uploads and disk growth"). `tests/Unit/LogRotationDiskCheckTest.php` drives the script black-box with synthetic thresholds and state files.
+## Deliverability DNS check: `scripts/check-deliverability-dns.sh`
+
+Read-only, credential-free form of step 8 in
+[`../docs/ops/email-deliverability.md`](../docs/ops/email-deliverability.md):
+`scripts/check-deliverability-dns.sh <domain> [--expect-spf-include <token>] [--dkim-selector <name>] [--expect-dmarc-policy none|quarantine|reject]`
+resolves SPF (exactly one record, expected includes, closing qualifier),
+DMARC (one record, published `p=`, `rua` present) and each DKIM selector
+(delegated CNAME or app-side TXT, live non-revoked key), prints the MX set
+as information, and exits 0 only when every requested check passes (2 on
+usage error or missing `dig`). It never prints the provider ownership TXT
+or DKIM key material. A green run proves the records are published; inbox
+placement still needs the runbook's seed matrix, and a DMARC ramp still
+needs a human `rua` review. `DIG_BIN` overrides the `dig` executable so
+tests and offline mirrors can answer from fixtures.
 
 ## Known gaps in the generated `.env`
 

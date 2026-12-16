@@ -221,6 +221,28 @@ dig +short TXT "_dmarc.$DOMAIN"
 dig +short MX "$DOMAIN"
 ```
 
+The same checks as a runnable, read-only script (no credentials, writes
+nothing, exit 0 only when every requested check passes):
+
+```bash
+scripts/check-deliverability-dns.sh "$DOMAIN" \
+  --expect-spf-include include:_spf.mx.cloudflare.net \
+  --expect-spf-include include:spf.brevo.com \
+  --dkim-selector brevo1 --dkim-selector brevo2 \
+  --expect-dmarc-policy none
+```
+
+It prints one PASS/FAIL line per check (SPF count, includes and qualifier;
+DMARC count, published `p=` and `rua`; each DKIM selector's signing path)
+and the MX set as information. It never prints the provider ownership TXT
+or DKIM key material — a key is reported by length only. Two Brevo shapes
+measured on the vendor instance are handled: the delegated key TXT is a
+bare `k=rsa;p=…` record with no `v=DKIM1` tag, reached through a second
+CNAME hop (`brevo1` → `b1.…` → the provider's rotating target). Passing
+this script proves the records are published as expected; it does not
+prove placement, and `--expect-dmarc-policy` only compares against a stage
+already approved after a `rua` review — the script ramp-tests nothing.
+
 A record that resolves is not placement. Before claiming deliverability, run
 the **Gmail/Yahoo/Outlook seed matrix** — one message per provider, sent
 through the configured transport (`make mail-test MAIL_TO=…`, or the
@@ -258,7 +280,7 @@ those with `dig`, never paste them (`deploy/README.md`).
 
 | Instance / sending domain | Provider (account owner) | SPF | DKIM (path + selectors) | DMARC stage + dates | Seed result (Gmail/Yahoo/Outlook) | Recorded |
 | --- | --- | --- | --- | --- | --- | --- |
-| Vendor instance — `mohamedlabs.com` | Brevo (vendor) | One TXT at `@` including `spf.brevo.com` alongside the pre-existing Cloudflare include, measured 2026-10-23 | Provider delegation: `brevo1`/`brevo2` CNAMEs, 2048-bit keys, measured 2026-10-23 | `p=none`, `rua` to the provider's DMARC address, published 2026-10-23; ramp not yet executed | **Inbox placement unproven** — only relay acceptance observed (see reconciliation below); seed matrix outstanding under `crm-l5b.3` | 2026-10-23 (`deploy/README.md`) |
+| Vendor instance — `mohamedlabs.com` | Brevo (vendor) | One TXT at `@` including `spf.brevo.com` alongside the pre-existing Cloudflare include, measured 2026-10-23 | Provider delegation: `brevo1`/`brevo2` CNAMEs, 2048-bit keys, measured 2026-10-23 | `p=none`, `rua` to the provider's DMARC address, published 2026-10-23; ramp not yet executed | **Inbox placement unproven** — only relay acceptance observed (see reconciliation below); seed matrix outstanding under `crm-l5b.3` | 2026-10-23 (`deploy/README.md`); DNS re-verified 2026-12-16 via `scripts/check-deliverability-dns.sh` — still one SPF TXT with both includes, both delegated DKIM keys live, DMARC still `p=none` with `rua`; seeds and the `rua` review remain outstanding under `crm-l5b.3`, so nothing here is new placement evidence |
 
 Monitoring cadence after go-live:
 
