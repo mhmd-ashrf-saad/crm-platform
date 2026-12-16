@@ -1,4 +1,4 @@
-<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.1 | Updated: 2026-12-13 -->
+<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.2 | Updated: 2026-12-16 -->
 
 # The Import Ledger
 
@@ -41,10 +41,21 @@ outlive a rollback.
   `Import::start()`; the queued one by `Jobs\Import\ImportBatch` in
   `DB::transaction()`. Removing that wrap breaks the rollback claim silently —
   `tests/Feature/Settings/DataTransfer/ImportLedgerTest.php` is what fails.
-- **No before-image column.** Reversing an update needs the previous values, and
-  storing them belongs to the undo work this table unblocks, not to the table.
-  Adding a column is a migration; adding one without the undo consumer is dead
-  weight.
+- **Reversal (`crm-bue`).** `ImportReverser` plus
+  `php artisan data-transfer:reverse-import {id} --dry-run` consume the ledger.
+  Only `create` rows reverse: updates are refused (no before-image was ever
+  stored) and deletes are already gone. Each create/update row now also carries
+  `snapshot_hash` — a hash of the entity row plus its `attribute_values` as the
+  batch left them, taken by `recordLedger()` in the same transaction — and a
+  creation is deleted only when that hash still matches and no related records
+  (quotes, activities, tags, leads, emails, inventories, quote items, …) exist
+  for it. Everything else is refused per row with a reason: modified since
+  import, has related records, or no snapshot (rows written before the snapshot
+  column existed can never be proved untouched, so undo refuses them by
+  default). Reversal removes the entity's `attribute_values` explicitly (no FK)
+  and stamps `reversed_at`, making a second undo an `already-reversed` report.
+  There is deliberately no admin UI yet; the artisan command is the operator
+  surface.
 
 ## Related
 
