@@ -327,6 +327,47 @@ test('deploy-tag excludes both checker jobs by name, guarded to the Actions app'
         ->and($workflow)->toContain('.name != "Reconcile Deploy Tags"');
 });
 
+test('every container log is capped by the shared json-file rotation (crm-2aw)', function () {
+    // Without `logging:`, Docker's json-file driver grows each container's
+    // stdout log without limit; nginx and PHP-FPM both write there.
+    foreach (['db', 'app', 'worker', 'web'] as $service) {
+        $logging = deploy_service($service)['logging'] ?? null;
+
+        expect($logging)->not->toBeNull("{$service} has no logging cap")
+            ->and($logging['driver'])->toBe('json-file')
+            ->and($logging['options']['max-size'])->toBe('10m')
+            ->and((string) $logging['options']['max-file'])->toBe('5');
+    }
+});
+
+test('uploads live on the host storage mount, outside every image (crm-2aw)', function () {
+    // app and worker write uploads through the `public` disk and web serves
+    // them: all three reach the checkout's storage/, so a rebuild or a
+    // redeploy never takes the files with the old container layer.
+    expect(deploy_service('app')['volumes'])->toContain('../storage:/var/www/html/storage')
+        ->and(deploy_service('worker')['volumes'])->toContain('../storage:/var/www/html/storage')
+        ->and(deploy_service('web')['volumes'])->toContain('../storage:/var/www/html/storage:ro');
+});
+
+test('the application log ends at the daily handler with a stated retention (crm-2aw)', function () {
+    // The stack used to end at `single`, one file growing without limit; the
+    // daily handler writes one file per day and deletes past the retention.
+    expect(config('logging.channels.stack.channels'))->toBe(['daily'])
+        ->and((int) config('logging.channels.daily.days'))->toBe(14)
+        ->and(config('logging.channels.daily.driver'))->toBe('daily');
+});
+
+test('the disk check ships as an hourly user timer with a persistent catch-up (crm-2aw)', function () {
+    $timer = deploy_source('scripts/systemd/sijilna-disk-check.timer');
+    $service = deploy_source('scripts/systemd/sijilna-disk-check.service');
+
+    expect($timer)->toContain('OnCalendar=hourly')
+        ->and($timer)->toContain('Persistent=true')
+        ->and($timer)->toContain('Unit=sijilna-disk-check.service')
+        ->and($service)->toContain('ExecStart=/bin/bash @CHECKOUT@/scripts/check-disk-usage.sh')
+        ->and(deploy_source('scripts/check-disk-usage.sh'))->toContain('DISK_WARN_PERCENT');
+});
+
 test('provision-dev.sh gets past the refusal only with the opt-in, and its dry run writes nothing', function () {
     $output = [];
     $status = 0;

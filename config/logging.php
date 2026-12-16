@@ -35,9 +35,15 @@ return [
     */
 
     'channels' => [
+        // The stack ends at `daily`, not `single`: the single-file handler grew
+        // storage/logs/laravel.log without limit on every instance, while the
+        // rotating handler keeps one file per day and, on the first write of
+        // a new day, keeps only the newest LOG_DAILY_DAYS files -- the stated
+        // retention (crm-2aw). Raising retention is an .env edit on the
+        // instance, followed by a container recreate.
         'stack' => [
             'driver' => 'stack',
-            'channels' => ['single'],
+            'channels' => ['daily'],
             'ignore_exceptions' => false,
         ],
 
@@ -51,7 +57,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 14,
+            'days' => (int) env('LOG_DAILY_DAYS', 14),
         ],
 
         'slack' => [

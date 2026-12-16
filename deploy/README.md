@@ -342,6 +342,79 @@ The worker does nothing until `QUEUE_CONNECTION` is `database`: with the `sync`
 default every job still runs inside the request that dispatched it. Switching the
 driver is a separate deploy window, deliberately not part of this change.
 
+## Logs, retention, uploads and disk growth
+
+Four different logs grow on an instance, and each has its own stated retention;
+none of them is the image's or the container's problem to solve by accident.
+
+| Log | Where it lands | Retention |
+| --- | --- | --- |
+| Application (Laravel) | `storage/logs/laravel-<date>.log` in the checkout | **Newest 14 daily files** (`LOG_DAILY_DAYS`): on the first write of a new day the rotating handler deletes every daily file past the newest 14, which at one file per day is a 14-day retention (a day with no log write produces no file) |
+| Container stdout (nginx access/error, PHP errors, MySQL, the worker) | Docker's json-file driver on the host | **10 MiB x 5 files per container** (`x-sijilna-logging` in `deploy/docker-compose.yml`), about 50 MiB per container at most |
+| Deploy log | `/var/log/sijilna-deploy.log` on the host | Capped in place at 1 MiB by `deploy.sh` itself (`cap_log`, newest half kept); it needs no host logrotate and no write access to `/var/log` |
+| Scheduler / unit output | The systemd journal | The journal's own host-wide rotation; nothing here adds a second mechanism |
+
+The application log is the change worth naming: the `stack` channel used to end
+at Laravel's `single` handler, so `storage/logs/laravel.log` grew without limit
+on every instance. It now ends at `daily` (`config/logging.php`), and the
+retention is raised or lowered with `LOG_DAILY_DAYS` in the instance's `.env`
+followed by recreating `app` and `worker`. An instance upgraded in place keeps
+its old unbounded `laravel.log`: the handler stops writing it, nothing deletes
+it, and removing that one file by hand is the whole migration. The `emergency`
+channel still names that path for bootstrap-time failures Laravel reports
+outside the channel stack.
+
+Uploads and generated files do not live in the image. `app` and `worker`
+bind-mount the checkout's `storage/` directory (`../storage` in
+`deploy/docker-compose.yml`), so activity attachments, imported files, avatars,
+mail attachments and every other file the `public` disk stores survive an image
+rebuild, a container recreate and a `deploy.sh` tag checkout — the checkout
+directory is preserved across deploys and `git checkout` does not delete the
+ignored `storage/` contents. Quote and dashboard PDFs are generated per request
+(and, for an emailed quote, built in memory for the attachment); nothing
+generated is stored only inside a container layer. A second instance gets its
+own instance directory and therefore its own `storage/`; two instances never
+share one. The one thing that must never happen to this directory is the
+volume-prune family of commands, which destroy the database volume beside it —
+see "What it never does" in `deploy/deploy.sh`.
+
+The disk itself is watched by `scripts/check-disk-usage.sh`, a threshold check
+rather than a dashboard: it prints one line per watched path and, at or above
+the threshold (default 85 percent), sends one Telegram alert through the same
+credentials `deploy.sh` uses, then exits non-zero so the unit shows failed
+without anyone reading the message. A one-alert-per-day cooldown per path
+(`DISK_ALERT_COOLDOWN_SECONDS`, default 86400) keeps an hourly timer from
+repeating itself into a muted chat. Exit codes are `0` below threshold, `1` at
+or above it, and `2` when a path cannot be measured — an unreadable disk is a
+failure, never a pass. Configuration is by environment (`DISK_WARN_PERCENT`,
+`DISK_CHECK_PATHS`, `DISK_ALERT_ENV`, `DISK_ALERT_STATE_FILE`) or by flags
+(`--threshold`, repeatable `--path`); `--dry-run` sends nothing and touches no
+state file, and is the proof path:
+
+```bash
+bash scripts/check-disk-usage.sh --threshold 100   # below any real breach: exit 0
+bash scripts/check-disk-usage.sh --threshold 0 --dry-run
+# DISK ALERT: / is NN% used (... KiB available), threshold 0%
+# alert: dry-run, would send for /: ...                # exit 1
+```
+
+Install the hourly user timer the same way as the backup units (`@CHECKOUT@`
+is this checkout's absolute path on the instance host):
+
+```bash
+mkdir -p ~/.config/systemd/user
+sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.service \
+  > ~/.config/systemd/user/sijilna-disk-check.service
+sed "s|@CHECKOUT@|$PWD|g" scripts/systemd/sijilna-disk-check.timer \
+  > ~/.config/systemd/user/sijilna-disk-check.timer
+systemctl --user daemon-reload && systemctl --user enable --now sijilna-disk-check.timer
+systemctl --user list-timers sijilna-disk-check.timer   # next/last run, not silence
+```
+
+Watching `/` also watches the database volume and `storage/`, because on this
+host they share the one disk; point `DISK_CHECK_PATHS` at the instance
+directory as well when an instance disk is mounted separately.
+
 ## Verify
 
 ```bash

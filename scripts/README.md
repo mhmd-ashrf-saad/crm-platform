@@ -606,6 +606,10 @@ rehearsed on a client instance** — only on the development database. Keep `APP
 restoring the data without it leaves encrypted values unreadable, and the manifest's `app_key_sha256`
 is how you check you have the right one.
 
+## Disk usage: threshold check
+
+`scripts/check-disk-usage.sh` measures each watched path with `df` and alerts at a stated usage threshold (default `DISK_WARN_PERCENT=85`, paths from `DISK_CHECK_PATHS`, default `/`), sending one Telegram alert per breached path per cooldown (`DISK_ALERT_COOLDOWN_SECONDS`, default one day) through the same `/opt/homelab/backup.env` credentials `deploy.sh` uses. Exit codes are `0` below threshold, `1` at or above it, and `2` when a path cannot be measured. `--dry-run` reports and exits exactly as a real run would, without sending or touching `DISK_ALERT_STATE_FILE` — `--threshold 0 --dry-run` is the proof path. `scripts/systemd/sijilna-disk-check.{service,timer}` run it hourly as a systemd user timer; install commands and the retention table it belongs to are in `deploy/README.md` ("Logs, retention, uploads and disk growth"). `tests/Unit/LogRotationDiskCheckTest.php` drives the script black-box with synthetic thresholds and state files.
+
 ## Known gaps in the generated `.env`
 
 These keys keep `.env.example`'s placeholder value after provisioning. None of them stops a fresh
