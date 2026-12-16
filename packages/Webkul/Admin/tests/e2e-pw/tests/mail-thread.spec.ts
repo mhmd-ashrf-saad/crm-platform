@@ -49,8 +49,10 @@ test.describe.serial("mail thread and reply", () => {
 
         expect(record, "the seeded draft should be findable by its subject").toBeTruthy();
 
-        const id = record.id;
+        await moveMailToInbox(adminPage, record.id);
+    }
 
+    async function moveMailToInbox(adminPage: any, mailId: number) {
         /**
          * `mass-update` moves the record into the inbox, which is the folder whose view renders
          * HTML — the draft route answers with JSON and would expose no rendered body to inspect.
@@ -86,9 +88,67 @@ test.describe.serial("mail thread and reply", () => {
             });
 
             return response.status;
-        }, id);
+        }, mailId);
 
         expect(status, "the mail should move into the inbox").toBeLessThan(400);
+    }
+
+    /**
+     * Seed a mail whose body is real markup, the way an incoming mail arrives: stored verbatim
+     * by the server and never passed through the composer's editor.
+     *
+     * The composer path cannot seed these probes honestly. `fill()` on its contenteditable
+     * inserts text, so the payload was stored HTML-escaped and no handler ever reached the DOM;
+     * the editor's own content setter is no better, because TinyMCE's schema strips event
+     * handlers before the body is saved, so the sanitizer under test would again have nothing to
+     * strip. Posting the draft directly stores the payload as-is — the same state an
+     * attacker-sent mail is in when the thread view renders it — and the returned record is
+     * asserted to carry the payload verbatim, so a seeding change that starts escaping or
+     * stripping again fails here instead of passing vacuously downstream.
+     */
+    async function seedRawInboxMail(adminPage: any, subject: string, body: string) {
+        const mailPage = new MailPage(adminPage);
+
+        await mailPage.navigateToMailInboxPage();
+
+        const created = await adminPage.evaluate(
+            async ({ subject, body, replyTo }: { subject: string; body: string; replyTo: string }) => {
+                const form = new FormData();
+
+                form.append("reply_to[0]", replyTo);
+                form.append("subject", subject);
+                form.append("reply", body);
+                form.append("is_draft", "1");
+
+                const token = decodeURIComponent(
+                    document.cookie.split("; ").find((entry) => entry.startsWith("XSRF-TOKEN="))?.split("=")[1] ?? ""
+                );
+
+                const response = await fetch("/admin/mail/create", {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "X-XSRF-TOKEN": token,
+                    },
+                    credentials: "same-origin",
+                    body: form,
+                });
+
+                return { status: response.status, payload: await response.json().catch(() => null) };
+            },
+            { subject, body, replyTo: mailData.replyTo }
+        );
+
+        expect(created.status, "the raw draft should be accepted").toBeLessThan(400);
+
+        const storedBody: string = created.payload?.data?.reply ?? "";
+
+        expect(
+            storedBody,
+            "the stored body must carry the payload as markup, or the assertions below test nothing"
+        ).toContain(body);
+
+        await moveMailToInbox(adminPage, created.payload.data.id);
     }
 
     async function openInboxMail(adminPage: any, subject: string) {
@@ -128,7 +188,7 @@ test.describe.serial("mail thread and reply", () => {
     }) => {
         const payloadSubject = `XSS probe ${suffix}`;
 
-        await seedInboxMail(
+        await seedRawInboxMail(
             adminPage,
             payloadSubject,
             `<img src=x onerror="window.__xss_executed = true">`
@@ -139,6 +199,28 @@ test.describe.serial("mail thread and reply", () => {
         const executed = await adminPage.evaluate(() => (window as any).__xss_executed === true);
 
         expect(executed, "a mail body must never execute script in the admin's session").toBe(false);
+
+        /**
+         * Non-vacuity, rendered side: the sanitizer keeps the safe element but drops the handler.
+         * An absent `img` would mean the payload never arrived as markup (escaped text renders as
+         * visible text instead — also asserted), and a present handler would mean it executed
+         * above. Only an `img` with no `onerror` proves DOMPurify ran on live markup.
+         */
+        const body = adminPage.locator('[v-safe-html], .dark\\:text-gray-300').first();
+
+        const images = body.locator("img");
+
+        await expect(images.first()).toBeAttached();
+
+        expect(
+            await images.first().getAttribute("onerror"),
+            "the image handler must be stripped by the sanitizer"
+        ).toBeNull();
+
+        expect(
+            await body.innerText(),
+            "the payload must not be shown as escaped text"
+        ).not.toContain("<img");
     });
 
     test("@security an inline event handler is stripped from the rendered body", async ({
@@ -146,7 +228,7 @@ test.describe.serial("mail thread and reply", () => {
     }) => {
         const payloadSubject = `Handler probe ${suffix}`;
 
-        await seedInboxMail(
+        await seedRawInboxMail(
             adminPage,
             payloadSubject,
             `<a href="#" onclick="window.__xss_clicked = true">click</a>`
@@ -172,6 +254,20 @@ test.describe.serial("mail thread and reply", () => {
             handlersInBody,
             "no inline event handler may survive into the rendered mail body"
         ).toBe(0);
+
+        /**
+         * Non-vacuity, rendered side: the anchor itself survives sanitizing, without its handler.
+         * Escaped text would leave no anchor at all, so a zero handler count alone would again
+         * prove nothing.
+         */
+        const anchor = body.locator("a").filter({ hasText: "click" }).first();
+
+        await expect(anchor).toBeAttached();
+
+        expect(
+            await anchor.getAttribute("onclick"),
+            "the anchor handler must be stripped by the sanitizer"
+        ).toBeNull();
     });
 
     /**
