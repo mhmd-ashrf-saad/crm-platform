@@ -14,6 +14,10 @@ class WhatsAppMessage extends Model implements WhatsAppMessageContract
      *
      * @var array<string, int>
      */
+    public const DIRECTION_INBOUND = 'inbound';
+
+    public const DIRECTION_OUTBOUND = 'outbound';
+
     public const STATUS_RANK = [
         'received' => 0,
         'sent' => 1,
@@ -27,8 +31,10 @@ class WhatsAppMessage extends Model implements WhatsAppMessageContract
         'phone_number_id',
         'wamid',
         'wa_id',
+        'direction',
         'email_id',
         'message_type',
+        'body',
         'status',
     ];
 

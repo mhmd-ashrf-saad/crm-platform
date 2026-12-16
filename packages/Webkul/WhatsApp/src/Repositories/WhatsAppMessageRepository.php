@@ -2,6 +2,7 @@
 
 namespace Webkul\WhatsApp\Repositories;
 
+use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\WhatsApp\Contracts\WhatsAppMessage;
@@ -29,6 +30,36 @@ class WhatsAppMessageRepository extends Repository
         } catch (QueryException) {
             return $this->findOneByField('wamid', $data['wamid']);
         }
+    }
+
+    /**
+     * Record one outbound reply attempt's sidecar row. A refused send carries
+     * a null wamid (no provider id was ever issued) with status `failed`;
+     * a delivered send carries the provider wamid and status `sent`.
+     */
+    public function recordOutbound(array $data): ?WhatsAppMessageModel
+    {
+        return $this->model->create(array_merge([
+            'direction' => WhatsAppMessageModel::DIRECTION_OUTBOUND,
+            'message_type' => 'text',
+        ], $data));
+    }
+
+    /**
+     * When the customer last messaged this installation on WhatsApp. The
+     * 24-hour customer-service window is anchored here, on inbound rows
+     * only: an outbound reply must not extend its own window.
+     */
+    public function latestInboundAt(string $waId): ?Carbon
+    {
+        $row = $this->model
+            ->newQuery()
+            ->where('wa_id', $waId)
+            ->where('direction', WhatsAppMessageModel::DIRECTION_INBOUND)
+            ->latest('created_at')
+            ->first();
+
+        return $row?->created_at;
     }
 
     /**

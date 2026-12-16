@@ -5,9 +5,12 @@ namespace Webkul\WhatsApp\Contracts;
 /**
  * Provider-agnostic outbound WhatsApp transport.
  *
- * Slice 1 defines the seam only: whether sends go through Meta's Cloud API
- * directly or through a BSP is a later procurement decision, and neither the
- * webhook receiver nor the message store may depend on that choice.
+ * The recorded primary choice is Meta's Cloud API direct (client-owned
+ * number and token, env-only secrets, hardcoded graph.facebook.com host);
+ * a BSP would flip only this adapter's binding, never the webhook receiver,
+ * the message store, or the reply job. Credentials are operator-supplied
+ * per installation, so no implementation detail here may assume a provider
+ * is configured.
  */
 interface WhatsAppTransport
 {
