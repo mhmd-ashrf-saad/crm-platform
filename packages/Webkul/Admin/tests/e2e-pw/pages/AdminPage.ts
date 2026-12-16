@@ -38,7 +38,23 @@ export class AdminPage extends CoreLocators {
         this.signInButton = page.locator('form button.primary-button, v-form button.primary-button').first();
 
         this.megaSearchInput = page.getByPlaceholder("Mega Search").first();
-        this.profileButton = page.locator("header button.h-9.w-9.rounded-full").last();
+
+        /**
+         * The profile toggle is the button of the one header dropdown that holds the sign-out
+         * link, so it is located through that dropdown instead of by position.
+         *
+         * The old selector — `header button.h-9.w-9.rounded-full` with `.last()` — also matched
+         * the quick-creation button, which carries the identical `h-9 w-9 rounded-full` classes
+         * and is rendered twice in the header (a desktop copy and a mobile copy): `.last()`
+         * named the profile button by DOM order alone, and a click landing on the sibling left
+         * the profile menu shut (crm-0dy). Anchoring on the dropdown that contains the logout
+         * `href` names the toggle by what it opens, in either locale, and matches nothing until
+         * Vue has mounted the dropdown into the page.
+         */
+        this.profileButton = page
+            .locator("header div.relative", { has: page.locator('a[href$="/admin/logout"]') })
+            .locator("button")
+            .first();
 
         /**
          * Sign-out is matched on its `href`, not its text.
@@ -64,9 +80,37 @@ export class AdminPage extends CoreLocators {
         await expect(this.megaSearchInput).toBeVisible();
     }
 
+    /**
+     * Open the profile menu and prove it opened before anything clicks inside it.
+     *
+     * A click on the toggle is not proof of opening: the toggle handler is Vue's, so a click
+     * dispatched before mount — the hydration gate in `fixtures/AdminFixtures.ts` gives up
+     * revealing the page after ~30s on a slow runner — or onto a node Vue then replaces is
+     * swallowed and leaves the menu shut, which is how the logout case timed out waiting for a
+     * Sign Out link that never appeared (crm-0dy). Opening is therefore asserted on the menu's
+     * own link becoming visible, and the click retried a bounded number of times; a further
+     * click only follows a shown-to-have-had-no-effect attempt, so it cannot toggle an open
+     * menu shut past the assertion.
+     */
+    async openProfileMenu() {
+        let lastError: unknown;
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            await this.profileButton.click();
+
+            try {
+                await expect(this.signOutLink).toBeVisible({ timeout: 3000 });
+                return;
+            } catch (error) {
+                lastError = error;
+            }
+        }
+
+        throw lastError;
+    }
+
     async adminLogout() {
-        await this.page.waitForTimeout(1000);
-        await this.profileButton.click();
+        await this.openProfileMenu();
         await this.signOutLink.click();
 
     }
