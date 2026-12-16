@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'نقش مدیر',
                 'administrator' => 'مدیر',
+                'manager' => 'مدیر',
+                'manager-role' => 'نقش مدیر تیم',
+                'restricted-user' => 'کاربر محدود',
+                'restricted-user-role' => 'نقش کاربر محدود',
             ],
         ],
 

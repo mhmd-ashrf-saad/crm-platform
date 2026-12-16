@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => '관리자 역할',
                 'administrator' => '관리자',
+                'manager' => '관리자',
+                'manager-role' => '매니저 역할',
+                'restricted-user' => '제한 사용자',
+                'restricted-user-role' => '제한 사용자 역할',
             ],
         ],
 

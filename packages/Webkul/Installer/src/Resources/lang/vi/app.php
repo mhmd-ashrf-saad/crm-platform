@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'Vai trò quản trị viên',
                 'administrator' => 'Quản trị viên',
+                'manager' => 'Quản lý',
+                'manager-role' => 'Vai trò Quản lý',
+                'restricted-user' => 'Người dùng bị hạn chế',
+                'restricted-user-role' => 'Vai trò Người dùng bị hạn chế',
             ],
         ],
 

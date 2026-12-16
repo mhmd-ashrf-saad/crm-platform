@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => 'Função de Administrador',
                 'administrator' => 'Administrador',
+                'manager' => 'Gerente',
+                'manager-role' => 'Função de Gerente',
+                'restricted-user' => 'Utilizador restrito',
+                'restricted-user-role' => 'Função de Utilizador restrito',
             ],
         ],
 

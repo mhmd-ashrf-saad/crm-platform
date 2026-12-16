@@ -16,6 +16,7 @@ be shared with a client — and only after its `DECISION` blocks are filled in
 | [`decisions-to-confirm.md`](decisions-to-confirm.md) | The one checklist of commitments the owner has not made, with what closing each unlocks, plus the ones already decided and how the documents were reconciled to them | No |
 | [`ci-workflows.md`](ci-workflows.md) | The CI workflow reference | No |
 | [`demo-dataset.md`](demo-dataset.md) | The demo seeder: the one command, what its wipe destroys and spares, the demo accounts, the clear-text credentials file and its stale-file warning, the coverage counts, the full reset procedure | **No** — §4 names the file holding every demo password |
+| [`roles-and-permissions.md`](roles-and-permissions.md) | The three seeded roles (Administrator, Manager, Restricted User), the permission matrix for modules, delete and export, the per-user data scope each role is paired with, and how the matrix is verified | **No** |
 | [`upgrades.md`](upgrades.md) | What a version bump contains, the measured downtime of each upgrade step, how to prove which version an instance runs without a login, and how a rollback reaches you | **Yes** |
 
 Companion documents: [`../legal/`](../legal/) for the privacy notice, DPA, terms

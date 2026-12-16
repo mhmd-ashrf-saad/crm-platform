@@ -117,6 +117,10 @@ return [
             'role' => [
                 'administrator-role' => '管理员角色',
                 'administrator' => '管理员',
+                'manager' => '经理',
+                'manager-role' => '经理角色',
+                'restricted-user' => '受限用户',
+                'restricted-user-role' => '受限用户角色',
             ],
         ],
 
