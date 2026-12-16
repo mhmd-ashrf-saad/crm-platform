@@ -109,12 +109,16 @@ Getting there needed four things, each measured rather than guessed:
 2. **A stability gate**: two consecutive screenshots must be byte-identical before the frame is
    handed to `toHaveScreenshot`, with `caret: "hide"` and `animations: "disabled"` in *both* the gate
    and the assertion.
-3. **The randomised regions are masked.** `components/avatar/index.blade.php` picks its colours with
-   `Math.random()`, so the same person is yellow on one load and blue on the next (measured: 3,210
-   differing pixels in one 36px column of the dashboard's "top persons", and 1,065 in the record
-   page's avatar). Those avatars are masked; everything else on those pages is still compared.
-   **This is a product defect worth fixing** — derive the colour from the name — and doing so is
-   follow-up work, not part of this bead.
+3. **Avatars are deterministic, so they are no longer masked.** `components/avatar/index.blade.php`
+   used to pick its colours with `Math.random()`, so the same person was yellow on one load and blue
+   on the next (measured: 3,210 differing pixels in one 36px column of the dashboard's "top
+   persons", and 1,065 in the record page's avatar), and those avatars were masked while that stood.
+   `crm-122` derives the palette pair from the name instead, so the avatar colours are stable across
+   loads and are compared like everything else on the page; the avatar masks are dropped. The
+   baselines captured under the random colours hold masked avatar regions, so the surfaces that
+   contain avatars (`dashboard`, `datagrid-listing`, `record-detail`, `drawer`) need one
+   `vr:baseline` regeneration against an instance serving the deterministic component, after which
+   two `vr:compare` runs must agree before the gate is trusted again.
 4. **A pinned dashboard window.** The dashboard's date range defaults to "the last 30 days", so
    without `?start=&end=` every capture is a photograph of today and the baseline would fail the
    next morning. The window is pinned to 2026-10-01…2026-10-31 through the same query parameters the

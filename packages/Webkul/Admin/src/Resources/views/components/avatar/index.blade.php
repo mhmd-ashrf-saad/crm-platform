@@ -56,12 +56,30 @@
 
             methods: {
                 colorClasses() {
-                    let index = Math.floor(Math.random() * this.colors.background.length);
+                    let index = this.colorIndex();
 
                     return [
                         this.colors.background[index],
                         this.colors.text[index],
                     ];
+                },
+
+                /*
+                 * The same name always lands on the same palette pair, on every load and in
+                 * every browser (crm-122). The hash runs over the trimmed name's UTF-16 code
+                 * units, so Arabic and Latin names alike hash stably; an empty name hashes
+                 * the seed's remainder and still picks a fixed pair instead of throwing.
+                 */
+                colorIndex() {
+                    let name = (this.name || '').trim();
+
+                    let hash = 5381;
+
+                    for (let i = 0; i < name.length; i++) {
+                        hash = (((hash << 5) + hash) + name.charCodeAt(i)) | 0;
+                    }
+
+                    return Math.abs(hash) % this.colors.background.length;
                 },
             },
         });
