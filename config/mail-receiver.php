@@ -33,4 +33,20 @@ return [
     */
 
     'inbound_token' => env('MAIL_RECEIVER_INBOUND_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | IMAP poll scope (webklex-imap driver only)
+    |--------------------------------------------------------------------------
+    |
+    | Folder names the poll reads, and how far back it looks. The default
+    | polls INBOX only, so a mailbox with Junk, Drafts or Trash folders does
+    | not file those folders' mail as inbox activity on every run. Set
+    | IMAP_FOLDERS to a comma-separated list to widen it.
+    |
+    */
+
+    'imap_folders' => array_values(array_filter(array_map('trim', explode(',', (string) env('IMAP_FOLDERS', 'INBOX'))))),
+
+    'imap_window_days' => (int) env('IMAP_WINDOW_DAYS', 10),
 ];

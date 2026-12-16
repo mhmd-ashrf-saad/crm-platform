@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\RateLimiter;
-use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
+use Webkul\Email\InboundEmailProcessor\SendgridEmailProcessor;
 
 /**
  * The inbound parse endpoint is reachable without a session: the route drops the `user`
@@ -15,12 +15,12 @@ use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
 beforeEach(function () {
     $this->processorReached = false;
 
-    app()->bind(InboundEmailProcessor::class, function () {
-        return new class($this) implements InboundEmailProcessor
+    // inboundParse() resolves the Sendgrid processor explicitly, so the fake
+    // bound here is that processor, not the driver-bound contract.
+    app()->bind(SendgridEmailProcessor::class, function () {
+        return new class($this) extends SendgridEmailProcessor
         {
             public function __construct(private $test) {}
-
-            public function processMessagesFromAllFolders() {}
 
             public function processMessage($content = null): void
             {

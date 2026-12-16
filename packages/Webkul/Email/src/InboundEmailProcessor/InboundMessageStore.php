@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Webklex\PHPIMAP\Attachment as ImapAttachment;
 use Webkul\Contact\Repositories\PersonRepository;
+use Webkul\Email\Helpers\Attachment as HelperAttachment;
 use Webkul\Email\Helpers\HtmlFilter;
 use Webkul\Email\Repositories\AttachmentRepository;
 use Webkul\Email\Repositories\EmailRepository;
@@ -67,7 +68,7 @@ class InboundMessageStore
             'user_type' => 'person',
             'unique_id' => $message->uniqueId ?: $messageId,
             'message_id' => $messageId,
-            'reference_ids' => array_values(array_filter(array_unique(array_merge($message->references, [$messageId])))),
+            'reference_ids' => array_values(array_unique(array_merge($this->flattenReferenceIds($message->references), [$messageId]))),
             'parent_id' => $root?->id,
             'person_id' => $personId,
             'lead_id' => $root?->lead_id,
@@ -114,7 +115,7 @@ class InboundMessageStore
         }
 
         if (! $matched) {
-            foreach ($message->references as $reference) {
+            foreach ($this->flattenReferenceIds($message->references) as $reference) {
                 if (! is_string($reference) || $reference === '') {
                     continue;
                 }
@@ -126,6 +127,27 @@ class InboundMessageStore
         }
 
         return $matched;
+    }
+
+    /**
+     * references can arrive nested from an adapter; reference_ids is flat, so
+     * flatten any nesting and keep only non-empty strings.
+     */
+    protected function flattenReferenceIds(mixed $value): array
+    {
+        if (is_array($value)) {
+            $flat = [];
+
+            foreach ($value as $item) {
+                $flat = array_merge($flat, $this->flattenReferenceIds($item));
+            }
+
+            return $flat;
+        }
+
+        $value = is_string($value) ? trim($value) : '';
+
+        return $value === '' ? [] : [$value];
     }
 
     protected function escapeLike(string $value): string
@@ -154,6 +176,16 @@ class InboundMessageStore
     {
         if ($attachment instanceof UploadedFile) {
             return $attachment->getSize() ?: null;
+        }
+
+        if ($attachment instanceof HelperAttachment) {
+            try {
+                $content = $attachment->getContent();
+
+                return is_string($content) ? strlen($content) : null;
+            } catch (\Throwable) {
+                return null;
+            }
         }
 
         if ($attachment instanceof ImapAttachment) {

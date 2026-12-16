@@ -19,4 +19,4 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('inbound-emails:process')->everyFiveMinutes()->sentryMonitor();
+Schedule::command('inbound-emails:process')->everyFiveMinutes()->withoutOverlapping()->sentryMonitor();

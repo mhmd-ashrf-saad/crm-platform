@@ -200,8 +200,13 @@ delegate to the store: `WebklexImapEmailProcessor` maps folder/flags/date/IMAP a
 `UploadedFile` for `AttachmentRepository`. `Contact/src/Repositories/PersonRepository.php` gains
 `findByEmailAddress()` (exact, case-insensitive), extracted from the WebForm controller, which and
 `LeadCaptureService` now delegate to. No branding surface is touched; this is recorded because the
-processors and both WebForm call sites are core Krayin files. IMAP connection hardening, the
-env-only IMAP password and live mailbox proof stay with crm-968.2 and crm-968.4.
+processors and both WebForm call sites are core Krayin files. Slice 2 (crm-968.2) then hardened
+the IMAP processor in the same core package: lazy connection, folder allow-list and poll window,
+per-message error isolation, `validate_cert` parsing that falls back on a stored empty value, the
+IMAP password field removed from `Admin` core config with a migration deleting its stored rows
+(the password now comes from `IMAP_PASSWORD` only), flat `reference_ids`, unknown folders filed
+as inbox, the poll scheduled `withoutOverlapping()`, and `inboundParse()` resolving the Sendgrid
+processor explicitly. Live mailbox proof stays with crm-968.4.
 
 ## Overtaken — `CHANGELOG.md` is edited
 

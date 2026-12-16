@@ -128,7 +128,7 @@ return [
         'sequence' => IMAP::ST_UID,
         'fetch_body' => true,
         'fetch_flags' => true,
-        'soft_fail' => false,
+        'soft_fail' => env('IMAP_SOFT_FAIL', true),
         'rfc822' => true,
         'debug' => false,
         'uid_cache' => true,

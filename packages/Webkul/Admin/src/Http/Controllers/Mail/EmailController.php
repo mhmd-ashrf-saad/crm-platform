@@ -17,7 +17,7 @@ use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\EmailResource;
 use Webkul\Email\Enums\SupportedFolderEnum;
-use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
+use Webkul\Email\InboundEmailProcessor\SendgridEmailProcessor;
 use Webkul\Email\Mails\Email;
 use Webkul\Email\Repositories\AttachmentRepository;
 use Webkul\Email\Repositories\EmailRepository;
@@ -269,9 +269,12 @@ class EmailController extends Controller
      *
      * @return Response
      */
-    public function inboundParse(InboundEmailProcessor $inboundEmailProcessor)
+    public function inboundParse()
     {
-        $inboundEmailProcessor->processMessage(request('email'));
+        // This webhook is the Sendgrid inbound-parse endpoint, so it resolves
+        // that processor explicitly: the configured mail receiver driver may
+        // be the IMAP poller, which cannot parse a posted message.
+        app(SendgridEmailProcessor::class)->processMessage(request('email'));
 
         return response()->json([], 200);
     }
