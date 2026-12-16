@@ -38,7 +38,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `stop` | Stops the dev server this checkout is running. |
 | `restart` | `stop` followed by `serve`. |
 | `status` | One screen of state: listener pid, `GET /` and `/admin/login` codes, live database counts, test database table count, container state. |
-| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`). Idempotent. |
+| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
@@ -183,6 +183,13 @@ Ensure mode (the default) also drops every stale parallel worker database matchi
 seed callback in `tests/TestCase.php` only fires when a worker database is created, so one
 left unseeded by an older run would stay unseeded until it is dropped and recreated. `--check`
 stays read-only and only reports how many exist.
+
+Because every worktree pins the same test database and shares one MySQL server, ensure mode
+first refuses — naming the databases — when a worker database has a live connection
+(`information_schema.processlist`): another lane's running `pest --parallel` workers are in
+use, not stale, and dropping them mid-run is the failure this guards (crm-z9s). Wait for that
+run to finish and re-run `make test-db`; `--check` reports `active_worker_databases` so a lane
+can tell beforehand whether an ensure run would refuse.
 
 The script is idempotent, and both targets can be re-run at any time. `make test` migrates and seeds
 before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
