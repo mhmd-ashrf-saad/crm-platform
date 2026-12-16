@@ -291,6 +291,78 @@ see `LICENSE` and `THIRD-PARTY-NOTICES.md`. MIT grants **no trademark rights**,
 so the upstream name must never be used in any way that implies this product is
 official, endorsed or sponsored by Webkul Software.
 
+## Written allowlist for crm-rvj (audit of 2026-12-16)
+
+Epic `crm-rvj` requires that a grep across user-facing surfaces returns no
+Krayin or Webkul branding outside PHP namespaces and `vendor/`, and that what
+may remain is written down here. This section is that allowlist: every
+category below is permitted to keep matching, with its reason. Anything that
+matches outside these categories on a surface a user, a mail recipient or a
+PDF reader can see is a defect, and `tests/Feature/RebrandRegressionTest.php`
+is the regression gate that fails on it.
+
+### How the audit was run
+
+- Effective Blade/Vue surfaces: every tracked `*.blade.php`/`*.vue` file,
+  with core files that have a `packages/Sijilna/Brand/` override treated as
+  shadowed (the override is what renders). Remaining hits were only the
+  internal identifiers in category 3 below.
+- Lang values, not keys: every string value in the Admin and Installer
+  `app.php` files for all ten locales (`en`, `ar`, `es`, `fa`, `ja`, `ko`,
+  `pt_BR`, `tr`, `vi`, `zh_CN`) was checked for `krayin|webkul`
+  (case-insensitive). Result: zero values. Keys such as `krayin-info` keep
+  their names; only values reach a user.
+- Repo identity: `git grep -i krayin -- README.md composer.json .env.example`
+  returns only categories 1, 3, 5, 6 and 8 below (internal paths, command
+  and environment-variable names, legal attribution and provenance wording);
+  `.env.example` returns nothing.
+- Mail, PDF and favicon: the email layout, login/session, error, help,
+  installer and web-form layouts render through Brand overrides; the quote
+  PDF prints the Sijilna wordmark; the favicon is served from
+  `sijilna-mark-favicon.svg`. The dashboard PDF brand mark is pinned by
+  `RebrandRegressionTest`.
+- Rendered proof: `RebrandRegressionTest` renders the admin login page and
+  the public web form (and its embed script) through the HTTP kernel and
+  asserts no vendor mark survives. Served-page evidence against a running
+  instance belongs to the retirement slice (`crm-rvj.2`).
+
+### What may remain, and why
+
+1. **PHP namespaces, `packages/Webkul/**` paths and composer dependency
+   names.** Excluded by the epic itself; renaming them is a later,
+   separately approved step (`crm-rvj.3`), never part of de-branding.
+2. **The `vendor/` tree and `config/krayin-vite.php`.** Third-party code and
+   a build-config filename; neither renders user-facing text.
+3. **Internal identifiers inside effective blades.** Class strings such as
+   `app('Webkul\Attribute\Repositories\AttributeRepository')`, `use`
+   statements, translation-key names (`krayin-info`, `krayin-logo`),
+   HTML/`@php` comments and a TODO mention. None is visible text: the
+   translated values behind those keys carry the Sijilna brand.
+4. **Shadowed core blades.** Core copies under a Brand override (for example
+   the core installer blade's `images/krayin-logo.svg` reference and the
+   core session blades' vendor links) still contain vendor marks, but the
+   override is what renders. The regression test scans the effective file
+   and fails if an override is deleted, because the scan then falls back to
+   the core copy.
+5. **Legal attribution.** `LICENSE` retains the Webkul Software copyright as
+   MIT requires, and the README "Licence and attribution" section names the
+   upstream origin while stating no affiliation or endorsement. That is a
+   legal notice, not branding.
+6. **Provenance wording in repo identity.** The `composer.json` description
+   ("built on Krayin CRM") and the README attribution section describe where
+   the code came from; the package name itself is `sijilna/crm`. Changing
+   the description changes the composer content hash, so it moves with the
+   retirement slice (`crm-rvj.2`) rather than riding along here.
+7. **The five accepted residuals** listed above (installer console advert
+   and banner, `storage_path` marker filenames, the unreachable vendor logo
+   route/controller, the `krayin-crm:*` command signatures, and the info
+   toast's `#0E90D9` severity tint). The list stays exactly five; the
+   installer's outbound vendor POST is fixed, not residual.
+8. **Internal documents, tests and scripts.** `.agents/context/**`,
+   `AGENTS.md`, this guide, the brand package README, test fixtures and
+   operator scripts name the upstream project when recording what was
+   changed or how the machinery works. They are not shipped to end users.
+
 ## Related
 
 - Core-edit rule, retired 2026-11-01 → `AGENTS.md` (fork-specific project section)
