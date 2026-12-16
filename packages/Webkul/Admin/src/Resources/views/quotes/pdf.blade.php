@@ -180,15 +180,24 @@
                 26pt — narrower than most of the words in it — and the name printed as six stacked
                 single words.
 
-                Two changes, measured against the 577.28pt table (A4 minus the 12px page padding):
+                Three changes, measured against the 577.28pt (203.6mm) table — A4 minus the 12px
+                page padding:
 
                   - the six figure columns give up 12px of their 36px horizontal padding each, 90pt
                     in all, which is the space the name needs. Their content is digits and a
                     currency token, so the padding bought nothing but air;
-                  - every column states its width, so the layout no longer has to guess which one
-                    should absorb the shortfall. The product-name column is given the remainder,
-                    ~173pt of content, which is the ~108pt the longest name needs plus room for the
-                    next-longest one.
+                  - every column states its width in mm, and the declared widths sum to 201mm, inside
+                    the table, so mPDF never has to shrink them proportionally. Percentage widths
+                    summing to 100% were shrunk exactly that way (`crm-7d9`): at twice the demo
+                    name's length the discount column's 7% measured ~27pt of content against a
+                    ~51pt number token (`2,500.00` at 10pt), and the digits broke mid-number;
+                  - the figure columns are declared at their measured minima instead of a share of
+                    the table: a nine-character amount measures 17.9mm, the `Discount` header 17.5mm
+                    bold and `Grand Total` 23.4mm bold, so each figure column declares 21–24mm and
+                    `Quantity` 16mm. mPDF expands a column to its longest token when the declared
+                    width is under it, so the name column — 54mm declared, the widest — is the one
+                    that absorbs a long SKU or a wrapped name, and it keeps the demo name on one
+                    line (97.33pt of glyphs in ~44mm of content after its padding).
 
                 Fonts and figure values are untouched, and the columns still sum to the same table
                 width, so no total moves.
@@ -550,38 +559,38 @@
                     <table class="{{ $direction }}">
                         <thead>
                             <tr>
-                                <th style="width: 12%;">
+                                <th style="width: 22mm;">
                                     @lang('admin::app.quotes.index.pdf.sku')
                                 </th>
 
                                 <th
                                     class="col-product-name"
-                                    style="width: 31%;"
+                                    style="width: 54mm;"
                                 >
                                     @lang('admin::app.quotes.index.pdf.product-name')
                                 </th>
 
-                                <th style="width: 11.5%;">
+                                <th style="width: 21mm;">
                                     @lang('admin::app.quotes.index.pdf.price')
                                 </th>
 
-                                <th style="width: 5.5%;">
+                                <th style="width: 16mm;">
                                     @lang('admin::app.quotes.index.pdf.quantity')
                                 </th>
 
-                                <th style="width: 11.5%;">
+                                <th style="width: 21mm;">
                                     @lang('admin::app.quotes.index.pdf.amount')
                                 </th>
 
-                                <th style="width: 7%;">
+                                <th style="width: 22mm;">
                                     @lang('admin::app.quotes.index.pdf.discount')
                                 </th>
 
-                                <th style="width: 10%;">
+                                <th style="width: 21mm;">
                                     @lang('admin::app.quotes.index.pdf.tax')
                                 </th>
 
-                                <th style="width: 11.5%;">
+                                <th style="width: 24mm;">
                                     @lang('admin::app.quotes.index.pdf.grand-total')
                                 </th>
                             </tr>
