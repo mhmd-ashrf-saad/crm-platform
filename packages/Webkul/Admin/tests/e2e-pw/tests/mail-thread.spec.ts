@@ -1,4 +1,8 @@
+import { execFileSync } from "child_process";
+import path from "path";
+
 import { expect, test } from "../fixtures/AdminFixtures";
+import { fixturesDir, pinDatabase } from "../fixtures/env";
 
 import { MailPage, mailData } from "../pages/MailPage";
 import { runSuffix } from "../utils/acl";
@@ -151,6 +155,55 @@ test.describe.serial("mail thread and reply", () => {
         await moveMailToInbox(adminPage, created.payload.data.id);
     }
 
+    /**
+     * The rendered mail body container, scoped by the directive that fills it.
+     *
+     * The body element is a `div` carrying `v-safe-html="email.reply"`; the tag chips on the same
+     * page carry the same directive as `span`s, so the element name is part of the scope. The
+     * container's `dark:text-gray-300` class is styling, not identity — a selector unioned with it
+     * matched the container only while the class stayed attached.
+     */
+    function mailBody(adminPage: any) {
+        return adminPage.locator("div[v-safe-html]");
+    }
+
+    /**
+     * Seed a mail straight into the database, bypassing compose, TinyMCE and the HTTP layer alike.
+     *
+     * `seedRawInboxMail` already skips the editor, but its POST still passes through the
+     * controller and `EmailRepository::create()`, so a clean render could in principle be
+     * credited to either of those instead of to DOMPurify. Writing the record directly (through
+     * `fixtures/seed-mail.php`, which refuses to seed any database the run may not name) leaves
+     * exactly one layer between the stored payload and the page: the `v-safe-html` sanitizer.
+     * The helper reads the row back and refuses to report success unless the stored body is the
+     * payload verbatim, and the returned database is asserted to be the one the run pinned.
+     */
+    async function seedDbInboxMail(subject: string, body: string) {
+        const { database, fromEnvFile } = pinDatabase();
+
+        const script = path.join(fixturesDir, "seed-mail.php");
+
+        const output = execFileSync(
+            "php",
+            [script, `--database=${database}`, ...(fromEnvFile ? ["--allow-env-database"] : []), subject],
+            { encoding: "utf-8", input: body }
+        );
+
+        const lastLine = output.trim().split("\n").pop() ?? "";
+
+        const seeded = JSON.parse(lastLine);
+
+        expect(
+            seeded.database,
+            "the mail must be seeded into the database this run pinned"
+        ).toBe(database);
+
+        expect(
+            seeded.storedReply,
+            "the DB-seeded body must be stored verbatim, or the assertions below test nothing"
+        ).toBe(body);
+    }
+
     async function openInboxMail(adminPage: any, subject: string) {
         const mailPage = new MailPage(adminPage);
 
@@ -206,7 +259,7 @@ test.describe.serial("mail thread and reply", () => {
          * visible text instead — also asserted), and a present handler would mean it executed
          * above. Only an `img` with no `onerror` proves DOMPurify ran on live markup.
          */
-        const body = adminPage.locator('[v-safe-html], .dark\\:text-gray-300').first();
+        const body = mailBody(adminPage);
 
         const images = body.locator("img");
 
@@ -244,7 +297,7 @@ test.describe.serial("mail thread and reply", () => {
          * DOMPurify keeps safe markup but drops the handler, so the anchor survives and its
          * `onclick` does not.
          */
-        const body = adminPage.locator('[v-safe-html], .dark\\:text-gray-300').first();
+        const body = mailBody(adminPage);
 
         const handlersInBody = await body
             .locator("[onclick], [onerror], [onload]")
@@ -268,6 +321,55 @@ test.describe.serial("mail thread and reply", () => {
             await anchor.getAttribute("onclick"),
             "the anchor handler must be stripped by the sanitizer"
         ).toBeNull();
+    });
+
+    /**
+     * The attribution case: handlers are stored in the `emails` row itself, untouched by the
+     * editor, the HTTP layer and the repository, so when the rendered body carries the safe
+     * elements and none of the handlers, `v-safe-html` (DOMPurify) did the stripping — nothing
+     * else was in a position to.
+     */
+    test("@security a DB-seeded handler payload is stripped by the sanitizer alone", async ({
+        adminPage,
+    }) => {
+        const payloadSubject = `DB-seeded handler probe ${suffix}`;
+
+        await seedDbInboxMail(
+            payloadSubject,
+            `<p onclick="window.__xss_db_clicked = true">safe text</p>` +
+                `<img src=x onerror="window.__xss_db_executed = true">` +
+                `<a href="#" onload="window.__xss_db_loaded = true">safe link</a>`
+        );
+
+        await openInboxMail(adminPage, payloadSubject);
+
+        const executed = await adminPage.evaluate(() =>
+            (window as any).__xss_db_executed === true ||
+            (window as any).__xss_db_loaded === true
+        );
+
+        expect(executed, "a DB-seeded mail body must never execute script in the admin's session").toBe(false);
+
+        const body = mailBody(adminPage);
+
+        await expect(body).toHaveCount(1);
+
+        /**
+         * Safe markup survives: a missing element would mean the payload never arrived as markup,
+         * and a zero handler count over an empty body would again prove nothing.
+         */
+        await expect(body.locator("p").filter({ hasText: "safe text" }).first()).toBeAttached();
+        await expect(body.locator("a").filter({ hasText: "safe link" }).first()).toBeAttached();
+        await expect(body.locator("img").first()).toBeAttached();
+
+        const handlersInBody = await body
+            .locator("[onclick], [onerror], [onload]")
+            .count();
+
+        expect(
+            handlersInBody,
+            "every handler stored in the row must be stripped by the sanitizer alone"
+        ).toBe(0);
     });
 
     /**
