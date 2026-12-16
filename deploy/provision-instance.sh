@@ -99,6 +99,12 @@ EXTERNAL_DB_HOST="${SIJILNA_DB_HOST:-}"
 EXTERNAL_DB_PORT="${SIJILNA_DB_PORT:-3306}"
 ADMIN_EMAIL="${KRAYIN_ADMIN_EMAIL:-}"
 ADMIN_PASSWORD="${KRAYIN_ADMIN_PASSWORD:-}"
+# Optional per-client container memory limits (crm-0m1): empty means no limit,
+# which is what every instance provisioned before this existed runs with.
+DB_MEMORY_LIMIT="${SIJILNA_DB_MEMORY_LIMIT:-}"
+APP_MEMORY_LIMIT="${SIJILNA_APP_MEMORY_LIMIT:-}"
+WORKER_MEMORY_LIMIT="${SIJILNA_WORKER_MEMORY_LIMIT:-}"
+WEB_MEMORY_LIMIT="${SIJILNA_WEB_MEMORY_LIMIT:-}"
 REPO_URL="${SIJILNA_REPO_URL:-git@github.com:mhmd-ashrf-saad/crm-platform.git}"
 GIT_REF="${SIJILNA_GIT_REF:-main}"
 
@@ -206,6 +212,11 @@ Optional environment variables:
   SIJILNA_HEALTH_ATTEMPTS      default 90
   SIJILNA_HEALTH_INTERVAL      seconds between probes, default 4
   SIJILNA_MIN_FREE_MB          free-memory warning threshold, default 1500
+  SIJILNA_DB_MEMORY_LIMIT      optional cap for the db container, e.g. 512m;
+                              unset means unbounded (see deploy/README.md)
+  SIJILNA_APP_MEMORY_LIMIT     optional cap for the app container, as above
+  SIJILNA_WORKER_MEMORY_LIMIT  optional cap for the worker container, as above
+  SIJILNA_WEB_MEMORY_LIMIT     optional cap for the web container, as above
   SIJILNA_STOP_AFTER_ENV       set to 1 to write and harden .env, then stop
                                before building or starting anything
   SIJILNA_ALLOW_MAIN_INSTANCE  set to 1 to allow SIJILNA_PROJECT=sijilna and
@@ -392,7 +403,8 @@ validate_identity() {
     # APP_KEY (generated), APP_ENV/APP_DEBUG/APP_FORCE_HTTPS (literals here),
     # APP_URL (INSTANCE_HOSTNAME, checked above), DB_DATABASE/DB_USERNAME
     # (checked above), DB_PASSWORD/DB_ROOT_PASSWORD/KRAYIN_ADMIN_PASSWORD
-    # (validate_secret_charset), SESSION_COOKIE and the SIJILNA_* identity block
+    # (validate_secret_charset), the SIJILNA_*_MEMORY_LIMIT caps
+    # (validate_memory_limit), SESSION_COOKIE and the SIJILNA_* identity block
     # (derived from the checked PROJECT and WEB_PORT), and KRAYIN_ADMIN_EMAIL --
     # the only free-form one, which validate_admin_email owns. Anything added
     # later is covered by assert_env_value_is_single_line inside set_env_value.
@@ -426,6 +438,26 @@ validate_identity() {
     validate_secret_charset SIJILNA_DB_PASSWORD "$DB_PASSWORD"
     validate_secret_charset SIJILNA_DB_ROOT_PASSWORD "$DB_ROOT_PASSWORD"
     validate_secret_charset KRAYIN_ADMIN_PASSWORD "$ADMIN_PASSWORD"
+    validate_memory_limit SIJILNA_DB_MEMORY_LIMIT "$DB_MEMORY_LIMIT"
+    validate_memory_limit SIJILNA_APP_MEMORY_LIMIT "$APP_MEMORY_LIMIT"
+    validate_memory_limit SIJILNA_WORKER_MEMORY_LIMIT "$WORKER_MEMORY_LIMIT"
+    validate_memory_limit SIJILNA_WEB_MEMORY_LIMIT "$WEB_MEMORY_LIMIT"
+}
+
+# An optional memory limit reaches .env and then compose, so it is gated here
+# like every other write-path value: a docker size (`512m`, `1g`, `1048576`),
+# nothing else. 0 is refused rather than recorded, because in compose 0 means
+# unlimited -- recording it would make a later unset and an explicit 0 read as
+# the same recorded value while meaning opposite things to the operator.
+validate_memory_limit() {
+    local name="$1" value="$2" number
+    [ -n "$value" ] || return 0
+    [[ "$value" =~ ^[0-9]+[bkmgBKMG]?$ ]] ||
+        die "$name must be a docker memory size such as 512m, 1g or a plain byte count; got '$value'. Leave it unset for no limit."
+    [[ "$value" =~ ^0+[bkmgBKMG]?$ ]] &&
+        die "$name=0 would mean unlimited, not a zero-byte limit. Leave it unset for no limit."
+    number="${value%[bkmgBKMG]}"
+    [ -n "$number" ] || die "$name is not a docker memory size; got '$value'"
 }
 
 # KRAYIN_ADMIN_EMAIL is the one write-path value an operator types freely, so it
@@ -809,6 +841,10 @@ adopt_env_file() {
     assert_recorded SIJILNA_IMAGE "$IMAGE" "sijilna-app"
     assert_recorded SIJILNA_DB_VOLUME "$DB_VOLUME" "sijilna-db-data"
     assert_recorded SIJILNA_WEB_PORT "$WEB_PORT" "3102"
+    assert_recorded SIJILNA_DB_MEMORY_LIMIT "$DB_MEMORY_LIMIT" ""
+    assert_recorded SIJILNA_APP_MEMORY_LIMIT "$APP_MEMORY_LIMIT" ""
+    assert_recorded SIJILNA_WORKER_MEMORY_LIMIT "$WORKER_MEMORY_LIMIT" ""
+    assert_recorded SIJILNA_WEB_MEMORY_LIMIT "$WEB_MEMORY_LIMIT" ""
 
     DB_PASSWORD="$(env_value "$ENV_FILE" DB_PASSWORD || true)"
     DB_ROOT_PASSWORD="$(env_value "$ENV_FILE" DB_ROOT_PASSWORD || true)"
@@ -923,6 +959,14 @@ SIJILNA_IMAGE=$IMAGE
 SIJILNA_DB_VOLUME=$DB_VOLUME
 SIJILNA_WEB_PORT=$WEB_PORT
 EOF
+    # The optional memory limits are recorded only when set, so an instance
+    # without them carries no extra keys and adopt_env_file's empty default
+    # above is the value it resolves to. Each was validated by
+    # validate_memory_limit before this function ran.
+    [ -z "$DB_MEMORY_LIMIT" ] || printf 'SIJILNA_DB_MEMORY_LIMIT=%s\n' "$DB_MEMORY_LIMIT" >>"$tmp"
+    [ -z "$APP_MEMORY_LIMIT" ] || printf 'SIJILNA_APP_MEMORY_LIMIT=%s\n' "$APP_MEMORY_LIMIT" >>"$tmp"
+    [ -z "$WORKER_MEMORY_LIMIT" ] || printf 'SIJILNA_WORKER_MEMORY_LIMIT=%s\n' "$WORKER_MEMORY_LIMIT" >>"$tmp"
+    [ -z "$WEB_MEMORY_LIMIT" ] || printf 'SIJILNA_WEB_MEMORY_LIMIT=%s\n' "$WEB_MEMORY_LIMIT" >>"$tmp"
 
     # External mode only, and written as its own block so a bundled instance's
     # .env stays byte-for-byte what earlier runs wrote. DB_HOST/DB_PORT above
@@ -1295,6 +1339,7 @@ report() {
             row "data volume" "$DB_VOLUME"
         fi
         row "loopback port" "127.0.0.1:$WEB_PORT (nginx; TLS ends at the tunnel)"
+        row "memory limits" "db=${DB_MEMORY_LIMIT:-unlimited} app=${APP_MEMORY_LIMIT:-unlimited} worker=${WORKER_MEMORY_LIMIT:-unlimited} web=${WEB_MEMORY_LIMIT:-unlimited}"
         if external_db_enabled; then
             row database "$DB_NAME on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT (user $DB_USER, password not shown; containers resolve $DB_HOST_VALUE:$DB_PORT_VALUE)"
         else

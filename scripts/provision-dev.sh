@@ -39,6 +39,8 @@
 #   KRAYIN_SESSION_COOKIE     session cookie name (create path only)      [krayin_crm_session_<slug of KRAYIN_DB_NAME>]
 #   KRAYIN_DB_ROOT_PASSWORD   MySQL root password; generated if unset and persisted to .env
 #   KRAYIN_APP_URL            explicit APP_URL for the create path  [http://127.0.0.1:$PORT]
+#   KRAYIN_DB_MEMORY_LIMIT    optional docker memory cap for the MySQL container, e.g. 512m;
+#                             unset means unbounded (create path; on reuse a differing value warns)
 #   KRAYIN_ADMIN_NAME         admin display name [Mohamed Ashraf]; passed to create-admin.php
 #   KRAYIN_ADMIN_EMAIL        REQUIRED on a fresh install - admin login email, NO default
 #   KRAYIN_ADMIN_PASSWORD     REQUIRED on a fresh install - admin password (>= 8 chars), NO default
@@ -103,7 +105,45 @@ DB_NAME="${KRAYIN_DB_NAME:-krayin}"
 # share one MySQL server must not both be granted the same user. With the default DB_NAME=krayin the
 # user stays 'krayin', so nothing changes for the existing instance.
 DB_USER="${KRAYIN_DB_USER:-$DB_NAME}"
+# Optional per-client cap on the dev MySQL container (crm-0m1). Empty means
+# unbounded, which is what every container created before this existed has.
+DB_MEMORY_LIMIT="${KRAYIN_DB_MEMORY_LIMIT:-}"
 ENV_FILE="$PROJECT_ROOT/.env"
+
+# A docker size such as 512m, 1g or a plain byte count, and never 0 (docker
+# reads --memory=0 as unlimited). Validated here, before --check-env and
+# before anything is created, so a typo refuses instead of reaching `docker run`.
+if [ -n "$DB_MEMORY_LIMIT" ]; then
+    if ! [[ "$DB_MEMORY_LIMIT" =~ ^[0-9]+[bkmgBKMG]?$ ]]; then
+        echo "provision-dev: KRAYIN_DB_MEMORY_LIMIT must be a docker memory size such as 512m, 1g or a byte count; got '$DB_MEMORY_LIMIT'. Leave it unset for no limit." >&2
+        exit 1
+    fi
+    if [[ "$DB_MEMORY_LIMIT" =~ ^0+[bkmgBKMG]?$ ]]; then
+        echo "provision-dev: KRAYIN_DB_MEMORY_LIMIT=0 would mean unlimited, not a zero-byte limit. Leave it unset for no limit." >&2
+        exit 1
+    fi
+fi
+
+memory_limit_bytes() {
+    local value="$1" number suffix mult=1
+    suffix="${value: -1}"
+    case "$suffix" in
+        [0-9]) number="$value" ;;
+        [bB]) number="${value%?}" ;;
+        [kK]) number="${value%?}"; mult=1024 ;;
+        [mM]) number="${value%?}"; mult=1048576 ;;
+        [gG]) number="${value%?}"; mult=1073741824 ;;
+        *) return 1 ;;
+    esac
+    case "$number" in
+        '' | *[!0-9]*) return 1 ;;
+    esac
+    printf '%s' "$((number * mult))"
+}
+
+container_memory_limit() {
+    docker inspect "$DB_CONTAINER" --format '{{.HostConfig.Memory}}' 2>/dev/null | head -1 || true
+}
 
 # Per-instance session cookie name. Browsers scope cookies by host and ignore the port, so two
 # installs served from 127.0.0.1:8000 and 127.0.0.1:8001 share one cookie namespace: logging into
@@ -238,6 +278,20 @@ resolve_connection_block() {
         CONNECTION_MISMATCHES+=("DB_DATABASE: .env has '$RESOLVED_DB_DATABASE', container was created with MYSQL_DATABASE='$CONTAINER_REAL_DATABASE'")
     [ "$RESOLVED_DB_USERNAME" = "$CONTAINER_REAL_USERNAME" ] || \
         CONNECTION_MISMATCHES+=("DB_USERNAME: .env has '$RESOLVED_DB_USERNAME', container was created with MYSQL_USER='$CONTAINER_REAL_USERNAME'")
+    # A memory limit is a creation-time property of the container and cannot
+    # be read from .env, so the comparison is against docker inspect. Only a
+    # requested limit is compared: an instance created before caps existed
+    # has none, and that stays a valid state rather than a mismatch.
+    CONTAINER_REAL_MEMORY_LIMIT="$(container_memory_limit)"
+    if [ -n "$DB_MEMORY_LIMIT" ]; then
+        local requested_bytes
+        requested_bytes="$(memory_limit_bytes "$DB_MEMORY_LIMIT" || true)"
+        if [ -z "$requested_bytes" ]; then
+            CONNECTION_MISMATCHES+=("KRAYIN_DB_MEMORY_LIMIT: '$DB_MEMORY_LIMIT' is not a docker memory size")
+        elif [ "$CONTAINER_REAL_MEMORY_LIMIT" != "$requested_bytes" ]; then
+            CONNECTION_MISMATCHES+=("KRAYIN_DB_MEMORY_LIMIT: requested '$DB_MEMORY_LIMIT' ($requested_bytes bytes) but container '$DB_CONTAINER' has a limit of ${CONTAINER_REAL_MEMORY_LIMIT:-<inspect failed>} bytes; recreating the container (same named volume) is required to change it")
+        fi
+    fi
 
     if [ "$RESOLVED_DB_DATABASE" = "$CONTAINER_REAL_DATABASE" ]; then
         DB_DATABASE_ACTION=keep
@@ -252,6 +306,14 @@ key_verdict() { if [ "$1" = "$2" ]; then printf keep; else printf warn; fi; }
 # keep only when the container really publishes the port .env names.
 port_verdict() { if [ -n "$2" ] && [ "$1" = "$2" ]; then printf keep; else printf warn; fi; }
 
+# keep when no limit was requested, or the container already carries it.
+memory_verdict() {
+    if [ -z "$DB_MEMORY_LIMIT" ]; then printf keep; return 0; fi
+    local requested_bytes
+    requested_bytes="$(memory_limit_bytes "$DB_MEMORY_LIMIT" || true)"
+    if [ -n "$requested_bytes" ] && [ "${CONTAINER_REAL_MEMORY_LIMIT:-}" = "$requested_bytes" ]; then printf keep; else printf warn; fi
+}
+
 
 if [ "$CHECK_ENV" -eq 1 ]; then
     if [ -f "$ENV_FILE" ]; then CHECK_ENV_CREATED=0; else CHECK_ENV_CREATED=1; fi
@@ -260,8 +322,8 @@ if [ "$CHECK_ENV" -eq 1 ]; then
     printf 'check-env: project_root=%s\n' "$PROJECT_ROOT"
     printf 'check-env: env_file=%s .env_would_be_created_from_example=%s\n' "$ENV_FILE" "$CHECK_ENV_CREATED"
     printf 'check-env: container=%s exists=%s\n' "$DB_CONTAINER" "$CHECK_ENV_CONTAINER"
-    printf 'check-env: KRAYIN_DB_NAME=%s KRAYIN_DB_USER=%s KRAYIN_DB_HOST_PORT=%s KRAYIN_APP_PORT=%s\n' \
-        "$DB_NAME" "$DB_USER" "$DB_HOST_PORT" "$PORT"
+    printf 'check-env: KRAYIN_DB_NAME=%s KRAYIN_DB_USER=%s KRAYIN_DB_HOST_PORT=%s KRAYIN_APP_PORT=%s KRAYIN_DB_MEMORY_LIMIT=%s\n' \
+        "$DB_NAME" "$DB_USER" "$DB_HOST_PORT" "$PORT" "${DB_MEMORY_LIMIT:-<unset - unbounded>}"
     printf 'check-env: action=%s\n' "$CONNECTION_ACTION"
     if [ "$CONNECTION_ACTION" = "create" ]; then
         printf 'check-env: DB_CONNECTION=%s action=upsert\n' "$RESOLVED_DB_CONNECTION"
@@ -277,8 +339,9 @@ if [ "$CHECK_ENV" -eq 1 ]; then
         fi
         printf 'check-env: APP_URL=%s action=upsert\n' "$RESOLVED_APP_URL"
     else
-        printf 'check-env: container_real_host=%s real_port=%s real_database=%s real_username=%s\n' \
-            "$CONTAINER_REAL_HOST" "${CONTAINER_REAL_PORT:-<none>}" "$CONTAINER_REAL_DATABASE" "$CONTAINER_REAL_USERNAME"
+        printf 'check-env: container_real_host=%s real_port=%s real_database=%s real_username=%s real_memory_limit_bytes=%s\n' \
+            "$CONTAINER_REAL_HOST" "${CONTAINER_REAL_PORT:-<none>}" "$CONTAINER_REAL_DATABASE" "$CONTAINER_REAL_USERNAME" "${CONTAINER_REAL_MEMORY_LIMIT:-<none>}"
+        printf 'check-env: KRAYIN_DB_MEMORY_LIMIT=%s action=%s\n' "${DB_MEMORY_LIMIT:-<unset - unbounded>}" "$(memory_verdict)"
         printf 'check-env: DB_CONNECTION=%s action=keep\n' "$RESOLVED_DB_CONNECTION"
         printf 'check-env: DB_HOST=%s action=%s\n' "$RESOLVED_DB_HOST" "$(key_verdict "$RESOLVED_DB_HOST" "$CONTAINER_REAL_HOST")"
         printf 'check-env: DB_PORT=%s action=%s\n' "$RESOLVED_DB_PORT" "$(port_verdict "$RESOLVED_DB_PORT" "$CONTAINER_REAL_PORT")"
@@ -437,7 +500,12 @@ else
     fi
 
     echo "  creating container with a fresh named volume (first init takes a few seconds)"
-    docker run -d --name "$DB_CONTAINER" --restart unless-stopped \
+    MEMORY_ARGS=()
+    if [ -n "$DB_MEMORY_LIMIT" ]; then
+        MEMORY_ARGS=(--memory="$DB_MEMORY_LIMIT")
+        echo "  applying memory limit $DB_MEMORY_LIMIT to container '$DB_CONTAINER' (KRAYIN_DB_MEMORY_LIMIT)"
+    fi
+    docker run -d --name "$DB_CONTAINER" --restart unless-stopped "${MEMORY_ARGS[@]}" \
         -v "$DB_VOLUME:/var/lib/mysql" \
         -e MYSQL_ROOT_PASSWORD="$DB_ROOT_PASSWORD" \
         -e MYSQL_DATABASE="$DB_NAME" \

@@ -1656,6 +1656,32 @@ process on top of that; it is capped at 192 MB and idles at a fraction of it.
 If the box starts swapping, lower `pm.max_children` in `php-fpm.conf` to 3
 before touching MySQL's buffer pool: a slow CRM is better than an OOM kill.
 
+### Optional per-client container memory limits
+
+The caps above are sizing guidance, not kernel limits: by default no container
+in this stack has a hard memory cap. A per-client instance can set one as
+configuration — `SIJILNA_DB_MEMORY_LIMIT`, `SIJILNA_APP_MEMORY_LIMIT`,
+`SIJILNA_WORKER_MEMORY_LIMIT` and `SIJILNA_WEB_MEMORY_LIMIT` in its `.env`
+(each a docker size such as `512m` or `1g`; unset means unbounded, exactly as
+before). `deploy/docker-compose.yml` interpolates them as `mem_limit` with a
+default of `0`, which renders no limit, so an `.env` that sets none resolves
+identically to the historical stack. `deploy/provision-instance.sh` validates
+the values, records the ones that are set in the instance `.env`, and refuses
+a re-run that asks for a different set than the `.env` already records —
+change them deliberately in the `.env` and recreate the affected service.
+
+The development stack has the same option for its MySQL container:
+`KRAYIN_DB_MEMORY_LIMIT` in `scripts/provision-dev.sh`, applied as
+`docker run --memory` when the container is created. On a reuse run a
+requested limit that differs from the running container's warns (with the
+container's real limit from `docker inspect`) instead of silently pretending;
+recreating the container on the same named volume is what changes it.
+
+A limit is a ceiling the kernel enforces per container, not a reservation:
+under load a container that reaches it is OOM-killed rather than borrowing a
+neighbour's headroom, which is the point — one busy client instance cannot
+starve the others on a small host.
+
 ## Backups
 
 The `sijilna-db-data` volume is never copied: a Docker named volume lives under
