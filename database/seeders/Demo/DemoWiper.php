@@ -13,9 +13,12 @@ use Illuminate\Support\Facades\DB;
  *    key is ever violated and the wipe never relies on `ON DELETE CASCADE` behaviour that the
  *    migrations do not actually declare.
  * 2. **Installed reference data is untouchable.** Pipelines, stages, sources, types, roles,
- *    attributes, attribute options and the installer's email templates survive every run. So does
- *    any user whose address is not on the reserved demo domain — the operator logs in with one of
- *    those, and DemoSeeder asserts afterwards that not a byte of it changed.
+ *    attributes, attribute options and the installer's email templates survive every run -- the
+ *    one exception being the demo's own attribute (`DemoFixtures::demoAttribute()`), removed by
+ *    its `demo_` code and rebuilt, because the audit's attribute screens need an attribute that
+ *    carries options and the installer seeds none. So does any user whose address is not on the
+ *    reserved demo domain — the operator logs in with one of those, and DemoSeeder asserts
+ *    afterwards that not a byte of it changed.
  */
 class DemoWiper
 {
@@ -47,6 +50,8 @@ class DemoWiper
 
         $this->wipeOrganizations();
 
+        $this->wipeWarehouses();
+
         $this->wipeProducts();
 
         $this->wipeTags();
@@ -56,6 +61,8 @@ class DemoWiper
         $this->wipeWebForms();
 
         $this->wipeAttributeValues();
+
+        $this->wipeDemoAttribute();
 
         $this->wipeDemoUsers();
     }
@@ -132,6 +139,60 @@ class DemoWiper
     }
 
     /**
+     * The demo warehouse, its locations, its stock rows and its attribute values.
+     *
+     * Scoped by the fixture warehouse name: a warehouse the operator created survives a re-seed,
+     * and so does stock of a non-demo product held at that other warehouse. Runs before
+     * `wipeProducts()`, so the stock rows are gone before the products they point at.
+     */
+    protected function wipeWarehouses(): void
+    {
+        $names = array_column(DemoFixtures::warehouses(), 'name');
+
+        $warehouseIds = DB::table('warehouses')
+            ->whereIn('name', $names)
+            ->pluck('id')
+            ->all();
+
+        if ($warehouseIds === []) {
+            return;
+        }
+
+        DB::table('product_inventories')->whereIn('warehouse_id', $warehouseIds)->delete();
+        DB::table('warehouse_locations')->whereIn('warehouse_id', $warehouseIds)->delete();
+        DB::table('attribute_values')
+            ->where('entity_type', 'warehouses')
+            ->whereIn('entity_id', $warehouseIds)
+            ->delete();
+        DB::table('warehouses')->whereIn('id', $warehouseIds)->delete();
+    }
+
+    /**
+     * The demo-owned attribute with options, its options and any values stored under it.
+     *
+     * Scoped by the fixture code: an operator-created attribute that happens to share the demo
+     * code would be removed too, which is the same ownership claim the fixture marketing events
+     * make by name.
+     */
+    protected function wipeDemoAttribute(): void
+    {
+        $fixture = DemoFixtures::demoAttribute();
+
+        $attributeId = DB::table('attributes')
+            ->where('code', $fixture['code'])
+            ->where('entity_type', $fixture['entity_type'])
+            ->value('id');
+
+        if ($attributeId === null) {
+            return;
+        }
+
+        DB::table('attribute_values')->where('attribute_id', $attributeId)->delete();
+        DB::table('attribute_options')->where('attribute_id', $attributeId)->delete();
+        DB::table('attributes')->where('id', $attributeId)->delete();
+    }
+
+    /**
      * Products, their tag pivots and their warehouse stock rows.
      */
     protected function wipeProducts(): void
@@ -139,8 +200,8 @@ class DemoWiper
         DB::table('product_tags')->delete();
 
         /**
-         * A stock row cannot outlive its product, and the demo seeds no warehouses of its own;
-         * only rows that would block the product delete are removed.
+         * A stock row cannot outlive its product. The demo warehouse's rows already went with
+         * `wipeWarehouses()`; this clears any remaining stock rows of the products being deleted.
          */
         DB::table('product_inventories')
             ->whereIn('product_id', DB::table('products')->select('id'))
@@ -150,8 +211,8 @@ class DemoWiper
     }
 
     /**
-     * Tags and every pivot that references one, including the warehouse pivot the demo does not
-     * use itself — its tag is going away, so the pivot must go first.
+     * Tags and every pivot that references one, including the warehouse pivot — its tag is going
+     * away, so the pivot must go first.
      */
     protected function wipeTags(): void
     {
@@ -191,8 +252,8 @@ class DemoWiper
     /**
      * Attribute values for the entities this dataset owns.
      *
-     * Scoped by entity type so a warehouse's attribute values — which this seeder never writes —
-     * are left alone.
+     * Scoped by entity type so a warehouse's attribute values are left alone here; the demo
+     * warehouse's own values are removed by `wipeWarehouses()`, scoped to its id.
      */
     protected function wipeAttributeValues(): void
     {

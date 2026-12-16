@@ -103,6 +103,13 @@ const SCROLLED_TIMEOUT = 5_000;
  */
 type Ids = {
     leadId: string | null;
+    /**
+     * The first lead (of the datagrid's first page) that actually carries a quote, resolved
+     * separately from `leadId`: the quotes tab renders its table only `v-if="quotes.length"`,
+     * so resolving a quoteless first lead measures the empty placeholder whatever the tab does
+     * (bead `crm-a6x`). One id per audit run, like every other id here.
+     */
+    quoteLeadId: string | null;
     personId: string | null;
     attributeId: string | null;
     workflowId: string | null;
@@ -145,7 +152,12 @@ type Variant = {
  * component puts them after the built-in ones, so the extra type is the last tab in the strip.
  */
 async function openLastActivityTab(page: Page): Promise<string | null> {
-    const tabs = page.locator("div.cursor-pointer.px-3");
+    /**
+     * Scoped to the `v-activities` component on purpose: the header's quick-creation strip uses
+     * the same `cursor-pointer px-3` classes, so an unscoped "last tab" is whichever such div
+     * the page happens to render last in the DOM, not the tab this helper means.
+     */
+    const tabs = page.locator("v-activities div.cursor-pointer.px-3");
 
     const count = await tabs.count();
 
@@ -179,6 +191,41 @@ async function openLastActivityTab(page: Page): Promise<string | null> {
     await page.waitForLoadState("networkidle", { timeout: SETTLE_TIMEOUT }).catch(() => {});
 
     return `clicked the last activity tab${ label ? ` ("${ label }")` : "" } of ${ count } and waited for its XHR and its table`;
+}
+
+/**
+ * Make the attribute-create screen render its options table before measuring it.
+ *
+ * The table is `v-if="this.options?.length && optionType == 'options'"` inside a section that
+ * itself only appears for a `select`-family type, and a freshly opened create form has neither a
+ * chosen type nor any option row — so measuring the route as loaded records the surrounding form
+ * (bead `crm-a6x`). This drives the same controls a user would: choose the `select` type, keep
+ * the option type on `options`, add one option through the modal, then wait for its row. Every
+ * locator is structural (ids and the `data-e2e-*` hooks the modal carries), because the rendered
+ * labels are Arabic.
+ */
+async function openAttributeOptionsOnCreate(page: Page): Promise<string | null> {
+    try {
+        await page.locator("#type").selectOption("select", { timeout: 10_000 });
+
+        await page.locator("#optionType").selectOption("options", { timeout: 10_000 }).catch(() => {});
+
+        await page.locator("[data-e2e-add-attribute-option]").click({ timeout: 10_000 });
+
+        await page.locator("#option_name").fill("خيار تجريبي", { timeout: 10_000 });
+
+        await page.locator("[data-e2e-save-attribute-option]").click({ timeout: 10_000 });
+
+        await page.locator("[data-e2e-shared-table]").first().waitFor({ state: "visible", timeout: SETTLE_TIMEOUT });
+
+        await page
+            .waitForFunction(() => Boolean(document.querySelector("[data-e2e-shared-table] tbody tr")), undefined, { timeout: 5_000 })
+            .catch(() => {});
+
+        return "chose the select attribute type, added one option through the modal and waited for its table row";
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -229,10 +276,10 @@ const VARIANTS: Variant[] = [
 
     /* The shared table's remaining callers. */
     { slug: "lead-view-products", label: "/admin/leads/view/{firstLeadId}?tab=products (shared table)", path: (ids) => `/admin/leads/view/${ ids.leadId }?tab=products`, needs: "leadId", usesSharedTable: true },
-    { slug: "lead-view-quotes", label: "/admin/leads/view/{firstLeadId}?tab=quotes (shared table)", path: (ids) => `/admin/leads/view/${ ids.leadId }?tab=quotes`, needs: "leadId", usesSharedTable: true, prepare: openLastActivityTab },
+    { slug: "lead-view-quotes", label: "/admin/leads/view/{firstLeadWithQuoteId}?tab=quotes (shared table)", path: (ids) => `/admin/leads/view/${ ids.quoteLeadId }?tab=quotes`, needs: "quoteLeadId", usesSharedTable: true, prepare: openLastActivityTab },
     { slug: "product-view", label: "/admin/products/view/{firstProductId} (inventory table)", path: (ids) => `/admin/products/view/${ ids.productId }`, needs: "productId", usesSharedTable: true, prepare: openLastActivityTab },
     { slug: "quotes-edit", label: "/admin/quotes/edit/{firstQuoteId} (shared table)", path: (ids) => `/admin/quotes/edit/${ ids.quoteId }`, needs: "quoteId", usesSharedTable: true },
-    { slug: "settings-attributes-create", label: "/admin/settings/attributes/create (shared table)", path: "/admin/settings/attributes/create", usesSharedTable: true },
+    { slug: "settings-attributes-create", label: "/admin/settings/attributes/create (shared table)", path: "/admin/settings/attributes/create", usesSharedTable: true, prepare: openAttributeOptionsOnCreate },
     { slug: "settings-attributes-edit", label: "/admin/settings/attributes/edit/{firstAttributeId} (shared table)", path: (ids) => `/admin/settings/attributes/edit/${ ids.attributeId }`, needs: "attributeId", usesSharedTable: true },
     { slug: "settings-workflows-create", label: "/admin/settings/workflows/create (shared table)", path: "/admin/settings/workflows/create" },
     { slug: "settings-workflows-edit", label: "/admin/settings/workflows/edit/{firstWorkflowId} (shared table)", path: (ids) => `/admin/settings/workflows/edit/${ ids.workflowId }`, needs: "workflowId" },
@@ -1130,6 +1177,26 @@ async function resolveIds(page: Page, notes: string[]): Promise<Ids> {
         }
     };
 
+    const listIds = async (url: string, perPage: number): Promise<string[]> => {
+        try {
+            const response = await page.request.get(`${ BASE_URL }/${ url }?pagination[page]=1&pagination[per_page]=${ perPage }`, { headers });
+
+            if (! response.ok()) {
+                notes.push(`id resolution: \`${ url }\` (list) answered ${ response.status() }`);
+
+                return [];
+            }
+
+            const payload = (await response.json()) as { records?: { id?: number | string }[] };
+
+            return (payload.records ?? []).map((record) => record.id).filter((id) => id !== undefined).map(String);
+        } catch (error) {
+            notes.push(`id resolution: \`${ url }\` (list) threw ${ (error as Error).message.split("\n")[0] }`);
+
+            return [];
+        }
+    };
+
     const leadId = await firstId("admin/leads");
 
     const personId = await firstId("admin/contacts/persons");
@@ -1146,7 +1213,73 @@ async function resolveIds(page: Page, notes: string[]): Promise<Ids> {
 
     const warehouseId = await firstId("admin/settings/warehouses");
 
-    const resolved: Ids = { leadId, personId, attributeId, workflowId, webFormId, warehouseId, productId, quoteId };
+    /**
+     * The attribute the edit variant measures must be one that carries options: the options
+     * table is `v-if="optionsData?.length"`, and every installed attribute is text-like or a
+     * lookup with no rows in `attribute_options`, so the first attribute by id renders no table
+     * at any width (bead `crm-a6x`). Walk the first page of attributes through the same options
+     * endpoint the edit screen itself fetches and take the first that answers with rows; fall
+     * back to the first attribute when none does, so the gap stays recorded rather than skipped.
+     */
+    let attributeWithOptionsId: string | null = null;
+
+    for (const candidate of await listIds("admin/settings/attributes", 100)) {
+        try {
+            const response = await page.request.get(`${ BASE_URL }/admin/settings/attributes/${ candidate }/options`, { headers });
+
+            if (! response.ok()) {
+                continue;
+            }
+
+            const options = (await response.json()) as unknown[];
+
+            if (Array.isArray(options) && options.length > 0) {
+                attributeWithOptionsId = candidate;
+
+                break;
+            }
+        } catch {
+            /* A failed probe just moves on to the next candidate. */
+        }
+    }
+
+    /**
+     * The lead the quotes variant measures must carry a quote: `v-lead-quotes` renders its table
+     * only `v-if="quotes.length"` while `v-lead-products` creates a blank row on mount, which is
+     * why the products tab showed a table for a quoteless lead and the quotes tab never could
+     * (bead `crm-a6x`). The datagrid payload carries no quote link, so probe each first-page
+     * lead's own view markup for the quotes payload the component seeds itself with
+     * (`quotes: [{...}]`, empty as `quotes: []`) and take the first lead that has one.
+     */
+    let quoteLeadId: string | null = null;
+
+    for (const candidate of await listIds("admin/leads", 25)) {
+        try {
+            const response = await page.request.get(`${ BASE_URL }/admin/leads/view/${ candidate }`, { headers });
+
+            if (! response.ok()) {
+                continue;
+            }
+
+            if ((await response.text()).includes("quotes: [{")) {
+                quoteLeadId = candidate;
+
+                break;
+            }
+        } catch {
+            /* A failed probe just moves on to the next candidate. */
+        }
+    }
+
+    const resolved: Ids = { leadId, quoteLeadId, personId, attributeId: attributeWithOptionsId ?? attributeId, workflowId, webFormId, warehouseId, productId, quoteId };
+
+    if (attributeWithOptionsId !== null) {
+        notes.push(`attribute variant resolves to attribute ${ attributeWithOptionsId }, the first carrying options`);
+    }
+
+    if (quoteLeadId !== null) {
+        notes.push(`quotes variant resolves to lead ${ quoteLeadId }, the first carrying a quote`);
+    }
 
     notes.push(
         `id resolution (from each list's own datagrid JSON, never hardcoded): ${ Object.entries(resolved)

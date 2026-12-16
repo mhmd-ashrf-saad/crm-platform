@@ -156,6 +156,60 @@ final class DemoFixtures
     }
 
     /**
+     * The demo warehouse (مستودع) and its four locations (مواقع التخزين).
+     *
+     * The names are the ones the responsive audit hand-inserted on the demo instance to measure
+     * the warehouse locations table (bead `crm-a6x`): seeding them here makes that measurement
+     * reproducible from a re-seed instead of depending on a row nobody recorded. Product stock
+     * is seeded against this warehouse in `DemoSalesSeeder::seedInventories()`.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function warehouses(): array
+    {
+        return [
+            [
+                'name' => 'مستودع الرياض الرئيسي',
+                'description' => 'المستودع الرئيسي التجريبي لعرض المخزون والمواقع.',
+                'contact_name' => 'مسؤول المستودع',
+                'contact_emails' => [['label' => 'work', 'value' => 'warehouse@sijilna.demo']],
+                'contact_numbers' => [['label' => 'work', 'value' => '+966112345678']],
+                'contact_address' => [
+                    'address' => 'طريق الملك فهد',
+                    'city' => 'الرياض',
+                    'state' => '',
+                    'postcode' => '11564',
+                    'country' => 'SA',
+                ],
+                'locations' => ['الرف A-12', 'الرف B-03', 'المنطقة الباردة 1', 'المنطقة الباردة 2'],
+            ],
+        ];
+    }
+
+    /**
+     * The one attribute this seeder owns: a lead `select` carrying its own options.
+     *
+     * Every installed attribute is either text-like or a lookup (`select` with a
+     * `lookup_type`), none of which holds rows in `attribute_options`, so the options table on
+     * the attribute edit screen (`v-if="optionsData?.length"`) never rendered against the demo
+     * dataset and the responsive audit measured the surrounding page instead (bead `crm-a6x`).
+     * The `demo_` code prefix is the ownership marker `DemoWiper` scopes its delete by, the same
+     * way fixture marketing event names mark the rows it removes.
+     *
+     * @return array<string, mixed>
+     */
+    public static function demoAttribute(): array
+    {
+        return [
+            'code' => 'demo_lead_segment',
+            'name' => 'شريحة العميل (تجريبي)',
+            'type' => 'select',
+            'entity_type' => 'leads',
+            'options' => ['قطاع حكومي', 'شركات كبرى', 'شركات صغيرة ومتوسطة'],
+        ];
+    }
+
+    /**
      * Tags (وسوم).
      *
      * @return array<int, array<string, string>>
