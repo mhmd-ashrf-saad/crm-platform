@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Saltar al contenido principal',
+        'close' => 'Cerrar',
+        'edit' => 'Editar',
+        'delete' => 'Eliminar',
+        'select-all-records' => 'Seleccionar todos los registros',
+        'previous-page' => 'Página anterior',
+        'next-page' => 'Página siguiente',
+        'sorted-ascending' => 'Ordenado ascendente',
+        'sorted-descending' => 'Ordenado descendente',
         'custom-attributes' => [
             'add-more' => 'Añadir Más',
             'address' => 'Dirección',

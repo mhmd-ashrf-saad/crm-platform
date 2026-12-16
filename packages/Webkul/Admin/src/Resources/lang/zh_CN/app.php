@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => '跳至主要内容',
+        'close' => '关闭',
+        'edit' => '编辑',
+        'delete' => '删除',
+        'select-all-records' => '选择全部记录',
+        'previous-page' => '上一页',
+        'next-page' => '下一页',
+        'sorted-ascending' => '已按升序排序',
+        'sorted-descending' => '已按降序排序',
         'custom-attributes' => [
             'add-more' => '继续添加',
             'address' => '地址',

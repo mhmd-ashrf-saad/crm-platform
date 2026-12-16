@@ -44,7 +44,12 @@
                 <div class="absolute inset-y-0 right-2 flex items-center">
                     <span
                         class="icon-cross-large cursor-pointer text-3xl hover:rounded-md hover:bg-gray-100 dark:hover:bg-gray-950"
+                        tabindex="0"
+                        role="button"
+                        aria-label="@lang('admin::app.common.close')"
                         @click="close"
+                        @keydown.enter.prevent="close"
+                        @keydown.space.prevent="close"
                     >
                     </span>
                 </div>
@@ -110,6 +115,11 @@
                 :leave-to-class="enterFromLeaveToClasses"
             >
                 <div
+                    ref="panel"
+                    role="dialog"
+                    aria-modal="true"
+                    tabindex="-1"
+                    @keydown="onKeydown"
                     class="fixed z-[10003] m-3 rounded-lg bg-white dark:bg-gray-900 max-sm:!w-[calc(100%-24px)]"
                     :class="{
                         'inset-x-0 top-0': position == 'top',
@@ -166,13 +176,39 @@
             data() {
                 return {
                     isOpen: this.isActive,
+
+                    returnFocusTo: null,
                 };
+            },
+
+            mounted() {
+                if (this.isOpen) {
+                    this.returnFocusTo = document.activeElement;
+
+                    this.$nextTick(() => this.focusFirstElement());
+                }
             },
 
             watch: {
                 isActive: function(newVal, oldVal) {
                     this.isOpen = newVal;
-                }
+                },
+
+                isOpen(newVal) {
+                    if (newVal) {
+                        this.returnFocusTo = document.activeElement;
+
+                        this.$nextTick(() => this.focusFirstElement());
+                    } else {
+                        const trigger = this.returnFocusTo;
+
+                        this.returnFocusTo = null;
+
+                        if (trigger && document.contains(trigger)) {
+                            trigger.focus();
+                        }
+                    }
+                },
             },
 
             computed: {
@@ -194,6 +230,68 @@
             },
 
             methods: {
+                focusableElements() {
+                    const panel = this.$refs.panel;
+
+                    if (! panel) {
+                        return [];
+                    }
+
+                    return [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                        .filter((element) => element.getClientRects().length);
+                },
+
+                focusFirstElement() {
+                    const focusable = this.focusableElements();
+
+                    (focusable[0] || this.$refs.panel)?.focus();
+                },
+
+                onKeydown(event) {
+                    if (! this.isOpen) {
+                        return;
+                    }
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+
+                        this.close();
+
+                        return;
+                    }
+
+                    if (event.key !== 'Tab') {
+                        return;
+                    }
+
+                    const focusable = this.focusableElements();
+
+                    if (! focusable.length) {
+                        event.preventDefault();
+
+                        this.$refs.panel?.focus();
+
+                        return;
+                    }
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+
+                        last.focus();
+                    } else if (! event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+
+                        first.focus();
+                    } else if (! focusable.includes(document.activeElement)) {
+                        event.preventDefault();
+
+                        first.focus();
+                    }
+                },
+
                 toggle() {
                     this.isOpen = ! this.isOpen;
 

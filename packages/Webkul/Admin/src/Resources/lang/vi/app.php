@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Bỏ qua đến nội dung chính',
+        'close' => 'Đóng',
+        'edit' => 'Chỉnh sửa',
+        'delete' => 'Xóa',
+        'select-all-records' => 'Chọn tất cả bản ghi',
+        'previous-page' => 'Trang trước',
+        'next-page' => 'Trang tiếp theo',
+        'sorted-ascending' => 'Đã sắp xếp tăng dần',
+        'sorted-descending' => 'Đã sắp xếp giảm dần',
         'custom-attributes' => [
             'add-more' => 'Thêm Nữa',
             'address' => 'Địa Chỉ',

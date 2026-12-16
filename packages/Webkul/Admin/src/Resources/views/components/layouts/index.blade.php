@@ -107,6 +107,18 @@
             --brand-color: {{ $brandColor }};
         }
 
+        /* Keyboard accessibility (crm-uk0): a skip link that only appears on focus, a
+           focus ring visible in both themes, a ring on the icon paired with a focused
+           peer checkbox/radio, and the inline edit pencil revealed on focus-within.
+           The ring is doubled (white inner, brand outer) because --brand-color is a
+           dark blue that disappears against the dark theme's background. */
+        .skip-to-content{position:absolute;left:-9999px;top:0;z-index:10010;background:var(--brand-color);color:#fff;padding:.5rem 1rem;border-radius:0 0 .375rem 0}
+        .skip-to-content:focus{left:0;outline:2px solid #fff;outline-offset:-4px}
+        :focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px var(--brand-color);outline-offset:2px}
+        input.peer:focus-visible+span,input.peer:focus-visible+i{outline:2px solid #fff;box-shadow:0 0 0 4px var(--brand-color)}
+        .group:focus-within .icon-edit{opacity:1}
+        #main-content:focus{outline:none;box-shadow:none}
+
         {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
     </style>
 
@@ -115,6 +127,8 @@
 
 <body class="h-full font-inter dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
+
+    <a href="#main-content" class="skip-to-content">@lang('admin::app.common.skip-to-content')</a>
 
     <div
         id="app"
@@ -149,9 +163,9 @@
 
             <div class="flex min-h-[calc(100vh-62px)] max-w-full flex-1 flex-col bg-gray-100 pt-3 transition-all duration-300 dark:bg-gray-950">
                 <!-- Page Content Blade Component -->
-                <div class="px-4 {{ $showPoweredBy ? 'pb-[72px]' : 'pb-4' }} transition-all duration-300 lg:ltr:pl-[215px] lg:group-[.sidebar-collapsed]/container:ltr:pl-[85px] lg:rtl:pr-[215px] lg:group-[.sidebar-collapsed]/container:rtl:pr-[85px]">
+                <main id="main-content" tabindex="-1" class="px-4 {{ $showPoweredBy ? 'pb-[72px]' : 'pb-4' }} transition-all duration-300 lg:ltr:pl-[215px] lg:group-[.sidebar-collapsed]/container:ltr:pl-[85px] lg:rtl:pr-[215px] lg:group-[.sidebar-collapsed]/container:rtl:pr-[85px]">
                     {{ $slot }}
-                </div>
+                </main>
 
                 @if ($showPoweredBy)
                     <!-- Powered By -->

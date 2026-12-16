@@ -20,7 +20,14 @@
             <x-slot:toggle>
                 {!! view_render_event('admin.components.datagrid.column_settings.dropdown.toggle_button.before') !!}
 
-                <div class="icon-setting cursor-pointer rounded-md border p-2 text-lg text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:text-gray-300 dark:hover:border-gray-400"></div>
+                <div
+                    class="icon-setting cursor-pointer rounded-md border p-2 text-lg text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:text-gray-300 dark:hover:border-gray-400"
+                    tabindex="0"
+                    role="button"
+                    aria-label="@lang('admin::app.components.datagrid.toolbar.column-settings.title')"
+                    @keydown.enter.prevent="$event.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+                    @keydown.space.prevent="$event.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+                ></div>
 
                 {!! view_render_event('admin.components.datagrid.column_settings.dropdown.toggle_button.after') !!}
             </x-slot>
@@ -43,7 +50,7 @@
                             type="checkbox"
                             :id="'column-setting-' + column.index"
                             :checked="column.visibility"
-                            class="peer hidden"
+                            class="peer sr-only"
                             @change="toggleColumn(column)"
                         />
 

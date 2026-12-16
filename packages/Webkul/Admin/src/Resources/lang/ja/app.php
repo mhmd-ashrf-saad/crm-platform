@@ -1884,6 +1884,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'メインコンテンツへスキップ',
+        'close' => '閉じる',
+        'edit' => '編集',
+        'delete' => '削除',
+        'select-all-records' => 'すべてのレコードを選択',
+        'previous-page' => '前のページ',
+        'next-page' => '次のページ',
+        'sorted-ascending' => '昇順にソート済み',
+        'sorted-descending' => '降順にソート済み',
         'custom-attributes' => [
             'add-more' => 'さらに追加',
             'address' => '住所',

@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => '본문으로 건너뛰기',
+        'close' => '닫기',
+        'edit' => '편집',
+        'delete' => '삭제',
+        'select-all-records' => '모든 레코드 선택',
+        'previous-page' => '이전 페이지',
+        'next-page' => '다음 페이지',
+        'sorted-ascending' => '오름차순 정렬됨',
+        'sorted-descending' => '내림차순 정렬됨',
         'custom-attributes' => [
             'add-more' => '추가',
             'address' => '주소',

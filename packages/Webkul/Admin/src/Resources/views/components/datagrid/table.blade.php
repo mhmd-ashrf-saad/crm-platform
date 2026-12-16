@@ -45,7 +45,8 @@
                                         type="checkbox"
                                         name="mass_action_select_all_records"
                                         id="mass_action_select_all_records"
-                                        class="peer hidden"
+                                        aria-label="@lang('admin::app.common.select-all-records')"
+                                        class="peer sr-only"
                                         :checked="['all', 'partial'].includes(applied.massActions.meta.mode)"
                                         @change="selectAll"
                                     >
@@ -67,10 +68,24 @@
                                 <div
                                     class="flex items-center gap-1.5 break-words"
                                     :class="{'cursor-pointer select-none hover:text-gray-800 dark:hover:text-white': column.sortable}"
+                                    :tabindex="column.sortable ? 0 : -1"
+                                    :role="column.sortable ? 'button' : undefined"
                                     @click="sort(column)"
+                                    @keydown.enter.prevent="column.sortable && sort(column)"
+                                    @keydown.space.prevent="column.sortable && sort(column)"
                                     v-if="column.visibility"
                                 > 
                                     <p v-html="column.label"></p>
+
+                                    <span
+                                        class="sr-only"
+                                        v-if="column.index == applied.sort.column && applied.sort.order === 'asc'"
+                                    >@lang('admin::app.common.sorted-ascending')</span>
+
+                                    <span
+                                        class="sr-only"
+                                        v-if="column.index == applied.sort.column && applied.sort.order === 'desc'"
+                                    >@lang('admin::app.common.sorted-descending')</span>
 
                                     <i
                                         class="align-text-bottom text-base text-gray-600 dark:text-gray-300"
@@ -99,7 +114,8 @@
                                             type="checkbox"
                                             name="mass_action_select_all_records"
                                             id="mass_action_select_all_records"
-                                            class="peer hidden"
+                                            aria-label="@lang('admin::app.common.select-all-records')"
+                                            class="peer sr-only"
                                             :checked="['all', 'partial'].includes(applied.massActions.meta.mode)"
                                             @change="selectAll"
                                         >
@@ -137,7 +153,11 @@
                                         <x-slot:menu>
                                             <x-admin::dropdown.menu.item
                                                 v-for="column in available.columns.filter(column => column.sortable && column.visibility)"
+                                                tabindex="0"
+                                                role="menuitem"
                                                 @click="sort(column)"
+                                                @keydown.enter.prevent="sort(column)"
+                                                @keydown.space.prevent="sort(column)"
                                             >
                                                 <div class="flex items-center gap-2">
                                                     <span v-html="column.label"></span>
@@ -185,7 +205,7 @@
                                             :name="`mass_action_select_record_${record[available.meta.primary_column]}`"
                                             :value="record[available.meta.primary_column]"
                                             :id="`mass_action_select_record_${record[available.meta.primary_column]}`"
-                                            class="peer hidden"
+                                            class="peer sr-only"
                                             v-model="applied.massActions.indices"
                                         >
 
@@ -214,7 +234,13 @@
                                         :class="action.icon"
                                         v-text="! action.icon ? action.title : ''"
                                         v-for="action in record.actions"
+                                        tabindex="0"
+                                        role="button"
+                                        :aria-label="action.title"
+                                        :title="action.title"
                                         @click="performAction(action)"
+                                        @keydown.enter.prevent="performAction(action)"
+                                        @keydown.space.prevent="performAction(action)"
                                     >
                                     </span>
                                 </p>
@@ -235,7 +261,7 @@
                                                     :name="`mass_action_select_record_${record[available.meta.primary_column]}`"
                                                     :value="record[available.meta.primary_column]"
                                                     :id="`mass_action_select_record_${record[available.meta.primary_column]}`"
-                                                    class="peer hidden"
+                                                    class="peer sr-only"
                                                     v-model="applied.massActions.indices"
                                                 >
         
@@ -254,7 +280,13 @@
                                                 :class="action.icon"
                                                 v-text="! action.icon ? action.title : ''"
                                                 v-for="action in record.actions"
+                                                tabindex="0"
+                                                role="button"
+                                                :aria-label="action.title"
+                                                :title="action.title"
                                                 @click="performAction(action)"
+                                                @keydown.enter.prevent="performAction(action)"
+                                                @keydown.space.prevent="performAction(action)"
                                             >
                                             </span>
                                         </div>

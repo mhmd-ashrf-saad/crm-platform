@@ -32,7 +32,12 @@
                 <div class="absolute inset-y-0 right-2 flex items-center">
                     <span
                         class="icon-cross-large cursor-pointer text-3xl hover:rounded-md hover:bg-gray-100 dark:hover:bg-gray-950"
+                        tabindex="0"
+                        role="button"
+                        aria-label="@lang('admin::app.common.close')"
                         @click="toggle"
+                        @keydown.enter.prevent="toggle"
+                        @keydown.space.prevent="toggle"
                     >
                     </span>
                 </div>
@@ -134,8 +139,13 @@
                             was available to this fix.
                         --}}
                         <div
+                            ref="panel"
+                            role="dialog"
+                            aria-modal="true"
+                            tabindex="-1"
                             class="box-shadow z-[999] flex max-h-[80vh] w-full flex-col overflow-hidden rounded-lg bg-white dark:bg-gray-900 sm:absolute"
                             :class="[finalPositionClass, sizeClass]"
+                            @keydown="onKeydown"
                         >
                             <!-- Header Slot -->
                             <slot
@@ -177,6 +187,8 @@
                 return {
                     isOpen: this.isActive,
 
+                    returnFocusTo: null,
+
                     isMobile: window.innerWidth < 640,
                 };
             },
@@ -184,6 +196,32 @@
             created() {
                 window.addEventListener('resize', this.checkScreenSize);
             },
+
+            mounted() {
+                if (this.isOpen) {
+                    this.returnFocusTo = document.activeElement;
+
+                    this.$nextTick(() => this.focusFirstElement());
+                }
+            },
+            watch: {
+                isOpen(newVal) {
+                    if (newVal) {
+                        this.returnFocusTo = document.activeElement;
+
+                        this.$nextTick(() => this.focusFirstElement());
+                    } else {
+                        const trigger = this.returnFocusTo;
+
+                        this.returnFocusTo = null;
+
+                        if (trigger && document.contains(trigger)) {
+                            trigger.focus();
+                        }
+                    }
+                },
+            },
+
 
             beforeUnmount() {
                 window.removeEventListener('resize', this.checkScreenSize);
@@ -232,6 +270,68 @@
             },
 
             methods: {
+                focusableElements() {
+                    const panel = this.$refs.panel;
+
+                    if (! panel) {
+                        return [];
+                    }
+
+                    return [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                        .filter((element) => element.getClientRects().length);
+                },
+
+                focusFirstElement() {
+                    const focusable = this.focusableElements();
+
+                    (focusable[0] || this.$refs.panel)?.focus();
+                },
+
+                onKeydown(event) {
+                    if (! this.isOpen) {
+                        return;
+                    }
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+
+                        this.close();
+
+                        return;
+                    }
+
+                    if (event.key !== 'Tab') {
+                        return;
+                    }
+
+                    const focusable = this.focusableElements();
+
+                    if (! focusable.length) {
+                        event.preventDefault();
+
+                        this.$refs.panel?.focus();
+
+                        return;
+                    }
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+
+                        last.focus();
+                    } else if (! event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+
+                        first.focus();
+                    } else if (! focusable.includes(document.activeElement)) {
+                        event.preventDefault();
+
+                        first.focus();
+                    }
+                },
+
                 checkScreenSize() {
                     this.isMobile = window.innerWidth < 640;
                 },

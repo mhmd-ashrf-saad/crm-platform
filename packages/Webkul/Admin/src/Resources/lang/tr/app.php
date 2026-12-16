@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Ana içeriğe geç',
+        'close' => 'Kapat',
+        'edit' => 'Düzenle',
+        'delete' => 'Sil',
+        'select-all-records' => 'Tüm kayıtları seç',
+        'previous-page' => 'Önceki sayfa',
+        'next-page' => 'Sonraki sayfa',
+        'sorted-ascending' => 'Artan sırada sıralandı',
+        'sorted-descending' => 'Azalan sırada sıralandı',
         'custom-attributes' => [
             'add-more' => 'Daha Fazla Ekle',
             'address' => 'Adres',

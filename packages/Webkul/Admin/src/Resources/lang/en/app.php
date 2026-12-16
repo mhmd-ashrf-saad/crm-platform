@@ -1914,6 +1914,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'Skip to main content',
+        'close' => 'Close',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'select-all-records' => 'Select all records',
+        'previous-page' => 'Previous page',
+        'next-page' => 'Next page',
+        'sorted-ascending' => 'Sorted ascending',
+        'sorted-descending' => 'Sorted descending',
         'custom-attributes' => [
             'add-more' => 'Add More',
             'address' => 'Address',

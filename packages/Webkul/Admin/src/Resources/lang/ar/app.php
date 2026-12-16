@@ -1912,6 +1912,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'تخطي إلى المحتوى الرئيسي',
+        'close' => 'إغلاق',
+        'edit' => 'تعديل',
+        'delete' => 'حذف',
+        'select-all-records' => 'تحديد كل السجلات',
+        'previous-page' => 'الصفحة السابقة',
+        'next-page' => 'الصفحة التالية',
+        'sorted-ascending' => 'مرتب تصاعديًا',
+        'sorted-descending' => 'مرتب تنازليًا',
         'custom-attributes' => [
             'add-more' => 'أضف المزيد',
             'address' => 'العنوان',

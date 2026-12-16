@@ -1882,6 +1882,15 @@ return [
         ],
     ],
     'common' => [
+        'skip-to-content' => 'پرش به محتوای اصلی',
+        'close' => 'بستن',
+        'edit' => 'ویرایش',
+        'delete' => 'حذف',
+        'select-all-records' => 'انتخاب همه سوابق',
+        'previous-page' => 'صفحه قبلی',
+        'next-page' => 'صفحه بعدی',
+        'sorted-ascending' => 'مرتب‌شده صعودی',
+        'sorted-descending' => 'مرتب‌شده نزولی',
         'custom-attributes' => [
             'add-more' => 'افزودن بیشتر',
             'address' => 'آدرس',
