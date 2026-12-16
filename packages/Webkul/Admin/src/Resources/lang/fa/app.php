@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'نوع مجوز',
                 ],
                 'parent-permission-required' => 'دسترسی والد را نیز اعطا کنید: :permission. یک آیتم منو بدون آن قابل اعطا نیست.',
+                'permissions-required' => 'وقتی نوع مجوز سفارشی است، فیلد دسترسی‌ها الزامی است.',
             ],
             'create' => [
                 'access-control' => 'کنترل دسترسی',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'سرنخ‌ها',
                 'person' => 'شخص',
                 'pipeline' => 'پایپ‌لاین',
+                'source' => 'منبع',
+                'owner' => 'مالک فروش',
                 'save-btn' => 'ذخیره فرم وب',
                 'submit-button-label' => 'برچسب دکمه ارسال',
                 'submit-success-action' => 'عملکرد موفقیت آمیز ارسال',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'سرنخ‌ها',
                 'person' => 'شخص',
                 'pipeline' => 'پایپ‌لاین',
+                'source' => 'منبع',
+                'owner' => 'مالک فروش',
                 'preview' => 'پیش‌نمایش',
                 'public-url' => 'آدرس عمومی',
                 'redirect-to-url' => 'انتقال به آدرس',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'شناسه: \'%s\' در سیستم یافت نشد.',
+                            'duplicate-title' => 'عنوان \'%s\' برای این مخاطب از قبل در سیستم وجود دارد.',
                         ],
                     ],
                 ],

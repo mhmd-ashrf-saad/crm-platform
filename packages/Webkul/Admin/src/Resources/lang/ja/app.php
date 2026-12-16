@@ -771,6 +771,7 @@ return [
                     'permission-type' => '権限タイプ',
                 ],
                 'parent-permission-required' => '親権限も併せて付与してください: :permission。親権限なしではメニュー項目を付与できません。',
+                'permissions-required' => '権限タイプがカスタムの場合、権限フィールドが必要です。',
             ],
             'create' => [
                 'access-control' => 'アクセス制御',
@@ -996,6 +997,8 @@ return [
                 'leads' => 'リード',
                 'person' => '個人',
                 'pipeline' => 'パイプライン',
+                'source' => 'ソース',
+                'owner' => '営業担当者',
                 'save-btn' => 'Webフォームを保存',
                 'submit-button-label' => '送信ボタンのラベル',
                 'submit-success-action' => '送信成功時の動作',
@@ -1030,6 +1033,8 @@ return [
                 'leads' => 'リード',
                 'person' => '個人',
                 'pipeline' => 'パイプライン',
+                'source' => 'ソース',
+                'owner' => '営業担当者',
                 'preview' => 'プレビュー',
                 'public-url' => '公開URL',
                 'redirect-to-url' => 'URLへリダイレクト',
@@ -1587,6 +1592,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID「%s」がシステムに見つかりません。',
+                            'duplicate-title' => 'タイトル「%s」はこの連絡先についてすでにシステムに存在します。',
                         ],
                     ],
                 ],

@@ -1,4 +1,4 @@
-<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.0 | Updated: 2026-12-03 -->
+<!-- Context: guides/import-ledger.md | Priority: high | Version: 1.1 | Updated: 2026-12-13 -->
 
 # The Import Ledger
 
@@ -22,7 +22,18 @@ outlive a rollback.
   mode. Each importer reuses the lookup it already ran; the lead insert path
   filters the post-insert title match by a `MAX(id)` watermark taken before the
   insert, so a pre-existing row with the same title is not recorded as this
-  import's creation.
+  import's creation. Persons resolve the same way: a `MAX(id)` watermark before
+  the insert, and the recorded email is the first of the person's emails that
+  was actually in the insert set, so a pre-existing person sharing an email is
+  never recorded as this import's creation.
+- **Lead creates are idempotent on (title, person).** A row without an id that
+  already exists for the same contact is skipped at validation
+  (`duplicated_title`; a within-file seen-set covers the not-yet-inserted
+  repeat), and `prepareLeads()` re-checks the pair before inserting, so a
+  retried batch does not re-insert and its attribute values attach to the
+  original lead. The `MAX(id)` watermark stays as the ledger floor. The same
+  title for a different contact still creates a distinct lead — title alone is
+  not unique by design, so it is never an update key.
 - **Both import paths are transactional.** The synchronous path is wrapped by
   `Import::start()`; the queued one by `Jobs\Import\ImportBatch` in
   `DB::transaction()`. Removing that wrap breaks the rollback claim silently —

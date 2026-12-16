@@ -160,6 +160,55 @@ CSV;
     expect(entityTableSnapshot())->toBe($before);
 });
 
+it('does not count a lead that already exists for the same contact as created', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $person = Person::create([
+        'name' => 'Dry Run Collision Contact',
+        'emails' => [['label' => 'work', 'value' => 'dry-run-collision@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    Lead::create([
+        'title' => 'Existing Dry Run Lead',
+        'lead_value' => 100,
+        'status' => 1,
+        'user_id' => $admin->id,
+        'person_id' => $person->id,
+        'lead_source_id' => DB::table('lead_sources')->value('id'),
+        'lead_type_id' => DB::table('lead_types')->value('id'),
+        'lead_pipeline_id' => $pipeline->id,
+        'lead_pipeline_stage_id' => $stage->id,
+    ]);
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id
+,Existing Dry Run Lead,Already stored,999,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+,Brand New Dry Run Lead,From the spreadsheet,250,1,{$admin->id},{$person->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id}
+CSV;
+
+    $import = storeDryRunImport('leads', $csv);
+
+    validateDryRunImport($import);
+
+    $before = entityTableSnapshot();
+
+    test()
+        ->actingAs($admin, 'user')
+        ->get(route('admin.settings.data_transfer.imports.dry_run', $import->id))
+        ->assertOk()
+        ->assertJsonPath('summary.created', 1)
+        ->assertJsonPath('summary.updated', 0)
+        ->assertJsonPath('summary.skipped', 1);
+
+    expect(entityTableSnapshot())->toBe($before);
+});
+
 it('refuses a dry run before the file has been validated', function () {
     $csv = <<<'CSV'
 name,emails,user_id

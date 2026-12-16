@@ -38,7 +38,7 @@
       "id":6,
       "country_code":"US",
       "code":"AE",
-      "name":"Armed Forces Africa",
+      "name":"Armed Forces Africa, Canada, Europe and Middle East",
       "country_id":244
    },
    {  
@@ -46,27 +46,6 @@
       "country_code":"US",
       "code":"AA",
       "name":"Armed Forces Americas",
-      "country_id":244
-   },
-   {  
-      "id":8,
-      "country_code":"US",
-      "code":"AE",
-      "name":"Armed Forces Canada",
-      "country_id":244
-   },
-   {  
-      "id":9,
-      "country_code":"US",
-      "code":"AE",
-      "name":"Armed Forces Europe",
-      "country_id":244
-   },
-   {  
-      "id":10,
-      "country_code":"US",
-      "code":"AE",
-      "name":"Armed Forces Middle East",
       "country_id":244
    },
    {  

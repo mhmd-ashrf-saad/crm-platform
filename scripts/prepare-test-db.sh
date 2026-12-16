@@ -14,6 +14,7 @@
 #     exported DB_* value wins over .env -- what artisan is handed below is exactly what it reads.
 #   * The database is created if absent, the application user is granted access, and the migrations
 #     and seeders run against it.
+#   * Ensure mode drops every stale parallel worker database ({pin}_test_<token>); --check only reports the count.
 #   * Creation is attempted over PDO first, because PDO behaves identically on a CI runner and on a
 #     developer machine and needs no host `mysql` client. The privileged credentials are
 #     DB_ROOT_PASSWORD when it is set (the local container's root), otherwise the application user
@@ -157,6 +158,12 @@ $tableCount = function (PDO $pdo) use ($dbName): int {
 $quoteIdentifier = function (string $name): string {
     return '`' . str_replace('`', '``', $name) . '`';
 };
+$workerPattern = addcslashes($dbName, '\\_%') . '\\_test\\_%';
+$workerDatabases = function (PDO $pdo) use ($workerPattern): array {
+    $statement = $pdo->prepare('SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE ? ORDER BY schema_name');
+    $statement->execute([$workerPattern]);
+    return $statement->fetchAll(PDO::FETCH_COLUMN);
+};
 
 foreach ($candidates as [$user, $pass, $label]) {
     $key = $user . "\0" . $pass;
@@ -183,6 +190,18 @@ foreach ($candidates as [$user, $pass, $label]) {
                 . $pdo->quote($appUser) . "@'%'");
             $pdo->exec('FLUSH PRIVILEGES');
         }
+        $workers = $workerDatabases($pdo);
+        $workerCount = count($workers);
+        $droppedWorkers = [];
+        if ($mode === 'ensure') {
+            foreach ($workers as $worker) {
+                if ($worker === $dbName) {
+                    continue;
+                }
+                $pdo->exec('DROP DATABASE IF EXISTS ' . $quoteIdentifier($worker));
+                $droppedWorkers[] = $worker;
+            }
+        }
         $existedAfter = $dbExists($pdo);
         $tables = $existedAfter ? $tableCount($pdo) : 0;
 
@@ -190,6 +209,11 @@ foreach ($candidates as [$user, $pass, $label]) {
         echo 'EXISTED=' . ($existedBefore ? '1' : '0') . "\n";
         echo 'CREATED=' . (($existedAfter && !$existedBefore) ? '1' : '0') . "\n";
         echo "TABLES={$tables}\n";
+        echo "WORKER_DBS={$workerCount}\n";
+        foreach ($droppedWorkers as $worker) {
+            echo "DROPPED_WORKER_DB={$worker}\n";
+        }
+        echo 'DROPPED_WORKERS=' . count($droppedWorkers) . "\n";
         exit(0);
     } catch (Throwable $exception) {
         $errors[] = "{$label}: operation failed: " . $exception->getMessage();
@@ -215,6 +239,20 @@ run_docker() {
     quoted_user="${DB_USERNAME//\'/\'\'}"
     docker exec -e MYSQL_PWD="$DB_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot \
         -e "CREATE DATABASE IF NOT EXISTS \`$quoted_db\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON \`$quoted_db\`.* TO '$quoted_user'@'%'; FLUSH PRIVILEGES;"
+    local schema_names schema_name dropped_workers=0
+    schema_names="$(docker exec -e MYSQL_PWD="$DB_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot -N -B -e "SELECT schema_name FROM information_schema.schemata;" | tr -d '\r')"
+    while IFS= read -r schema_name; do
+        case "$schema_name" in
+            "$TEST_DB"_test_*)
+                [[ "$schema_name" =~ ^[A-Za-z0-9_]+$ ]] || refuse "refusing to drop '$schema_name': database name has unexpected characters"
+                docker exec -e MYSQL_PWD="$DB_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot \
+                    -e "DROP DATABASE IF EXISTS \`$schema_name\`;"
+                echo "prepare-test-db: dropped stale parallel worker database '$schema_name'"
+                dropped_workers=$((dropped_workers + 1))
+                ;;
+        esac
+    done <<< "$schema_names"
+    [ "$dropped_workers" -eq 0 ] || echo "prepare-test-db: dropped $dropped_workers stale parallel worker database(s)"
 }
 
 # --------------------------------------------------------------------- --check
@@ -233,6 +271,7 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
         existed="$(printf '%s\n' "$check_output" | sed -nE 's/^EXISTED=//p')"
         tables="$(printf '%s\n' "$check_output" | sed -nE 's/^TABLES=//p')"
         route="$(printf '%s\n' "$check_output" | sed -nE 's/^ROUTE=//p')"
+        workers="$(printf '%s\n' "$check_output" | sed -nE 's/^WORKER_DBS=//p')"
         if [ "$existed" = "1" ]; then
             echo "check: exists=yes tables=$tables route=$route"
             echo "check: action=migrate and seed '$TEST_DB' (the database already exists)"
@@ -240,9 +279,11 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
             echo "check: exists=no route=$route"
             echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed"
         fi
+        echo "check: stale_worker_databases=${workers:-unknown} (dropped on ensure / make test-db)"
     else
         echo "check: exists=unknown route=none"
         echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed (existence could not be verified read-only)"
+        echo "check: stale_worker_databases=unknown (could not be counted read-only)"
     fi
     echo "check: read-only - nothing was written"
     exit 0
@@ -253,6 +294,12 @@ ROUTE=""
 if ensure_output="$(run_pdo ensure)"; then
     ROUTE="$(printf '%s\n' "$ensure_output" | sed -nE 's/^ROUTE=//p')"
     CREATED="$(printf '%s\n' "$ensure_output" | sed -nE 's/^CREATED=//p')"
+    dropped_count="$(printf '%s\n' "$ensure_output" | sed -nE 's/^DROPPED_WORKERS=//p')"
+    while IFS= read -r dropped_name; do
+        [ -n "$dropped_name" ] || continue
+        echo "prepare-test-db: dropped stale parallel worker database '$dropped_name'"
+    done <<< "$(printf '%s\n' "$ensure_output" | sed -nE 's/^DROPPED_WORKER_DB=//p')"
+    [ "${dropped_count:-0}" = "0" ] || echo "prepare-test-db: dropped $dropped_count stale parallel worker database(s)"
 else
     echo "prepare-test-db: PDO could not create '$TEST_DB'; trying container '$DB_CONTAINER'" >&2
     run_docker

@@ -4,7 +4,7 @@
 
 <v-inline-phone-edit
     {{ $attributes->except('value') }}
-    :value={{ json_encode($attributes->get('value')) }}
+    :value="{{ json_encode($attributes->get('value')) }}"
     :allow-edit="{{ $allowEdit ? 'true' : 'false' }}"
 >
     <div class="group w-full max-w-full hover:rounded-sm">
@@ -29,22 +29,43 @@
                     class="group relative !w-full pl-2.5"
                     :style="{ 'text-align': position }"
                 >
-                    <!-- An address or a phone number is one left-to-right run: in the
-                         right-to-left paragraph it is truncated from its logical start, which
-                         keeps the domain and drops the local part. -->
+                    {{-- The number is isolated in <bdi dir="ltr"> and its label kept in its
+                         own span, so an Arabic label keeps the paragraph's direction instead
+                         of being forced left-to-right with the number. --}}
                     <span
+                        v-if="valueLabel"
                         class="cursor-pointer truncate rounded"
                         dir="ltr"
                     >
-                        @{{ valueLabel ? valueLabel : inputValue.map(item => `${item.value}(${item.label})`).join(', ').length > 20 ? inputValue.map(item => `${item.value}(${item.label})`).join(', ').substring(0, 20) + '...' : inputValue.map(item => `${item.value}(${item.label})`).join(', ') }}
+                        @{{ valueLabel }}
+                    </span>
+
+                    <span
+                        v-else
+                        class="cursor-pointer truncate rounded"
+                    >
+                        <template
+                            v-for="(item, index) in (inputValue || [])"
+                            :key="index"
+                        >
+                            <bdi dir="ltr">@{{ displayValue(item) }}</bdi><span
+                                v-if="item.label"
+                                class="text-gray-500 dark:text-gray-300"
+                            > (@{{ item.label }})</span><span v-if="index < (inputValue || []).length - 1">, </span>
+                        </template>
                     </span>
 
                     <div
                         class="absolute bottom-0 mb-5 hidden flex-col group-hover:flex"
-                        v-if="inputValue.map(item => `${item.value}(${item.label})`).join(', ').length > 20"
+                        v-if="hasTruncatedNumber"
                     >
                         <span class="whitespace-no-wrap relative z-10 rounded-md bg-black px-4 py-2 text-xs leading-none text-white shadow-lg dark:bg-white dark:text-gray-900">
-                            @{{ inputValue.map(item => `${item.value}(${item.label})`).join(', \n') }}
+                            <template
+                                v-for="(item, index) in (inputValue || [])"
+                                :key="index"
+                            >
+                                <span class="block whitespace-nowrap"><bdi dir="ltr">@{{ item.value }}</bdi><span v-if="item.label"> (@{{ item.label }})</span><span v-if="index < (inputValue || []).length - 1">,</span></span>
+                            </template>
                         </span>
 
                         <div class="-mt-2 ml-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
@@ -249,9 +270,19 @@
                         required: true,
                     };
                 },
+
+                hasTruncatedNumber() {
+                    return (this.inputValue || []).some(item => (item?.value || '').length > 20);
+                },
             },
 
             methods: {
+                displayValue(item) {
+                    const value = item?.value || '';
+
+                    return value.length > 20 ? value.substring(0, 20) + '...' : value;
+                },
+
                 /**
                  * Toggle the input.
                  * 

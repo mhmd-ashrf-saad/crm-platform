@@ -1,4 +1,4 @@
-<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.3 | Updated: 2026-12-01 -->
+<!-- Context: operations/deployment-homelab.md | Priority: high | Version: 1.5 | Updated: 2026-12-04 -->
 
 # Homelab Deployment
 
@@ -78,36 +78,10 @@ then `scripts/create-admin.php` from `KRAYIN_ADMIN_EMAIL` /
 `KRAYIN_ADMIN_PASSWORD`. Result on 2026-10-20: 61 tables, 1 administrator row,
 `storage/installed` present, `core_config installation.completed=1`.
 
-## First-boot failure that actually happened
+## Runtime limits and failures
 
-The app container **restart-looped** with
-`file(/var/www/html/.env): Failed to open stream: Permission denied`: the
-installer's `getEnvAtRuntime()` reads `.env` with PHP's `file()`, and the file was
-`600` owned by the host user, not uid 33. Laravel booted fine regardless
-(`env_file` injects the same keys), so a healthy DB beside a restart-looping app
-is this bug, not a database problem, and the read-only mount means the entrypoint
-cannot repair it. Fix, host-side and once: `mohamed:www-data 640`, what runs
-today (2026-11-30, after drifting to `1000:1000`); `600` uid 33 stays accepted
-on this instance (D34), a new one being `640` deploy-user:33 — never `644`, the
-file holds `APP_KEY` and the database passwords.
-
-## PDF export failing under the Arabic locale
-
-`APP_LOCALE=ar` and a quote PDF 500'd with `mkdir(): Permission denied` at
-`/var/www/html/vendor/mpdf/mpdf/src/Cache.php:47`: `PDFHandler::downloadPDF()`
-routes `ar` and `he` to mPDF (English goes to dompdf), whose `tempDir` is
-`vendor/mpdf/mpdf/tmp`, built `root:root 0755` by `composer install` while PHP-FPM
-runs as uid 33. The image now creates and chowns it; a `docker exec` chown proves
-the diagnosis but dies at the next recreate, so only a rebuild holds.
-## Memory budget
-
-Three containers measured at roughly **470 MB RSS** together, leaving about
-**1.9 GB available** on the 4 GB host. The ceilings that hold it: MySQL
-`--innodb-buffer-pool-size=128M --innodb-log-buffer-size=16M
---max-connections=60` (~350–400 MB), PHP-FPM `pm.max_children = 4` ×
-`memory_limit = 256M` (1 GB worst case, 60–100 MB typical), nginx a few MB,
-OPcache 128 MB shared once, and one more PHP process for the `worker`. If the box
-swaps, lower `pm.max_children` to 3 before touching the buffer pool.
+Memory ceilings, the `.env` restart-loop and the Arabic-locale PDF export:
+[deployment-homelab-runtime.md](deployment-homelab-runtime.md).
 
 ## Deploying
 
@@ -136,9 +110,9 @@ statement, or the queue backend its driver names is unreachable. Probe it as uid
 Since `crm-en5` (2026-12-01) it answers JSON: `200 {"status":"up"}` or `500
 {"status":"down"}`, adding `version` **only** to a probe whose peer is loopback
 or private (RFC1918, IPv6 `fc00::/7`) **and** which carries no `X-Forwarded-For`,
-`CF-Connecting-IP`, `X-Real-IP` or `Forwarded` — the peer alone is no gate, since
-no `TrustProxies` is configured and tunnel traffic presents as `127.0.0.1` or
-docker-private. nginx's unconditional `X-Forwarded-For` is **load-bearing** for
+`CF-Connecting-IP`, `X-Real-IP` or `Forwarded` — the peer alone is no gate, since tunnel traffic presents as `127.0.0.1` or
+docker-private even though `TrustProxies` now trusts those peers for `request()->ip()`.
+nginx's unconditional `X-Forwarded-For` is **load-bearing** for
 exactly that reason: narrow it to a client-supplied header and the version is
 public. Read the running tag from `/opt/sijilna/deployed-tag`, not a local `/up`.
 
@@ -172,6 +146,31 @@ hides a scheduled job's INFO line along with the scheduler's discarded `stdout`,
 so prove a run by exit code and state. `systemctl reboot` **inside the WSL2 guest
 stops the distro**, and production stays down until someone starts it from Windows.
 
+## Verified state expires within one deploy tick
+
+Anything measured more than three minutes ago may describe a different commit: the
+timer applies any newly published tag and recreates `app` and `worker`. Record
+`cat /opt/sijilna/deployed-tag` beside every claim and re-verify after it changes —
+pages, the quote PDF, the admin login and the dashboard stats endpoints can all
+have moved underneath an earlier report. A failed build is safe: `deploy.sh`
+builds before it recreates anything, so the stack is untouched, one Telegram
+alert is sent, the state file does not advance and the next tick retries.
+
+## Recreating containers and running commands by hand
+
+- `up -d app worker` does **not** recreate a container whose image and config are
+  unchanged, so an `.env` edit silently keeps the old environment. Use
+  `up -d --force-recreate app worker`, then `docker exec sijilna-web nginx -s
+  reload` so nginx re-resolves the new app IP
+  ([../errors/nginx-caches-upstream-ip.md](../errors/nginx-caches-upstream-ip.md)).
+- `php artisan tinker` fails as uid 33 with `Writing to directory
+  /var/www/.config/psysh is not allowed`; pass
+  `XDG_CONFIG_HOME=/var/www/html/storage/app/.psysh-config` (remove it afterwards)
+  or pipe a bootstrap script to `php` over stdin.
+- Outbound mail is queued, so a dead relay is silent and worker health proves
+  nothing about mail leaving: see
+  [../errors/brevo-smtp-unauthorized-ip.md](../errors/brevo-smtp-unauthorized-ip.md).
+
 ## Open risks
 
 1. **Backups now cover this deployment, with two caveats.** The nightly restic
@@ -192,6 +191,7 @@ stops the distro**, and production stays down until someone starts it from Windo
 
 ## Related
 
+- Resource ceilings and the runtime failures they explain → [deployment-homelab-runtime.md](deployment-homelab-runtime.md)
 - Canonical runbook, troubleshooting table, reset → `deploy/README.md`
 - Installer/admin step → [provisioning.md](provisioning.md)
 - Local runtime (dev server, local MySQL, NTFS caveats) → [environment-and-deployment.md](environment-and-deployment.md)

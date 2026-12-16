@@ -221,6 +221,14 @@
                 white-space: nowrap;
             }
 
+            /* mPDF lands `float: right` on the left here, so the English totals use an auto left margin;
+               the wider table keeps `Grand Total` on one line, which mPDF wraps at 250px. */
+            .summary table.ltr {
+                float: none;
+                width: 280px;
+                margin-left: auto;
+            }
+
             .summary table.rtl {
                 width: 280px;
             }
@@ -277,10 +285,8 @@
                      * so it is the checkout's own path on any host — not an absolute path baked for
                      * one machine and not a URL.
                      *
-                     * A local path, not `route('sijilna.asset')`: the English document is rendered by
-                     * dompdf with remote fetching off, and the Arabic one by mPDF, which would make
-                     * the PDF renderer issue an HTTP request to the application it is running
-                     * inside. Probed in both engines: each renders the SVG from a file path.
+                     * A local path, not `route('sijilna.asset')`: mPDF renders this document in
+                     * every locale, and a URL would make it fetch from the app it runs inside.
                      *
                      * The SVG and not `Brand::PUBLISHED_LOGO_PATH`: that raster is cut on a
                      * `#FAF7F1` paper surface for the dashboard report, so it prints a cream block

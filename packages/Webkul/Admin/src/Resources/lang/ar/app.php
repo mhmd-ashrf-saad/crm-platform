@@ -756,6 +756,7 @@ return [
                 'delete-success' => 'تم حذف الدور بنجاح.',
                 'last-delete-error' => 'مطلوب دور واحد على الأقل.',
                 'parent-permission-required' => 'امنح الصلاحية الأصلية أيضاً: :permission. لا يمكن منح عنصر قائمة فرعي بدون صلاحيته الأصلية.',
+                'permissions-required' => 'حقل الصلاحيات مطلوب عندما يكون نوع الإذن مخصصًا.',
                 'settings' => 'الإعدادات',
                 'title' => 'الأدوار',
                 'update-success' => 'تم تحديث الدور بنجاح.',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'الفرص',
                 'person' => 'شخص',
                 'pipeline' => 'مسار المبيعات',
+                'source' => 'المصدر',
+                'owner' => 'مندوب المبيعات',
                 'save-btn' => 'حفظ نموذج الويب',
                 'submit-button-label' => 'تسمية زر الإرسال',
                 'submit-success-action' => 'إجراء نجاح الإرسال',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'الفرص',
                 'person' => 'شخص',
                 'pipeline' => 'مسار المبيعات',
+                'source' => 'المصدر',
+                'owner' => 'مندوب المبيعات',
                 'preview' => 'معاينة',
                 'public-url' => 'الرابط العام',
                 'redirect-to-url' => 'إعادة التوجيه إلى الرابط',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'المعرف: \'%s\' غير موجود في النظام.',
+                            'duplicate-title' => 'العنوان \'%s\' موجود بالفعل لجهة الاتصال هذه في النظام.',
                         ],
                     ],
                 ],

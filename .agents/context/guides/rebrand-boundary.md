@@ -73,6 +73,8 @@ Every core Krayin file this tree changes on purpose is listed here; merge debt i
 
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php` and its Brand override | One `<meta name="app-timezone">` beside the existing `currency` meta, publishing `config('app.timezone')` so a client-side date can be built in the zone the server rendered it in | Not branding: the admin date-range e2e spec has to read the app's own clock from the page, and a page-wide fact belongs in the layout. The meta is written into both copies because the Brand override replaces this file wholesale — a core-only edit would never render. |
 
+| `packages/Webkul/WebForm/src/Http/Controllers/WebFormController.php`, new `packages/Webkul/WebForm/src/Services/LeadCaptureService.php`, `packages/Webkul/WebForm/src/Routes/routes.php`, `packages/Webkul/WebForm/src/Providers/WebFormServiceProvider.php`, `packages/Webkul/WebForm/src/Models/WebForm.php`, the `2026_12_13_213529` web_forms migration, `packages/Webkul/Attribute/src/Repositories/AttributeRepository.php` (restricted codes), `packages/Webkul/Admin/src/Http/Controllers/Settings/WebFormController.php` + create/edit blades + `webforms.{create,edit}.{source,owner}` in all nine Admin locales, and both preview blades (core and the `packages/Sijilna/Brand/` override) | `crm-5t4` slice A: a named `web-form-submit` rate limiter (10/min/IP+form) on the public POST, a hidden honeypot input in both preview copies that silently drops bot-filled submissions with the normal success shape, `user_id`/`lead_source_id` columns on `web_forms` with admin Source/Owner selects so a submission lands on the form's own source and owner (lead and new person), the seeded-source fallback matched across every installer locale instead of the literal English name, and the capture logic extracted to `LeadCaptureService` with the controller delegating | The submission logic, route, limiter registration, schema and admin CRUD are core code with no override surface; the preview blade exists twice and the Brand copy replaces the core one wholesale, so the honeypot had to land in both or it would never render. |
+
 A `2.2` merge sees more than this table: `git diff --name-only upstream/2.2`
 also lists pre-existing fork work the rebrand did not touch — `.agents/context/**`,
 `Makefile`, `scripts/**`, the Playwright e2e suite, `phpunit.xml`, `CHANGELOG.md`,
@@ -128,6 +130,15 @@ called there. `routes/console.php` carries `->sentryMonitor()` on `inbound-email
 safe since `crm-lob`: the command skips the poll for a driver with no pollable mailbox (the sendgrid
 default) and exits 0 — see [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
+
+## Core edits outside the rebrand — the English quote PDF engine (crm-fcr)
+
+`Core/src/Traits/PDFHandler.php` gains an opt-in `forceMpdf` on `downloadPDF()`/`renderPdfContent()`;
+`Admin/src/Http/Controllers/Quote/QuoteController.php` (print) and `Lead/QuoteController.php` (emailed
+attachment) pass it, and `quotes/pdf.blade.php` right-aligns its English totals block under mPDF
+(`margin-left: auto`, 280px). The English quote document drew with dompdf, which filled a wrapped
+Arabic value's lines left to right so it read backwards; mPDF orders the lines. No override can
+reach the branch — it sits in the shared trait both quote controllers inherit.
 
 ### Why the locale values are edited in place
 

@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'Loại quyền',
                 ],
                 'parent-permission-required' => 'Hãy cấp cả quyền cha: :permission. Không thể cấp một mục menu mà thiếu quyền này.',
+                'permissions-required' => 'Trường quyền là bắt buộc khi loại quyền là tùy chỉnh.',
             ],
             'create' => [
                 'access-control' => 'Kiểm soát truy cập',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'Dẫn Dắt',
                 'person' => 'Người',
                 'pipeline' => 'Quy Trình',
+                'source' => 'Nguồn',
+                'owner' => 'Chủ sở hữu bán hàng',
                 'save-btn' => 'Lưu Biểu Mẫu Web',
                 'submit-button-label' => 'Nhãn Nút Gửi',
                 'submit-success-action' => 'Hành Động Thành Công Khi Gửi',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'Dẫn Dắt',
                 'person' => 'Người',
                 'pipeline' => 'Quy Trình',
+                'source' => 'Nguồn',
+                'owner' => 'Chủ sở hữu bán hàng',
                 'preview' => 'Xem Trước',
                 'public-url' => 'URL Công Khai',
                 'redirect-to-url' => 'Chuyển Hướng Đến URL',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID : \'%s\' không tìm thấy trong hệ thống.',
+                            'duplicate-title' => 'Tiêu đề \'%s\' đã tồn tại cho liên hệ này trong hệ thống.',
                         ],
                     ],
                 ],

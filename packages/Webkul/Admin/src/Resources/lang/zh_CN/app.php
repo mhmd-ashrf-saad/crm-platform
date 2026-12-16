@@ -770,6 +770,7 @@ return [
                     'permission-type' => '权限类型',
                 ],
                 'parent-permission-required' => '请同时授予父级权限：:permission。缺少父级权限时无法授予菜单项。',
+                'permissions-required' => '当权限类型为自定义时，权限字段必填。',
             ],
             'create' => [
                 'access-control' => '访问控制',
@@ -994,6 +995,8 @@ return [
                 'leads' => '线索',
                 'person' => '联系人',
                 'pipeline' => '销售流程',
+                'source' => '来源',
+                'owner' => '销售负责人',
                 'save-btn' => '保存网页表单',
                 'submit-button-label' => '提交按钮文字',
                 'submit-success-action' => '提交成功后的操作',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => '线索',
                 'person' => '联系人',
                 'pipeline' => '销售流程',
+                'source' => '来源',
+                'owner' => '销售负责人',
                 'preview' => '预览',
                 'public-url' => '公开 URL',
                 'redirect-to-url' => '跳转到 URL',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID：\'%s\' 在系统中未找到。',
+                            'duplicate-title' => '标题 \'%s\' 已在此联系人下存在于系统中。',
                         ],
                     ],
                 ],

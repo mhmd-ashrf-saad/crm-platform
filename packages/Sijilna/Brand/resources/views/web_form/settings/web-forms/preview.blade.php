@@ -64,6 +64,8 @@
                             >
                                 @include('web_form::settings.web-forms.controls')
 
+                                <input type="text" name="honeypot" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
+
                                 <div class="flex justify-center">
                                     <x-web_form::button
                                         class="primary-button"

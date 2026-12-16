@@ -189,9 +189,9 @@ class Core
      * and Egypt's governorates are what turn six of them into the wrong country's name on a saved
      * address — `BA`, `BH`, `IS` and `KN` did not collide at all until Egypt was seeded, and `MN`
      * (Minnesota, Manipur) and `MT` (Montana, Mato Grosso) became three-way. `MN` is Minnesota and
-     * المنيا, `BA` is Bahia and البحر الأحمر. There is no unique index on `(country_code, code)` to
-     * lean on, so a lookup by code alone cannot say which row a saved address meant, and it
-     * rendered the wrong country's state.
+     * المنيا, `BA` is Bahia and البحر الأحمر. The unique index on `(country_code, code)` pins that
+     * pair (so `US` + `AE` answers one row), but a code alone still repeats across countries, so a
+     * code-only lookup cannot say which row a saved address meant without the country.
      *
      * `$countryCode` is what resolves that. It is the second and optional argument, so every
      * existing one-argument call keeps compiling and keeps its meaning. The payloads this method is

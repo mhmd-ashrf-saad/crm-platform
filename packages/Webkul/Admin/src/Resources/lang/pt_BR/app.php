@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'Tipo de Permissão',
                 ],
                 'parent-permission-required' => 'Conceda também a permissão pai: :permission. Um item de menu não pode ser concedido sem ela.',
+                'permissions-required' => 'O campo de permissões é obrigatório quando o tipo de permissão é personalizado.',
             ],
             'create' => [
                 'access-control' => 'Controle de Acesso',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'Oportunidades',
                 'person' => 'Pessoa',
                 'pipeline' => 'Funil',
+                'source' => 'Origem',
+                'owner' => 'Responsável pela Venda',
                 'save-btn' => 'Salvar Webform',
                 'submit-button-label' => 'Rótulo do Botão de Envio',
                 'submit-success-action' => 'Ação de Sucesso ao Enviar',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'Oportunidades',
                 'person' => 'Pessoa',
                 'pipeline' => 'Funil',
+                'source' => 'Origem',
+                'owner' => 'Responsável pela Venda',
                 'preview' => 'Visualizar',
                 'public-url' => 'URL Pública',
                 'redirect-to-url' => 'Redirecionar Para URL',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID : \'%s\' não foi encontrado no sistema.',
+                            'duplicate-title' => 'O título \'%s\' já existe para este contato no sistema.',
                         ],
                     ],
                 ],

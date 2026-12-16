@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Route;
 use Sentry\ClientBuilder;
 use Sentry\Event;
@@ -10,9 +11,11 @@ use Sentry\Transport\Result;
 use Sentry\Transport\ResultStatus;
 use Sentry\Transport\TransportInterface;
 
+uses(DatabaseTransactions::class);
+
 beforeEach(function () {
     // Recording transport: the boundary where the SDK hands an event to the network.
-    $this->transport = new class implements TransportInterface
+    $transport = new class implements TransportInterface
     {
         public array $events = [];
 
@@ -33,12 +36,13 @@ beforeEach(function () {
         'dsn' => 'https://public@example.test/1',
         'default_integrations' => false,
         'traces_sample_rate' => 0.0,
-        'transport' => $this->transport,
+        'transport' => $transport,
     ])->getClient());
 
     SentrySdk::setCurrentHub($hub);
 
     app()->instance(HubInterface::class, $hub);
+    app()->instance('health-reporting.transport', $transport);
 });
 
 it('sends nothing to Sentry when the health probe fails on a dead database', function () {
@@ -63,7 +67,7 @@ it('sends nothing to Sentry when the health probe fails on a dead database', fun
     $response = test()->get('/up');
 
     expect($response->getStatusCode())->toBe(500)
-        ->and($this->transport->events)->toBe([]);
+        ->and(app('health-reporting.transport')->events)->toBe([]);
 });
 
 it('sends nothing to Sentry when the health probe fails on an unreachable queue backend', function () {
@@ -82,7 +86,7 @@ it('sends nothing to Sentry when the health probe fails on an unreachable queue 
     $response = test()->get('/up');
 
     expect($response->getStatusCode())->toBe(500)
-        ->and($this->transport->events)->toBe([]);
+        ->and(app('health-reporting.transport')->events)->toBe([]);
 });
 
 it('sends exactly one event for an ordinary exception in the same setup', function () {
@@ -93,6 +97,6 @@ it('sends exactly one event for an ordinary exception in the same setup', functi
     $response = test()->get('/health-sentry-reporting-proof');
 
     expect($response->getStatusCode())->toBe(500)
-        ->and($this->transport->events)->toHaveCount(1)
-        ->and($this->transport->events[0]->getExceptions()[0]->getValue())->toBe('An ordinary failure worth fixing.');
+        ->and(app('health-reporting.transport')->events)->toHaveCount(1)
+        ->and(app('health-reporting.transport')->events[0]->getExceptions()[0]->getValue())->toBe('An ordinary failure worth fixing.');
 });

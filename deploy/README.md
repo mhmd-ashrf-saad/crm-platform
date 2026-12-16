@@ -377,7 +377,7 @@ curl -sI https://crm.mohamedlabs.com/admin/login | grep -i '^set-cookie:' | grep
 curl -sI https://crm.mohamedlabs.com/build/manifest.json | grep -ci '^x-content-type-options:'   # 1
 
 # 4. Containers, including the database healthcheck
-sudo docker compose -f deploy/docker-compose.yml ps          # all four Up; db and worker (healthy)
+sudo docker compose -f deploy/docker-compose.yml ps          # all four Up; db, worker and web (healthy)
 
 # 4b. Monitoring: Uptime Kuma checks https://crm.mohamedlabs.com/admin/login every
 #     60s (monitor 11, Telegram on failure). A DOWN there while the stack is up
@@ -427,6 +427,16 @@ git -C /opt/sijilna/app rev-parse --short HEAD   # the commit that tag checked o
 # 6c. The header, not the peer, withholds it: the version must disappear when one is
 #     present, whatever address the request arrived from.
 curl -s -H 'X-Forwarded-For: 203.0.113.9' http://127.0.0.1:3102/up   # {"status":"up"}
+
+# 6d. The login limiter sees the real client, not the tunnel. Exhaust it from one
+#     real address (20 failed logins with rotating emails, then a 21st): the 21st
+#     is 429, and a second real address is not. This is the runtime proof no test
+#     can make, because it depends on what cloudflared actually sends.
+curl -s -c /tmp/c.jar https://crm.mohamedlabs.com/admin/login -o /tmp/login.html
+TOKEN=$(grep -o 'name="_token" value="[^"]*"' /tmp/login.html | sed 's/.*value="//; s/"//')
+for i in $(seq 1 21); do curl -s -o /dev/null -w "%{http_code} \n" -b /tmp/c.jar -c /tmp/c.jar --data-urlencode "email=spray$i@example.invalid" --data-urlencode "password=wrong" --data-urlencode "_token=$TOKEN" https://crm.mohamedlabs.com/admin/login; done   # 21st: 429
+#     Repeat the last request from a second real address, from a device on a different network (e.g. phone on mobile data): not 429, a different bucket.
+curl -s https://crm.mohamedlabs.com/up    # {"status":"up"} -- still no version through the tunnel
 
 # 7. The scheduler is being called. A tick from the last minute is the only
 #    proof; a scheduled feature with no tick never fires and says nothing about
@@ -1059,9 +1069,12 @@ this box, so there is no deploy credential in CI and no SSH key on a runner.
                    single-file mount pins an inode, so up -d cannot see that --
                    see "The single-file mount trap")
       6  gate      HTTP 200 from http://127.0.0.1:3102/admin/login, 60 probes
-                   2 s apart, and all four containers running (db and worker
-                   healthy); then the served nginx.conf must equal the tag's
-                   file, or the deploy fails (a stale nginx answers the same 200)
+                   2 s apart, and all four containers running (db, worker and
+                   web healthy -- web via its nginx-only /healthz); then the
+                   served nginx.conf must equal the tag's file AND the digest
+                   of what nginx parsed (`nginx -T`) must equal a throwaway
+                   container's digest of the same mounts, or the deploy fails
+                   (a stale nginx answers the same 200) -- fail-closed
       7  either    commit: state file = the tag, runner refreshed, exit 0
          or        rollback: previous ref + previous image, restore the
                    pre-deploy dump if this deploy added migrations, re-verify,
@@ -1141,15 +1154,20 @@ either way.
 
 The two lists are kept in step, and both carry the deploy-only files under
 `deploy/`: `deploy/deploy.sh`, `deploy/docker-compose.yml`,
-`deploy/provision-instance.sh`, `deploy/README.md` and every other `*.md`.
-Nothing in the image reads them — `php.Dockerfile` runs `COPY . .`, but no PHP
-code opens a compose file, the runner or a provision script — so an ops-only
-commit (a compose comment, a provisioner tweak, a docs fix) deploys in seconds
-instead of costing a `composer install`. `deploy/docker/*` stays an image input
-on purpose: the Dockerfile copies `php.ini`, `php-fpm.conf` and `entrypoint.sh`
-into the image, and `docker-compose.yml` bind-mounts `nginx.conf` into `web`.
-When you move a path between the two lists, move it in **both** the script and
-`.dockerignore`; one without the other is worse than neither.
+`deploy/docker/nginx.conf`, `deploy/provision-instance.sh`,
+`deploy/README.md` and every other `*.md`. Nothing in the image reads them —
+`php.Dockerfile` runs `COPY . .`, but no PHP code opens a compose file, the
+runner or a provision script — so an ops-only commit (a compose comment, a
+provisioner tweak, a docs fix, an nginx.conf-only change) deploys in seconds
+instead of costing a `composer install`. `deploy/docker/nginx.conf` is
+carved out for exactly that reason: the Dockerfile copies only `php.ini`,
+`php-fpm.conf` and `entrypoint.sh` into the image by name, while `nginx.conf`
+is bind-mounted into `web` by compose — the reconcile/gate below, not a
+rebuild, is what puts a new one in front of the site. `composer.lock` and
+`composer.json` are in neither list, ever, and the skip-build branch still
+rebuilds when no local `sijilna-app:latest` exists to reuse. When you move a
+path between the two lists, move it in **both** the script and `.dockerignore`;
+one without the other is worse than neither.
 
 ### Rollback, and why it is not a rebuild
 
@@ -1340,12 +1358,21 @@ instead of taking nginx down until the rollback reconciles it back.
 2. **Gate.** `assert_web_conf_served()` re-checks after the health gate and, on a
 mismatch, rolls back, writes the previous tag to the state file and exits non-zero
 through `die()`, which is the existing Telegram alert path. A deploy whose served
-configuration is not the checked-out tag can no longer log `done`.
+configuration is not the checked-out tag can no longer log `done`. The gate also
+compares a digest of `nginx -T` from the running `web` container against a
+throwaway `nginx:alpine` container given the checkout's conf plus web's
+`public`/`storage` mounts on the stack network — what nginx *parsed*, not only
+the mounted file (`crm-hlt`) — and fails closed when either digest cannot be
+produced. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
+half is sound only because reconcile has already recreated `web` onto the
+current inode before the gate runs.
 
 Costs and side effects: two `docker exec`s and no restart when `nginx.conf` did not
 change (so the "re-run changes nothing" property holds), and one `web` restart when
 it did — the database and the app are excluded by `--no-deps`, and nginx comes back
-in well under a second.
+in well under a second. The parsed half of the gate adds a throwaway `nginx:alpine`
+`docker run` and two `nginx -T` runs (one in `web`, one in the throwaway) on every
+deploy; it restarts nothing.
 
 Why not mount the `conf.d` **directory** instead, which would make a reload pick up
 new content? Because the image ships exactly one file there (`default.conf`) and a

@@ -72,6 +72,22 @@ test.describe.serial("role management", () => {
         await expect(rolesPage.permissionCheckbox(ACL.leads)).toBeChecked();
     });
 
+    test("unticking a parent keeps its ticked child permission", async ({ adminPage }) => {
+        const rolesPage = new RolesPage(adminPage);
+
+        await rolesPage.navigateToCreateRole();
+        await rolesPage.permissionTypeSelect.selectOption("custom");
+        await rolesPage.selectPermission(ACL.leadsExport);
+
+        await expect(rolesPage.permissionCheckbox(ACL.leads)).toBeChecked();
+        await expect(rolesPage.permissionCheckbox(ACL.leadsExport)).toBeChecked();
+
+        await rolesPage.deselectPermission(ACL.leads);
+
+        await expect(rolesPage.permissionCheckbox(ACL.leads)).not.toBeChecked();
+        await expect(rolesPage.permissionCheckbox(ACL.leadsExport)).toBeChecked();
+    });
+
     test("updates a role", async ({ adminPage }) => {
         const rolesPage = new RolesPage(adminPage);
 

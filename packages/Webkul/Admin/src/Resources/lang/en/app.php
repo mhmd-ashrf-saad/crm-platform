@@ -757,6 +757,7 @@ return [
                 'delete-success' => 'Role deleted successfully.',
                 'last-delete-error' => 'At least one role is required.',
                 'parent-permission-required' => 'Grant the parent permission as well: :permission. A menu entry cannot be granted without it.',
+                'permissions-required' => 'The permissions field is required when the permission type is custom.',
                 'settings' => 'Settings',
                 'title' => 'Roles',
                 'update-success' => 'Role updated successfully.',
@@ -996,6 +997,8 @@ return [
                 'leads' => 'Leads',
                 'person' => 'Person',
                 'pipeline' => 'Pipeline',
+                'source' => 'Source',
+                'owner' => 'Sales Owner',
                 'save-btn' => 'Save Webform',
                 'submit-button-label' => 'Submit Button Label',
                 'submit-success-action' => 'Submit Success Action',
@@ -1030,6 +1033,8 @@ return [
                 'leads' => 'Leads',
                 'person' => 'Person',
                 'pipeline' => 'Pipeline',
+                'source' => 'Source',
+                'owner' => 'Sales Owner',
                 'preview' => 'Preview',
                 'public-url' => 'Public URL',
                 'redirect-to-url' => 'Redirect To URL',
@@ -1587,6 +1592,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID : \'%s\' not found in the system.',
+                            'duplicate-title' => 'Title \'%s\' already exists for this contact in the system.',
                         ],
                     ],
                 ],

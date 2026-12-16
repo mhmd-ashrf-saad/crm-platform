@@ -5,6 +5,7 @@ namespace Webkul\DataTransfer\Helpers\Importers\Persons;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -487,21 +488,27 @@ class Importer extends AbstractImporter
         if (! empty($persons['insert'])) {
             $this->createdItemsCount += count($persons['insert']);
 
+            $watermark = (int) DB::table('persons')->max('id');
+
             $this->personRepository->insert($persons['insert']);
 
-            /**
-             * Update the sku storage with newly created products
-             */
             $emails = array_keys($persons['insert']);
 
             $newPersons = $this->personRepository->where(function ($query) use ($emails) {
                 foreach ($emails as $email) {
                     $query->orWhereJsonContains('emails', [['value' => $email]]);
                 }
-            })->get();
+            })->get()->filter(fn ($person) => $person->id > $watermark);
 
             foreach ($newPersons as $person) {
-                $email = $person->emails[0]['value'];
+                $email = collect($person->emails ?? [])
+                    ->pluck('value')
+                    ->intersect($emails)
+                    ->first();
+
+                if ($email === null) {
+                    continue;
+                }
 
                 $this->personStorage->set($email, $person->id);
 

@@ -304,9 +304,11 @@ the highest-impact single action available on a live instance;
   (`packages/Webkul/WebForm/src/Routes/routes.php`) and the **inbound-mail webhook**
   (`POST /{admin}/mail/inbound-parse`), the latter gated on
   `MAIL_RECEIVER_INBOUND_TOKEN` and returning 503 without it
-  (`docs/client-guide/_internal/facts.md` §4). Web forms ship **no spam
-  protection** (§4) — that is an availability and data-pollution issue, not an
-  authorisation one.
+  (`docs/client-guide/_internal/facts.md` §4). Web form submissions are throttled
+  to 10 per minute per IP+form and carry a hidden honeypot field that silently
+  drops bot-filled submissions with a success-shaped response — availability
+  protection, not an authorisation boundary. The submission path lives in
+  `WebForm\Services\LeadCaptureService`.
 
 ### F15 — Infrastructure facts that are security decisions, and are right
 

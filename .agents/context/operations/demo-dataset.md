@@ -1,4 +1,4 @@
-<!-- Context: operations/demo-dataset.md | Priority: high | Version: 1.3 | Updated: 2026-11-09 -->
+<!-- Context: operations/demo-dataset.md | Priority: high | Version: 1.4 | Updated: 2026-12-04 -->
 
 # Demo dataset
 
@@ -70,6 +70,79 @@ authenticate, the two options have different costs: resetting the three demo use
 passwords touches no CRM content but does not rewrite the file, while a reseed rewrites it
 and **destroys every CRM content table on that instance**. The consequence of each, and the
 verification order, are in [the runbook §4](../../../docs/ops/demo-dataset.md).
+
+## No window reads honestly on this dataset
+
+`DemoSalesSeeder::HISTORY_DAYS = 75` spreads organizations, persons and products
+across the whole backdated range, but the money is **clustered at its far end**.
+In `DemoFixtures::leads()`, won deals carry `created_days_ago` of 60, 66, 70 and
+74; lost deals 58, 64 and 68. Quotes are recent by contrast —
+`DemoFixtures::quotes()` reaches back only to 40 days.
+
+The revenue cards filter on `leads.created_at` (see
+[../errors/dashboard-kpi-percentages.md](../errors/dashboard-kpi-percentages.md)),
+so those created dates, not the `closed_days_ago` ones, decide what a window
+shows. The result: a window shorter than the funnel gives a zero baseline on some
+cards and a real one on others, and a window wider than the dataset gives a zero
+baseline on all of them.
+
+Measured on the homelab on 2026-12-04, straight off
+`/admin/dashboard/stats?type=…`:
+
+| Window | Won revenue | Lost revenue | Quotations |
+| ------ | ----------- | ------------ | ---------- |
+| 30 days | `0` vs `45,000` → `−100%` | `0` vs a real previous → `−100%` | real both sides |
+| 60 days | `45,000` vs `99,000` → `−54.5%` | `120,000` vs `57,000` → `+110.5%` | `100%` |
+| 90 days | every card `100%` | every card `100%` | `100%` |
+
+The 60-day won figures are real on both sides because the boundary day lands
+exactly on a won fixture: `DemoSalesSeeder::daysAgo()` returns
+`Carbon::today()->subDays(N)`, a midnight timestamp, so a 60-day-old lead sits on
+the previous window's upper bound *and* the current window's lower bound, and the
+inclusive `whereBetween` counts it twice. **A 60-day `custom` window is the
+compromise that makes the money cards honest**; it is still a compromise. Fixing
+this properly is seeder work — spread won and lost deals across the whole
+`HISTORY_DAYS` range — not a window change.
+
+## A re-seed never restores the dashboard default
+
+`DemoSeeder::seedDashboardRange()` inserts `general.settings.dashboard.date_range
+= 3_months` **only when no such row exists**. An operator's saved range, or one a
+previous demo set, survives every re-seed in place. Never assume a re-seed undoes
+a window change you made earlier; read the `core_config` row, or the seeder's
+`Dashboard default range: …` line, before concluding anything about it.
+
+## Seeding the homelab container
+
+Run as **uid 33** with the credentials path pointed into the bind-mounted
+`storage/`:
+
+```bash
+docker exec -u 33 sijilna-app env \
+  DEMO_SEED_CREDENTIALS_PATH=/var/www/html/storage/app/demo-credentials.txt \
+  php artisan db:seed --class='Database\Seeders\Demo\DemoSeeder' --force
+```
+
+Both parts are load-bearing. The default path is under the container's
+`/var/tmp`, which survives neither a container recreate nor an image rebuild, so
+a re-seed that writes there hands out credentials nobody can read afterwards.
+`storage/` is bind-mounted, so the file outlives both. Running as root instead
+leaves root-owned directories the FPM user cannot then write to — see
+[../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md).
+
+**The credentials file is `email: password`, one space after the colon.** Trim
+exactly one leading space; anything else leaves a stray character, and an
+untrimmed password fails authentication in a way indistinguishable from a wrong
+one.
+
+## Re-seed or just fix the logins
+
+A re-seed **destroys every CRM content table** on that instance. If only the demo
+logins are broken, resetting the three demo users' passwords touches no content
+but does not rewrite the credentials file; a re-seed rewrites the file and empties
+the content. Prefer quoting the as-built counts from the seeder's own report —
+leads 27, persons 19, organizations 8, products 12, quotes 10, activities 486 —
+over numbers written in prose elsewhere in the repo, which go stale.
 
 ## Related
 

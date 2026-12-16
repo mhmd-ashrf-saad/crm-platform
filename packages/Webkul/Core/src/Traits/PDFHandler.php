@@ -11,32 +11,33 @@ use RuntimeException;
 trait PDFHandler
 {
     /** Download PDF. */
-    protected function downloadPDF(string $html, ?string $fileName = null)
+    protected function downloadPDF(string $html, ?string $fileName = null, bool $forceMpdf = false)
     {
         if (is_null($fileName)) {
             $fileName = Str::random(32);
         }
 
-        if ($this->usesMpdf()) {
-            return response()->streamDownload(fn () => print ($this->renderPdfContent($html)), $fileName.'.pdf');
+        if ($this->usesMpdf($forceMpdf)) {
+            return response()->streamDownload(fn () => print ($this->renderPdfContent($html, $forceMpdf)), $fileName.'.pdf');
         }
 
         return $this->dompdfDocument($html)->download($fileName.'.pdf');
     }
 
     /** Raw PDF bytes, so an attachment renders through the same path as a download. */
-    protected function renderPdfContent(string $html): string
+    protected function renderPdfContent(string $html, bool $forceMpdf = false): string
     {
-        if ($this->usesMpdf()) {
+        if ($this->usesMpdf($forceMpdf)) {
             return $this->mpdfDocument($html)->Output('', 'S');
         }
 
         return $this->dompdfDocument($html)->output();
     }
 
-    protected function usesMpdf(): bool
+    // Quotes force mPDF in every locale: dompdf fills a wrapped Arabic value's lines LTR, reading it backwards.
+    protected function usesMpdf(bool $forceMpdf = false): bool
     {
-        return in_array(app()->getLocale(), ['ar', 'he']);
+        return $forceMpdf || in_array(app()->getLocale(), ['ar', 'he']);
     }
 
     /** mPDF shapes and orders Arabic itself; glyph forms here would reverse it twice. */

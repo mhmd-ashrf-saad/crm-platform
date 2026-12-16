@@ -42,13 +42,23 @@ CI runs `vendor/bin/pest --parallel` (`.github/workflows/ci.yml`). `make test` i
 sequential on this machine's PHP, so a green `make test` has shipped a red CI
 more than once. Three ways that happens:
 
-- **Parallel clones are migrated, never seeded.** Each worker gets
-  `{db}_test_{token}`, cloned from the template and only `migrate`d
-  (`TestDatabases::ensureSchemaIsUpToDate`) — no `db:seed`. `getDefaultAdmin()`
-  therefore creates a user whose id is the table's `AUTO_INCREMENT` value, and
-  InnoDB does not roll that back inside `DatabaseTransactions`. Never put a
-  literal seeded id in a fixture: interpolate `getDefaultAdmin()->id`, and call
-  `securityTestPipeline()` when a page needs a default pipeline.
+- **Parallel clones are migrated and seeded at creation.** Each worker gets
+  `{db}_test_{token}`; `Tests\TestCase::createApplication()` registers a
+  `ParallelTesting::setUpTestDatabase` callback that runs `db:seed` when the
+  worker database is created (after `migrate`, before the test's transaction
+  opens), so every worker starts from the same seeded baseline as
+  `krayin_test`. `ParallelSeedBaselineTest` pins that baseline. The callback
+  only fires on creation, so a worker database left over from before seeding
+  existed stays unseeded: `make test-db` (ensure mode) drops every
+  `{pin}_test_*` database and prints each name; `--check` only reports the
+  count. Never put a literal seeded id in a fixture: interpolate
+  `getDefaultAdmin()->id`.
+- **Two files must never take `DatabaseTransactions`.**
+  `InstallerTargetDatabaseTest` and `InstallerWebMigrationFenceTest` open
+  their own PDO connection and CREATE/DROP DATABASE, and DDL implicit-commits,
+  so a surrounding transaction would corrupt their setup. The remaining
+  trait-free Feature files touch no database (file reads, pure rendering,
+  mocked transports), so there is nothing to roll back.
 - **PHP version moves constants.** `PDO::MYSQL_ATTR_SSL_CA` is `1008` on 8.5 and
   `1009` before it, and `symfony/polyfill-php84` defines `Pdo\Mysql` on PHP < 8.4
   by aliasing that same constant. Derive an option key from the constants at
@@ -119,9 +129,9 @@ container. No host `mysql` client is required, and when no route works the scrip
 naming what is missing.
 
 The suite uses `DatabaseTransactions` against a migrated, seeded baseline — the schema and seed data
-a fresh install has, without its administrator row, which is deliberately a smaller baseline than
-`make db-reset` now produces — which is why both `make test-db` and `make test` migrate and seed
-before running.
+a fresh install has, administrator row included (`UserSeeder` inserts admin id=1, and
+`krayin_test.users` holds exactly that row) — which is why both `make test-db` and `make test`
+migrate and seed before running.
 
 Bypassing the Makefile with a bare `php artisan test` is safe but not loud:
 Laravel's `migrate --force` creates a missing MySQL database itself, so the

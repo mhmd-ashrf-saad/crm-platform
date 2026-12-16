@@ -770,6 +770,7 @@ return [
                     'permission-type' => '권한 유형',
                 ],
                 'parent-permission-required' => '상위 권한도 함께 부여하세요: :permission. 상위 권한 없이는 메뉴 항목을 부여할 수 없습니다.',
+                'permissions-required' => '권한 유형이 사용자 지정인 경우 권한 필드가 필요합니다.',
             ],
             'create' => [
                 'access-control' => '접근 제어',
@@ -994,6 +995,8 @@ return [
                 'leads' => '리드',
                 'person' => '개인',
                 'pipeline' => '파이프라인',
+                'source' => '소스',
+                'owner' => '영업 담당자',
                 'save-btn' => '웹 폼 저장',
                 'submit-button-label' => '제출 버튼 레이블',
                 'submit-success-action' => '제출 성공 동작',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => '리드',
                 'person' => '개인',
                 'pipeline' => '파이프라인',
+                'source' => '소스',
+                'owner' => '영업 담당자',
                 'preview' => '미리보기',
                 'public-url' => '공개 URL',
                 'redirect-to-url' => 'URL로 리디렉션',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID : \'%s\'를 시스템에서 찾을 수 없습니다.',
+                            'duplicate-title' => '제목 \'%s\'는 이 연락처에 대해 시스템에 이미 존재합니다.',
                         ],
                     ],
                 ],

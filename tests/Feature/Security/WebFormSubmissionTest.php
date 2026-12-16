@@ -2,10 +2,13 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Webkul\Attribute\Models\Attribute;
+use Webkul\Attribute\Models\AttributeOption;
+use Webkul\Attribute\Models\AttributeValue;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Lead\Models\Lead;
+use Webkul\Lead\Models\Source;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Lead\Repositories\PipelineRepository;
 use Webkul\Lead\Repositories\SourceRepository;
@@ -297,4 +300,173 @@ it('still writes the attributes the form does expose', function () {
     expect($lead->person)->not->toBeNull();
 
     expect($lead->person->name)->toBe('Jane Visitor');
+});
+
+it('drops a submission that fills the honeypot but answers as success', function () {
+    $webForm = makeWebForm();
+
+    $email = 'bot-'.bin2hex(random_bytes(4)).'@example.invalid';
+
+    $response = submitWebForm($webForm, [
+        'honeypot' => 'http://spam.example/',
+        'leads' => ['title' => 'Honeypot enquiry'],
+        'persons' => [
+            'name' => 'Bot',
+            'emails' => [['value' => $email, 'label' => 'work']],
+        ],
+    ]);
+
+    $response->assertStatus(200);
+
+    expect(Lead::where('title', 'Honeypot enquiry')->exists())->toBeFalse();
+
+    expect(Person::where('emails', 'like', '%'.$email.'%')->exists())->toBeFalse();
+});
+
+it('still creates a lead when the honeypot is left empty', function () {
+    $webForm = makeWebForm();
+
+    submitWebForm($webForm, [
+        'honeypot' => '',
+        'leads' => ['title' => 'Human enquiry'],
+        'persons' => [
+            'name' => 'Human',
+            'emails' => [['value' => 'human-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ])->assertStatus(200);
+
+    expect(Lead::where('title', 'Human enquiry')->exists())->toBeTrue();
+});
+
+it('attributes a submission to the source configured on the form', function () {
+    $webForm = makeWebForm();
+
+    $arabicSource = Source::create(['name' => 'نموذج ويب '.bin2hex(random_bytes(3))]);
+
+    $webForm->update(['lead_source_id' => $arabicSource->id]);
+
+    submitWebForm($webForm, [
+        'leads' => ['title' => 'Arabic source enquiry'],
+        'persons' => [
+            'name' => 'Visitor',
+            'emails' => [['value' => 'visitor-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ]);
+
+    $lead = Lead::where('title', 'Arabic source enquiry')->first();
+
+    expect($lead)->not->toBeNull();
+
+    expect($lead->lead_source_id)->toBe($arabicSource->id);
+});
+
+it('falls back to the seeded web form source under its arabic name when the form sets none', function () {
+    securityTestPipeline();
+
+    Source::where('name', 'نموذج ويب')->delete();
+
+    $arabicSource = Source::create(['name' => 'نموذج ويب']);
+
+    $webForm = makeWebForm();
+
+    submitWebForm($webForm, [
+        'leads' => ['title' => 'Fallback source enquiry'],
+        'persons' => [
+            'name' => 'Visitor',
+            'emails' => [['value' => 'visitor-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ]);
+
+    $lead = Lead::where('title', 'Fallback source enquiry')->first();
+
+    expect($lead)->not->toBeNull();
+
+    expect($lead->lead_source_id)->toBe($arabicSource->id);
+});
+
+it('sets the form owner on both the lead and its new person', function () {
+    $owner = webFormUser();
+
+    $webForm = makeWebForm();
+
+    $webForm->update(['user_id' => $owner->id]);
+
+    submitWebForm($webForm, [
+        'leads' => ['title' => 'Owned enquiry'],
+        'persons' => [
+            'name' => 'Visitor',
+            'emails' => [['value' => 'visitor-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ]);
+
+    $lead = Lead::where('title', 'Owned enquiry')->first();
+
+    expect($lead)->not->toBeNull();
+
+    expect($lead->user_id)->toBe($owner->id);
+
+    expect($lead->person)->not->toBeNull();
+
+    expect($lead->person->user_id)->toBe($owner->id);
+});
+
+it('persists a select attribute value for a real option and stores a bogus one as submitted', function () {
+    $attribute = Attribute::create([
+        'code' => 'enquiry_topic_'.bin2hex(random_bytes(4)),
+        'name' => 'Enquiry Topic',
+        'type' => 'select',
+        'entity_type' => 'leads',
+        'is_required' => 0,
+        'is_unique' => 0,
+        'quick_add' => 0,
+        'sort_order' => 1,
+    ]);
+
+    $option = AttributeOption::create([
+        'attribute_id' => $attribute->id,
+        'name' => 'Pricing',
+        'sort_order' => 1,
+    ]);
+
+    $webForm = makeWebForm(['leads.title', 'persons.name', 'persons.emails', 'leads.'.$attribute->code]);
+
+    $bogusOptionId = 999999;
+
+    submitWebForm($webForm, [
+        'leads' => ['title' => 'Select enquiry', $attribute->code => $option->id],
+        'persons' => [
+            'name' => 'Visitor',
+            'emails' => [['value' => 'visitor-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ])->assertStatus(200);
+
+    $lead = Lead::where('title', 'Select enquiry')->first();
+
+    expect($lead)->not->toBeNull();
+
+    $stored = AttributeValue::where('entity_type', 'leads')
+        ->where('entity_id', $lead->id)
+        ->where('attribute_id', $attribute->id)
+        ->first();
+
+    expect($stored?->integer_value)->toBe($option->id);
+
+    submitWebForm($webForm, [
+        'leads' => ['title' => 'Bogus select enquiry', $attribute->code => $bogusOptionId],
+        'persons' => [
+            'name' => 'Visitor',
+            'emails' => [['value' => 'visitor-'.bin2hex(random_bytes(4)).'@example.invalid', 'label' => 'work']],
+        ],
+    ])->assertStatus(200);
+
+    $bogusLead = Lead::where('title', 'Bogus select enquiry')->first();
+
+    expect($bogusLead)->not->toBeNull();
+
+    $bogusStored = AttributeValue::where('entity_type', 'leads')
+        ->where('entity_id', $bogusLead->id)
+        ->where('attribute_id', $attribute->id)
+        ->first();
+
+    expect($bogusStored?->integer_value)->toBe($bogusOptionId);
 });

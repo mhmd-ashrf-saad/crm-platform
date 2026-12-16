@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'Tipo de Permiso',
                 ],
                 'parent-permission-required' => 'Conceda también el permiso principal: :permission. Una entrada de menú no se puede conceder sin él.',
+                'permissions-required' => 'El campo de permisos es obligatorio cuando el tipo de permiso es personalizado.',
             ],
             'create' => [
                 'access-control' => 'Control de Acceso',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'Leads',
                 'person' => 'Persona',
                 'pipeline' => 'Canal',
+                'source' => 'Fuente',
+                'owner' => 'Propietario de Ventas',
                 'save-btn' => 'Guardar Webform',
                 'submit-button-label' => 'Etiqueta del Botón de Enviar',
                 'submit-success-action' => 'Acción en caso de éxito de envío',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'Leads',
                 'person' => 'Persona',
                 'pipeline' => 'Canal',
+                'source' => 'Fuente',
+                'owner' => 'Propietario de Ventas',
                 'preview' => 'Vista Previa',
                 'public-url' => 'URL Pública',
                 'redirect-to-url' => 'Redirigir a la URL',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID: \'%s\' no se encuentra en el sistema.',
+                            'duplicate-title' => 'El título \'%s\' ya existe para este contacto en el sistema.',
                         ],
                     ],
                 ],

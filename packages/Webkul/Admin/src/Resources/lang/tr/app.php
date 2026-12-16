@@ -770,6 +770,7 @@ return [
                     'permission-type' => 'İzin Türü',
                 ],
                 'parent-permission-required' => 'Üst izni de verin: :permission. Üst izni olmadan bir menü girişi verilemez.',
+                'permissions-required' => 'İzin türü özel olduğunda izin alanı zorunludur.',
             ],
             'create' => [
                 'access-control' => 'Erişim Kontrolü',
@@ -994,6 +995,8 @@ return [
                 'leads' => 'Fırsatlar',
                 'person' => 'Kişi',
                 'pipeline' => 'Pipeline',
+                'source' => 'Kaynak',
+                'owner' => 'Satış Sahibi',
                 'save-btn' => 'Web Formunu Kaydet',
                 'submit-button-label' => 'Gönderim Düğmesi Etiketi',
                 'submit-success-action' => 'Gönderim Başarı Eylemi',
@@ -1028,6 +1031,8 @@ return [
                 'leads' => 'Fırsatlar',
                 'person' => 'Kişi',
                 'pipeline' => 'Pipeline',
+                'source' => 'Kaynak',
+                'owner' => 'Satış Sahibi',
                 'preview' => 'Önizleme',
                 'public-url' => 'Genel URL',
                 'redirect-to-url' => 'URL\'ye Yönlendir',
@@ -1585,6 +1590,7 @@ return [
                     'validation' => [
                         'errors' => [
                             'id-not-found' => 'ID: \'%s\' sistemde bulunamadı.',
+                            'duplicate-title' => 'Başlık \'%s\' bu kişi için sistemde zaten var.',
                         ],
                     ],
                 ],

@@ -209,6 +209,46 @@ test('provision-dev.sh forwards --discard-existing-data only behind its own opt-
         ->and($source)->toContain('--reinstall --discard-existing-data given: the installer runs migrate:fresh and WILL ERASE');
 });
 
+test('the web container is health-checked through the nginx-only /healthz endpoint', function () {
+    $web = deploy_service('web');
+
+    expect($web)->toHaveKey('healthcheck')
+        ->and(implode(' ', $web['healthcheck']['test']))->toContain('http://127.0.0.1/healthz')
+        ->and(deploy_source('deploy/docker/nginx.conf'))->toContain('location = /healthz');
+});
+
+test('deploy.sh gates on the parsed nginx config digest, not only the mounted file', function () {
+    $script = deploy_source('deploy/deploy.sh');
+
+    expect(deploy_shell_function($script, 'parsed_conf_digest'))->toContain('nginx -T')
+        ->and(deploy_shell_function($script, 'expected_parsed_conf_digest'))->toContain('docker run --rm')
+        ->and(deploy_shell_function($script, 'expected_parsed_conf_digest'))->toContain('nginx -T')
+        ->and(deploy_shell_function($script, 'assert_web_conf_served'))->toContain('parsed_conf_digest')
+        ->and(deploy_shell_function($script, 'assert_web_conf_served'))->toContain('expected_parsed_conf_digest');
+});
+
+test('an nginx-only tag skips the image build, and composer files never skip it', function () {
+    $script = deploy_source('deploy/deploy.sh');
+
+    preg_match('/NON_IMAGE_GLOBS=\((.*?)\)/s', $script, $matches);
+    $globs = $matches[1] ?? '';
+
+    expect($globs)->toContain("'deploy/docker/nginx.conf'")
+        ->and($globs)->not->toContain('composer.lock')
+        ->and($globs)->not->toContain('composer.json')
+        ->and(deploy_source('.dockerignore'))->toContain('deploy/docker/nginx.conf')
+        ->and(deploy_shell_function($script, 'deploy_forward'))->toContain('docker image inspect "$IMAGE:latest"');
+});
+
+test('deploy-tag excludes both checker jobs by name, guarded to the Actions app', function () {
+    $workflow = deploy_source('.github/workflows/deploy-tag.yml');
+
+    expect($workflow)->toContain('.name != "Tag the commit as deployable"')
+        ->and($workflow)->toContain('.name != "Reconcile"')
+        ->and($workflow)->toContain('(.app.name // "") != "GitHub Actions"')
+        ->and($workflow)->toContain('.name != "Reconcile Deploy Tags"');
+});
+
 test('provision-dev.sh gets past the refusal only with the opt-in, and its dry run writes nothing', function () {
     $output = [];
     $status = 0;
