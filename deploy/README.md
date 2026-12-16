@@ -820,11 +820,14 @@ script:
    refuse, because that judgement belongs to the operator. Watch `free -m`
    after the first boot: swap pressure is what makes the OOM killer choose a
    victim, and the victim can be the live instance's PHP-FPM workers.
-2. **Backups.** The nightly restic run stages `/opt/sijilna` and dumps the
-   `sijilna` database. It does not know about `/opt/sijilna-test` or
-   `sijilna_test`, so a second instance is **not backed up at all** until
-   `/opt/homelab/homelab-backup.sh` is extended. Do that before it holds
-   anything worth keeping.
+2. **Backups.** The nightly restic run stages `/opt/sijilna` and, via
+   `deploy/backup-databases.sh`, dumps every database in that instance's
+   container. It still does not know about a second instance: call the same
+   script for it from `/opt/homelab/homelab-backup.sh` with its own container
+   and staging directory (`SIJILNA_DB_CONTAINER=sijilna-test-db
+   SIJILNA_STAGING_DIR=/var/lib/homelab-staging/sijilna-test-databases bash
+   deploy/backup-databases.sh`) and add that directory to the restic set,
+   before the second instance holds anything worth keeping.
 3. **The deploy pipeline.** `deploy/deploy.sh` is written for exactly one
    instance: it hardcodes `sijilna-db` / `sijilna-app` / `sijilna-web`, the
    `sijilna-app` image, `HEALTH_URL=http://127.0.0.1:3102/admin/login`, the state
@@ -1701,21 +1704,40 @@ Since 2026-10-20 the host's nightly restic run covers this deployment
 | What | Where it lands in the snapshot |
 | ---- | ---- |
 | the whole `/opt/sijilna` tree, **including `.env`** | `/var/lib/homelab-staging/sijilna/` |
-| a logical dump of the `sijilna` database | `/var/lib/homelab-staging/sijilna-mysql.sql` |
+| a logical dump of **every** database the instance holds, one `<database>.sql` each, with a `<database>.manifest` beside it | `/var/lib/homelab-staging/sijilna-databases/` |
 
-The dump is taken *inside* `sijilna-db` with `mysqldump --single-transaction
---quick --routines --triggers --events --databases`: a consistent InnoDB snapshot
-with no table locks, streaming rather than buffering, keeping the objects a plain
-data dump drops, and naming the schema so an import needs no `CREATE DATABASE`.
-The credentials come from the container's own environment through `MYSQL_PWD`, so
-they never appear in argv or in the log. The run fails unless the dump ends with
-mysqldump's `-- Dump completed` trailer and is non-empty — exit status alone does
-not prove a complete dump.
+The dumps are staged by `deploy/backup-databases.sh`, which the homelab
+script calls as the first step of its existing run — this extends the
+pre-existing restic set, it is not a second backup job:
 
-If `sijilna-db` is stopped at 03:00 the dump is skipped with a loud warning and
-the run still succeeds, because the stack may have been stopped deliberately.
-That night's snapshot then has the tree but no SQL, so restoring from it needs the
-previous night's dump.
+```bash
+# in /opt/homelab/homelab-backup.sh, before the restic invocation:
+bash /opt/sijilna/app/deploy/backup-databases.sh
+# (add /var/lib/homelab-staging/sijilna-databases to the paths it snapshots)
+```
+
+The script discovers every non-system schema in `sijilna-db` (`SHOW DATABASES`
+minus the MySQL system schemas), so a database added beside the first is backed
+up the same night with no edit anywhere — whichever topology a second client
+instance later gets, this covers every database *in this container*. Each dump
+is taken *inside* `sijilna-db` with `mysqldump --single-transaction --quick
+--routines --triggers --events --set-gtid-purged=OFF --databases`: a consistent
+InnoDB snapshot with no table locks, streaming rather than buffering, keeping
+the objects a plain data dump drops, and naming the schema so an import needs
+no `CREATE DATABASE`. The credentials come from the container's own environment
+through `MYSQL_PWD`, so they never appear in argv or in the log. Each dump is
+validated before it is staged (non-empty, `-- Dump completed` trailer) and
+promoted atomically at mode `0600` beside a manifest carrying its sha256, byte
+size, table count and the row counts of the tables that matter — the numbers a
+restore must reproduce. Run `bash deploy/backup-databases.sh --list` on the
+host to see what tonight's run would dump, without dumping.
+
+A backup that did not happen is **loud now**: if `sijilna-db` is stopped at
+03:00, discovery finds no database, or any one dump fails, the staging script
+exits non-zero and the restic run fails and alerts, rather than snapshotting a
+tree whose SQL is missing or stale. One database failing does not stop the
+others being staged, but the run still fails and the staged set must be treated
+as incomplete until a clean run replaces it.
 
 `.env` is in the snapshot on purpose: `APP_KEY` is what decrypts the encrypted
 columns in the restored database, so a restore without it yields a site that runs
@@ -1727,10 +1749,36 @@ the key together.
 # restore (fresh target, never over the live tree)
 sudo restic restore latest --target /var/tmp/restore
 sudo cp -a /var/tmp/restore/var/lib/homelab-staging/sijilna/app/. /opt/sijilna/app/
-# then, against a FRESH volume, import the dump and start the stack
-sudo docker exec -i sijilna-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root' \
-  < /var/tmp/restore/var/lib/homelab-staging/sijilna-mysql.sql
+# then, against a FRESH volume, import each dump and start the stack
+for sql in /var/tmp/restore/var/lib/homelab-staging/sijilna-databases/*.sql; do
+  sudo docker exec -i sijilna-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root' < "$sql"
+done
 ```
+
+### Prove the restore before you need it
+
+`deploy/restore-rehearsal-volume.sh` rehearses exactly that, without touching
+the live stack: it verifies each staged dump against its manifest's sha256,
+starts a throwaway MySQL on its own scratch volume (no published port, names
+that must contain `rehearsal` and must not equal the live container or
+volume), imports every dump, and compares the table count and tracked row
+counts with the manifest. The scratch container and volume are removed
+afterwards (`--keep` leaves them for inspection).
+
+```bash
+# on the homelab, against last night's staged set:
+bash /opt/sijilna/app/deploy/restore-rehearsal-volume.sh
+# -> rehearsal: OK databases=sijilna ... tables+rows match manifests
+```
+
+Expected duration: about 11 seconds end to end at the dataset size rehearsed
+when this was written (scratch MySQL ready in 8.5 s, import and counts 2.2 s
+for two databases, 63 tables) — budget a few minutes on the homelab, and
+re-measure there with the timings the script prints. If any staged dump's sha256
+disagrees with its manifest, or any count does not reproduce, the rehearsal
+exits non-zero — treat that night's snapshot as unproven until a clean staging
+run and rehearsal pass. (A manifest dumped while the instance was writing is
+marked `counts_stable=no`; its counts may legitimately disagree.)
 
 ## Working inside the stack
 
