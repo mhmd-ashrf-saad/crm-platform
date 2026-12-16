@@ -1,148 +1,149 @@
-# WhatsApp — integration and operator procurement
+# WhatsApp Business inbox — integration notes
 
-> **Status:** code shipped and fixture-proven (slices 1–3, beads `crm-2vi.1`,
-> `crm-2vi.2`, `crm-2vi.3` slices 3–4). **Live operation is not yet proven:**
-> no Meta business/app/number has been procured, so no real exchange exists.
-> Slice 5 below is the operator-gated remainder and `crm-2vi` cannot close
-> before it.
-> **Companions:** [secrets-handling.md](../ops/secrets-handling.md) §1b (the
-> keys this page names), `deploy/README.md` (the tunnel and the recreate step
-> that makes an `.env` edit take effect).
+> **Status:** inbound and outbound code shipped (`crm-2vi.1`, `crm-2vi.2`),
+> settings status screen shipped (`crm-2vi.3` slices 3–4). A live exchange
+> still needs the operator procurement in §5 — until then the channel is
+> unconfigured and every WhatsApp path fails closed.
+> **Applies to:** every Sijilna instance that wants WhatsApp conversations in
+> the inbox beside email.
+> **Companions:** [../ops/secrets-handling.md](../ops/secrets-handling.md) §1b
+> (the four `WHATSAPP_*` secrets, custody and rotation),
+> `packages/Webkul/WhatsApp/` (the implementation).
 
 ## 1. Provider decision
 
-**Primary: Meta Cloud API, direct.** The client owns the Meta business, the
-app, the phone number and the permanent system-user token. Sends go through
-the provider-agnostic `WhatsAppTransport` contract with a direct Meta
-implementation (`MetaWhatsAppTransport`, hardcoded `graph.facebook.com`
-host), so this choice costs no recurring per-number fee and no intermediary
-holding the customer relationship.
+**Primary: Meta Cloud API, direct.** The client owns the Meta business
+account, the app, the phone number and the permanent system-user token. Sends
+go through the provider-agnostic `WhatsAppTransport` contract
+(`packages/Webkul/WhatsApp/src/Contracts/WhatsAppTransport.php`) with the Meta
+implementation bound in `WhatsAppServiceProvider`.
 
-Rejected as the primary:
+Rejected as primary:
 
-- **Business solution provider (BSP)** — a recurring per-number fee and a
-  second party in the message path. It stays a fallback: choosing one later
-  flips only the transport binding behind the same contract; the inbox,
-  storage and 24-hour-window logic do not change.
-- **Self-hosted bridge** — unofficial-client terms risk and stability risk,
-  for a channel whose whole value is customer trust.
+- **BSP (business solution provider).** A hosted provider removes Meta-app
+  setup, at a recurring per-number fee and with the provider between us and
+  the client's business account. It is a fallback, not the default: choosing
+  one later flips only the transport binding, because the webhook receiver,
+  the message store and the inbox rows are provider-shaped already.
+- **Self-hosted bridge** (an unofficial WhatsApp Web client). Rejected on
+  stability and terms-of-service grounds: the session can be banned or broken
+  by a client update at any time, and a CRM must not hang a customer record
+  on it.
 
-What the shipped code does, before any procurement:
+## 2. What the code does today
 
-- **Inbound:** Meta POSTs to `whatsapp/webhook`, signature-verified with
-  `WHATSAPP_APP_SECRET` (503 unconfigured, 403 forged); the GET handshake
-  echoes `WHATSAPP_VERIFY_TOKEN`. Each message lands in the mail inbox
-  beside the other channels, linked to a contact only on an exact
-  normalized-phone match (an ambiguous number stays unlinked for manual
-  linking in the mail UI).
-- **Outbound:** a free-form reply is queued and sent only inside Meta's
-  24-hour customer-service window anchored on the customer's last inbound
-  message. Outside the window the send is refused locally — no template
-  sending exists yet, so an expired window needs an approved template
-  (a separate piece of work, not a silent retry).
-- **Status:** configure, check, and rotate the keys below; the settings
-  screen **Settings → WhatsApp** shows variable names and configured/not
-  configured booleans only — never a secret value.
+- **Inbound.** `POST whatsapp/webhook` verifies `X-Hub-Signature-256` (HMAC
+  over the raw body with `WHATSAPP_APP_SECRET`, constant-time compare). No app
+  secret → **503** (unconfigured, so Meta retries later rather than dropping
+  the message); forged signature → **403** with rate-limited logging. The
+  `GET` handshake answers Meta's `hub.verify_token` check the same way.
+  Payloads for a `phone_number_id` other than the configured one are ignored.
+- **Store.** Each inbound message becomes an `emails` row with
+  `source=whatsapp` and the provider `wamid` as `message_id` (already unique,
+  so Meta redeliveries dedup), plus a `whatsapp_messages` sidecar carrying
+  `phone_number_id`, `wa_id`, status and timestamps. Delivery callbacks move
+  the sidecar status monotonically (`sent` < `delivered` < `read`).
+- **Linking.** The sender is attached to a contact only on an exact
+  normalized-phone match against `persons.contact_numbers`. An ambiguous
+  number (two contacts) stays unlinked for manual linking in the mail UI —
+  a wrong automatic link is worse than none.
+- **Outbound.** `OutboundReplyService` queues the `SendWhatsAppReply` job
+  (tries = 1, so a lost response can never double-send). The job re-checks the
+  actor's data scope, then sends a free-form text **only inside Meta's
+  24-hour customer-service window**, anchored on the customer's last inbound
+  message. Outside the window the send is refused locally — zero HTTP calls —
+  and recorded as a `failed` sidecar row. Provider failures are recorded the
+  same way; success records `sent` with the provider wamid.
+- **Template rule.** Free-form replies are legal only inside the 24-hour
+  window. Outside it, Meta requires an approved template message. Template
+  sending is **not** implemented; do not promise it. Business-initiated
+  outreach therefore waits on a later slice, however the customer first
+  writes in.
+- **Status screen.** Settings → Other Settings → WhatsApp shows, per
+  `WHATSAPP_*` key, only whether a value is set — never the value — so the
+  screen is safe to screenshot for support.
 
-## 2. Environment variables
+## 3. Configuration
 
-All secrets live in the instance `.env` only (placeholders in
-`.env.example` and `deploy/.env.deploy.example`). After editing them,
-recreate the `app` container (`deploy/README.md`) or nothing changes.
+Secrets live only in the instance `.env` (both templates ship them empty).
+See [../ops/secrets-handling.md](../ops/secrets-handling.md) §1b for custody
+and rotation.
 
-| Variable | Secret? | Used for |
+| Variable | Gates | Needed for |
 | --- | --- | --- |
-| `WHATSAPP_APP_SECRET` | Yes | Verifies `X-Hub-Signature-256` on inbound webhook POSTs |
-| `WHATSAPP_VERIFY_TOKEN` | Yes (shared secret) | Echoed by the GET verification handshake; choose a long random value |
-| `WHATSAPP_PHONE_NUMBER_ID` | No (identifier) | The WhatsApp Business phone number id this installation serves; payloads for any other id are ignored |
-| `WHATSAPP_ACCESS_TOKEN` | Yes | The permanent system-user token for outbound sends. Never put a short-lived app token here: it expires and sends start failing silently |
-| `WHATSAPP_DEFAULT_COUNTRY_CODE` | No | Prepended to national-format stored numbers (default `20`, Egypt) |
-| `WHATSAPP_GRAPH_API_VERSION` | No | Meta Graph API version (default `v22.0`) |
+| `WHATSAPP_APP_SECRET` | inbound | verifying webhook signatures |
+| `WHATSAPP_VERIFY_TOKEN` | inbound | the `GET` registration handshake; any long random string you invent |
+| `WHATSAPP_PHONE_NUMBER_ID` | outbound (and inbound filtering) | the Meta phone-number id this install serves |
+| `WHATSAPP_ACCESS_TOKEN` | outbound | a permanent system-user token for the Meta app |
 
-Inbound needs the app secret and verify token. Outbound needs the access
-token and the phone number id. Settings → WhatsApp derives exactly those two
-states.
+Optional, with defaults: `WHATSAPP_DEFAULT_COUNTRY_CODE` (`20`, Egypt) and
+`WHATSAPP_GRAPH_API_VERSION` (`v22.0`).
 
-## 3. Webhook registration (at procurement time)
+## 4. Registering the webhook with Meta
 
-1. In the Meta app, add the **WhatsApp** product and register the number.
-2. Set the callback URL to `https://<public-hostname>/whatsapp/webhook`
-   (see §5 — it must be public HTTPS, and the hostname must not change).
-3. Set the verify token (the value in `.env`) and complete Meta's
-   verification handshake. A 503 here means the token is unset on the
-   instance: fix `.env`, recreate `app`, retry.
-4. Subscribe the app to the `messages` webhook field (message + status
-   callbacks ride on it).
-5. Confirm with a first real inbound message; it should appear in the mail
-   inbox within seconds, linked when the sender's number exactly matches a
-   contact.
+1. In the Meta app: add the WhatsApp product, register the business phone
+   number, and create a system user with a permanent access token (§5).
+2. Callback URL: `https://<public-host>/whatsapp/webhook`. It must be public
+   HTTPS — Meta will not call `localhost`, a bare IP over HTTP, or a host
+   whose certificate does not validate.
+3. Verify token: the `WHATSAPP_VERIFY_TOKEN` value. HTTP method `GET` for the
+   handshake only; message delivery is `POST` to the same URL.
+4. Subscribe the app to the `messages` webhook field for the WABA.
+5. Send one test message to the number and confirm: the `emails` row with
+   `source=whatsapp`, the sidecar row, and the contact link (or its correct
+   absence) in the inbox.
 
-## 4. Procurement checklist (slice 5 — operator)
+**Tunnel hostname caveat.** The reference deployment reaches the internet
+through a Cloudflare tunnel (`crm.mohamedlabs.com` in the deploy template).
+Meta calls whatever hostname is registered, so if the tunnel hostname ever
+changes — new tunnel, new DNS name, tunnel down — the callback silently stops
+and inbound WhatsApp stops with it, with no error on either side. After any
+tunnel or DNS change, re-register the callback URL in the Meta app and send a
+test message before telling the client WhatsApp is broken or fixed.
 
-Nothing here needs a developer; every step needs the operator's own Meta
-business account, a payment method, or a phone. Record dated evidence
-(transcript + provider/cost notes) against bead `crm-2vi` when done.
+## 5. Procurement checklist (operator, gates live proof)
 
-- [ ] Meta **business** account created/verified (business settings, legal
-      identity and address — Meta reviews these).
-- [ ] Meta **app** created with the WhatsApp product; app secret copied to
-      the operator's password manager first, then into `.env`
-      (`WHATSAPP_APP_SECRET`).
-- [ ] A **phone number** registered for WhatsApp (a dedicated business
-      number; a personal number given to Meta cannot be un-given).
-      `WHATSAPP_PHONE_NUMBER_ID` set from the app's WhatsApp → API setup.
-- [ ] **System user** created in Business Settings with a permanent token
-      scoped to that app/`whatsapp_business_messaging`; the token goes to
-      `WHATSAPP_ACCESS_TOKEN` via the password manager, never through chat.
-- [ ] **Payment method** on the Meta business account (messages beyond the
-      free tier are billed per conversation).
-- [ ] Callback URL registered per §3 over the **public HTTPS** hostname,
-      `messages` field subscribed, handshake + first inbound verified.
-- [ ] One **real two-way exchange**: customer sends, reply inside 24h is
-      delivered, statuses advance sent → delivered → read. Save the dated
-      transcript (message ids and timestamps, no customer phone numbers
-      copied into the repo) as the `crm-2vi` acceptance evidence.
-- [ ] **Dated Egypt pricing recorded here at procurement time** — Meta's
-      per-conversation rates change and are not quoted from memory in this
-      repository:
+Everything in this section needs the operator's own Meta business account,
+payment method and public hostname. None of it can be done from the codebase.
 
-  | Item | Rate (fill at procurement) | Checked on (date) |
-  | --- | --- | --- |
-  | Service conversation (inside the 24h window) | _to fill_ | _to fill_ |
-  | Utility / marketing template conversation | _to fill_ | _to fill_ |
-  | Currency and billing account | _to fill_ | _to fill_ |
+1. Meta business account (or the client's, administered by the client).
+2. Meta app with the WhatsApp product; a registered business phone number
+   (a number already on WhatsApp Business elsewhere must be migrated or
+   deleted there first — Meta allows one home for a number).
+3. System user with a permanent access token scoped to the app; copy it into
+   `.env` as `WHATSAPP_ACCESS_TOKEN`. Never commit it, never paste it into a
+   ticket or chat.
+4. Payment method on the Meta account — outbound conversation pricing is
+   billed per conversation, so a live number without one will stop sending.
+5. Public HTTPS callback (§4), reachable from Meta's servers.
+6. One real two-way exchange (inbound message → inbox → reply → handset),
+   saved as the acceptance transcript for `crm-2vi`.
+7. The configuration notes below, completed with real numbers.
 
-- [ ] `WhatsApp` settings screen readings recorded (inbound/outbound both
-      "Configured") beside the transcript.
+### Cost notes (fill at procurement time — do not guess here)
 
-Known limits to state to a client until slice 5 lands: outbound free-form
-replies exist only inside the 24-hour window, there is no template composer,
-and media inbound is stored as a typed marker, not downloaded media.
+| Item | Value |
+| --- | --- |
+| Provider | Meta Cloud API, direct (chosen provider; a BSP would replace this line) |
+| Pricing checked on | **to fill — date** |
+| Egypt marketing conversation | **to fill — EGP per conversation, from Meta's pricing page that day** |
+| Egypt utility conversation | **to fill** |
+| Egypt authentication conversation | **to fill** |
+| Egypt service conversation (inside the 24h window) | **to fill** |
+| Currency conversion used | **to fill — Meta bills in USD; record the rate and date relied on** |
+| Monthly fixed cost | USD 0 with Meta direct (no per-number fee); BSP alternatives quote one — record any quote relied on |
 
-## 5. The tunnel hostname caveat
+Per-message WhatsApp pricing changes and is published per country and
+category; a number written here without its check date is a stale number.
+Record the date, the category prices and the conversion rate actually seen,
+then quote the client from that dated line — not from this file's memory.
 
-Meta calls the callback URL from the public internet, so it must resolve to
-this instance over HTTPS at all times — on the homelab that is the
-Cloudflare Tunnel hostname (`crm.<domain>` → the tunnel), not the LAN
-address and not a temporary tunnel URL. Two consequences:
+## 6. Failure behaviour, briefly
 
-- **The hostname is part of the Meta app configuration.** Renaming the
-  tunnel hostname or letting the tunnel service issue a different one
-  silently breaks inbound mail until the Meta callback is re-registered.
-  Keep the hostname stable; if it must change, re-register the callback the
-  same day and expect Meta's checks to fail in between.
-- **A stopped tunnel is a stopped inbox.** Failures surface as missing
-  messages, not errors on any screen; the settings status screen only
-  proves the keys are set, not that Meta can reach the instance. Prove
-  reachability from outside with a real inbound message (§4).
-
-## Sources
-
-- Code: `packages/Webkul/WhatsApp/src/Config/whatsapp.php`,
-  `Services/WhatsAppSettingsStatus.php`, `Services/MetaWhatsAppTransport.php`,
-  `Http/Controllers/WebhookController.php`; `.env.example`,
-  `deploy/.env.deploy.example`.
-- Tests: `tests/Feature/WhatsApp/` (webhook, inbound, outbound, transport,
-  settings status with dummy-secret-absence assertions).
-- Beads: `crm-2vi` (parent), `crm-2vi.1`, `crm-2vi.2` (closed, fixture
-  evidence), `crm-2vi.3` (this slice; slice 5 operator-gated).
+| State | Behaviour |
+| --- | --- |
+| No app secret | webhook `503`; Meta retries; nothing is trusted or stored |
+| Forged signature | `403`, rate-limited log line with the source address |
+| No access token / phone number id | outbound job fails loudly, `failed` sidecar, nothing sent |
+| Reply after the 24h window | refused locally, zero HTTP calls, `failed` sidecar |
+| Provider rejects a send | `failed` sidecar with the outcome; the reply is not retried silently |

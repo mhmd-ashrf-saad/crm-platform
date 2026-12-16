@@ -963,14 +963,15 @@ return [
         'whatsapp' => [
             'index' => [
                 'title' => 'WhatsApp',
-                'info' => 'Show which WhatsApp environment variables are set, without ever showing a secret value.',
-                'variable' => 'Variable',
-                'status' => 'Status',
+                'info' => 'Shows whether each WhatsApp setting is configured. Values are never displayed here, so this screen is safe to share for support.',
+                'inbound' => 'Inbound webhook',
+                'inbound-ready' => 'Meta callbacks can be verified: the app secret and verify token are set.',
+                'inbound-not-ready' => 'The webhook cannot verify Meta callbacks yet: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN.',
+                'outbound' => 'Outbound replies',
+                'outbound-ready' => 'Replies can be sent: the access token and phone number id are set.',
+                'outbound-not-ready' => 'Replies cannot be sent yet: set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID.',
                 'configured' => 'Configured',
                 'not-configured' => 'Not configured',
-                'inbound' => 'Inbound webhook',
-                'outbound' => 'Outbound replies',
-                'secrets-note' => 'Values are set in the server environment file only. This screen never displays a secret value.',
             ],
         ],
 
