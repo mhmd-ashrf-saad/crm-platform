@@ -106,10 +106,15 @@ measured timings) is `docs/ops/incident-response.md` §5-§6. What matters here:
   `Auth::guard('user')->attempt()` against the restored rows, proves the live
   database did not change, and drops the scratch database. It was last run on
   2026-11-09 against the live `krayin`: PASS.
-- **Still open**: no dump is copied off this host. The database and its backups
-  share one disk, so a disk fault still takes both. And **a Docker volume is not a
-  backup** — it lives on the same disk as the container and is deleted whole by a
-  prune.
+- **Per-client dumps and off-host copies (crm-7rj, mechanism in place, destination
+  still operator-provisioned)**: `BACKUP_DATABASES="a b"` dumps several client
+  databases in one scheduled run, with retention buckets per database.
+  `BACKUP_OFFSITE_DIR` / `BACKUP_OFFSITE_RSYNC` copy each dump+manifest off-host
+  with sha256 proof at the destination; `--sync-offsite` backfills. Until an
+  operator provisions a real destination and sets one of those variables for the
+  timer, dumps still share the database's disk, so a disk fault still takes both.
+  And **a Docker volume is not a backup** — it lives on the same disk as the
+  container and is deleted whole by a prune.
 
 The raw command shapes, for a machine with no `make` (the application user lacks
 `PROCESS`, so the tablespace warning is noise, not failure — silence it with

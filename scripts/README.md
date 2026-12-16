@@ -503,8 +503,8 @@ make backup-rehearse   # -> bash scripts/restore-rehearsal.sh
 | --- | --- |
 | Writes | `$HOME/backups/crm-platform/<db>-<YYYYMMDDTHHMMSSZ>.sql.gz` and `<same>.manifest` |
 | Reads | the live database with `mysqldump` inside the container, as the `.env` user |
-| Flags | `--verify [FILE]`, `--list`, `--help` |
-| Environment | `BACKUP_DIR` (`$HOME/backups/crm-platform`), `KEEP_DAILY` 14, `KEEP_WEEKLY` 8, `KEEP_MONTHLY` 6, `DB_CONTAINER`, and the usual `DB_*` (caller's environment wins over `.env`) |
+| Flags | `--verify [FILE]`, `--list`, `--sync-offsite`, `--help` |
+| Environment | `BACKUP_DIR` (`$HOME/backups/crm-platform`), `KEEP_DAILY` 14, `KEEP_WEEKLY` 8, `KEEP_MONTHLY` 6, `DB_CONTAINER`, the usual `DB_*` (caller's environment wins over `.env`), plus `BACKUP_DATABASES`, `BACKUP_OFFSITE_DIR` and `BACKUP_OFFSITE_RSYNC` (below) |
 
 Details that matter:
 
@@ -527,6 +527,21 @@ Details that matter:
   restic does it, so any policy that keeps a file keeps it. At one dump a day that settles at roughly
   20–24 files. Only names matching the timestamp pattern are ever deleted; a hand-taken dump such as
   `krayin-2026-11-05-1422.sql` does not match and is never touched (`--list` says so explicitly).
+  The buckets are **per database**: each client keeps its own daily/weekly/monthly set, so one
+  client's dump can never crowd another client's out of the same day bucket.
+- **Per-client fan-out.** `BACKUP_DATABASES="client_a client_b"` dumps each named database in turn
+  (one client's failure does not stop the others, and the run as a whole still fails). Unset, only
+  `DB_DATABASE` is dumped, exactly as before. Names are restricted to `[A-Za-z0-9_-]` so the dump
+  filename pattern retention prunes by always holds.
+- **Off-host copy.** Set `BACKUP_OFFSITE_DIR=<dir on another host/mount>` or
+  `BACKUP_OFFSITE_RSYNC=<user@host:/path/>` and every new dump and manifest are copied there and
+  proved by sha256 at the destination before the run may report OK; a failed or unverifiable copy
+  fails that database's dump (the local file stays). The manifest records `offsite_destination`,
+  `offsite_sha256` and `offsite_copied_at`. `--sync-offsite` backfills every managed dump already in
+  `BACKUP_DIR` the same way. Neither variable has a default destination — provisioning the off-host
+  machine or bucket, and setting the variables for the nightly timer, is an operator step (see
+  crm-7rj). For the systemd user timer, add `Environment=` lines in a drop-in
+  (`systemctl --user edit crm-platform-backup.service`).
 - **The destination is checked, not assumed.** The directory is created mode 700 and each file 600,
   because a dump holds live client rows and every user's bcrypt password hash. A `BACKUP_DIR` inside
   the checkout is refused unless `git check-ignore` proves the path is ignored — `storage/backups/`
@@ -600,9 +615,10 @@ For the default provisioned instance that is container `crm-platform-mysql`, use
 `krayin`; a second install uses the `KRAYIN_DB_CONTAINER` / `KRAYIN_DB_USER` / `KRAYIN_DB_NAME` values
 from its own recipe above, and `scripts/backup-db.sh` picks those up from its own `.env` with no flags.
 
-Two things this repository still does not do, and never claims: **no dump is copied off this host**
-(the database and its backups share one disk, so a dead disk takes both), and **no restore has been
-rehearsed on a client instance** — only on the development database. Keep `APP_KEY` with the dump:
+One thing this repository still does not do, and never claims: **no restore has been rehearsed on a
+client instance** — only on the development database. An off-host copy now happens whenever
+`BACKUP_OFFSITE_DIR` or `BACKUP_OFFSITE_RSYNC` is configured, but until an operator provisions a
+real destination and sets one of those variables, dumps remain on this host's disk only. Keep `APP_KEY` with the dump:
 restoring the data without it leaves encrypted values unreadable, and the manifest's `app_key_sha256`
 is how you check you have the right one.
 

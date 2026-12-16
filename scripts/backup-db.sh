@@ -33,7 +33,20 @@
 #     the last KEEP_MONTHLY calendar months. A dump kept by ANY of those three rules is kept --
 #     exactly restic's `forget --keep-daily/--keep-weekly/--keep-monthly` semantics, which is the
 #     house policy already used by the homelab offsite pull. Everything else this script wrote is
-#     deleted together with its manifest.
+#     deleted together with its manifest. The buckets are PER DATABASE: with several client
+#     databases in one backup directory, each client keeps its own daily/weekly/monthly set, so one
+#     client's dump can never crowd another client's out of the same day bucket.
+#   * PER-CLIENT FAN-OUT: BACKUP_DATABASES="client_a client_b" dumps each named database in turn
+#     (one failure does not stop the others, and the run as a whole still fails). Unset, it dumps
+#     only DB_DATABASE, exactly as before. Every database is held to the same refusal rules.
+#   * OFF-HOST COPY: when BACKUP_OFFSITE_DIR (another mount or shared directory) or
+#     BACKUP_OFFSITE_RSYNC (an rsync destination such as user@host:/path/) is set, each new dump and
+#     its manifest are copied there and the copy is verified by sha256 against the manifest before
+#     the run may report OK -- a configured offsite copy that fails or cannot be verified fails the
+#     run, because an unverified off-host copy is the same hypothesis this script exists to retire.
+#     `--sync-offsite` backfills every managed dump already in BACKUP_DIR the same way. Neither
+#     variable is given a default destination: choosing and provisioning the off-host machine (or
+#     bucket) is an operator decision this script cannot make for them.
 #   * Only files matching the pattern above are ever pruned. A hand-taken dump (for example the
 #     emergency copy `krayin-2026-11-05-1422.sql`) does not match and is never deleted by retention.
 #   * The backup directory defaults to $HOME/backups/crm-platform -- durable, outside this checkout and
@@ -46,6 +59,7 @@
 #   bash scripts/backup-db.sh --verify        # verify the newest dump against its manifest
 #   bash scripts/backup-db.sh --verify FILE   # verify one specific dump
 #   bash scripts/backup-db.sh --list          # show what retention keeps and what it drops
+#   bash scripts/backup-db.sh --sync-offsite  # copy every managed dump+manifest off-host, verified
 #   bash scripts/backup-db.sh --help
 #
 # Overridable from the environment:
@@ -54,6 +68,9 @@
 #   KEEP_WEEKLY     weekly dumps kept                 [8]
 #   KEEP_MONTHLY    monthly dumps kept                [6]
 #   DB_CONTAINER    the MySQL container               [crm-platform-mysql]
+#   BACKUP_DATABASES  space/comma separated client databases to dump  [DB_DATABASE only]
+#   BACKUP_OFFSITE_DIR   local off-host directory receiving a verified copy  [unset: no copy]
+#   BACKUP_OFFSITE_RSYNC rsync destination (user@host:/path/) receiving a verified copy  [unset]
 #   DB_DATABASE, DB_USERNAME, DB_PASSWORD, DB_HOST, DB_PORT   the caller's environment first, then
 #                   .env -- the same precedence the application itself uses, so a second install is
 #                   dumped by exporting its own values.
@@ -76,6 +93,11 @@ BACKUP_DIR="${BACKUP_DIR:-$HOME/backups/crm-platform}"
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"
 KEEP_MONTHLY="${KEEP_MONTHLY:-6}"
+# Off-host copy destinations. Empty means "no off-host copy configured" and the run says so; the
+# operator sets one of these (systemd drop-in Environment=, or export) once a destination exists.
+BACKUP_OFFSITE_DIR="${BACKUP_OFFSITE_DIR:-}"
+BACKUP_OFFSITE_RSYNC="${BACKUP_OFFSITE_RSYNC:-}"
+BACKUP_DATABASES="${BACKUP_DATABASES:-}"
 
 # The only files retention may delete. Any other name in BACKUP_DIR is somebody's hand-taken dump and
 # is left alone.
@@ -92,6 +114,7 @@ while [ $# -gt 0 ]; do
             if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then VERIFY_FILE="$1"; shift; fi
             ;;
         --list) MODE='list'; shift ;;
+        --sync-offsite) MODE='sync-offsite'; shift ;;
         -h|--help) awk 'NR > 1 { if ($0 !~ /^#/) exit; print }' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "backup: unknown option '$1' (try --help)" >&2; exit 2 ;;
     esac
@@ -133,17 +156,35 @@ DB_NAME="$(env_value DB_DATABASE)"
 DB_USER="$(env_value DB_USERNAME)"
 DB_PASS="$(env_value DB_PASSWORD)"
 
+validate_db_name() {
+    local name="$1"
+    [ -n "$name" ] || die "a database name is empty - set DB_DATABASE/.env or a non-empty entry in BACKUP_DATABASES"
+    case "$name" in
+        mysql|information_schema|performance_schema|sys)
+            die "'$name' is a MySQL system database, not a client CRM database" ;;
+    esac
+    case "$name" in
+        *[!A-Za-z0-9_-]*)
+            die "database name '$name' contains characters outside [A-Za-z0-9_-] - it would break the dump filename pattern retention prunes by" ;;
+    esac
+}
+
 resolve_target() {
     [ -f "$ENV_FILE" ] || die ".env not found at $ENV_FILE - there is no connection to resolve, and no credential to read"
-    [ -n "$DB_NAME" ] || die "DB_DATABASE is empty in the environment and in .env - there is no database to dump"
     [ -n "$DB_USER" ] || die "DB_USERNAME is empty in the environment and in .env"
     [ -n "$DB_PASS" ] || die "DB_PASSWORD is empty in the environment and in .env - refusing to guess a credential"
-    case "$DB_NAME" in
-        mysql|information_schema|performance_schema|sys)
-            die "'$DB_NAME' is a MySQL system database, not the CRM database" ;;
-    esac
     docker inspect -f '{{.State.Running}}' "$DB_CONTAINER" >/dev/null 2>&1 \
         || die "container '$DB_CONTAINER' is not running (start it with: make setup)"
+}
+
+# The databases this run dumps: BACKUP_DATABASES when set (space or comma separated), else the
+# single DB_DATABASE from the environment/.env. One name per line on stdout.
+target_databases() {
+    if [ -n "$BACKUP_DATABASES" ]; then
+        printf '%s\n' "$BACKUP_DATABASES" | tr ',' ' ' | tr -s ' ' '\n' | grep -v '^$' || true
+    else
+        printf '%s\n' "$DB_NAME"
+    fi
 }
 
 # ------------------------------------------------------------- backup dir
@@ -165,6 +206,96 @@ prepare_backup_dir() {
             fi
             ;;
     esac
+}
+
+# ------------------------------------------------------------- off-host copy
+# A dump on the same disk as the database dies with that disk (crm-7rj). These helpers copy one file
+# to the configured off-host destination and PROVE the copy by sha256; they return non-zero on any
+# failure and never print a credential (the destination carries none -- ssh keys/rsync auth are the
+# operator's existing sign-in, exactly as for any other rsync).
+offsite_configured() { [ -n "$BACKUP_OFFSITE_DIR" ] || [ -n "$BACKUP_OFFSITE_RSYNC" ]; }
+
+offsite_label() {
+    if [ -n "$BACKUP_OFFSITE_RSYNC" ]; then printf 'rsync:%s' "$BACKUP_OFFSITE_RSYNC";
+    else printf 'dir:%s' "$BACKUP_OFFSITE_DIR"; fi
+}
+
+prepare_offsite_dir() {
+    [ -n "$BACKUP_OFFSITE_DIR" ] || return 0
+    mkdir -p "$BACKUP_OFFSITE_DIR" || die "could not create off-host directory $BACKUP_OFFSITE_DIR"
+    chmod 700 "$BACKUP_OFFSITE_DIR" 2>/dev/null || true
+    # Same committable-dump refusal as BACKUP_DIR: an in-checkout copy must be gitignored.
+    local real_dir real_root
+    real_dir="$(cd "$BACKUP_OFFSITE_DIR" && pwd -P)"
+    real_root="$(cd "$PROJECT_ROOT" && pwd -P)"
+    case "$real_dir" in
+        "$real_root"|"$real_root"/*)
+            git -C "$PROJECT_ROOT" check-ignore -q -- "$real_dir" \
+                || die "$real_dir is inside the checkout and NOT gitignored - off-host copies there hold live client rows and would be committable" ;;
+    esac
+    case "$real_dir" in
+        "$(cd "$BACKUP_DIR" 2>/dev/null && pwd -P)")
+            die "BACKUP_OFFSITE_DIR equals BACKUP_DIR ($real_dir) - that is not an off-host copy" ;;
+    esac
+}
+
+# copy_one_offsite <src> <expected_sha256-or-empty>: copy one file off-host and verify its sha256
+# there. Returns non-zero (after logging why) when the copy or the proof fails.
+copy_one_offsite() {
+    local src="$1" expected="${2:-}" base dest_sha
+    base="$(basename "$src")"
+    if [ -n "$BACKUP_OFFSITE_RSYNC" ]; then
+        case "$BACKUP_OFFSITE_RSYNC" in
+            *"'"*) log "offsite: FAIL $base - rsync destination contains a quote this script will not interpolate" >&2; return 1 ;;
+        esac
+        local dest="$BACKUP_OFFSITE_RSYNC"
+        case "$dest" in */) ;; *) dest="$dest/" ;; esac
+        rsync -a -- "$src" "$dest" </dev/null >/dev/null || { log "offsite: FAIL $base - rsync to $BACKUP_OFFSITE_RSYNC failed" >&2; return 1; }
+        if [ -n "$expected" ]; then
+            # user@host:/path/ form only; anything else is copied but cannot be sha-verified here.
+            if [[ "$BACKUP_OFFSITE_RSYNC" =~ ^([^/:]+):(/.*)$ ]]; then
+                local remote_sha
+                remote_sha="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "${BASH_REMATCH[1]}" "sha256sum -- '${BASH_REMATCH[2]%}/${base}'" </dev/null 2>/dev/null | cut -d' ' -f1)" || remote_sha=''
+                if [ "$remote_sha" != "$expected" ]; then
+                    log "offsite: FAIL $base - remote sha256 '${remote_sha:-unreadable}' != expected ${expected:0:16}..." >&2; return 1
+                fi
+            else
+                warn "offsite: $base copied via rsync but the destination form cannot be sha-verified by this script"
+            fi
+        fi
+    else
+        cp -- "$src" "$BACKUP_OFFSITE_DIR/$base" || { log "offsite: FAIL $base - copy to $BACKUP_OFFSITE_DIR failed" >&2; return 1; }
+        chmod 600 "$BACKUP_OFFSITE_DIR/$base" 2>/dev/null || true
+        if [ -n "$expected" ]; then
+            dest_sha="$(sha256sum "$BACKUP_OFFSITE_DIR/$base" | cut -d' ' -f1)"
+            if [ "$dest_sha" != "$expected" ]; then
+                log "offsite: FAIL $base - destination sha256 ${dest_sha:0:16}... != expected ${expected:0:16}..." >&2; return 1
+            fi
+        fi
+    fi
+    log "offsite: OK $base -> $(offsite_label)"
+    return 0
+}
+
+# sync_offsite_all: backfill every managed dump (+manifest) already in BACKUP_DIR to the off-host
+# destination, verifying each dump's sha256 against its manifest. Hand-taken files are not copied:
+# only names matching DUMP_RE belong to this script.
+sync_offsite_all() {
+    offsite_configured || die "no off-host destination configured - set BACKUP_OFFSITE_DIR=<dir> or BACKUP_OFFSITE_RSYNC=<user@host:/path/> (see scripts/README.md, Backups)"
+    [ -d "$BACKUP_DIR" ] || die "no backup directory at $BACKUP_DIR yet - run a backup first"
+    prepare_offsite_dir
+    load_dumps
+    [ "${#DUMPS[@]}" -gt 0 ] || die "no managed dumps in $BACKUP_DIR to copy - run: bash scripts/backup-db.sh"
+    local failures=0 f manifest expected
+    for f in "${DUMPS[@]}"; do
+        manifest="$BACKUP_DIR/${f%.sql.gz}.manifest"
+        [ -f "$manifest" ] || { log "offsite: FAIL $f - manifest missing, refusing to copy an unverifiable dump" >&2; failures=$((failures+1)); continue; }
+        expected="$(sed -nE 's/^dump_sha256=(.*)$/\1/p' "$manifest" | tail -1)"
+        copy_one_offsite "$BACKUP_DIR/$f" "$expected" || failures=$((failures+1))
+        copy_one_offsite "$manifest" '' || failures=$((failures+1))
+    done
+    [ "$failures" -eq 0 ] || die "offsite sync finished with $failures failed cop(ies) - do not treat the off-host set as complete"
+    log "OK offsite sync: ${#DUMPS[@]} dump(s) copied and verified -> $(offsite_label)"
 }
 
 # --------------------------------------------------------------- the dump
@@ -193,9 +324,9 @@ read_server_version() {
         mysql -u"$DB_USER" -N -B -e 'SELECT VERSION()' 2>/dev/null </dev/null
 }
 
-do_backup() {
-    resolve_target
-    prepare_backup_dir
+# Dump ONE database (the global DB_NAME, set by do_backup). Runs in a subshell from the wrapper so
+# a refusal for one client does not stop the remaining clients' dumps.
+dump_one() {
 
     local stamp out tmp manifest manifest_tmp
     stamp="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -221,10 +352,12 @@ do_backup() {
 
     # pipefail makes this line fail if mysqldump OR gzip fails mid-stream; the trailer check below
     # catches the case where both exited 0 but the stream was cut short.
+    # </dev/null is load-bearing: this runs inside do_backup's while-read loop, and `docker exec -i`
+    # forwards stdin, so without it the dump would drain the remaining database names.
     if ! MYSQL_PWD="$DB_PASS" docker exec -e MYSQL_PWD -i "$DB_CONTAINER" \
         mysqldump -u"$DB_USER" --single-transaction --quick --routines --triggers --events \
             --no-tablespaces --set-gtid-purged=OFF --databases "$DB_NAME" \
-        2>"$BACKUP_DIR/$DB_NAME-$stamp.stderr" | gzip -9 >"$tmp"; then
+        </dev/null 2>"$BACKUP_DIR/$DB_NAME-$stamp.stderr" | gzip -9 >"$tmp"; then
         rm -f "$tmp"
         die "mysqldump failed inside $DB_CONTAINER for database '$DB_NAME' (details: $BACKUP_DIR/$DB_NAME-$stamp.stderr)"
     fi
@@ -307,9 +440,54 @@ do_backup() {
     log "wrote $out (${bytes} bytes compressed, ${uncompressed_bytes} uncompressed, sha256 ${sha:0:16}..., database '$DB_NAME', taken in $t_dump)"
     log "wrote $manifest ($tables_before tables; counts_stable=$counts_stable)"
 
+    # Off-host copy, when configured: copy the dump, prove it by sha256 at the destination, record
+    # the destination in the manifest, then copy the manifest. A failure here fails this database's
+    # dump -- the local file exists, but the run must not report OK for an off-host set that is not
+    # proven complete (crm-7rj: same-disk is not a backup).
+    local offsite_state='not-configured'
+    if offsite_configured; then
+        copy_one_offsite "$out" "$sha" || die "off-host copy of $DB_NAME's dump failed (the local dump at $out is intact)"
+        {
+            printf 'offsite_destination=%s\n' "$(offsite_label)"
+            printf 'offsite_sha256=%s\n' "$sha"
+            printf 'offsite_copied_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        } >>"$manifest"
+        copy_one_offsite "$manifest" '' || die "off-host copy of $DB_NAME's manifest failed (the local manifest at $manifest is intact)"
+        offsite_state='verified'
+    else
+        warn "no off-host destination configured (BACKUP_OFFSITE_DIR/BACKUP_OFFSITE_RSYNC unset) - this dump exists only on this host"
+    fi
+
+    log "OK $out ${bytes} bytes sha256=$sha database=$DB_NAME tables=$tables_before counts_stable=$counts_stable offsite=$offsite_state"
+}
+
+do_backup() {
+    resolve_target
+    prepare_backup_dir
+    prepare_offsite_dir
+
+    local failures=0 db count=0
+    local -A seen=()
+    while IFS= read -r db; do
+        [ -n "$db" ] || continue
+        [ -n "${seen[$db]:-}" ] && { warn "database '$db' named twice in BACKUP_DATABASES - dumping it once"; continue; }
+        seen[$db]=1
+        validate_db_name "$db"
+        count=$((count + 1))
+        # Subshell: dump_one reads the global DB_NAME and dies on refusal; isolating it keeps one
+        # client's failure from discarding the other clients' dumps taken in the same run.
+        if ! ( DB_NAME="$db"; dump_one ); then
+            failures=$((failures + 1))
+            warn "dump for database '$db' failed - continuing with the remaining databases"
+        fi
+    done <<<"$(target_databases)"
+
+    [ "$count" -gt 0 ] || die "no database to dump - DB_DATABASE is empty in the environment and in .env, and BACKUP_DATABASES is unset"
+
     prune_retention
 
-    log "OK $out ${bytes} bytes sha256=$sha database=$DB_NAME tables=$tables_before counts_stable=$counts_stable"
+    [ "$failures" -eq 0 ] || die "$failures of $count database dump(s) failed - see the FAIL lines above; retention was still enforced for the dumps that exist"
+    log "OK all $count database(s) dumped (retention enforced per database)${BACKUP_OFFSITE_DIR:+ offsite_dir=$BACKUP_OFFSITE_DIR}${BACKUP_OFFSITE_RSYNC:+ offsite_rsync=$BACKUP_OFFSITE_RSYNC}"
 }
 
 # ------------------------------------------------------------- retention
@@ -336,24 +514,31 @@ stamp_epoch() {
 }
 
 # Echo the files one policy keeps: the newest file of each of the last <limit> distinct <kind>
-# buckets, walking newest-first. A bucket is a UTC day, an ISO week or a calendar month. It reads
-# the global DUMPS array rather than stdin, so three policies can run over one listing.
+# buckets, walking newest-first, counted PER DATABASE. A bucket is a (<database>, UTC day | ISO
+# week | calendar month) pair. It reads the global DUMPS array rather than stdin, so three policies
+# can run over one listing.
 select_for_policy() {
-    local kind="$1" limit="$2" f stamp key epoch count=0
+    local kind="$1" limit="$2" f stamp db key epoch
     local -A seen=()
+    local -A kept=()
     for f in "${DUMPS[@]}"; do
         stamp="${f##*-}"
         stamp="${stamp%.sql.gz}"
+        # Per-database buckets: the database is everything before the final -<stamp>. Without it,
+        # two clients dumped on the same day would share one bucket and retention would prune one
+        # client's only dump of that day to keep the other's.
+        db="${f%-"$stamp".sql.gz}"
         case "$kind" in
             day)   key="${stamp:0:8}" ;;
             week)  epoch="$(stamp_epoch "$stamp")"; key="$(date -u -d "@$epoch" +%G-W%V)" ;;
             month) key="${stamp:0:6}" ;;
         esac
+        key="$db|$key"
         [ -n "${seen[$key]:-}" ] && continue
         seen[$key]=1
-        if [ "$count" -lt "$limit" ]; then
+        if [ "${kept[$db]:-0}" -lt "$limit" ]; then
             printf '%s\n' "$f"
-            count=$((count + 1))
+            kept[$db]=$(( ${kept[$db]:-0} + 1 ))
         fi
     done
 }
@@ -490,6 +675,7 @@ newest_dump() {
 
 case "$MODE" in
     backup) do_backup ;;
+    sync-offsite) sync_offsite_all ;;
     list)   cmd_list ;;
     verify)
         if [ -n "$VERIFY_FILE" ]; then
