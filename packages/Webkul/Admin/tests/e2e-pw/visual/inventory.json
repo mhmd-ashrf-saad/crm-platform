@@ -18,7 +18,7 @@
             "label": "/admin/login",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -34,7 +34,7 @@
             "label": "/admin/forget-password",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -50,7 +50,7 @@
             "label": "/admin/reset-password/{token}",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -66,8 +66,8 @@
             "label": "the 404 page (public request, error view)",
             "kind": "page",
             "anonymous": true,
-            "honoursDark": false,
-            "darkNote": "the `dark_mode` cookie swaps the logo to `dark-logo.svg` but never sets the `dark` class, so its light and dark baselines differ only by the mark",
+            "honoursDark": true,
+            "darkNote": null,
             "skip": null,
             "widths": [
                 360,
@@ -79,7 +79,7 @@
         },
         {
             "slug": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "kind": "page",
             "anonymous": false,
             "honoursDark": true,
@@ -140,7 +140,7 @@
         },
         {
             "slug": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "kind": "page",
             "anonymous": false,
             "honoursDark": true,
@@ -172,7 +172,7 @@
         },
         {
             "slug": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "kind": "page",
             "anonymous": false,
             "honoursDark": true,
@@ -207,7 +207,7 @@
             "label": "the public web form (rendered at /web-forms/forms/{form_id}/form.html)",
             "kind": "page",
             "anonymous": false,
-            "honoursDark": false,
+            "honoursDark": true,
             "darkNote": null,
             "skip": null,
             "widths": [
@@ -438,7 +438,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-dashboard-360-light.png",
@@ -447,7 +447,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-dashboard-360-dark.png",
@@ -456,7 +456,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-dashboard-768-light.png",
@@ -465,7 +465,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-dashboard-768-dark.png",
@@ -474,7 +474,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-dashboard-1440-light.png",
@@ -483,7 +483,7 @@
         },
         {
             "surface": "dashboard",
-            "label": "/admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window",
+            "label": "/admin/dashboard \u2014 cards and charts, over a pinned 2026-10-01\u20262026-10-31 window",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-dashboard-1440-dark.png",
@@ -600,7 +600,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-360-light.png",
@@ -609,7 +609,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-360-dark.png",
@@ -618,7 +618,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-768-light.png",
@@ -627,7 +627,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-768-dark.png",
@@ -636,7 +636,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-datagrid-listing-1440-light.png",
@@ -645,7 +645,7 @@
         },
         {
             "surface": "datagrid-listing",
-            "label": "/admin/leads?view_type=table — a datagrid listing",
+            "label": "/admin/leads?view_type=table \u2014 a datagrid listing",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-datagrid-listing-1440-dark.png",
@@ -708,7 +708,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 360,
             "mode": "light",
             "file": "baselines/ar-modal-360-light.png",
@@ -717,7 +717,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-modal-360-dark.png",
@@ -726,7 +726,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 768,
             "mode": "light",
             "file": "baselines/ar-modal-768-light.png",
@@ -735,7 +735,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 768,
             "mode": "dark",
             "file": "baselines/ar-modal-768-dark.png",
@@ -744,7 +744,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 1440,
             "mode": "light",
             "file": "baselines/ar-modal-1440-light.png",
@@ -753,7 +753,7 @@
         },
         {
             "surface": "modal",
-            "label": "the mega-search modal (Ctrl/⌘ K), open",
+            "label": "the mega-search modal (Ctrl/\u2318 K), open",
             "width": 1440,
             "mode": "dark",
             "file": "baselines/ar-modal-1440-dark.png",

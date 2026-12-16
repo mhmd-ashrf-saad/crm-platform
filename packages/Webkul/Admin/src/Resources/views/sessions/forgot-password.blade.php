@@ -16,7 +16,7 @@
             @else
                 <img
                     class="w-max"
-                    src="{{ vite()->asset('images/logo.svg') }}"
+                    src="{{ vite()->asset(request()->cookie('dark_mode') ? 'images/dark-logo.svg' : 'images/logo.svg') }}"
                     alt="{{ config('app.name') }}"
                 />
             @endif
@@ -57,7 +57,7 @@
                     <div class="flex items-center justify-between p-4">
                         <!-- Back to Sign In link -->
                         <a
-                            class="cursor-pointer text-xs font-semibold leading-6 text-brandColor"
+                            class="cursor-pointer text-xs font-semibold leading-6 text-brandColor dark:text-gray-300"
                             href="{{ route('admin.session.create') }}"
                         >
                             @lang('admin::app.users.forget-password.create.sign-in-link')
@@ -76,10 +76,10 @@
         </div>
 
         <!-- Powered By -->
-        <div class="text-sm font-normal">
+        <div class="text-sm font-normal dark:text-gray-300">
             @lang('admin::app.components.layouts.powered-by.description', [
-                'krayin' => '<a class="text-brandColor hover:underline " href="https://krayincrm.com/">Krayin</a>',
-                'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>',
+                'krayin' => '<a class="text-brandColor hover:underline dark:text-gray-300" href="https://krayincrm.com/">Krayin</a>',
+                'webkul' => '<a class="text-brandColor hover:underline dark:text-gray-300" href="https://webkul.com/">Webkul</a>',
             ]) 
         </div>
     </div>

@@ -93,12 +93,10 @@ export type VrSurface = {
     /**
      * Whether the `dark` class lands on `<html>` for this surface, so the mode can be asserted.
      *
-     * False for the anonymous pages, and that is a finding, not a convenience: the login, forgotten
-     * and reset-password views render inside `components/layouts/anonymous.blade.php`, whose `<html>`
-     * tag carries no `dark` class and never reads the cookie. Their `dark:` utilities exist (three
-     * in `sessions/login.blade.php`) but no ancestor ever gets the class, so both modes capture the
-     * identical light document. Recording that here means the coverage report states it rather than
-     * presenting two identical images as two tested modes.
+     * The anonymous pages (login, forgotten and reset-password, plus the error view) render inside
+     * `components/layouts/anonymous.blade.php` and the public web form inside the WebForm layout;
+     * both layouts server-render the class from the `dark_mode` cookie exactly as the authenticated
+     * admin layout does (crm-ei8), so every surface is asserted rather than assumed.
      */
     honoursDark: boolean;
 
@@ -211,7 +209,7 @@ export const SURFACES: readonly VrSurface[] = [
         path: "/admin/login",
         anonymous: true,
         widths: WIDTHS,
-        honoursDark: false,
+        honoursDark: true,
     },
     {
         slug: "forget-password",
@@ -220,7 +218,7 @@ export const SURFACES: readonly VrSurface[] = [
         path: "/admin/forget-password",
         anonymous: true,
         widths: WIDTHS,
-        honoursDark: false,
+        honoursDark: true,
     },
     {
         slug: "reset-password",
@@ -229,7 +227,7 @@ export const SURFACES: readonly VrSurface[] = [
         path: `/admin/reset-password/${RESET_TOKEN}`,
         anonymous: true,
         widths: WIDTHS,
-        honoursDark: false,
+        honoursDark: true,
     },
     {
         slug: "error-404",
@@ -238,16 +236,7 @@ export const SURFACES: readonly VrSurface[] = [
         path: "/admin/this-route-does-not-exist",
         anonymous: true,
         widths: WIDTHS,
-        honoursDark: false,
-        /**
-         * The error view is not the anonymous *layout*: it reads the cookie, but only to choose the
-         * logo (`views/errors/index.blade.php` swaps `logo.svg` for `dark-logo.svg`), while its six
-         * `dark:` utilities stay dormant because the class is never set. So its two baselines really
-         * do differ — by the mark, not by the theme — which is why the dark cell is kept rather than
-         * declared a duplicate.
-         */
-        darkNote:
-            "the `dark_mode` cookie swaps the logo to `dark-logo.svg` but never sets the `dark` class, so its light and dark baselines differ only by the mark",
+        honoursDark: true,
     },
     {
         slug: "dashboard",
@@ -424,13 +413,11 @@ export const SURFACES: readonly VrSurface[] = [
         anonymous: false,
         widths: WIDTHS,
         /**
-         * No dark mode here either, and it is asserted rather than assumed: the dark cells were run
-         * first and failed with `expected true, received false`. The public form renders through
-         * `Webkul/WebForm/src/Resources/views/components/layouts/index.blade.php`, whose `<html>` tag
-         * has no `dark` class and which contains the string `dark` zero times — so the `dark_mode`
-         * cookie reaches this page and nothing reads it.
+         * The public form renders through `Webkul/WebForm/src/Resources/views/components/layouts/index.blade.php`,
+         * which now server-renders the `dark` class from the `dark_mode` cookie like every other
+         * layout (crm-ei8) — the cookie the harness sets on this origin therefore reaches it.
          */
-        honoursDark: false,
+        honoursDark: true,
         /**
          * The public URL contains a per-install random `form_id`, so it cannot be written down here.
          * It is read from the embed modal's `#publicUrl` field on the form's own edit screen — the

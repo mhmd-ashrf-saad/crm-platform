@@ -11,10 +11,10 @@ cells are skipped — see below).
 
 | Surface | What it is | Capture | 360 | 768 | 1440 | Dark? | Cells |
 | ------- | ---------- | ------- | --- | --- | --- | ----- | ----- |
-| `login` | /admin/login | page | 360 | 768 | 1440 | **no** | 6 |
-| `forget-password` | /admin/forget-password | page | 360 | 768 | 1440 | **no** | 6 |
-| `reset-password` | /admin/reset-password/{token} | page | 360 | 768 | 1440 | **no** | 6 |
-| `error-404` | the 404 page (public request, error view) | page | 360 | 768 | 1440 | **no** | 6 |
+| `login` | /admin/login | page | 360 | 768 | 1440 | yes | 6 |
+| `forget-password` | /admin/forget-password | page | 360 | 768 | 1440 | yes | 6 |
+| `reset-password` | /admin/reset-password/{token} | page | 360 | 768 | 1440 | yes | 6 |
+| `error-404` | the 404 page (public request, error view) | page | 360 | 768 | 1440 | yes | 6 |
 | `dashboard` | /admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window | page | 360 | 768 | 1440 | yes | 6 |
 | `header` | the admin header, cropped | element | 360 | 768 | 1440 | yes | 6 |
 | `sidebar` | the desktop sidebar, cropped | element | — | — | 1440 | yes | 2 |
@@ -23,7 +23,7 @@ cells are skipped — see below).
 | `record-detail` | the first lead's detail page (reached at /admin/leads/view/{id}) | page | 360 | 768 | 1440 | yes | 6 |
 | `modal` | the mega-search modal (Ctrl/⌘ K), open | page | 360 | 768 | 1440 | yes | 6 |
 | `drawer` | the datagrid filter drawer, open | page | 360 | 768 | 1440 | yes | 6 |
-| `public-web-form` | the public web form (rendered at /web-forms/forms/{form_id}/form.html) | page | 360 | 768 | 1440 | **no** | 6 |
+| `public-web-form` | the public web form (rendered at /web-forms/forms/{form_id}/form.html) | page | 360 | 768 | 1440 | yes | 6 |
 
 ## Surfaces that are not captured at all three widths
 
@@ -32,22 +32,17 @@ cells are skipped — see below).
 
 ## Surfaces where the two colour modes are the same document
 
-These render inside `components/layouts/anonymous.blade.php` (or the web form's own layout), whose
-`<html>` tag carries no `dark` class and never reads the `dark_mode` cookie. Their `dark:`
-utilities exist but no ancestor ever gets the class, so the light and dark baselines are
-pixel-identical. Captured in both modes anyway, because the moment one of these pages gains dark
-support the comparison has to show it:
+Surfaces whose registry entry records no dark support at all (`honoursDark: false` with no
+`darkNote`), populated from `surfaces.ts` on every run — currently none, since the anonymous
+and web-form layouts render the `dark` class from the `dark_mode` cookie like the admin layout:
 
-- `login` — /admin/login
-- `forget-password` — /admin/forget-password
-- `reset-password` — /admin/reset-password/{token}
-- `public-web-form` — the public web form (rendered at /web-forms/forms/{form_id}/form.html)
+- none
 
 ## Surfaces where the cookie changes the pixels without setting the class
 
 Both baselines exist and they are different images, but for a reason other than the theme:
 
-- `error-404` — the `dark_mode` cookie swaps the logo to `dark-logo.svg` but never sets the `dark` class, so its light and dark baselines differ only by the mark
+- none
 
 ## Surfaces declared but not captured
 

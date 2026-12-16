@@ -205,12 +205,11 @@ recorded decision rather than an omission.
   differing pixels over unchanged code). Typing a fixed query first reduced the spread without
   removing it, and masking each avatar left the rows free to slide under the masks. The six cells are
   counted as skipped by `vr:coverage` and printed with this reason by the runner.
-- **No dark mode on the public pages.** The anonymous layout and the web-form layout never put the
-  `dark` class on `<html>` and never read the `dark_mode` cookie, so `login`, `forget-password`,
-  `reset-password` and `public-web-form` have byte-identical light and dark baselines. They are
-  captured in both modes so that the day dark support lands, the comparison shows it.
-  `error-404` is the exception: it reads the cookie only to swap the logo, so its two baselines
-  differ by the mark and not by the theme.
+- **Dark mode on the public pages (`crm-ei8`).** The anonymous layout and the web-form layout now
+  put the `dark` class on `<html>` from the `dark_mode` cookie, exactly as the authenticated admin
+  layout does, so `login`, `forget-password`, `reset-password`, `error-404` and `public-web-form`
+  render their existing `dark:` utilities instead of capturing the light document twice. Their
+  dark baselines predate the change and differ until the next deliberate `vr:baseline` refresh.
 - **Arabic only.** This set is `ar` (which is also RTL). English baselines do not exist; adding them
   is a `VR_LOCALE=en` run into a second locale prefix once an instance or a pin provides English.
 - **One dataset.** The baselines contain the seeded demo records (27 leads, 19 persons, 2 web
