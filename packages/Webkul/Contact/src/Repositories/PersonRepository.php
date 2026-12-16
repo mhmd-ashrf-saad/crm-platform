@@ -126,6 +126,30 @@ class PersonRepository extends Repository
     }
 
     /**
+     * Find a person by one exact email address, case-insensitively.
+     *
+     * Persons store addresses as a JSON list, so candidates are narrowed with a
+     * LIKE on the stored JSON and then matched exactly in PHP: a substring or
+     * wildcard neighbour must never link mail to the wrong person.
+     */
+    public function findByEmailAddress(string $email)
+    {
+        $email = mb_strtolower(trim($email));
+
+        if ($email === '') {
+            return null;
+        }
+
+        return $this
+            ->getModel()
+            ->whereRaw('LOWER(CAST(emails AS CHAR)) LIKE ?', ['%'.addcslashes($email, '%_\\').'%'])
+            ->get()
+            ->first(fn ($person) => collect($person->emails)->contains(
+                fn ($personEmail) => mb_strtolower(trim($personEmail['value'] ?? '')) === $email
+            ));
+    }
+
+    /**
      * Retrieves customers count based on date.
      *
      * @return int

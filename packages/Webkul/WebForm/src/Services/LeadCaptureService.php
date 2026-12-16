@@ -198,14 +198,6 @@ class LeadCaptureService
             return null;
         }
 
-        $needle = mb_strtolower($email);
-
-        return $this->personRepository
-            ->getModel()
-            ->whereRaw('LOWER(CAST(emails AS CHAR)) LIKE ?', ['%'.addcslashes($needle, '%_\\').'%'])
-            ->get()
-            ->first(fn ($person) => collect($person->emails)->contains(
-                fn ($personEmail) => mb_strtolower($personEmail['value'] ?? '') === $needle
-            ));
+        return $this->personRepository->findByEmailAddress($email);
     }
 }

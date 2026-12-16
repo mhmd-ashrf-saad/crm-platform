@@ -2,33 +2,17 @@
 
 namespace Webkul\Email\InboundEmailProcessor;
 
-use Carbon\Carbon;
 use Webklex\IMAP\Facades\Client;
-use Webklex\IMAP\Support\FolderCollection;
-use Webklex\PHPIMAP\Message;
 use Webkul\Email\Enums\SupportedFolderEnum;
-use Webkul\Email\Helpers\HtmlFilter;
 use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
 use Webkul\Email\InboundEmailProcessor\Contracts\PollsMailbox;
-use Webkul\Email\Repositories\AttachmentRepository;
-use Webkul\Email\Repositories\EmailRepository;
 
 class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
 {
-    /**
-     * The IMAP client instance.
-     */
     protected $client;
 
-    /**
-     * Create a new repository instance.
-     *
-     * @return void
-     */
     public function __construct(
-        protected EmailRepository $emailRepository,
-        protected AttachmentRepository $attachmentRepository,
-        protected HtmlFilter $htmlFilter
+        protected InboundMessageStore $inboundMessageStore,
     ) {
         $this->client = Client::make($this->getDefaultConfigs());
 
@@ -39,17 +23,11 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
         }
     }
 
-    /**
-     * Close the connection.
-     */
     public function __destruct()
     {
         $this->client->disconnect();
     }
 
-    /**
-     * Process messages from all folders.
-     */
     public function processMessagesFromAllFolders()
     {
         try {
@@ -61,58 +39,25 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
         }
     }
 
-    /**
-     * Process the inbound email.
-     *
-     * @param  ?Message  $message
-     */
     public function processMessage($message = null): void
+    {
+        $this->inboundMessageStore->store($this->toInboundMessage($message));
+    }
+
+    protected function toInboundMessage($message): InboundMessage
     {
         $attributes = $message->getAttributes();
 
-        $messageId = $attributes['message_id']->first();
+        $messageId = isset($attributes['message_id']) ? $attributes['message_id']->first() : null;
 
-        $email = $this->emailRepository->findOneByField('message_id', $messageId);
+        $fromAttribute = isset($attributes['from']) ? $attributes['from']->first() : null;
 
-        if ($email) {
-            return;
-        }
+        $references = $messageId ? [$messageId] : [];
 
-        $replyToEmails = $this->getEmailsByAttributeCode($attributes, 'to');
-
-        foreach ($replyToEmails as $to) {
-            if ($email = $this->emailRepository->findOneWhere(['message_id' => $to])) {
-                break;
-            }
-        }
-
-        if (! isset($email) && isset($attributes['in_reply_to'])) {
-            $inReplyTo = $attributes['in_reply_to']->first();
-
-            $email = $this->emailRepository->findOneWhere(['message_id' => $inReplyTo]);
-
-            if (! $email) {
-                $email = $this->emailRepository->findOneWhere([['reference_ids', 'like',  '%'.$inReplyTo.'%']]);
-            }
-        }
-
-        $references = [$messageId];
-
-        if (! isset($email) && isset($attributes['references'])) {
+        if (isset($attributes['references'])) {
             array_push($references, ...$attributes['references']->all());
-
-            foreach ($references as $reference) {
-                if ($email = $this->emailRepository->findOneWhere([['reference_ids', 'like', '%'.$reference.'%']])) {
-                    break;
-                }
-            }
         }
 
-        /**
-         * Maps the folder name to the supported folder in our application.
-         *
-         * To Do: Review this.
-         */
         $folderName = match ($message->getFolder()->name) {
             'INBOX' => SupportedFolderEnum::INBOX->value,
             'Important' => SupportedFolderEnum::IMPORTANT->value,
@@ -123,56 +68,25 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
             default => '',
         };
 
-        $parentEmail = null;
-
-        if ($email) {
-            $email = $this->emailRepository->findThreadRoot($email);
-
-            $parentEmail = $this->emailRepository->update([
-                'folders' => array_unique(array_merge($email->folders, [$folderName])),
-                'reference_ids' => array_merge($email->reference_ids ?? [], [$references]),
-            ], $email->id);
-        }
-
-        $email = $this->emailRepository->create([
-            'from' => $attributes['from']->first()->mail,
-            'subject' => $attributes['subject']->first(),
-            'name' => $attributes['from']->first()->personal,
-            /**
-             * Filtered on the way in, as the other inbound processor's bodies are: the message
-             * comes from outside the installation, and the mailbox renders what is stored.
-             */
-            'reply' => $this->htmlFilter->process(
-                $message->bodies['html'] ?? $message->bodies['text'] ?? '',
-                ''
-            ),
-            'is_read' => (int) $message->flags()->has('seen'),
-            'folders' => [$folderName],
-            'reply_to' => $this->getEmailsByAttributeCode($attributes, 'to'),
-            'cc' => $this->getEmailsByAttributeCode($attributes, 'cc'),
-            'bcc' => $this->getEmailsByAttributeCode($attributes, 'bcc'),
-            'source' => 'email',
-            'user_type' => 'person',
-            'unique_id' => $messageId,
-            'message_id' => $messageId,
-            'reference_ids' => $references,
-            'created_at' => $this->convertToDesiredTimezone($message->date->toDate()),
-            'parent_id' => $parentEmail?->id,
-        ]);
-
-        if ($message->hasAttachments()) {
-            $this->attachmentRepository->uploadAttachments($email, [
-                'source' => 'email',
-                'attachments' => $message->getAttachments(),
-            ]);
-        }
+        return new InboundMessage(
+            messageId: $messageId,
+            from: $fromAttribute->mail ?? null,
+            name: $fromAttribute->personal ?? null,
+            to: $this->getEmailsByAttributeCode($attributes, 'to'),
+            subject: isset($attributes['subject']) ? $attributes['subject']->first() : null,
+            body: (string) ($message->bodies['html'] ?? $message->bodies['text'] ?? ''),
+            inReplyTo: isset($attributes['in_reply_to']) ? $attributes['in_reply_to']->first() : null,
+            references: $references,
+            folder: $folderName,
+            cc: $this->getEmailsByAttributeCode($attributes, 'cc'),
+            bcc: $this->getEmailsByAttributeCode($attributes, 'bcc'),
+            isRead: (bool) $message->flags()->has('seen'),
+            receivedAt: isset($message->date) && $message->date ? $this->convertToDesiredTimezone($message->date->toDate()) : null,
+            attachments: $message->hasAttachments() ? collect($message->getAttachments())->all() : [],
+            uniqueId: $messageId,
+        );
     }
 
-    /**
-     * Process the messages from all folders.
-     *
-     * @param  FolderCollection  $rootFoldersCollection
-     */
     protected function processMessagesFromLeafFolders($rootFoldersCollection = null): void
     {
         $rootFoldersCollection->each(function ($folder) {
@@ -192,9 +106,6 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
         });
     }
 
-    /**
-     * Get the emails by the attribute code.
-     */
     protected function getEmailsByAttributeCode(array $attributes, string $attributeCode): array
     {
         $emails = [];
@@ -206,12 +117,6 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
         return $emails;
     }
 
-    /**
-     * Convert the date to the desired timezone.
-     *
-     * @param  Carbon  $carbonDate
-     * @param  ?string  $targetTimezone
-     */
     protected function convertToDesiredTimezone($carbonDate, $targetTimezone = null)
     {
         $targetTimezone = $targetTimezone ?: config('app.timezone');
@@ -219,9 +124,6 @@ class WebklexImapEmailProcessor implements InboundEmailProcessor, PollsMailbox
         return $carbonDate->clone()->setTimezone($targetTimezone);
     }
 
-    /**
-     * Get the default configurations.
-     */
     protected function getDefaultConfigs(): array
     {
         $defaultConfig = config('imap.accounts.default');

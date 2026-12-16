@@ -177,6 +177,20 @@ test failure instead of a silent regression.
 exists (`packages/Sijilna/Brand` plus the provider) and per-client branding is
 configuration, so these 21 core Webkul edits are unavoidable, not an oversight.
 
+## Core edits outside the rebrand — the shared inbound email store (crm-968.1)
+
+`Email/src/InboundEmailProcessor/` gains `InboundMessage` (the normalised DTO both adapters
+build) and `InboundMessageStore` (dedup by Message-ID, thread match via To → In-Reply-To →
+References resolved to the thread root, lead/person inheritance from that root, person-by-sender
+linking, HtmlFilter sanitisation, and the `uploads.mail_attachment_max_kb` cap). Both processors
+delegate to the store: `WebklexImapEmailProcessor` maps folder/flags/date/IMAP attachments, and
+`SendgridEmailProcessor` maps the mailparse `Parser` output and converts its helper attachments to
+`UploadedFile` for `AttachmentRepository`. `Contact/src/Repositories/PersonRepository.php` gains
+`findByEmailAddress()` (exact, case-insensitive), extracted from the WebForm controller, which and
+`LeadCaptureService` now delegate to. No branding surface is touched; this is recorded because the
+processors and both WebForm call sites are core Krayin files. IMAP connection hardening, the
+env-only IMAP password and live mailbox proof stay with crm-968.2 and crm-968.4.
+
 ## Overtaken — `CHANGELOG.md` is edited
 
 Recorded untouched on 2026-10-17; it is not. Every change gets an entry under the

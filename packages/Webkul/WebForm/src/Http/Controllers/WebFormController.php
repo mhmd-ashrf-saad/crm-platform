@@ -94,14 +94,6 @@ class WebFormController extends Controller
 
     protected function findPersonByEmail(string $email)
     {
-        $email = mb_strtolower(trim($email));
-
-        return $this->personRepository
-            ->getModel()
-            ->whereRaw('LOWER(emails) LIKE ?', ['%'.addcslashes($email, '\\%_').'%'])
-            ->get()
-            ->first(fn ($person) => collect($person->emails)->contains(
-                fn ($personEmail) => mb_strtolower(trim($personEmail['value'] ?? '')) === $email
-            ));
+        return $this->personRepository->findByEmailAddress($email);
     }
 }
