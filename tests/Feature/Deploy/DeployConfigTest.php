@@ -591,3 +591,58 @@ test('the staging difference list states every area where staging is not product
         ->and($doc)->toContain('--require-live')
         ->and($doc)->toContain('is not evidence that staging exists');
 });
+
+test('live-proofs.sh proves the mechanisms and leaves the live proofs as operator skips', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('deploy/live-proofs.sh')).' 2>&1', $output, $status);
+
+    $text = implode("\n", $output);
+
+    expect($status)->toBe(0)
+        ->and($text)->toContain('crm-zg9')
+        ->and($text)->toContain('crm-gp6')
+        ->and($text)->toContain('crm-hlt')
+        ->and($text)->toContain('crm-frj')
+        ->and($text)->toContain('crm-251')
+        ->and($text)->not->toContain('[FAIL]')
+        // The three live proofs are operator steps (deploy/live-proofs.md);
+        // a SKIP here must never read as a pass for the bead.
+        ->and(substr_count($text, '[SKIP] live proof'))->toBe(3);
+});
+
+test('live-proofs.sh --require-live fails while the live proofs are outstanding', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('deploy/live-proofs.sh')).' --require-live 2>&1', $output, $status);
+
+    expect($status)->toBe(1)
+        ->and(implode("\n", $output))->toContain('--require-live with outstanding live proofs');
+});
+
+test('live-proofs.sh refuses an unknown argument instead of guessing', function () {
+    $output = [];
+    $status = 0;
+
+    exec('bash '.escapeshellarg(base_path('deploy/live-proofs.sh')).' --push-live 2>&1', $output, $status);
+
+    expect($status)->toBe(2)
+        ->and(implode("\n", $output))->toContain('unknown argument');
+});
+
+test('the live proofs runbook states every operator proof and its evidence', function () {
+    $doc = deploy_source('deploy/live-proofs.md');
+
+    foreach (['crm-zg9', 'crm-gp6', 'crm-hlt', 'crm-frj', 'crm-251'] as $bead) {
+        expect($doc)->toContain($bead);
+    }
+
+    expect($doc)->toContain('deploy-<short sha>')
+        ->and($doc)->toContain('parsed config digest mismatch')
+        ->and($doc)->toContain('build: skipped, no image inputs changed')
+        ->and($doc)->toContain('http://127.0.0.1/healthz')
+        ->and($doc)->toContain('--require-live')
+        ->and($doc)->toContain('must never be recorded as closing the bead');
+});
