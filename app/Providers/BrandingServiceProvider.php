@@ -455,6 +455,16 @@ class BrandingServiceProvider extends ServiceProvider
                 $this->app->make('view')->prependNamespace($namespace, $path);
             }
         }
+
+        /*
+         * The public marketing pages (crm-az6) are this package's own views,
+         * not overrides of a core namespace: `resources/views/` at the app
+         * root is gitignored, so the blades live here under a `marketing`
+         * hint of their own. No core namespace is shadowed.
+         */
+        if (is_dir($views.'/marketing')) {
+            $this->app->make('view')->addNamespace('marketing', $views.'/marketing');
+        }
     }
 
     /**

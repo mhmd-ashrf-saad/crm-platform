@@ -65,4 +65,35 @@ return [
 
     'demo_mailers' => ['log', 'array'],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Public demo URL
+    |--------------------------------------------------------------------------
+    |
+    | The landing page links to the public demo instance only when this is
+    | set (SIJILNA_DEMO_URL). It stays empty until the demo instance is
+    | reachable at its own hostname (crm-6qf's operator steps), so no page
+    | links to an address that does not answer yet.
+    |
+    | See docs/ops/landing-page.md.
+    |
+    */
+
+    'demo_url' => env('SIJILNA_DEMO_URL', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Marketing home page
+    |--------------------------------------------------------------------------
+    |
+    | The landing page answers at "/" only where this is true
+    | (SIJILNA_MARKETING_HOME=true): the product-domain instance that points
+    | a prospect here. Client instances leave it false, so their root keeps
+    | redirecting to the admin login as before. /offer and /contact stay
+    | reachable either way.
+    |
+    */
+
+    'marketing_home' => env('SIJILNA_MARKETING_HOME', false),
+
 ];
