@@ -100,7 +100,12 @@ beforeEach(function () {
     $this->runScript = function (bool $check): array {
         $output = [];
         $status = 0;
-        $command = 'bash '.escapeshellarg(base_path('scripts/prepare-test-db.sh')).($check ? ' --check' : '').' 2>&1';
+        // The script resolves the live database from the exported environment before .env, and
+        // refuses when it equals the phpunit.xml pin. CI writes a .env whose DB_DATABASE is the
+        // pinned test name itself, so without this the pin guard fires first and neither case
+        // reaches the worker check under test. `krayin` is the conventional live name, distinct
+        // from the pin; the script only compares names at this point.
+        $command = 'DB_DATABASE=krayin bash '.escapeshellarg(base_path('scripts/prepare-test-db.sh')).($check ? ' --check' : '').' 2>&1';
         exec($command, $output, $status);
 
         return [$status, implode("\n", $output)];

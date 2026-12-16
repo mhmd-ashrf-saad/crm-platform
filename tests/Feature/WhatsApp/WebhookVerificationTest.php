@@ -14,29 +14,6 @@ beforeEach(function () {
     ]);
 });
 
-function whatsappFixture(string $name): string
-{
-    $path = base_path('tests/Feature/WhatsApp/fixtures/'.$name);
-
-    return file_get_contents($path);
-}
-
-function whatsappSignedPost(string $rawBody, string $secret = 'test-app-secret')
-{
-    return test()->call(
-        'POST',
-        route('whatsapp.webhook.handle'),
-        [],
-        [],
-        [],
-        [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $rawBody, $secret),
-        ],
-        $rawBody
-    );
-}
-
 it('echoes the challenge on a valid GET handshake', function () {
     $this->get(route('whatsapp.webhook.verify', [
         'hub.mode' => 'subscribe',

@@ -109,6 +109,39 @@ function actingAsSanctumAuthenticatedAdmin()
 }
 
 /**
+ * A recorded WhatsApp webhook fixture body, by file name.
+ *
+ * Lives here rather than in one WhatsApp test file: Pest's parallel runner loads a single
+ * test file per worker process, so a helper defined at the top of a sibling test file is
+ * undefined when another file calls it.
+ */
+function whatsappFixture(string $name): string
+{
+    $path = base_path('tests/Feature/WhatsApp/fixtures/'.$name);
+
+    return file_get_contents($path);
+}
+
+/**
+ * Post a raw webhook body with a valid Meta signature for the configured app secret.
+ */
+function whatsappSignedPost(string $rawBody, string $secret = 'test-app-secret')
+{
+    return test()->call(
+        'POST',
+        route('whatsapp.webhook.handle'),
+        [],
+        [],
+        [],
+        [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $rawBody, $secret),
+        ],
+        $rawBody
+    );
+}
+
+/**
  * Get first name.
  *
  * @param  string  $fullName

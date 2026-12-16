@@ -156,15 +156,17 @@ test.describe.serial("mail thread and reply", () => {
     }
 
     /**
-     * The rendered mail body container, scoped by the directive that fills it.
+     * The rendered mail body container.
      *
-     * The body element is a `div` carrying `v-safe-html="email.reply"`; the tag chips on the same
-     * page carry the same directive as `span`s, so the element name is part of the scope. The
-     * container's `dark:text-gray-300` class is styling, not identity — a selector unioned with it
-     * matched the container only while the class stayed attached.
+     * Vue consumes the `v-safe-html` directive attribute when it mounts the in-DOM template, so
+     * `div[v-safe-html]` matches nothing in the live page even though the sanitized markup is
+     * rendered inside the element. The surviving identity is the container's
+     * `dark:text-gray-300` class from the blade, unioned with the attribute for the brief
+     * pre-mount window and pinned with `.first()` — the selector this suite used before the
+     * DB-seeded case narrowed it to the attribute alone.
      */
     function mailBody(adminPage: any) {
-        return adminPage.locator("div[v-safe-html]");
+        return adminPage.locator('[v-safe-html], .dark\\:text-gray-300').first();
     }
 
     /**
