@@ -105,5 +105,5 @@ all four captures with the bead.
 Close the bead only when all three proofs above have run live and their
 evidence is filed on the bead. The credential-free readiness check passing
 proves the mechanisms are present in the checkout; it is not evidence that
-any live proof ran, and a run of `deploy/live-proofs.sh` must never be
-recorded as closing the bead.
+any live proof ran, and a run of `deploy/live-proofs.sh`
+must never be recorded as closing the bead.
