@@ -1,0 +1,25 @@
+{
+    "name": "krayin/laravel-whatsapp",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sijilna",
+            "email": "dev@sijilna.local"
+        }
+    ],
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "Webkul\\WhatsApp\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\WhatsApp\\Providers\\WhatsAppServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}
