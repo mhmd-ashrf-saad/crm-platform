@@ -32,4 +32,37 @@ return [
     'favicon_path' => env('SIJILNA_BRAND_FAVICON_PATH'),
     'tagline_en' => env('SIJILNA_BRAND_TAGLINE_EN'),
     'tagline_ar' => env('SIJILNA_BRAND_TAGLINE_AR'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public demo instance
+    |--------------------------------------------------------------------------
+    |
+    | A public demo instance is a throwaway sales surface, not a client
+    | installation: it holds seeded fixture data only, outbound mail is
+    | disabled, and `sijilna:demo-reset` rebuilds it on a schedule. The flag
+    | is deliberately opt-in and defaults off, so a client instance — which
+    | never sets it — can neither schedule a reset nor run one, and the
+    | demo command refuses to touch a database that was not declared a demo.
+    |
+    | `demo_reset_at` is the daily reset time in APP_TIMEZONE (24-hour
+    | HH:MM). The scheduled reset also rotates the demo passwords, so a
+    | prospect login lasts until the next reset.
+    |
+    */
+
+    'demo_instance' => (bool) env('SIJILNA_DEMO_INSTANCE', false),
+
+    'demo_reset_at' => env('SIJILNA_DEMO_RESET_AT', '03:00'),
+
+    /*
+    | Mailer names that cannot deliver a message outside this instance.
+    | `log` writes the message to the log channel and `array` keeps it in
+    | memory; neither opens a network connection. Anything else — smtp,
+    | ses, sendmail, failover, a custom transport — can send real mail and
+    | fails the demo guard in DemoResetCommand.
+    */
+
+    'demo_mailers' => ['log', 'array'],
+
 ];
