@@ -599,7 +599,10 @@ Required: `SIJILNA_INSTANCE_HOSTNAME`, `SIJILNA_INSTANCE_DIR`, `SIJILNA_PROJECT`
 pair is neither asked for nor used.
 
 Optional: `SIJILNA_DB_PASSWORD` and `SIJILNA_DB_ROOT_PASSWORD` (otherwise 48
-hex characters are generated), `SIJILNA_REPO_URL` and `SIJILNA_GIT_REF`
+hex characters are generated; in external-MySQL mode `SIJILNA_DB_PASSWORD` is
+required and never generated — see "External MySQL" below),
+`SIJILNA_DB_HOST` and `SIJILNA_DB_PORT` (a pre-existing MySQL server instead of
+the bundled db container; unset keeps the bundled stack), `SIJILNA_REPO_URL` and `SIJILNA_GIT_REF`
 (defaults `git@github.com:mhmd-ashrf-saad/crm-platform.git` and `main`, so a
 private clone needs the deploy key described under "What lives where"),
 `SIJILNA_HEALTH_ATTEMPTS` / `SIJILNA_HEALTH_INTERVAL`, `SIJILNA_MIN_FREE_MB`,
@@ -650,6 +653,73 @@ rebuilds the image only when its inputs changed; the `app` container is moved
 onto the new image explicitly, because on this host's containerd image store
 `up -d` alone can leave the old container running (same defect `deploy.sh`
 handles — see "The containerd image-store trap").
+
+### External MySQL: a server that already has one
+
+Setting `SIJILNA_DB_HOST` (and optionally `SIJILNA_DB_PORT`, default 3306)
+points the instance at a pre-existing MySQL server instead of creating the
+bundled `db` container and its volume (crm-s42):
+
+```bash
+sudo SIJILNA_INSTANCE_HOSTNAME=crm-test.mohamedlabs.com \
+     SIJILNA_INSTANCE_DIR=/opt/sijilna-test/app \
+     SIJILNA_PROJECT=sijilna-test \
+     SIJILNA_WEB_PORT=3103 \
+     SIJILNA_DB_HOST=127.0.0.1 \
+     SIJILNA_DB_PORT=3306 \
+     SIJILNA_DB_NAME=sijilna_test \
+     SIJILNA_DB_USER=sijilna_test \
+     SIJILNA_DB_PASSWORD='<the existing server user's password>' \
+     KRAYIN_ADMIN_EMAIL='admin@client.test' \
+     KRAYIN_ADMIN_PASSWORD='<chosen>' \
+     bash deploy/provision-instance.sh
+```
+
+What changes and what does not:
+
+- **No `db` container, no volume.** `deploy/docker-compose.external-db.yml`
+  is layered over the main file: the `db` service gets a profile that is
+  never activated and `depends_on` is reset on `app`/`worker`. The main
+  compose file is unchanged, so the bundled stack (and the live instance)
+  resolves byte-identically. Every later compose command for an external
+  instance must include `-f deploy/docker-compose.external-db.yml` after the
+  main file — without it, compose starts the bundled db on an empty volume
+  beside your server. The script prints this in its closing next-steps.
+- **The server must be reachable from inside the containers.** A loopback
+  `SIJILNA_DB_HOST` is written into `.env` as `host.docker.internal` (127.0.0.1
+  inside a container is the container), and the override maps that name to
+  the host gateway. So the server must listen on an interface the docker
+  bridge can reach — `bind-address=127.0.0.1` alone is not enough — and the
+  database user's grant must cover that origin (a user created only for
+  `'localhost'` cannot sign in from a container; `'%'` or the bridge subnet
+  can). A non-loopback address is used as given. The same reachability rule
+  applies when the pre-existing server is itself a container: publishing its
+  port on `127.0.0.1` alone is not reachable through the host gateway (the
+  connection times out) — publish it on the bridge gateway address as well.
+- **The user is yours to create; the database may be.** Provisioning creates
+  no server user and needs `SIJILNA_DB_PASSWORD` explicitly on a fresh
+  instance (it is never generated, because a generated one would not match
+  the server). If the named database does not exist, a real run creates it
+  with `CREATE DATABASE IF NOT EXISTS` when the credentials may; `--dry-run`
+  only reports. If they may not, it refuses with the `CREATE DATABASE`
+  statement for a privileged account to run.
+- **An empty target, or this instance's own database — nothing else.** Before
+  anything is built or started the script probes the server, signs in, and
+  counts the target database's tables. A non-empty target with no
+  `storage/installed` marker refuses: a first boot would run the installer,
+  and its `migrate:fresh` drops every table in that database. With the marker
+  present the database is treated as this instance's own and reused as-is.
+  No other database on the server is named in any statement, and the only
+  write ever made there is the `CREATE DATABASE IF NOT EXISTS` above.
+- **`DB_ROOT_PASSWORD` becomes a placeholder.** Compose still interpolates
+  it from the base file even though no `db` service starts, so a fresh
+  external `.env` carries a generated value that nothing uses. It is not a
+  credential for your server — that is `DB_USERNAME`/`DB_PASSWORD`.
+
+The preflight signs in from the host, which proves the host-side path; the
+health gate (200 on `/admin/login`, production mode, no debug trace) is what
+proves the container-side path end to end, because the entrypoint refuses to
+serve until MySQL answers on the address the containers resolved.
 
 ### The tunnel rule and the DNS record are yours to add
 

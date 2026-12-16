@@ -385,3 +385,74 @@ test('provision-dev.sh gets past the refusal only with the opt-in, and its dry r
         ->and($text)->not->toContain('--reinstall was given without --discard-existing-data')
         ->and($text)->toContain('check-env: read-only - nothing was written');
 });
+
+test('the bundled db service stays in the main compose file, untouched by external mode', function () {
+    // The external-MySQL path is additive (an override file): the live
+    // instance and deploy.sh resolve the main file exactly as before, so the
+    // db service must carry no profile and app/worker must still depend on it.
+    $db = deploy_service('db');
+
+    expect($db)->not->toHaveKey('profiles')
+        ->and(deploy_service('app')['depends_on'])->toHaveKey('db')
+        ->and(deploy_service('worker')['depends_on'])->toHaveKey('db');
+});
+
+test('the external compose override disables db and un-waits app and worker', function () {
+    // Not parsed with Symfony YAML: the !reset tag is a Compose extension.
+    $override = deploy_source('deploy/docker-compose.external-db.yml');
+
+    expect($override)->toContain("profiles: ['sijilna-external-db']")
+        ->and(substr_count($override, 'depends_on: !reset []'))->toBe(2)
+        ->and(substr_count($override, "- 'host.docker.internal:host-gateway'"))->toBe(2);
+});
+
+test('provision-instance.sh checks an external server read-only before it can write', function () {
+    $script = deploy_source('deploy/provision-instance.sh');
+    $check = deploy_shell_function($script, 'check_external_mysql');
+
+    expect($check)->toContain('information_schema.SCHEMATA')
+        ->and($check)->toContain('information_schema.TABLES')
+        ->and($check)->toContain('CREATE DATABASE IF NOT EXISTS')
+        ->and($check)->toContain('storage/installed')
+        ->and($check)->toContain('migrate:fresh')
+        // The non-disturbance half of the contract: the check may create the
+        // one named database, and it may never drop or alter anything.
+        ->and($check)->not->toMatch('/\bDROP\b|\bTRUNCATE\b|\bALTER\b|\bGRANT\b|\bREVOKE\b|\bDELETE\b/');
+
+    expect(deploy_shell_function($script, 'run_mysql'))->toContain('MYSQL_PWD')
+        ->and(deploy_shell_function($script, 'run_mysql'))->not->toContain('--password');
+});
+
+test('provision-instance.sh requires the operator password in external mode and translates loopback', function () {
+    $script = deploy_source('deploy/provision-instance.sh');
+
+    expect($script)->toContain('require_env SIJILNA_DB_PASSWORD "$DB_PASSWORD"')
+        ->and($script)->toContain('host.docker.internal')
+        ->and(deploy_shell_function($script, 'assert_external_compose'))->toContain("grep -qx 'db'");
+});
+
+test('provision-instance.sh refuses a non-numeric external MySQL port before docker is consulted', function () {
+    $output = [];
+    $status = 0;
+    $env = [
+        'SIJILNA_INSTANCE_HOSTNAME' => 'crm-s42smoke.example.com',
+        'SIJILNA_INSTANCE_DIR' => sys_get_temp_dir().'/s42-instance',
+        'SIJILNA_PROJECT' => 's42-smoke',
+        'SIJILNA_WEB_PORT' => '3199',
+        'SIJILNA_DB_NAME' => 's42_target',
+        'SIJILNA_DB_USER' => 's42app',
+        'SIJILNA_DB_HOST' => '127.0.0.1',
+        'SIJILNA_DB_PORT' => 'notaport',
+        'SIJILNA_DB_PASSWORD' => 'testpass123456',
+        'KRAYIN_ADMIN_EMAIL' => 'admin@client.test',
+        'KRAYIN_ADMIN_PASSWORD' => 'testpass123456',
+    ];
+    $prefix = 'env -u COMPOSE_PROJECT_NAME ';
+    foreach ($env as $key => $value) {
+        $prefix .= $key.'='.escapeshellarg($value).' ';
+    }
+    exec($prefix.'bash '.escapeshellarg(base_path('deploy/provision-instance.sh')).' --dry-run 2>&1', $output, $status);
+
+    expect($status)->toBe(1)
+        ->and(implode("\n", $output))->toContain('SIJILNA_DB_PORT must be a number');
+});

@@ -26,6 +26,14 @@
 #      APP_DEBUG=false and APP_URL for the instance hostname, then point
 #      deploy/.env at it and hand it to uid 33 at mode 640.
 #   5. docker compose up -d --build, then health-gate the loopback port.
+#      With SIJILNA_DB_HOST set, step 4 points the instance at a pre-existing
+#      MySQL server instead: no db container or volume is created, and the
+#      compose override in deploy/docker-compose.external-db.yml removes the
+#      bundled db service. A read-only preflight proves the server answers,
+#      the credentials sign in, and the target database is empty (or this
+#      instance's own, when storage/installed exists) before anything starts
+#      -- so the installer's migrate:fresh can never drop another
+#      application's tables, and no other database on that server is touched.
 #   6. Prove the instance came up in production mode with APP_DEBUG off, and
 #      that an error page does not render a stack trace (crm-5lh), then report
 #      every value it resolved.
@@ -44,6 +52,10 @@
 #     administrator once storage/installed exists. All three destroy data that
 #     cannot be recovered from this script.
 #   * touch /opt/sijilna (the live instance) unless SIJILNA_ALLOW_MAIN_INSTANCE=1.
+#   * drop, alter or rename anything on an external MySQL server. The only
+#     write provisioning ever makes there is CREATE DATABASE IF NOT EXISTS
+#     for the one database this instance was asked for, and only when that
+#     database does not exist yet.
 #   * create DNS records or Cloudflare Tunnel rules. That is the operator's step
 #     and it is written down in deploy/README.md -> "Second instance".
 #
@@ -79,6 +91,12 @@ DB_NAME="${SIJILNA_DB_NAME:-}"
 DB_USER="${SIJILNA_DB_USER:-}"
 DB_PASSWORD="${SIJILNA_DB_PASSWORD:-}"
 DB_ROOT_PASSWORD="${SIJILNA_DB_ROOT_PASSWORD:-}"
+# Empty (the default) means the bundled db container this script has always
+# created. Set SIJILNA_DB_HOST to target a pre-existing MySQL server instead:
+# host, port and the database credentials then come from the operator, and no
+# db container or volume exists for this instance.
+EXTERNAL_DB_HOST="${SIJILNA_DB_HOST:-}"
+EXTERNAL_DB_PORT="${SIJILNA_DB_PORT:-3306}"
 ADMIN_EMAIL="${KRAYIN_ADMIN_EMAIL:-}"
 ADMIN_PASSWORD="${KRAYIN_ADMIN_PASSWORD:-}"
 REPO_URL="${SIJILNA_REPO_URL:-git@github.com:mhmd-ashrf-saad/crm-platform.git}"
@@ -117,6 +135,9 @@ DB_VOLUME=""
 SESSION_COOKIE=""
 ENV_FILE=""
 COMPOSE_FILE=""
+EXTERNAL_COMPOSE_FILE=""
+DB_HOST_VALUE=""
+DB_PORT_VALUE=""
 TEMPLATE_FILE=""
 ENV_OWNER_UID=""
 ADMIN_ALREADY_ACTIVE=0
@@ -169,7 +190,17 @@ password in argv is a password in `ps`):
 Optional environment variables:
 
   SIJILNA_DB_PASSWORD          otherwise a fresh 48-hex-character secret
+                               (required, not generated, when SIJILNA_DB_HOST
+                               is set and no .env exists yet: the user must
+                               already exist on that server with this password)
   SIJILNA_DB_ROOT_PASSWORD     otherwise a fresh 48-hex-character secret
+  SIJILNA_DB_HOST              pre-existing MySQL server hostname or address;
+                               unset (the default) keeps the bundled db
+                               container. A loopback address is written into
+                               .env as host.docker.internal, because 127.0.0.1
+                               inside the app container is the container.
+  SIJILNA_DB_PORT              port of that server, default 3306 (external
+                               mode only)
   SIJILNA_REPO_URL             default git@github.com:mhmd-ashrf-saad/crm-platform.git
   SIJILNA_GIT_REF              branch or tag for a fresh clone, default main
   SIJILNA_HEALTH_ATTEMPTS      default 90
@@ -331,6 +362,21 @@ validate_identity() {
         die "SIJILNA_WEB_PORT must be between 1 and 65535; got '$WEB_PORT'"
     fi
 
+    # External mode only: the host is interpolated into a mysql(1) invocation
+    # and a /dev/tcp probe, so it gets the same closed charset as every other
+    # value that reaches a command line -- letters, digits, dot, dash,
+    # underscore and the colons of an IPv6 literal, nothing else.
+    if [ -n "$EXTERNAL_DB_HOST" ]; then
+        [[ "$EXTERNAL_DB_HOST" =~ ^[A-Za-z0-9._:-]+$ ]] ||
+            die "SIJILNA_DB_HOST must be a bare hostname or address (no scheme, no path, no spaces); got '$EXTERNAL_DB_HOST'"
+        case "$EXTERNAL_DB_PORT" in
+            '' | *[!0-9]*) die "SIJILNA_DB_PORT must be a number; got '$EXTERNAL_DB_PORT'" ;;
+        esac
+        if [ "$EXTERNAL_DB_PORT" -lt 1 ] || [ "$EXTERNAL_DB_PORT" -gt 65535 ]; then
+            die "SIJILNA_DB_PORT must be between 1 and 65535; got '$EXTERNAL_DB_PORT'"
+        fi
+    fi
+
     [[ "$INSTANCE_HOSTNAME" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] ||
         die "SIJILNA_INSTANCE_HOSTNAME must be a bare hostname (no scheme, no path, no port); got '$INSTANCE_HOSTNAME'"
 
@@ -432,7 +478,25 @@ resolve_identity() {
 
     ENV_FILE="$INSTANCE_DIR/.env"
     COMPOSE_FILE="$INSTANCE_DIR/deploy/docker-compose.yml"
+    EXTERNAL_COMPOSE_FILE="$INSTANCE_DIR/deploy/docker-compose.external-db.yml"
     TEMPLATE_FILE="$INSTANCE_DIR/deploy/.env.deploy.example"
+
+    # The DB_HOST the containers will resolve. Bundled mode keeps the compose
+    # service name the template has always carried. External mode keeps the
+    # operator's address, except that a loopback one becomes
+    # host.docker.internal: inside the app container 127.0.0.1 is the
+    # container itself, and the override file maps that name to the host
+    # gateway. The preflight still probes the address as given.
+    if [ -n "$EXTERNAL_DB_HOST" ]; then
+        DB_PORT_VALUE="$EXTERNAL_DB_PORT"
+        case "$EXTERNAL_DB_HOST" in
+            127.0.0.1 | localhost | ::1) DB_HOST_VALUE="host.docker.internal" ;;
+            *) DB_HOST_VALUE="$EXTERNAL_DB_HOST" ;;
+        esac
+    else
+        DB_HOST_VALUE="db"
+        DB_PORT_VALUE="3306"
+    fi
 
     # Who owns the .env inode on the host. The deploy user must be able to read
     # it (docker compose interpolates deploy/.env as that user) and uid 33 must
@@ -452,7 +516,7 @@ preflight_binaries() {
     # container (a hand-started nginx, a stray process). Without it that check
     # reads as "nothing is listening", which fails OPEN -- the one thing a safety
     # check must never do.
-    for bin in git docker curl openssl ss; do
+    for bin in git docker curl openssl ss timeout; do
         command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
     done
     ((${#missing[@]} == 0)) || die "missing required command(s): ${missing[*]}"
@@ -475,6 +539,14 @@ warn_memory() {
         warn "choose a victim -- possibly the live instance's PHP-FPM workers. Lower"
         warn "pm.max_children in deploy/docker/php-fpm.conf, or use a bigger host."
     fi
+}
+
+# True when this run targets a pre-existing MySQL server (SIJILNA_DB_HOST
+# set) instead of creating the bundled db container. Every site that names
+# the db container, its volume or a root password goes through this one
+# question, so the two modes cannot drift apart half-way.
+external_db_enabled() {
+    [ -n "$EXTERNAL_DB_HOST" ]
 }
 
 # ------------------------------------------------------------- collisions
@@ -588,6 +660,18 @@ check_host_port() {
 
 check_collisions() {
     local name
+    if external_db_enabled; then
+        # No db container and no volume exist in this mode, so there is
+        # nothing of ours to collide with -- and a leftover container or
+        # volume from a bundled run of the same project name must not be
+        # adopted silently either; it simply stays unused and untouched.
+        for name in "$APP_CONTAINER" "$WEB_CONTAINER"; do
+            check_container_name "$name"
+        done
+        check_host_port "$WEB_PORT"
+        log "collision check: project '$PROJECT' owns its container names, image '${IMAGE}:latest' and loopback port $WEB_PORT (external MySQL: no db container, no volume)"
+        return 0
+    fi
     for name in "$DB_CONTAINER" "$APP_CONTAINER" "$WEB_CONTAINER"; do
         check_container_name "$name"
     done
@@ -599,7 +683,11 @@ check_collisions() {
 # ------------------------------------------------------------- the checkout
 
 ensure_checkout() {
-    if [ -d "$INSTANCE_DIR/.git" ]; then
+    # -e, not -d: a linked worktree (or a submodule checkout) carries a .git
+    # FILE pointing at the real git dir, and it is just as much an existing
+    # checkout that must be reused untouched. The compose/template existence
+    # checks below are what keep a stray .git entry from passing as one.
+    if [ -e "$INSTANCE_DIR/.git" ]; then
         log "checkout: reusing the existing git checkout at $INSTANCE_DIR (not fetching, not checking out)"
         if [ -n "$GIT_REF" ]; then
             local current
@@ -629,6 +717,10 @@ ensure_checkout() {
 
     [ -f "$COMPOSE_FILE" ] ||
         die "$COMPOSE_FILE is missing -- this checkout predates the parameterized compose stack"
+    if external_db_enabled && [ ! -f "$EXTERNAL_COMPOSE_FILE" ]; then
+        die "$EXTERNAL_COMPOSE_FILE is missing -- this checkout predates external-MySQL provisioning (crm-s42).
+    Point SIJILNA_INSTANCE_DIR at a current checkout, or provision the bundled stack by unsetting SIJILNA_DB_HOST."
+    fi
     [ -f "$TEMPLATE_FILE" ] ||
         die "$TEMPLATE_FILE is missing -- the env template must come from the checkout"
 }
@@ -703,6 +795,13 @@ adopt_env_file() {
     assert_recorded APP_URL "https://$INSTANCE_HOSTNAME" ""
     assert_recorded DB_DATABASE "$DB_NAME" ""
     assert_recorded DB_USERNAME "$DB_USER" ""
+    # The resolved DB_HOST/DB_PORT, loopback translation included: an external
+    # re-run must name the same server the .env already points at, and a
+    # bundled re-run must not silently become external (or the reverse) by
+    # adding or dropping SIJILNA_DB_HOST. The defaults are the bundled pair
+    # every pre-external .env already carries.
+    assert_recorded DB_HOST "$DB_HOST_VALUE" "db"
+    assert_recorded DB_PORT "$DB_PORT_VALUE" "3306"
     assert_recorded SIJILNA_PROJECT "$PROJECT" "sijilna"
     assert_recorded SIJILNA_DB_CONTAINER "$DB_CONTAINER" "sijilna-db"
     assert_recorded SIJILNA_APP_CONTAINER "$APP_CONTAINER" "sijilna-app"
@@ -716,8 +815,15 @@ adopt_env_file() {
     [ -n "$DB_PASSWORD" ] ||
         die "$ENV_FILE has an empty DB_PASSWORD. MySQL inside the existing volume was initialised with
     a password; an empty one cannot connect to it."
-    [ -n "$DB_ROOT_PASSWORD" ] ||
+    if [ -z "$DB_ROOT_PASSWORD" ]; then
+        if external_db_enabled; then
+            die "$ENV_FILE has an empty DB_ROOT_PASSWORD. No db container starts in external mode, but compose
+    still interpolates the variable from the base file, so it must be non-empty.
+    Set any generated value with:
+      sed -i 's|^DB_ROOT_PASSWORD=.*|DB_ROOT_PASSWORD=<generated-secret>|' $ENV_FILE"
+        fi
         die "$ENV_FILE has an empty DB_ROOT_PASSWORD, and the db service requires it."
+    fi
 
     log "env: reusing $ENV_FILE unchanged (APP_KEY, database passwords and the identity are as recorded)"
 }
@@ -756,7 +862,15 @@ write_env_file() {
         log "env: DB_ROOT_PASSWORD supplied in the environment"
     else
         DB_ROOT_PASSWORD="$(generate_secret)"
-        log "env: generated DB_ROOT_PASSWORD (48 hex characters, not shown)"
+        if external_db_enabled; then
+            # Placeholder only: nothing will ever sign in with it. Compose
+            # interpolates DB_ROOT_PASSWORD from the base file even when the
+            # override has disabled the db service, so the variable must be
+            # non-empty (see deploy/docker-compose.external-db.yml).
+            log "env: generated DB_ROOT_PASSWORD placeholder (48 hex characters, not shown; unused in external mode)"
+        else
+            log "env: generated DB_ROOT_PASSWORD (48 hex characters, not shown)"
+        fi
     fi
 
     # 077 while the file is being built: between cp and chmod it already holds
@@ -772,6 +886,8 @@ write_env_file() {
     set_env_value "$tmp" APP_FORCE_HTTPS "true"
     set_env_value "$tmp" DB_DATABASE "$DB_NAME"
     set_env_value "$tmp" DB_USERNAME "$DB_USER"
+    set_env_value "$tmp" DB_HOST "$DB_HOST_VALUE"
+    set_env_value "$tmp" DB_PORT "$DB_PORT_VALUE"
     set_env_value "$tmp" DB_PASSWORD "$DB_PASSWORD"
     set_env_value "$tmp" DB_ROOT_PASSWORD "$DB_ROOT_PASSWORD"
     set_env_value "$tmp" SESSION_COOKIE "$SESSION_COOKIE"
@@ -807,6 +923,23 @@ SIJILNA_IMAGE=$IMAGE
 SIJILNA_DB_VOLUME=$DB_VOLUME
 SIJILNA_WEB_PORT=$WEB_PORT
 EOF
+
+    # External mode only, and written as its own block so a bundled instance's
+    # .env stays byte-for-byte what earlier runs wrote. DB_HOST/DB_PORT above
+    # are the values the containers resolve (loopback already translated);
+    # these two lines record what the operator asked for, which is what a
+    # re-run passes again and adopt_env_file checks against. Both values were
+    # charset-checked in validate_identity (host) and are numeric (port).
+    if external_db_enabled; then
+        cat >>"$tmp" <<EOF
+# --- external MySQL ----------------------------------------------------------
+# This instance runs against a pre-existing MySQL server, not the bundled db
+# container: deploy/docker-compose.yml must always be paired with
+# deploy/docker-compose.external-db.yml for this instance.
+SIJILNA_DB_HOST=$EXTERNAL_DB_HOST
+SIJILNA_DB_PORT=$EXTERNAL_DB_PORT
+EOF
+    fi
 
     mv -f "$tmp" "$ENV_FILE" || die "cannot move $tmp into place"
     log "env: wrote $ENV_FILE from $TEMPLATE_FILE"
@@ -867,6 +1000,116 @@ prepare_storage() {
     fi
 }
 
+# ------------------------------------------------------- external MySQL
+#
+# Reads and, in exactly one case, writes on the operator's server. The reads:
+# a TCP probe, SELECT VERSION(), and two information_schema counts for the
+# target database only. The one write: CREATE DATABASE IF NOT EXISTS for the
+# target database, in a real (non-dry-run) run where it does not exist yet.
+# Nothing is ever dropped, altered or granted, and no other database on the
+# server is named in any statement -- that is what "does not disturb existing
+# databases" means here, and the table-count refusal below is what keeps the
+# app entrypoint's installer (migrate:fresh on a first boot) from becoming a
+# drop-every-table against somebody else's database that happens to share
+# the target name.
+
+# Runs one batch of SQL (on stdin) against the external server as DB_USER and
+# prints batch-mode rows. The password travels in MYSQL_PWD, never in argv:
+# for the host client it is read from the environment, and for the docker
+# fallback `-e MYSQL_PWD` (a bare name) inherits this shell's exported value,
+# so no copy of the secret sits in a process list. --protocol=TCP stops the
+# client treating "localhost" as a unix socket. Stderr is discarded: the
+# caller's refusal names the cause without echoing server or client text.
+run_mysql() {
+    local rc=0
+    export MYSQL_PWD="$DB_PASSWORD"
+    if command -v mysql >/dev/null 2>&1; then
+        mysql --host="$EXTERNAL_DB_HOST" --port="$EXTERNAL_DB_PORT" \
+            --user="$DB_USER" --protocol=TCP --batch --skip-column-names --raw \
+            2>/dev/null || rc=$?
+    else
+        local -a network_args=()
+        case "$EXTERNAL_DB_HOST" in
+            127.0.0.1 | localhost | ::1) network_args=(--network host) ;;
+        esac
+        docker run --rm -i "${network_args[@]}" -e MYSQL_PWD mysql:8.4 \
+            mysql --host="$EXTERNAL_DB_HOST" --port="$EXTERNAL_DB_PORT" \
+            --user="$DB_USER" --protocol=TCP --batch --skip-column-names --raw \
+            2>/dev/null || rc=$?
+    fi
+    unset MYSQL_PWD
+    return "$rc"
+}
+
+# $1 = 1 in a real run (may CREATE DATABASE IF NOT EXISTS the target),
+#      0 in --dry-run (read-only; a missing database is reported, not fatal,
+#      because a real run with sufficient privilege creates it).
+check_external_mysql() {
+    local allow_create="$1"
+    external_db_enabled || return 0
+
+    # Brief and retryable: this runs before .env is written and before anything
+    # is built or started, while a fat-fingered address is still free to fix. The
+    # host value passed the closed charset in validate_identity, so
+    # interpolating it into the probe command cannot inject a second command.
+    if ! timeout 5 bash -c "exec 3<>/dev/tcp/$EXTERNAL_DB_HOST/$EXTERNAL_DB_PORT" 2>/dev/null; then
+        die "no TCP connection to the external MySQL at $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT.
+    Check the address and port, that the server is listening there, and that no
+    firewall between this host and it drops the connection. Nothing was written."
+    fi
+
+    local out version exists tables
+    out="$(printf '%s\n' \
+        'SELECT VERSION();' \
+        "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '$DB_NAME';" \
+        "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '$DB_NAME';" \
+        | run_mysql)" || die "could not sign in to MySQL at $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT as '$DB_USER'.
+    The user must already exist on that server with the password in
+    SIJILNA_DB_PASSWORD and a grant covering this host (and, once the containers
+    start, the docker bridge -- see deploy/README.md, "External MySQL").
+    Provisioning creates no server user. Nothing was written."
+    version="$(printf '%s\n' "$out" | sed -n '1p')"
+    exists="$(printf '%s\n' "$out" | sed -n '2p')"
+    tables="$(printf '%s\n' "$out" | sed -n '3p')"
+    case "$exists" in '' | *[!0-9]*) die "unexpected reply from $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT while checking database '$DB_NAME' (its version line read '${version:-<empty>}'). Refusing to guess. Nothing was written." ;; esac
+    # A garbled table count must never read as "empty": empty is the value
+    # that lets the installer run, so an unreadable count refuses like the
+    # existence check does.
+    case "$tables" in '' | *[!0-9]*) die "unexpected reply from $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT while counting tables in database '$DB_NAME'. Refusing to guess whether it is empty. Nothing was written." ;; esac
+
+    if [ "$exists" = "0" ]; then
+        if [ "$allow_create" != "1" ]; then
+            log "external MySQL: database '$DB_NAME' does not exist yet on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT -- a real run creates it (CREATE DATABASE IF NOT EXISTS) if '$DB_USER' may; this dry run created nothing"
+            return 0
+        fi
+        printf 'CREATE DATABASE IF NOT EXISTS `%s`;\n' "$DB_NAME" | run_mysql >/dev/null ||
+            die "database '$DB_NAME' does not exist on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT and '$DB_USER' cannot create it.
+    Pre-create it on the server (that is the operator's step, like the user),
+    for example as a privileged account:
+      CREATE DATABASE $DB_NAME;
+    then re-run. No other database was touched."
+        log "external MySQL: created database '$DB_NAME' on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT (it did not exist; nothing else on that server was touched)"
+        tables=0
+    fi
+
+    if [ "$tables" -gt 0 ]; then
+        if [ -f "$INSTANCE_DIR/storage/installed" ]; then
+            log "external MySQL: database '$DB_NAME' already holds $tables tables and storage/installed exists -- this instance's own database, reused as-is (no schema reset)"
+            return 0
+        fi
+        die "database '$DB_NAME' on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT already holds $tables tables, and this
+    instance has no storage/installed marker. A first boot would run the installer,
+    whose migrate:fresh drops every table in that database -- so provisioning
+    refuses rather than disturb what may be another application's data.
+    Point SIJILNA_DB_NAME at an empty or new database. If this database IS this
+    instance's restored data and only the marker was lost, recreate it and re-run:
+      touch $INSTANCE_DIR/storage/installed
+    Other databases on that server have not been touched either way."
+    fi
+
+    log "external MySQL: $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT answers MySQL $version as '$DB_USER'; database '$DB_NAME' is empty and ready"
+}
+
 # ------------------------------------------------------------------- docker
 
 compose() {
@@ -875,12 +1118,38 @@ compose() {
     # stray COMPOSE_PROJECT_NAME in the operator's shell silently starts a
     # different project than the one every collision check above validated.
     # "$PROJECT" is the checked value; the file's name: is only its fallback.
-    docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f "$COMPOSE_FILE" "$@"
+    if external_db_enabled; then
+        docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f "$COMPOSE_FILE" \
+            -f "$EXTERNAL_COMPOSE_FILE" "$@"
+    else
+        docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f "$COMPOSE_FILE" "$@"
+    fi
+}
+
+# External mode only: prove the rendered stack really has no db service
+# before `up` creates anything. The override relies on the !reset YAML tag
+# (Compose v2.24+); on an older compose the merge would fail loudly anyway,
+# and this check turns a silent mis-merge -- a bundled MySQL coming up beside
+# the external one, on an empty volume, looking exactly like success -- into
+# a refusal that names the cause.
+assert_external_compose() {
+    local services
+    external_db_enabled || return 0
+    services="$(compose config --services 2>/dev/null || true)"
+    if printf '%s\n' "$services" | grep -qx 'db'; then
+        die "the rendered compose stack still contains a 'db' service, but this is an external-MySQL instance.
+    The override in $EXTERNAL_COMPOSE_FILE did not take effect -- it needs Docker Compose
+    v2.24 or newer for its !reset tag. Nothing was started: update compose, or unset
+    SIJILNA_DB_HOST to provision the bundled stack instead."
+    fi
+    log "compose: external-MySQL override applied -- no db service in the rendered stack"
 }
 
 containers_ok() {
     local c state health
-    for c in "$DB_CONTAINER" "$APP_CONTAINER" "$WEB_CONTAINER"; do
+    local -a expected=("$APP_CONTAINER" "$WEB_CONTAINER")
+    external_db_enabled || expected=("$DB_CONTAINER" "${expected[@]}")
+    for c in "${expected[@]}"; do
         state="$(docker inspect -f '{{.State.Status}}' "$c" 2>/dev/null)" || state="missing"
         if [ "$state" != "running" ]; then
             return 1
@@ -901,7 +1170,7 @@ wait_healthy() {
     for ((attempt = 1; attempt <= HEALTH_ATTEMPTS; attempt++)); do
         code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$url" 2>/dev/null)" || code="000"
         if [ "$code" = "200" ] && containers_ok; then
-            log "health: $url returned 200 and all three containers are running (probe $attempt/$HEALTH_ATTEMPTS)"
+            log "health: $url returned 200 and every expected container is running (probe $attempt/$HEALTH_ATTEMPTS)"
             return 0
         fi
         if [ "$attempt" -lt "$HEALTH_ATTEMPTS" ]; then
@@ -911,11 +1180,21 @@ wait_healthy() {
     log "health: FAILED after $HEALTH_ATTEMPTS probes (last HTTP $code from $url)" >&2
     log "health: the last 60 lines of the app container follow" >&2
     compose logs --tail=60 app >&2 || true
+    local hint
+    if external_db_enabled; then
+        hint="With an external MySQL the usual cause is reachability from inside the container:
+    the server must accept connections from the docker bridge (for a loopback
+    SIJILNA_DB_HOST that is the host gateway, host.docker.internal), and the
+    SIJILNA_DB_USER grant must cover that origin -- a user created only for
+    'localhost' on the server cannot sign in from a container."
+    else
+        hint="A first boot that never became healthy is almost always APP_KEY (empty), .env
+    ownership (uid 33 cannot read it) or DB_PASSWORD (MySQL was already initialised
+    with another one)."
+    fi
     die "the instance did not answer on http://127.0.0.1:$WEB_PORT/admin/login.
     The stack was left running on purpose: read the log above. Do not reach for
-    'down -v' -- the volume is the client's data. A first boot that never became
-    healthy is almost always APP_KEY (empty), .env ownership (uid 33 cannot read
-    it) or DB_PASSWORD (MySQL was already initialised with another one)."
+    'down -v' -- the volume is the client's data. $hint"
 }
 
 # crm-5lh: a provisioned instance must never be debuggable in public. Two
@@ -1004,11 +1283,23 @@ report() {
         row hostname "$INSTANCE_HOSTNAME"
         row checkout "$INSTANCE_DIR"
         row "compose project" "$PROJECT"
-        row containers "$DB_CONTAINER $APP_CONTAINER $WEB_CONTAINER"
+        if external_db_enabled; then
+            row containers "$APP_CONTAINER $WEB_CONTAINER (no db container)"
+        else
+            row containers "$DB_CONTAINER $APP_CONTAINER $WEB_CONTAINER"
+        fi
         row image "${IMAGE}:latest"
-        row "data volume" "$DB_VOLUME"
+        if external_db_enabled; then
+            row "data volume" "none (external MySQL)"
+        else
+            row "data volume" "$DB_VOLUME"
+        fi
         row "loopback port" "127.0.0.1:$WEB_PORT (nginx; TLS ends at the tunnel)"
-        row database "$DB_NAME (user $DB_USER, password not shown)"
+        if external_db_enabled; then
+            row database "$DB_NAME on $EXTERNAL_DB_HOST:$EXTERNAL_DB_PORT (user $DB_USER, password not shown; containers resolve $DB_HOST_VALUE:$DB_PORT_VALUE)"
+        else
+            row database "$DB_NAME (user $DB_USER, password not shown)"
+        fi
         row APP_URL "https://$INSTANCE_HOSTNAME"
         row APP_ENV "$env_state"
         row APP_DEBUG "$debug_state"
@@ -1027,7 +1318,13 @@ report() {
         printf '  4. Remove KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD from %s once the\n' "$ENV_FILE"
         printf '     instance has booted: the pair has done its job.\n'
         printf '  5. Backups and a deploy pipeline are per-instance host work; see\n'
-        printf '     deploy/README.md -> Second instance -> What is NOT automated.\n\n'
+        printf '     deploy/README.md -> Second instance -> What is NOT automated.\n'
+        if external_db_enabled; then
+            printf '  6. External MySQL: every later compose command for this instance needs\n'
+            printf '     -f deploy/docker-compose.external-db.yml after the main file, or\n'
+            printf '     compose starts the bundled db service on an empty volume.\n'
+        fi
+        printf '\n'
     } >&2
 }
 
@@ -1048,6 +1345,12 @@ main() {
         require_env KRAYIN_ADMIN_EMAIL "$ADMIN_EMAIL"
         require_env KRAYIN_ADMIN_PASSWORD "$ADMIN_PASSWORD"
     fi
+    # A fresh external instance signs in with credentials the operator created
+    # on the server; generating a password here would only mint a mismatch.
+    # On a re-run the recorded password comes from the existing .env instead.
+    if external_db_enabled && [ ! -f "$ENV_FILE" ]; then
+        require_env SIJILNA_DB_PASSWORD "$DB_PASSWORD"
+    fi
     validate_identity
 
     preflight_binaries
@@ -1064,12 +1367,18 @@ main() {
     fi
 
     if [ "$DRY_RUN" -eq 1 ]; then
+        check_external_mysql 0
         log "dry run: inputs validated, collisions and the existing .env checked; nothing was written, cloned or started"
         report
         return 0
     fi
 
     ensure_checkout
+    # Before .env is written and long before anything starts: prove the
+    # external server, credentials and target database are what this run
+    # thinks they are. The database may be created here (empty, and only the
+    # named one); a non-empty target without the installed marker refuses.
+    check_external_mysql 1
 
     if [ ! -f "$ENV_FILE" ]; then
         write_env_file
@@ -1084,6 +1393,7 @@ main() {
         return 0
     fi
 
+    assert_external_compose
     log "compose: up -d --build (project $PROJECT, image ${IMAGE}:latest)"
     compose up -d --build || die "docker compose up -d --build failed; nothing was destroyed, re-run once the cause is fixed"
     ensure_app_on_built_image
