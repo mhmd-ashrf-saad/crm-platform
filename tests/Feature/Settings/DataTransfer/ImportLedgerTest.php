@@ -14,6 +14,7 @@ use Webkul\DataTransfer\Helpers\Importers\Persons\Importer as PersonsImporter;
 use Webkul\DataTransfer\Jobs\Import\ImportBatch as ImportBatchJob;
 use Webkul\DataTransfer\Models\Import;
 use Webkul\Lead\Models\Lead;
+use Webkul\Product\Models\Product;
 
 uses(DatabaseTransactions::class);
 
@@ -385,6 +386,120 @@ CSV;
             'action' => 'create',
             'source_identifier' => 'Shared Title Lead',
         ]]);
+});
+
+it('creates two leads when one batch carries the same title for two different contacts', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $note = webFormAttributeFor('leads', 'batch_note');
+
+    $firstPerson = Person::create([
+        'name' => 'Batch First Contact',
+        'emails' => [['label' => 'work', 'value' => 'batch-first-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Batch Second Contact',
+        'emails' => [['label' => 'work', 'value' => 'batch-second-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id,batch_note
+,Batch Shared Title,For the first contact,250,1,{$admin->id},{$firstPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},For the first contact
+,Batch Shared Title,For the second contact,750,1,{$admin->id},{$secondPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},For the second contact
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    $first = Lead::query()->where('title', 'Batch Shared Title')->where('person_id', $firstPerson->id)->first();
+    $second = Lead::query()->where('title', 'Batch Shared Title')->where('person_id', $secondPerson->id)->first();
+
+    $notes = DB::table('attribute_values')
+        ->where('attribute_id', $note->id)
+        ->where('entity_type', 'leads')
+        ->whereIn('entity_id', [$first?->id, $second?->id])
+        ->pluck('text_value', 'entity_id');
+
+    $rows = ledgerRowsOf($import);
+
+    expect($import->fresh()->invalid_rows_count)->toBe(0)
+        ->and(Lead::query()->where('title', 'Batch Shared Title')->count())->toBe(2)
+        ->and($first)->not->toBeNull()
+        ->and($second)->not->toBeNull()
+        ->and($first->description)->toBe('For the first contact')
+        ->and((int) $first->lead_value)->toBe(250)
+        ->and($second->description)->toBe('For the second contact')
+        ->and((int) $second->lead_value)->toBe(750)
+        ->and($notes->get((int) $first->id))->toBe('For the first contact')
+        ->and($notes->get((int) $second->id))->toBe('For the second contact')
+        ->and($rows)->toHaveCount(2)
+        ->and($rows->pluck('entity_id')->sort()->values()->all())->toBe([(int) $first->id, (int) $second->id])
+        ->and($rows->pluck('source_identifier')->unique()->values()->all())->toBe(['Batch Shared Title']);
+});
+
+it('links each product to the lead of the contact it arrived with when titles match', function () {
+    $pipeline = securityTestPipeline();
+    $stage = $pipeline->stages()->first();
+    $admin = getDefaultAdmin();
+
+    $leadSourceId = DB::table('lead_sources')->value('id');
+    $leadTypeId = DB::table('lead_types')->value('id');
+
+    $firstPerson = Person::create([
+        'name' => 'Product First Contact',
+        'emails' => [['label' => 'work', 'value' => 'product-first-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $secondPerson = Person::create([
+        'name' => 'Product Second Contact',
+        'emails' => [['label' => 'work', 'value' => 'product-second-contact@example.test']],
+        'user_id' => $admin->id,
+    ]);
+
+    $firstProduct = Product::create(['name' => 'Batch Product One', 'sku' => 'batch-product-one', 'price' => 10]);
+    $secondProduct = Product::create(['name' => 'Batch Product Two', 'sku' => 'batch-product-two', 'price' => 20]);
+
+    $csv = <<<CSV
+id,title,description,lead_value,status,user_id,person_id,lead_source_id,lead_type_id,lead_pipeline_id,lead_pipeline_stage_id,product
+,Product Shared Title,For the first contact,250,1,{$admin->id},{$firstPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},"id={$firstProduct->id},price=10,quantity=2"
+,Product Shared Title,For the second contact,750,1,{$admin->id},{$secondPerson->id},{$leadSourceId},{$leadTypeId},{$pipeline->id},{$stage->id},"id={$secondProduct->id},price=20,quantity=3"
+CSV;
+
+    $import = storeLedgerImport('leads', $csv);
+
+    validateLedgerImport($import);
+    startLedgerImport($import)->assertOk();
+
+    app(ImportHelper::class)
+        ->setImport($import->fresh())
+        ->link($import->fresh()->batches()->first());
+
+    $first = Lead::query()->where('title', 'Product Shared Title')->where('person_id', $firstPerson->id)->first();
+    $second = Lead::query()->where('title', 'Product Shared Title')->where('person_id', $secondPerson->id)->first();
+
+    $links = DB::table('lead_products')
+        ->whereIn('lead_id', [$first?->id, $second?->id])
+        ->orderBy('lead_id')
+        ->get()
+        ->map(fn ($link) => [(int) $link->lead_id, (int) $link->product_id, (int) $link->quantity]);
+
+    expect($first)->not->toBeNull()
+        ->and($second)->not->toBeNull()
+        ->and($links->all())->toBe([
+            [(int) $first->id, (int) $firstProduct->id, 2],
+            [(int) $second->id, (int) $secondProduct->id, 3],
+        ]);
 });
 
 it('skips the second of two identical lead rows in one file', function () {

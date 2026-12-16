@@ -413,12 +413,36 @@ class Importer extends AbstractImporter
     }
 
     /**
+     * The storage key a batch row resolves under: the lead id for an update
+     * row, otherwise the composite title|person_id key, so two rows sharing
+     * a title for different contacts link to their own leads.
+     */
+    protected function leadStorageKey(array $rowData): string
+    {
+        if (! empty($rowData['id'])) {
+            return 'id:'.(int) $rowData['id'];
+        }
+
+        return Storage::keyFor((string) ($rowData['title'] ?? ''), $rowData['person_id'] ?? null);
+    }
+
+    /** Resolve a leadStorageKey() back to its stored lead. */
+    protected function resolveStoredLead(string $key): ?array
+    {
+        if (str_contains($key, '|')) {
+            return $this->leadsStorage->get($key);
+        }
+
+        return $this->leadsStorage->getById(substr($key, 3));
+    }
+
+    /**
      * Prepare products.
      */
     public function prepareProducts($rowData, &$product): void
     {
         if (! empty($rowData['product'])) {
-            $product[$rowData['title']] = $this->parseProducts($rowData['product']);
+            $product[$this->leadStorageKey($rowData)] = $this->parseProducts($rowData['product']);
         }
     }
 
@@ -429,8 +453,12 @@ class Importer extends AbstractImporter
     {
         $leadProducts = [];
 
-        foreach ($products as $title => $product) {
-            $lead = $this->leadsStorage->get($title);
+        foreach ($products as $key => $product) {
+            $lead = $this->resolveStoredLead((string) $key);
+
+            if (! $lead) {
+                continue;
+            }
 
             $leadProducts['insert'][] = [
                 'lead_id' => $lead['id'],
@@ -471,25 +499,40 @@ class Importer extends AbstractImporter
         $deletions = [];
 
         foreach ($batch->data as $rowData) {
-            if (! $this->isTitleExist($rowData['title'])) {
+            $lead = $this->resolveLeadToDelete($rowData);
+
+            if (! $lead) {
                 continue;
             }
 
-            $deletions[$rowData['title']] = $this->leadsStorage->get($rowData['title'])['id'];
+            $deletions[(int) $lead['id']] = $lead['id'];
         }
 
         $this->deletedItemsCount = count($deletions);
 
         $this->leadRepository->deleteWhere([['id', 'IN', array_values($deletions)]]);
 
-        $this->recordLedger($batch, array_map(fn ($id, $title) => [
+        $this->recordLedger($batch, array_map(fn ($id) => [
             'entity_type' => 'leads',
             'entity_id' => $id,
             'action' => 'delete',
-            'source_identifier' => $title,
-        ], array_values($deletions), array_keys($deletions)));
+            'source_identifier' => $this->leadsStorage->getById($id)['title'] ?? '',
+        ], array_values($deletions)));
 
         return true;
+    }
+
+    /**
+     * The lead one delete row names: the title|person_id match when the row
+     * carries a contact, otherwise the first lead holding the title.
+     */
+    protected function resolveLeadToDelete(array $rowData): ?array
+    {
+        if (! empty($rowData['person_id'])) {
+            return $this->leadsStorage->getByTitlePerson((string) $rowData['title'], $rowData['person_id']);
+        }
+
+        return $this->leadsStorage->findByTitle((string) $rowData['title'])[0] ?? null;
     }
 
     /**
@@ -531,6 +574,17 @@ class Importer extends AbstractImporter
             );
 
             foreach ($leads['update'] as $id => $lead) {
+                $existing = $this->leadsStorage->getById($id);
+
+                $this->leadsStorage->set(
+                    Storage::keyFor($lead['title'] ?? $existing['title'] ?? '', $lead['person_id'] ?? $existing['person_id'] ?? null),
+                    [
+                        'id' => (int) $id,
+                        'title' => $lead['title'] ?? $existing['title'] ?? '',
+                        'person_id' => $lead['person_id'] ?? $existing['person_id'] ?? null,
+                    ]
+                );
+
                 $ledgerRows[] = [
                     'entity_type' => 'leads',
                     'entity_id' => $id,
@@ -554,7 +608,7 @@ class Importer extends AbstractImporter
              */
             $newLeads = $this->leadRepository->findWhereIn(
                 'title',
-                array_keys($leads['insert']),
+                array_values(array_unique(array_column($leads['insert'], 'title'))),
                 [
                     'id',
                     'title',
@@ -563,7 +617,7 @@ class Importer extends AbstractImporter
             )->filter(fn ($lead) => $lead->id > $watermark);
 
             foreach ($newLeads as $lead) {
-                $this->leadsStorage->set($lead->title, [
+                $this->leadsStorage->set(Storage::keyFor($lead->title, $lead->person_id), [
                     'id' => $lead->id,
                     'title' => $lead->title,
                     'person_id' => $lead->person_id,
@@ -603,7 +657,7 @@ class Importer extends AbstractImporter
             return;
         }
 
-        $leads['insert'][$rowData['title']] = [
+        $leads['insert'][Storage::keyFor((string) $rowData['title'], $rowData['person_id'] ?? null)] = [
             ...Arr::except($native, ['id']),
             'created_at' => $rowData['created_at'] ?? now(),
             'updated_at' => $rowData['updated_at'] ?? now(),
@@ -619,8 +673,10 @@ class Importer extends AbstractImporter
             $matched = [];
 
             foreach ($batch->data as $rowData) {
-                if ($this->isTitleExist($rowData['title'])) {
-                    $matched[$rowData['title']] = true;
+                $lead = $this->resolveLeadToDelete($rowData);
+
+                if ($lead) {
+                    $matched[(int) $lead['id']] = true;
                 }
             }
 
@@ -650,7 +706,8 @@ class Importer extends AbstractImporter
     }
 
     /**
-     * Map each row's lead attribute values (including user defined ones), keyed by lead title.
+     * Map each row's lead attribute values (including user defined ones), keyed
+     * by the lead the row resolves to (id for updates, title|person_id otherwise).
      */
     public function prepareAttributeValues(array $rowData, array &$attributeValues): void
     {
@@ -670,7 +727,7 @@ class Importer extends AbstractImporter
 
             $attributeTypeValues = array_fill_keys(array_values(AttributeValue::$attributeTypeFields), null);
 
-            $attributeValues[$rowData['title']][] = array_merge($attributeTypeValues, [
+            $attributeValues[$this->leadStorageKey($rowData)][] = array_merge($attributeTypeValues, [
                 'attribute_id' => $attribute->id,
                 AttributeValue::$attributeTypeFields[$attribute->type] => $value,
             ]);
@@ -684,8 +741,8 @@ class Importer extends AbstractImporter
     {
         $leadAttributeValues = [];
 
-        foreach ($attributeValues as $title => $values) {
-            $lead = $this->leadsStorage->get($title);
+        foreach ($attributeValues as $key => $values) {
+            $lead = $this->resolveStoredLead((string) $key);
 
             if (! $lead) {
                 continue;
@@ -715,16 +772,12 @@ class Importer extends AbstractImporter
      */
     public function isTitleExist(string $title): bool
     {
-        return $this->leadsStorage->has($title);
+        return $this->leadsStorage->hasTitle($title);
     }
 
     public function isDuplicateLead(string $title, int $personId): bool
     {
-        $lead = $this->leadsStorage->get($title);
-
-        return $lead !== null
-            && isset($lead['person_id'])
-            && (int) $lead['person_id'] === $personId;
+        return $this->leadsStorage->getByTitlePerson($title, $personId) !== null;
     }
 
     /**

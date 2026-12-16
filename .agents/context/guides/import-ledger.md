@@ -33,7 +33,10 @@ outlive a rollback.
   retried batch does not re-insert and its attribute values attach to the
   original lead. The `MAX(id)` watermark stays as the ledger floor. The same
   title for a different contact still creates a distinct lead — title alone is
-  not unique by design, so it is never an update key.
+  not unique by design, so it is never an update key. That pair keys every
+  within-batch structure too (pending inserts, attribute values, lead
+  storage, product linking), so two same-title rows for different contacts in
+  one batch stay two leads rather than collapsing onto the last row.
 - **Both import paths are transactional.** The synchronous path is wrapped by
   `Import::start()`; the queued one by `Jobs\Import\ImportBatch` in
   `DB::transaction()`. Removing that wrap breaks the rollback claim silently —
