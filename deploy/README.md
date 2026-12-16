@@ -1360,19 +1360,26 @@ mismatch, rolls back, writes the previous tag to the state file and exits non-ze
 through `die()`, which is the existing Telegram alert path. A deploy whose served
 configuration is not the checked-out tag can no longer log `done`. The gate also
 compares a digest of `nginx -T` from the running `web` container against a
-throwaway `nginx:alpine` container given the checkout's conf plus web's
+throwaway container given the checkout's conf plus web's
 `public`/`storage` mounts on the stack network — what nginx *parsed*, not only
 the mounted file (`crm-hlt`) — and fails closed when either digest cannot be
-produced. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
+produced. That throwaway runs the image ID the running `web` container was
+created from (`docker inspect -f {{.Image}}`), never the floating
+`nginx:alpine` tag: the tag can move on a shared host between `web`'s creation
+and the gate (a second instance's provisioning pulls it again), and a different
+nginx build dumps a different stock `nginx -T`, which would fail a container
+that is serving correctly and rollback-loop every timer tick (`crm-8kb`).
+If the running image cannot be resolved, the gate fails closed rather than
+falling back to the tag. Its honest limit: `nginx -T` re-reads the mounted file, so the parsed
 half is sound only because reconcile has already recreated `web` onto the
 current inode before the gate runs.
 
 Costs and side effects: two `docker exec`s and no restart when `nginx.conf` did not
 change (so the "re-run changes nothing" property holds), and one `web` restart when
 it did — the database and the app are excluded by `--no-deps`, and nginx comes back
-in well under a second. The parsed half of the gate adds a throwaway `nginx:alpine`
-`docker run` and two `nginx -T` runs (one in `web`, one in the throwaway) on every
-deploy; it restarts nothing.
+in well under a second. The parsed half of the gate adds a throwaway `docker run`
+(from the running `web` container's image ID) and two `nginx -T` runs (one in
+`web`, one in the throwaway) on every deploy; it restarts nothing.
 
 Why not mount the `conf.d` **directory** instead, which would make a reload pick up
 new content? Because the image ships exactly one file there (`default.conf`) and a

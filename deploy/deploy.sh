@@ -859,15 +859,25 @@ parsed_conf_digest() {
         | sed -n '/^# configuration file /,$p' | sha256sum | cut -d' ' -f1
 }
 
+# The throwaway must run the image the RUNNING web container was created from,
+# resolved by ID - never the floating $WEB_IMAGE tag. The tag can move on this
+# host between web's creation and this gate (a second-instance provision pulls
+# nginx:alpine again), and a different nginx build dumps a different stock
+# `nginx -T`, so the gate would fail a container that is serving correctly and
+# rollback-loop every timer tick. Resolving {{.Image}} pins the comparison to
+# the exact image bytes already serving. Unresolvable is a failure, not a
+# fallback to the tag: the caller treats empty as a gate failure (fail-closed).
 expected_parsed_conf_digest() {
-    local file net
+    local file net image
     file="$(nginx_conf_path)"
     net="${INSTANCE_PROJECT}_default"
+    image="$(docker inspect -f '{{.Image}}' "$WEB_CONTAINER" 2>/dev/null)" || return 1
+    [[ -n "$image" ]] || return 1
     docker run --rm --network "$net" \
         -v "$file:$NGINX_CONF_MOUNT:ro" \
         -v "$APP_DIR/public:/var/www/html/public:ro" \
         -v "$APP_DIR/storage:/var/www/html/storage:ro" \
-        "$WEB_IMAGE" nginx -T 2>/dev/null \
+        "$image" nginx -T 2>/dev/null \
         | sed -n '/^# configuration file /,$p' | sha256sum | cut -d' ' -f1
 }
 

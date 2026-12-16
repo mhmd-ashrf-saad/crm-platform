@@ -227,6 +227,84 @@ test('deploy.sh gates on the parsed nginx config digest, not only the mounted fi
         ->and(deploy_shell_function($script, 'assert_web_conf_served'))->toContain('expected_parsed_conf_digest');
 });
 
+function run_expected_parsed_conf_digest_with_stub_docker(bool $inspectFails): array
+{
+    $script = deploy_source('deploy/deploy.sh');
+    $dir = sys_get_temp_dir().'/crm-8kb-'.uniqid();
+    mkdir($dir.'/app/deploy/docker', 0777, true);
+    mkdir($dir.'/bin');
+    file_put_contents($dir.'/app/deploy/docker/nginx.conf', "server { listen 80; }\n");
+    file_put_contents($dir.'/docker.log', '');
+
+    $stub = <<<'BASH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$DOCKER_LOG"
+if [[ "$1" == "inspect" ]]; then
+    if [[ "${INSPECT_FAILS:-0}" == "1" ]]; then
+        exit 1
+    fi
+    printf '%s\n' 'sha256:running-web-image-id'
+    exit 0
+fi
+if [[ "$1" == "run" ]]; then
+    printf 'entrypoint banner\n# configuration file /etc/nginx/nginx.conf:\nserver { listen 80; }\n'
+    exit 0
+fi
+exit 1
+BASH;
+    file_put_contents($dir.'/bin/docker', $stub);
+    chmod($dir.'/bin/docker', 0755);
+
+    $harness = 'set -uo pipefail'."\n"
+        .'APP_DIR='.escapeshellarg($dir.'/app')."\n"
+        .'NGINX_CONF_FILE="deploy/docker/nginx.conf"'."\n"
+        .'NGINX_CONF_MOUNT="/etc/nginx/conf.d/default.conf"'."\n"
+        .'INSTANCE_PROJECT="sijilna"'."\n"
+        .'WEB_CONTAINER="sijilna-web"'."\n"
+        .'WEB_IMAGE="nginx:alpine"'."\n"
+        .'nginx_conf_path() {'."\n".deploy_shell_function($script, 'nginx_conf_path')."\n}\n"
+        .'expected_parsed_conf_digest() {'."\n".deploy_shell_function($script, 'expected_parsed_conf_digest')."\n}\n"
+        .'out="$(expected_parsed_conf_digest 2>/dev/null)" || exit 1'."\n"
+        .'printf \'%s\\n\' "$out"'."\n";
+    file_put_contents($dir.'/harness.sh', $harness);
+
+    $output = [];
+    $status = 0;
+    $env = 'PATH='.escapeshellarg($dir.'/bin:'.getenv('PATH'))
+        .' DOCKER_LOG='.escapeshellarg($dir.'/docker.log')
+        .' INSPECT_FAILS='.($inspectFails ? '1' : '0');
+    exec($env.' bash '.escapeshellarg($dir.'/harness.sh').' 2>&1', $output, $status);
+    $log = (string) file_get_contents($dir.'/docker.log');
+    exec('rm -rf '.escapeshellarg($dir));
+
+    return ['status' => $status, 'output' => trim(implode("\n", $output)), 'log' => $log];
+}
+
+test('the expected parsed digest runs its throwaway from the running web container image, not the floating tag', function () {
+    $result = run_expected_parsed_conf_digest_with_stub_docker(inspectFails: false);
+
+    $expectedDigest = hash('sha256', "# configuration file /etc/nginx/nginx.conf:\nserver { listen 80; }\n");
+
+    expect($result['status'])->toBe(0)
+        ->and($result['output'])->toBe($expectedDigest)
+        ->and($result['log'])->toContain('inspect -f {{.Image}} sijilna-web')
+        ->and($result['log'])->toContain('run --rm --network sijilna_default')
+        ->and($result['log'])->toContain('sha256:running-web-image-id nginx -T')
+        ->and($result['log'])->not->toContain('nginx:alpine');
+});
+
+test('the expected parsed digest fails closed when the running web image cannot be resolved', function () {
+    $result = run_expected_parsed_conf_digest_with_stub_docker(inspectFails: true);
+
+    // No fallback to the floating tag: no throwaway is run at all, so the
+    // caller's empty digest fails the gate instead of comparing cross-image.
+    expect($result['status'])->not->toBe(0)
+        ->and($result['output'])->toBe('')
+        ->and($result['log'])->toContain('inspect -f {{.Image}} sijilna-web')
+        ->and($result['log'])->not->toContain('run --rm')
+        ->and($result['log'])->not->toContain('nginx:alpine');
+});
+
 test('an nginx-only tag skips the image build, and composer files never skip it', function () {
     $script = deploy_source('deploy/deploy.sh');
 
