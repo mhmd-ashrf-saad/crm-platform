@@ -82,6 +82,8 @@ export type VrSurface = {
     /** Extra quiet time after the network settles, for surfaces with scripted motion. */
     settleMs?: number;
 
+    maskSelector?: string;
+
     /**
      * Interaction that has to happen before the capture, and that may navigate the page itself.
      *
@@ -318,6 +320,7 @@ export const SURFACES: readonly VrSurface[] = [
         anonymous: false,
         widths: WIDTHS,
         honoursDark: true,
+        maskSelector: "div.flex.flex-wrap.items-center.gap-1:has(> span > .icon-rotten)",
         /**
          * The id is **read from the instance's own datagrid**, not hardcoded and not clicked through.
          *

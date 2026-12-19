@@ -117,10 +117,9 @@ Getting there needed five things, each measured rather than guessed:
    persons", and 1,065 in the record page's avatar), and those avatars were masked while that stood.
    `crm-122` derives the palette pair from the name instead, so the avatar colours are stable across
    loads and are compared like everything else on the page; the avatar masks are dropped. The
-   baselines captured under the random colours hold masked avatar regions, so the surfaces that
-   contain avatars (`dashboard`, `datagrid-listing`, `record-detail`, `drawer`) need one
-   `vr:baseline` regeneration against an instance serving the deterministic component, after which
-   two `vr:compare` runs must agree before the gate is trusted again.
+   baselines were regenerated against an instance serving the deterministic component on
+   2026-12-19, and two full `vr:compare` runs agreed: 57 of the 72 cells pass and the 15 documented
+   dark anonymous cells (`crm-ei8`, see "Known gaps") stay failing.
 4. **A pinned dashboard window.** The dashboard's date range defaults to "the last 30 days", so
    without `?start=&end=` every capture is a photograph of today and the baseline would fail the
    next morning. The window is pinned to 2026-10-01…2026-10-31 through the same query parameters the
@@ -137,6 +136,14 @@ Getting there needed five things, each measured rather than guessed:
    loads. With the rows waited on, the results-list mask is gone, so the rows are gated. The six
    cells were captured against a scratch instance seeded with `DemoSeeder` in Arabic; the baseline
    capture plus two consecutive `vr:compare` runs passed 6/6 with exit 0 each time.
+6. **`record-detail` masks its live rotten-days row.** The record page prepends a red chip whose
+   text counts wall-clock days from the lead's creation date. Carbon 3 returns `diffInDays` as a
+   float, so the chip prints a fraction that changes on every capture, its proportional digits
+   shift the RTL pill between captures, and even a whole-day count would move at midnight. The
+   surface declares `maskSelector` on the fixed-width tag row holding that chip, so the row's
+   presence, position and footprint are gated while the changing number is painted over; the rest
+   of the record page, including the avatar, is compared. The fractional-day display itself is a
+   product bug, not a baseline decision, and is left for its own fix.
 
 The comparison tolerance is `threshold: 0` and `maxDiffPixels: 40` — 0.003% of a 1440px dashboard.
 That slack absorbs the one residual instability measured after all of the above (15-25 pixels: two

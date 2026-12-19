@@ -120,22 +120,6 @@ async function maybePerturb(page: Page, surface: VrSurface): Promise<void> {
 }
 
 /**
- * Avatars are compared unmasked since `crm-122`.
- *
- * `components/avatar/index.blade.php` used to compute its colours with `Math.random()`, so the same
- * person was yellow on one page load and blue on the next — measured on the dashboard, a single
- * 36px-wide column of the "top persons" list differed by 3,210 pixels between two runs of unchanged
- * code. Those avatars were masked here while that defect stood. The palette is now derived from the
- * name, so the same person renders in the same colours on every load and the masks are gone: avatar
- * colours are gated like everything else on the page.
- *
- * Baselines captured while the colours were random hold masked avatar regions, so the surfaces that
- * contain avatars (dashboard, datagrid listing, record detail, drawer) need one `vr:baseline`
- * regeneration against an instance serving the deterministic component before their comparisons
- * mean anything again.
- */
-
-/**
  * The mega-search modal's results rows are deliberately **not** masked.
  *
  * They were, while the modal's prepare waited on a duration instead of a state: the frame could land
@@ -194,6 +178,7 @@ async function capture(page: Page, surface: VrSurface, width: VrWidth, mode: VrM
 
     await expect(target).toHaveScreenshot(name, {
         timeout: 60_000,
+        ...(surface.maskSelector ? { mask: [page.locator(surface.maskSelector)] } : {}),
     });
 }
 
