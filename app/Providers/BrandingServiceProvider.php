@@ -29,6 +29,21 @@ class BrandingServiceProvider extends ServiceProvider
     protected const VENDOR_LOGO_CACHE_KEY = 'sijilna-logo';
 
     /**
+     * The design-token stylesheet, relative to the brand package's asset directory.
+     */
+    protected const TOKENS_STYLESHEET = 'css/sijilna-tokens.css';
+
+    /**
+     * The URI the token stylesheet is served on.
+     */
+    protected const TOKENS_URI = 'sijilna/assets/sijilna-tokens.css';
+
+    /**
+     * The URI of the token reference page (admin session required).
+     */
+    protected const TOKENS_REFERENCE_URI = 'sijilna/design/tokens';
+
+    /**
      * Bootstrap the branding overrides.
      */
     public function boot(): void
@@ -45,6 +60,8 @@ class BrandingServiceProvider extends ServiceProvider
         $this->publishBrandStrings();
         $this->prependBrandViewNamespaces($brandPath);
         $this->registerBrandAssetRoute($brandPath);
+        $this->registerTokenStylesheet($brandPath);
+        $this->registerTokenReferencePage($brandPath);
         $this->replaceVendorLogoRoute($brandPath);
         $this->forceHttpsScheme();
     }
@@ -526,6 +543,71 @@ class BrandingServiceProvider extends ServiceProvider
                 'Cache-Control' => 'max-age=10080, public',
             ]);
         })->where('file', '[A-Za-z0-9_\-\.]+')->name('sijilna.asset');
+    }
+
+    /**
+     * Serve the design-token stylesheet from this package.
+     *
+     * The token layer (bead crm-7qu.3) has to reach every admin page, and the
+     * only two ways to do that are a build step or a served file. A build step
+     * would mean editing the core Vite entry (`src/Resources/assets/css/app.css`)
+     * - a second core file - and it would still put the tokens in build output
+     * that `npm run build` overwrites. Serving the package's own file keeps the
+     * brand package self-hosted and keeps the core edit count at one.
+     *
+     * Served with a long cache and a `?v=<mtime>` query the two layouts append,
+     * so a client's browser cannot keep an old palette across an upgrade: the
+     * mtime changes when the file changes, which changes the URL.
+     *
+     * `config('sijilna.tokens_version')` is set here, in boot(), because the
+     * layouts render it and neither of them knows the package's path.
+     */
+    protected function registerTokenStylesheet(string $brandPath): void
+    {
+        $stylesheet = $brandPath.'/resources/assets/'.self::TOKENS_STYLESHEET;
+
+        config([
+            'sijilna.tokens_version' => is_file($stylesheet) ? (string) filemtime($stylesheet) : '0',
+        ]);
+
+        $this->app->make('router')->get(self::TOKENS_URI, function () use ($stylesheet) {
+            abort_unless(is_file($stylesheet), 404);
+
+            return response()->file($stylesheet, [
+                'Content-Type' => 'text/css; charset=UTF-8',
+                'Cache-Control' => 'max-age=604800, public',
+            ]);
+        })->name('sijilna.tokens');
+    }
+
+    /**
+     * Serve the token reference page.
+     *
+     * It renders every token in both colour modes and is the seed of the design
+     * system documentation bead crm-7qu.9 completes. It is behind the admin
+     * session (`user`, the Bouncer middleware) because it is developer and
+     * reviewer documentation inside a client's installation, not a public page.
+     *
+     * The view is rendered with `view()->file()` rather than through a view
+     * namespace: the brand package only overrides existing namespaces, and
+     * inventing a fourth namespace for one page would add a second resolution
+     * path for the next reader to learn.
+     */
+    protected function registerTokenReferencePage(string $brandPath): void
+    {
+        $page = $brandPath.'/resources/views/design/tokens.blade.php';
+
+        if (! is_file($page)) {
+            return;
+        }
+
+        $this->app->make('router')->get(self::TOKENS_REFERENCE_URI, function () use ($page) {
+            $html = view()->file($page, [
+                'stylesheet' => route('sijilna.tokens', ['v' => config('sijilna.tokens_version', '0')]),
+            ])->render();
+
+            return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
+        })->middleware(['web', 'user'])->name('sijilna.tokens.reference');
     }
 
     /**

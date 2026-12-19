@@ -1,0 +1,395 @@
+/*
+ * Sijilna design tokens - direction A, "Register" (bead crm-7qu.3).
+ *
+ * WHERE THE VALUES COME FROM. Every light-mode number below is verbatim from
+ * `docs/design/rebrand-palette-directions.md` section A: A.1 primary, A.2
+ * neutral, A.3 semantics, A.4 component tokens, A.5 type scale, A.7 radii and
+ * A.8 density. Nothing here is a fresh pick. The dark values are authored by
+ * this bead (the brief deliberately stopped at light; crm-7qu.6 audits dark
+ * parity) and each authoring decision is stated where it lands.
+ *
+ * HOW IT IS DELIVERED. This file is not compiled by Vite and never reaches
+ * `public/`: `BrandingServiceProvider` serves it from this package on the
+ * `sijilna.tokens` route and the two brand layouts link it, which keeps a
+ * client's install self-hosted with no build step for the brand package.
+ *
+ * THE ONE MECHANICAL RULE. Every colour token that a Tailwind utility resolves
+ * to is stored as SPACE-SEPARATED sRGB CHANNELS (`--sijilna-neutral-900-rgb:
+ * 18 38 58`), because the palette mapping in
+ * `packages/Webkul/Admin/tailwind.config.js` wraps it as
+ * `rgb(var(--sijilna-neutral-900-rgb) / <alpha-value>)`. A variable holding
+ * `#12263A` cannot carry an opacity modifier - Tailwind has nowhere to put the
+ * alpha - so `bg-gray-900/50` would silently drop the alpha. Channels make the
+ * modifier work.
+ *
+ * The semantic triples therefore declare each colour twice: the `-rgb` channel
+ * form is the single source of truth, and the plain name is derived from it
+ * (`--sijilna-success-bg: rgb(var(--sijilna-success-bg-rgb))`), so a consumer
+ * writing `var(--sijilna-success-bg)` and the Tailwind map reading
+ * `var(--sijilna-success-bg-rgb)` can never disagree. The remaining tokens are
+ * component and alias values that no utility resolves to; they keep the hex the
+ * brief publishes, and the hex each channel set equals is in a trailing comment
+ * either way.
+ *
+ * MODE POLICY. `darkMode: 'class'` is already on in the admin build, so the
+ * `.dark` block at the bottom restates every token whose MEANING changes between
+ * modes: the four semantic triples, the surface/border/text aliases, the action,
+ * link, focus, table and header tokens, and elevation. The two scales are
+ * deliberately MODE-NEUTRAL: Krayin's views already carry `dark:` variants that
+ * select a different step for dark (`bg-gray-100 dark:bg-gray-900`,
+ * `text-gray-600 dark:text-gray-300`), so the same ramp is correct in both
+ * modes. Giving each of the 22 steps a second value would double the token
+ * surface and change nothing on screen; what a step means in dark is chosen by
+ * the view, not by the palette. The token reference page prints the light and
+ * the computed dark value of every token side by side, so nothing is assumed.
+ */
+
+:root {
+    /* ---------------------------------------------------------------------
+     * A.1 - primary scale, derived from brand navy #0B3C5D (pinned at 900)
+     * Channel form for the Tailwind map; hex after each value.
+     * ------------------------------------------------------------------ */
+    --sijilna-primary-50-rgb: 241 247 253; /* #F1F7FD */
+    --sijilna-primary-100-rgb: 224 236 245; /* #E0ECF5 */
+    --sijilna-primary-200-rgb: 202 221 237; /* #CADDED */
+    --sijilna-primary-300-rgb: 172 199 223; /* #ACC7DF */
+    --sijilna-primary-400-rgb: 135 171 200; /* #87ABC8 */
+    --sijilna-primary-500-rgb: 101 142 176; /* #658EB0 */
+    --sijilna-primary-600-rgb: 74 118 153; /* #4A7699 */
+    --sijilna-primary-700-rgb: 50 96 132; /* #326084 */
+    --sijilna-primary-800-rgb: 31 78 113; /* #1F4E71 */
+    --sijilna-primary-900-rgb: 11 60 93; /* #0B3C5D - brand navy */
+    --sijilna-primary-950-rgb: 0 40 67; /* #002843 */
+
+    /* ---------------------------------------------------------------------
+     * A.2 - neutral scale, derived from brand cream #FAF7F1 (pinned at 50).
+     * 50 is the paper and nothing in the ramp is lighter; white is
+     * `--sijilna-surface-card`, not a scale step.
+     * ------------------------------------------------------------------ */
+    --sijilna-neutral-50-rgb: 250 247 241; /* #FAF7F1 - brand cream */
+    --sijilna-neutral-100-rgb: 241 237 230; /* #F1EDE6 */
+    --sijilna-neutral-200-rgb: 227 221 213; /* #E3DDD5 */
+    --sijilna-neutral-300-rgb: 210 202 193; /* #D2CAC1 */
+    --sijilna-neutral-400-rgb: 179 169 162; /* #B3A9A2 */
+    --sijilna-neutral-500-rgb: 142 132 127; /* #8E847F */
+    --sijilna-neutral-600-rgb: 90 100 114; /* #5A6472 - brand secondary ink */
+    --sijilna-neutral-700-rgb: 68 81 98; /* #445162 */
+    --sijilna-neutral-800-rgb: 42 59 78; /* #2A3B4E */
+    --sijilna-neutral-900-rgb: 18 38 58; /* #12263A - brand ink */
+    --sijilna-neutral-950-rgb: 3 21 38; /* #031526 */
+
+    /* ---------------------------------------------------------------------
+     * A.3 - semantics. One text, one background, one border per state, so a
+     * pill, an inline alert and a toast are all built from the same triple.
+     * Measured text-on-background ratios are in the reference page.
+     * ------------------------------------------------------------------ */
+    /* success */
+    --sijilna-success-text-rgb: 31 105 86; /* #1F6956 */
+    --sijilna-success-bg-rgb: 237 247 244; /* #EDF7F4 */
+    --sijilna-success-border-rgb: 193 219 210; /* #C1DBD2 */
+    --sijilna-success-text: rgb(var(--sijilna-success-text-rgb));
+    --sijilna-success-bg: rgb(var(--sijilna-success-bg-rgb));
+    --sijilna-success-border: rgb(var(--sijilna-success-border-rgb));
+
+    /* warning */
+    --sijilna-warning-text-rgb: 133 88 27; /* #85581B */
+    --sijilna-warning-bg-rgb: 252 245 233; /* #FCF5E9 */
+    --sijilna-warning-border-rgb: 232 209 179; /* #E8D1B3 */
+    --sijilna-warning-text: rgb(var(--sijilna-warning-text-rgb));
+    --sijilna-warning-bg: rgb(var(--sijilna-warning-bg-rgb));
+    --sijilna-warning-border: rgb(var(--sijilna-warning-border-rgb));
+
+    /* danger */
+    --sijilna-danger-text-rgb: 153 57 59; /* #99393B */
+    --sijilna-danger-bg-rgb: 253 241 241; /* #FDF1F1 */
+    --sijilna-danger-border-rgb: 237 204 202; /* #EDCCCA */
+    --sijilna-danger-text: rgb(var(--sijilna-danger-text-rgb));
+    --sijilna-danger-bg: rgb(var(--sijilna-danger-bg-rgb));
+    --sijilna-danger-border: rgb(var(--sijilna-danger-border-rgb));
+
+    /* info */
+    --sijilna-info-text-rgb: 59 95 123; /* #3B5F7B */
+    --sijilna-info-bg-rgb: 239 245 251; /* #EFF5FB */
+    --sijilna-info-border-rgb: 198 215 230; /* #C6D7E6 */
+    --sijilna-info-text: rgb(var(--sijilna-info-text-rgb));
+    --sijilna-info-bg: rgb(var(--sijilna-info-bg-rgb));
+    --sijilna-info-border: rgb(var(--sijilna-info-border-rgb));
+
+    /* ---------------------------------------------------------------------
+     * A.4 - component tokens.
+     *
+     * THE ONE NAMING CONFLICT IN THE BRIEF, resolved here: A.3 calls the
+     * semantic pair `--sijilna-danger-bg` = #FDF1F1 and A.4 calls the danger
+     * BUTTON FILL `--sijilna-danger-bg` = #99393B. Both values are kept and
+     * neither is altered - the semantic surface keeps the A.3 name, the button
+     * fill lands as `--sijilna-action-danger-bg`.
+     *
+     * The action colour reads `var(--brand-color, ...)` on purpose: the admin
+     * layout already injects `--brand-color` from the Settings colour field
+     * (BrandingServiceProvider defaults it to brand navy), so a per-client
+     * palette stays a config change instead of a code edit (crm-7qu.8). The
+     * fallback is the brief's value for pages that load this file without the
+     * layout, such as the token reference page itself.
+     * ------------------------------------------------------------------ */
+    --sijilna-action-bg: var(--brand-color, #0B3C5D);
+    --sijilna-action-hover: #1F4E71;
+    --sijilna-on-action: #FAF7F1;
+
+    --sijilna-action-secondary-bg: #FFFFFF;
+    --sijilna-action-secondary-text: #0B3C5D;
+    --sijilna-action-secondary-border: #0B3C5D;
+
+    --sijilna-action-danger-bg: #99393B;
+    --sijilna-on-danger: #FFFFFF;
+
+    --sijilna-disabled-bg: #E3DDD5;
+    --sijilna-disabled-text: #8E847F;
+    --sijilna-disabled-border: #D2CAC1;
+
+    --sijilna-link: #326084;
+    --sijilna-link-hover: #0B3C5D;
+    --sijilna-focus-ring: #326084;
+
+    /* Surfaces, borders, text: the aliases every surface bead consumes. */
+    --sijilna-surface-canvas: #FAF7F1;
+    --sijilna-surface-card: #FFFFFF;
+    --sijilna-surface-sunken: #F1EDE6;
+
+    --sijilna-border-subtle: #E3DDD5;
+    --sijilna-border-default: #D2CAC1;
+    --sijilna-border-strong: #B3A9A2;
+    --sijilna-border-input: #8E847F;
+
+    --sijilna-text-primary: #12263A;
+    --sijilna-text-secondary: #5A6472;
+    --sijilna-text-muted: #8E847F; /* icon glyphs and disabled text only */
+
+    --sijilna-table-head-bg: #F1EDE6;
+    --sijilna-row-hover: #F1F7FD;
+    --sijilna-row-selected: #E0ECF5;
+
+    --sijilna-header-bar: var(--brand-color, #0B3C5D);
+    --sijilna-header-text: #FAF7F1;
+
+    /* ---------------------------------------------------------------------
+     * A.5 - type scale. Latin and Arabic columns are separate tokens because
+     * the Arabic column is set larger and heavier: Arabic body never goes below
+     * 16 px at weight 500, which is the brand floor. Fonts are NOT shipped
+     * here - crm-5d0 owns subsetting and the WOFF2 files. These tokens name the
+     * family stack and its fallbacks only, and nothing below fetches a font.
+     * ------------------------------------------------------------------ */
+    --sijilna-font-latin: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --sijilna-font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "DejaVu Sans", sans-serif;
+    --sijilna-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+
+    --sijilna-text-display-size: 28px;
+    --sijilna-text-display-line-height: 36px;
+    --sijilna-text-display-weight: 600;
+    --sijilna-text-display-ar-size: 30px;
+    --sijilna-text-display-ar-line-height: 44px;
+    --sijilna-text-display-ar-weight: 600;
+
+    --sijilna-text-h1-size: 22px;
+    --sijilna-text-h1-line-height: 30px;
+    --sijilna-text-h1-weight: 600;
+    --sijilna-text-h1-ar-size: 24px;
+    --sijilna-text-h1-ar-line-height: 36px;
+    --sijilna-text-h1-ar-weight: 600;
+
+    --sijilna-text-h2-size: 18px;
+    --sijilna-text-h2-line-height: 26px;
+    --sijilna-text-h2-weight: 600;
+    --sijilna-text-h2-ar-size: 20px;
+    --sijilna-text-h2-ar-line-height: 32px;
+    --sijilna-text-h2-ar-weight: 600;
+
+    --sijilna-text-h3-size: 16px;
+    --sijilna-text-h3-line-height: 24px;
+    --sijilna-text-h3-weight: 600;
+    --sijilna-text-h3-ar-size: 17px;
+    --sijilna-text-h3-ar-line-height: 28px;
+    --sijilna-text-h3-ar-weight: 600;
+
+    --sijilna-text-body-size: 14px;
+    --sijilna-text-body-line-height: 22px;
+    --sijilna-text-body-weight: 400;
+    --sijilna-text-body-ar-size: 16px;
+    --sijilna-text-body-ar-line-height: 28px;
+    --sijilna-text-body-ar-weight: 500;
+
+    --sijilna-text-body-lead-size: 15px;
+    --sijilna-text-body-lead-line-height: 24px;
+    --sijilna-text-body-lead-weight: 400;
+    --sijilna-text-body-lead-ar-size: 17px;
+    --sijilna-text-body-lead-ar-line-height: 30px;
+    --sijilna-text-body-lead-ar-weight: 500;
+
+    --sijilna-text-small-size: 13px;
+    --sijilna-text-small-line-height: 20px;
+    --sijilna-text-small-weight: 400;
+    --sijilna-text-small-ar-size: 15px;
+    --sijilna-text-small-ar-line-height: 26px;
+    --sijilna-text-small-ar-weight: 500;
+
+    --sijilna-text-caption-size: 12px;
+    --sijilna-text-caption-line-height: 18px;
+    --sijilna-text-caption-weight: 500;
+    --sijilna-text-caption-tracking: 0.02em;
+    --sijilna-text-caption-ar-size: 14px;
+    --sijilna-text-caption-ar-line-height: 24px;
+    --sijilna-text-caption-ar-weight: 500;
+    --sijilna-text-caption-ar-tracking: normal;
+
+    --sijilna-text-numeric-size: 13px;
+    --sijilna-text-numeric-line-height: 20px;
+    --sijilna-text-numeric-weight: 400;
+    --sijilna-text-numeric-family: var(--sijilna-font-mono);
+    --sijilna-text-numeric-variant: tabular-nums;
+
+    /* ---------------------------------------------------------------------
+     * A.7 - radii.
+     * ------------------------------------------------------------------ */
+    --sijilna-radius-sm: 3px;
+    --sijilna-radius-md: 6px;
+    --sijilna-radius-lg: 8px;
+    --sijilna-radius-xl: 10px;
+    --sijilna-radius-pill: 999px;
+
+    /* ---------------------------------------------------------------------
+     * A.7 - elevation. Three shadows at 4-10% navy; a card still carries its
+     * 1px border, so elevation is a hint and never the only signal.
+     * ------------------------------------------------------------------ */
+    --sijilna-elevation-1: 0 1px 2px 0 rgba(11, 60, 93, 0.04);
+    --sijilna-elevation-2: 0 2px 8px -1px rgba(11, 60, 93, 0.06);
+    --sijilna-elevation-3: 0 10px 24px -4px rgba(11, 60, 93, 0.1);
+
+    /* ---------------------------------------------------------------------
+     * A.8 - density. Comfortable is the default; `.sijilna-density-compact`
+     * below switches a subtree without touching the type scale's own tokens.
+     * Compact pays in padding, never in Arabic size: Arabic stays 16/28.
+     * ------------------------------------------------------------------ */
+    --sijilna-density-row-height: 52px;
+    --sijilna-density-cell-padding-block: 14px;
+    --sijilna-density-cell-padding-inline: 16px;
+    --sijilna-density-control-height: 38px;
+    --sijilna-density-latin-size: 14px;
+    --sijilna-density-latin-line-height: 22px;
+    --sijilna-density-arabic-size: 16px;
+    --sijilna-density-arabic-line-height: 28px;
+}
+
+/*
+ * Compact density is opt-in per subtree, not a global mode: a datagrid can be
+ * compact on a page whose forms stay comfortable, which is how the operator
+ * uses the setting today. Applied by bead crm-7qu.5; defined here so one class
+ * carries the whole set.
+ */
+.sijilna-density-compact {
+    --sijilna-density-row-height: 38px;
+    --sijilna-density-cell-padding-block: 7px;
+    --sijilna-density-cell-padding-inline: 12px;
+    --sijilna-density-control-height: 32px;
+    --sijilna-density-latin-size: 13px;
+    --sijilna-density-latin-line-height: 20px;
+    --sijilna-density-arabic-size: 16px;
+    --sijilna-density-arabic-line-height: 28px;
+}
+
+/*
+ * DARK.
+ *
+ * Authored by this bead. Two rules were used for every value:
+ *
+ * 1. A dark value is a STEP of the same brand ramp wherever one exists - the
+ *    canvas is neutral-950, a card is neutral-900, borders are neutral-800..600
+ *    and text runs from neutral-50 down to neutral-500. Nothing here is a
+ *    Tailwind hue, so dark mode is the same design as light mode.
+ * 2. The four semantic triples cannot reuse their light tints (#EDF7F4 and
+ *    friends glare on a near-black canvas), so they are new tints of the same
+ *    hue at the same role: a deep background, a mid border, a light text. Each
+ *    authored text colour clears 7.8:1 on its own background and 9.5:1 on the
+ *    canvas; the reference page prints the measured pairs.
+ *
+ * The two scales are not restated here - see MODE POLICY at the top of the file.
+ */
+.dark {
+    /* success */
+    --sijilna-success-text-rgb: 159 215 198; /* #9FD7C6 */
+    --sijilna-success-bg-rgb: 22 53 44; /* #16352C */
+    --sijilna-success-border-rgb: 36 88 74; /* #24584A */
+    --sijilna-success-text: rgb(var(--sijilna-success-text-rgb));
+    --sijilna-success-bg: rgb(var(--sijilna-success-bg-rgb));
+    --sijilna-success-border: rgb(var(--sijilna-success-border-rgb));
+
+    /* warning */
+    --sijilna-warning-text-rgb: 237 198 140; /* #EDC68C */
+    --sijilna-warning-bg-rgb: 50 38 15; /* #32260F */
+    --sijilna-warning-border-rgb: 90 67 24; /* #5A4318 */
+    --sijilna-warning-text: rgb(var(--sijilna-warning-text-rgb));
+    --sijilna-warning-bg: rgb(var(--sijilna-warning-bg-rgb));
+    --sijilna-warning-border: rgb(var(--sijilna-warning-border-rgb));
+
+    /* danger */
+    --sijilna-danger-text-rgb: 242 166 172; /* #F2A6AC */
+    --sijilna-danger-bg-rgb: 58 29 33; /* #3A1D21 */
+    --sijilna-danger-border-rgb: 107 48 56; /* #6B3038 */
+    --sijilna-danger-text: rgb(var(--sijilna-danger-text-rgb));
+    --sijilna-danger-bg: rgb(var(--sijilna-danger-bg-rgb));
+    --sijilna-danger-border: rgb(var(--sijilna-danger-border-rgb));
+
+    /* info */
+    --sijilna-info-text-rgb: 169 201 228; /* #A9C9E4 */
+    --sijilna-info-bg-rgb: 22 41 60; /* #16293C */
+    --sijilna-info-border-rgb: 43 76 104; /* #2B4C68 */
+    --sijilna-info-text: rgb(var(--sijilna-info-text-rgb));
+    --sijilna-info-bg: rgb(var(--sijilna-info-bg-rgb));
+    --sijilna-info-border: rgb(var(--sijilna-info-border-rgb));
+
+    /* Navy lifts two steps in dark so the action still reads as an object on
+     * the near-black canvas; brand navy at 900 sits within 1.4:1 of it. */
+    --sijilna-action-bg: #1F4E71;
+    --sijilna-action-hover: #326084;
+    --sijilna-on-action: #FAF7F1;
+
+    --sijilna-action-secondary-bg: #12263A;
+    --sijilna-action-secondary-text: #CADDED;
+    --sijilna-action-secondary-border: #87ABC8;
+
+    /* The danger FILL is unchanged: white on #99393B measures 6.99:1 on any
+     * canvas, because a filled control carries its own background. */
+    --sijilna-on-danger: #FFFFFF;
+
+    --sijilna-disabled-bg: #2A3B4E;
+    --sijilna-disabled-text: #8E847F;
+    --sijilna-disabled-border: #445162;
+
+    --sijilna-link: #ACC7DF;
+    --sijilna-link-hover: #CADDED;
+    --sijilna-focus-ring: #ACC7DF;
+
+    --sijilna-surface-canvas: #031526;
+    --sijilna-surface-card: #12263A;
+    --sijilna-surface-sunken: #0A1B2C;
+
+    --sijilna-border-subtle: #2A3B4E;
+    --sijilna-border-default: #445162;
+    --sijilna-border-strong: #5A6472;
+    --sijilna-border-input: #8E847F;
+
+    --sijilna-text-primary: #FAF7F1;
+    --sijilna-text-secondary: #D2CAC1;
+    --sijilna-text-muted: #8E847F;
+
+    --sijilna-table-head-bg: #0A1B2C;
+    --sijilna-row-hover: #002843;
+    --sijilna-row-selected: #0B3C5D;
+
+    --sijilna-header-bar: #002843;
+    --sijilna-header-text: #FAF7F1;
+
+    /* A shadow on a dark canvas needs more opacity to be seen at all, and it
+     * separates surfaces rather than darkening them. */
+    --sijilna-elevation-1: 0 1px 2px 0 rgba(0, 0, 0, 0.32);
+    --sijilna-elevation-2: 0 2px 8px -1px rgba(0, 0, 0, 0.4);
+    --sijilna-elevation-3: 0 10px 24px -4px rgba(0, 0, 0, 0.5);
+}

@@ -35,6 +35,18 @@
 
     @stack('meta')
 
+    {{--
+        The design tokens, before anything that consumes them. Served from the
+        brand package rather than compiled into the admin bundle (see
+        BrandingServiceProvider::registerTokenStylesheet()), and versioned by the
+        file's mtime so an upgrade cannot leave a client's browser on the old
+        palette. Bead crm-7qu.3.
+    --}}
+    <link
+        rel="stylesheet"
+        href="{{ route('sijilna.tokens', ['v' => config('sijilna.tokens_version', '0')]) }}"
+    />
+
     {{
         vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
     }}
