@@ -1,10 +1,10 @@
-<!-- Context: quick-start.md | Priority: critical | Version: 1.1 | Updated: 2026-11-29 -->
+<!-- Context: quick-start.md | Priority: critical | Version: 1.2 | Updated: 2026-12-19 -->
 
 # Quick Start
 
 Private commercial Sijilna product (Laravel 12 + Pest 3), forked from an
-MIT-licensed open-source CRM. Branch `main` is the product; branch `2.2` tracks
-the upstream project.
+MIT-licensed open-source CRM. Branch `main` is the product; the `upstream`
+remote was retired on 2026-12-19 and no upstream branch is merged again.
 
 ## Orient in four commands
 

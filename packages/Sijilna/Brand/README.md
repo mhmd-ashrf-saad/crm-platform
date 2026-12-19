@@ -3,7 +3,8 @@
 The Sijilna branding override layer for this fork of the upstream CRM. It changes
 user-facing vendor marks **without editing a single core file** under
 `packages/Webkul/**`; every surface here is an override or a configuration
-value, so upstream `2.2` keeps merging cleanly.
+value. The `upstream` remote was retired on 2026-12-19, so nothing merges over
+this layer; it remains the way branding is applied.
 
 ## Layout decision — why the provider is not in this package
 
@@ -27,7 +28,7 @@ The brand *resources* live here, but the service provider is
 
 The provider is appended **last** in `bootstrap/providers.php` so its `boot()`
 runs after every Webkul provider and its overrides win. That one appended line
-is the package's entire merge cost in upstream-owned files.
+is the package's entire footprint in files it does not own.
 
 ## What it overrides
 
