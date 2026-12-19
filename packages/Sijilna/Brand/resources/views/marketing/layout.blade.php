@@ -107,13 +107,7 @@
     <footer class="site">
         <div class="wrap">
             <p>سجلنا نظام إدارة عملاء ومبيعات يُستضاف على خادم العميل. البيانات ملك صاحبها وتبقى على خادمه.</p>
-            <p>
-                بُني <span dir="ltr">Sijilna</span> على مشروع
-                <a href="https://github.com/krayin/laravel-crm" rel="noopener">Krayin CRM</a>
-                المفتوح المصدر، وهو عمل مشتق منه يُوزَّع بموجب
-                <a href="https://opensource.org/license/mit" rel="noopener">رخصة MIT</a>
-                (&copy; Webkul Software). سجلنا منتج مستقل، ولا يرتبط بـ Webkul أو يمثّله.
-            </p>
+            {{-- No upstream credit on public surfaces; MIT attribution stays in LICENSE and THIRD-PARTY-NOTICES.md. --}}
         </div>
     </footer>
 </body>

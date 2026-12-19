@@ -122,10 +122,7 @@
 
         <!-- Powered By -->
         <div class="text-sm font-normal dark:text-gray-300">
-            @lang('admin::app.components.layouts.powered-by.description', [
-                'krayin' => '<a class="text-brandColor hover:underline dark:text-gray-300" href="https://krayincrm.com/">Krayin</a>',
-                'webkul' => '<a class="text-brandColor hover:underline dark:text-gray-300" href="https://webkul.com/">Webkul</a>',
-            ]) 
+            @lang('admin::app.components.layouts.powered-by.description')
         </div>
     </div>
 </x-admin::layouts.anonymous>

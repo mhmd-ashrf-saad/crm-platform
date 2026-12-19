@@ -35,13 +35,12 @@ it('serves the landing page at the root where the marketing home is on', functio
         ->assertSee(route('marketing.contact'), false);
 });
 
-it('credits the upstream project under its MIT licence on the landing page', function () {
+it('does not mention the upstream project on the landing page', function () {
     $this->get('/')
         ->assertSuccessful()
-        ->assertSee('Krayin CRM')
-        ->assertSee('Webkul Software')
-        ->assertSee('MIT')
-        ->assertSee('https://github.com/krayin/laravel-crm', false);
+        ->assertDontSee('Krayin')
+        ->assertDontSee('Webkul')
+        ->assertDontSee('github.com/krayin');
 });
 
 it('shows a screenshot of the real interface for every shipped capture', function () {

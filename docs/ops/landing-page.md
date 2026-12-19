@@ -18,12 +18,10 @@ remaining operator work. Nothing here is done by the code change itself.
 - `/contact` turns a submission into a lead on the default pipeline (first
   stage), after validation, a honeypot field and a 10/minute/IP throttle.
   There is no mail involved, so nothing can be used to send outbound mail.
-- Every marketing page credits the upstream project in its footer: built on
-  Krayin CRM by Webkul Software under the MIT licence, with an explicit
-  no-affiliation line. This is the one user-facing surface that names the
-  upstream, because `crm-az6`'s acceptance criteria require the credit where
-  a prospect lands; the licence text itself stays preserved in `LICENSE` and
-  `THIRD-PARTY-NOTICES.md`.
+- Public marketing pages carry no mention of the upstream project (operator
+  decision 2026-12-19): the landing footer keeps only the Sijilna description
+  and the auth screens keep the plain powered-by line. MIT attribution stays
+  in `LICENSE` and `THIRD-PARTY-NOTICES.md` as a legal notice, not branding.
 - The screenshots are the captures the Arabic client guide ships (`crm-52m`):
   the real interface over the seeded demo data set, not stock imagery. When
   the interface changes visibly, re-capture per
@@ -47,8 +45,8 @@ remaining operator work. Nothing here is done by the code change itself.
    demo instance is reachable.
 3. **Verify from outside the server**, not from localhost:
    `curl -s -o /dev/null -w '%{http_code}\n' https://sijilna.com/` → `200`;
-   the page shows the Arabic landing page, the dashboard and kanban
-   screenshots, and the MIT footer credit. `https://sijilna.com/offer` and
+   the page shows the Arabic landing page and the dashboard and kanban
+   screenshots, with no upstream mention in the page. `https://sijilna.com/offer` and
    `/contact` answer `200`; staff still sign in at `/admin/login`.
 4. **Submit a real enquiry** through `/contact` and confirm it appears as a
    lead on the default pipeline in the admin, then delete that test lead.
