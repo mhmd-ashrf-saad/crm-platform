@@ -44,21 +44,20 @@
 #   * discard local changes. A dirty checkout is a hard stop.
 #
 # WHAT IT REFUSES BEFORE IT CHANGES ANYTHING
-#   * A `SIJILNA_*` key in the live .env, or one of the seven instance-identity
-#     keys exported into its own environment. Those keys are how a SECOND
-#     instance names its stack; on the live one they re-resolve the project,
-#     the containers, the volume and the port, so `up -d` would stand up an
-#     empty stack beside the real one. Nothing is fetched, dumped, built or
-#     restarted first, and there is no flag that skips the check -- on purpose.
+#   * Any of the seven instance-identity keys in the live .env, or exported.
+
 #   * An unpinned compose project: every compose invocation below carries
 #     `-p sijilna`, so neither COMPOSE_PROJECT_NAME nor the file's `name:` can
+
 #     move the stack somewhere else.
 #
+
 # MANUAL USE
 #   /opt/sijilna/deploy.sh                            # what the timer runs
+
 #   /opt/sijilna/deploy.sh --redeploy                 # deploy the newest tag again
 #   FORCE_BUILD=1 /opt/sijilna/deploy.sh --redeploy   # and rebuild the image
-#
+
 # Bash and not POSIX sh (the container entrypoint is sh): this uses arrays,
 # `[[ ]]`, `(( ))` and process substitution, and the homelab's /bin/bash is 5.2.
 set -euo pipefail
@@ -171,10 +170,7 @@ environment overrides: HEALTH_URL, HEALTH_ATTEMPTS, HEALTH_INTERVAL,
 USAGE
 }
 
-# There is deliberately no flag that skips the instance-identity guard in
-# preflight(). That check is the whole margin between one stray SIJILNA_* key
-# and a deploy that brings the stack up against an empty volume, so it must not
-# grow an off switch. An argument that turns it off must not be added here.
+# No flag skips the instance-identity guard; it must not grow an off switch.
 while (($# > 0)); do
     case "$1" in
         --redeploy) REDEPLOY=1 ;;
@@ -412,13 +408,7 @@ checkout_ref() {
 }
 
 # ----------------------------------------------------- instance identity guard
-#
-# THE OUTAGE THIS PREVENTS. deploy/docker-compose.yml derives every name a
-# second instance would collide on -- the compose project, the three container
-# names, the image name, the data volume and the published port -- from the
-# seven SIJILNA_* keys listed in INSTANCE_IDENTITY_KEYS, each with a default
-# that is EXACTLY the live instance's value. On this instance the correct state
-# is that none of them is set.
+# The seven identity keys default to the live stack; on this instance they must stay unset.
 #
 # One stray SIJILNA_PROJECT or SIJILNA_WEB_PORT in /opt/sijilna/app/.env -- an
 # operator pasting a second-instance file, or "filling the table in for
@@ -455,17 +445,18 @@ env_files_under_guard() {
     done
 }
 
-# Key NAMES only, never values. This runs before anything has been read into
-# SECRET_VALUES, and the same file holds APP_KEY and the database passwords, so
-# its output goes to the log, the journal and Telegram as keys alone. A
-# commented-out key is not a match: compose ignores it, so it cannot re-resolve
-# the stack either.
+# Key NAMES only, never values; only the seven identity keys are reported.
 instance_keys_in() {
-    local file="$1"
-    sed -n \
+    local file="$1" key
+    while IFS= read -r key; do
+        [[ -n "$key" ]] || continue
+        case " ${INSTANCE_IDENTITY_KEYS[*]} " in
+            *" $key "*) printf '%s\n' "$key" ;;
+        esac
+    done < <(sed -n \
         -e 's/^[[:space:]]*SIJILNA_\([A-Za-z0-9_]*\)[[:space:]]*=.*/SIJILNA_\1/p' \
         -e 's/^[[:space:]]*export[[:space:]]\{1,\}SIJILNA_\([A-Za-z0-9_]*\)[[:space:]]*=.*/SIJILNA_\1/p' \
-        -- "$file" 2>/dev/null || true
+        -- "$file" 2>/dev/null || true)
 }
 
 refuse_instance_identity_keys() {
@@ -494,7 +485,7 @@ refuse_instance_identity_keys() {
     die "$(printf '%s\n    %s\n    %s\n    %s' \
         "instance-identity key(s) present in the live deployment, refusing to deploy: $report" \
         "Those keys re-resolve the compose project, container names, image, data volume and published port in deploy/docker-compose.yml. The live instance is defined by their ABSENCE (project sijilna, containers sijilna-db/sijilna-app/sijilna-worker/sijilna-web, image sijilna-app, volume sijilna-db-data, port 3102); with them set, 'up -d' would create a second stack on a new EMPTY volume beside the real one." \
-        "NOTHING was fetched, checked out, built, dumped or restarted. Comment out or delete the keys named above, then run again. A second instance keeps its own SIJILNA_* keys in its OWN checkout (deploy/provision-instance.sh); they must never reach /opt/sijilna/app/.env." \
+        "NOTHING was fetched, checked out, built, dumped or restarted. Comment out or delete the identity keys named above, then run again. A second instance keeps its own identity keys in its OWN checkout (deploy/provision-instance.sh); they must never reach /opt/sijilna/app/.env." \
         "There is no flag that skips this check, and none should be added -- see deploy/README.md, 'Second instance'.")"
 }
 

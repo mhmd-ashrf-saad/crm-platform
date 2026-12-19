@@ -21,9 +21,9 @@ rule on this host, not a preference.
 
 This directory is also the provisioning path for a **second** instance on the
 same host (another client, a test copy, a staging stack). Every name a second
-stack would collide on is an `SIJILNA_*` key in `deploy/.env` whose default is
-the value in the table above, so the live deployment resolves exactly as it
-always has. See [Second instance](#second-instance).
+stack would collide on is one of the seven instance-identity keys in
+`deploy/.env`, whose default is the value in the table above, so the live
+deployment resolves exactly as it always has. See [Second instance](#second-instance).
 
 The front-end assets are committed (`public/build`,
 `public/{admin,installer,webform}/build`), so the image has **no Node build
@@ -602,15 +602,18 @@ hardcodes (`sijilna-db`, `sijilna-app`, `sijilna-web`), so those defaults are
 load-bearing in more than one place.
 
 That contract is enforced rather than merely documented. A run of
-`/opt/sijilna/deploy.sh` **refuses to do anything** when any `SIJILNA_*` key
-appears in `/opt/sijilna/app/.env` — or when one of those seven is exported into
-its own environment — naming the keys and the file before it fetches, dumps,
-builds or restarts anything, and alerting once on Telegram. Every compose call it
-makes is run as `docker compose -p sijilna …`, so an exported
-`COMPOSE_PROJECT_NAME` (which outranks the file's `name:`) cannot move the
-stack either. Commenting the keys out is the fix; there is no flag that skips the
-check, deliberately — the check is the margin between one stray key and an
-`up -d` that brings the project up on an empty volume next to the live one.
+`/opt/sijilna/deploy.sh` **refuses to do anything** when one of the seven
+instance-identity keys appears in `/opt/sijilna/app/.env` — or when one is
+exported into its own environment — naming the keys and the file before it
+fetches, dumps, builds or restarts anything, and alerting once on Telegram.
+Feature and config flags such as `SIJILNA_MARKETING_HOME`, `SIJILNA_DEMO_*` and
+`SIJILNA_BRAND_*` are legitimate live configuration and do not refuse a deploy.
+Every compose call it makes is run as `docker compose -p sijilna …`, so an
+exported `COMPOSE_PROJECT_NAME` (which outranks the file's `name:`) cannot move
+the stack either. Commenting the identity keys out is the fix; there is no flag
+that skips the check, deliberately — the check is the margin between one stray
+key and an `up -d` that brings the project up on an empty volume next to the
+live one.
 
 ### Provision it
 
@@ -1668,7 +1671,7 @@ points at a populated database: that is a misconfiguration, not an install.
 | **`app` restart-loops, log says `the installer refused, so the schema was NOT built`** | The container started with no `storage/installed` marker over a database that already holds an administrator row, and the installer refuses to run `migrate:fresh` over it. Nothing was migrated; the loop is the fence working | Recreate the marker — it is the recovery, not a reinstall: `cd /opt/sijilna/app && touch storage/installed && sudo docker compose -f deploy/docker-compose.yml restart app`. Check first that the database is the one you mean: `docker compose exec db mysql -u$DB_USERNAME -p -e 'select count(*) from users' $DB_DATABASE`. See "Reset" and "The installer refused to run" |
 | **`app` restart-loops, log says `.env: Failed to open stream: Permission denied`** | `.env` is unreadable by uid 33 — the installer reads it with `file()` while Laravel boots from the container environment | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640` — the container reads it through group `www-data`. See "The .env mode has two cases". |
 | **A `.env` edit "took" but the app still uses the old value** (`MAIL_MAILER` still `log`, `APP_URL` still old, a new credential still rejected) | `env_file: .env` is read at container **creation** and becomes process environment, which outranks the `.env` file Laravel reads; `restart` reuses the old environment and `config:clear` cannot fix process env | Recreate the container: `sudo docker compose -p sijilna -f deploy/docker-compose.yml up -d --force-recreate --no-deps app`, then confirm with `docker inspect sijilna-app --format '{{range .Config.Env}}{{println .}}{{end}}' \| grep ^MAIL_MAILER=`. See "A `.env` edit does nothing until the app container is recreated". |
-| **Deploy log says `instance-identity key(s) present in the live deployment, refusing to deploy: SIJILNA_… in /opt/sijilna/app/.env`** | A second-instance `.env` (or a stray `SIJILNA_*` key) reached the live environment. Those keys re-resolve the project, containers, image, volume and port, so `up -d` would stand up an empty stack beside the real one | Comment out / delete the named keys — the live instance is defined by their absence — then `/opt/sijilna/deploy.sh --redeploy`. The refused run changed nothing: it refuses before the fetch, the dump and the checkout. See "Second instance". |
+| **Deploy log says `instance-identity key(s) present in the live deployment, refusing to deploy: SIJILNA_… in /opt/sijilna/app/.env`** | A second-instance `.env` (or a stray instance-identity key) reached the live environment. Those keys re-resolve the project, containers, image, volume and port, so `up -d` would stand up an empty stack beside the real one | Comment out / delete the named keys — the live instance is defined by their absence — then `/opt/sijilna/deploy.sh --redeploy`. The refused run changed nothing: it refuses before the fetch, the dump and the checkout. See "Second instance". |
 | **Deploy fails with `open /opt/sijilna/app/deploy/.env: permission denied`** | `.env` is `www-data:www-data 0600`, so `docker compose` cannot interpolate it as `mohamed` | `sudo chown mohamed:www-data /opt/sijilna/app/.env; sudo chmod 640`, then `/opt/sijilna/deploy.sh --redeploy` |
 | **A deploy "succeeds" but the old code is still running** | `docker compose up -d` did not recreate the container after a rebuild (containerd image store) | `deploy.sh` handles it with an explicit `--force-recreate app`; if you see it after a manual `up -d`, compare `docker inspect -f '{{.Image}}' sijilna-app` with `docker image inspect -f '{{.Id}}' sijilna-app:latest` |
 | **A deploy "succeeds" but a `deploy/docker/nginx.conf` change is not served** (headers missing, old `client_max_body_size`, an edit that "did nothing") | A single-file bind mount pins the inode the container was created with, and `git checkout` replaces the file rather than writing it; `up -d` sees no service change and `nginx -s reload` re-reads the stale inode | `deploy.sh` now reconciles and gates on this. By hand: `sha256sum /opt/sijilna/app/deploy/docker/nginx.conf; docker exec sijilna-web sha256sum /etc/nginx/conf.d/default.conf`, then `sudo docker compose -p sijilna -f deploy/docker-compose.yml up -d --force-recreate --no-deps web`. See "The single-file mount trap". |
