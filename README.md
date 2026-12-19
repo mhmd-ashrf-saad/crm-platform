@@ -173,8 +173,7 @@ Conventions worth knowing before changing anything:
 
 `.github/skills/` documents the reusable development skills for this codebase:
 `crm-package-development` for creating or extending a module without touching
-the modules a future upstream merge will replace, and `pest-testing` for writing
-the tests. Read the relevant `SKILL.md` before working in that area.
+the core modules, and `pest-testing` for writing the tests. Read the relevant `SKILL.md` before working in that area.
 
 ## Testing
 
@@ -234,8 +233,6 @@ The MIT grant conveys no trademark rights, so the upstream name and marks are
 used here only to describe the origin of the code, never to imply that this
 product is official, endorsed or sponsored by Webkul Software.
 
-Upstream fixes are still pulled in: `upstream` points at the upstream
-repository, the `2.2` branch tracks upstream's `2.2`, and an upstream release
-arrives by merging `2.2` into `main`. Those remotes and the merge rule are documented in
-`AGENTS.md` ("What this repository is"); nothing is pulled
-automatically.
+Upstream is no longer tracked: the `upstream` remote was retired in December
+2026, so no upstream branch is merged into `main` again. The MIT licence and
+copyright notice above remain in force.

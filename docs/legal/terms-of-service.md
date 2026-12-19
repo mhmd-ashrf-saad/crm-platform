@@ -113,9 +113,10 @@ work starts, never agreed verbally in a meeting
 5.2 A custom module is a separate engagement from maintenance. It does not become
 part of the maintained product unless that is written into the add-on.
 
-5.3 Upstream updates: the product tracks the upstream `2.2` branch and merges it
-into the product line. The client is told when an upgrade needs a maintenance window, and agrees
-the window (`docs/client-guide/ar/16-limits-and-provider.md`, "ورقة التسليم").
+5.3 Product updates: while the installation is under maintenance it receives the
+updates and security patches the maintenance contract covers (`README.md`,
+"Support"). The client is told when an upgrade needs a maintenance window, and
+agrees the window (`docs/client-guide/ar/16-limits-and-provider.md`, "ورقة التسليم").
 
 ## 6. Support
 

@@ -38,9 +38,9 @@ skill content here — keep details in the skills.
 ## Critical Conventions (Never Deviate)
 
 - **Core files may be edited — deliberately, and on the record.** The
-  never-modify rule was retired on 2026-11-01: this product will separate from
-  its upstream base, so `2.2` merge debt no longer constrains design. Branding still prefers
-  an override under `packages/Sijilna/`; a targeted edit under `packages/Webkul/`
+  never-modify rule was retired on 2026-11-01 and the `upstream` remote on
+  2026-12-19, so no upstream merge constrains design. Branding still prefers an
+  override under `packages/Sijilna/`; a targeted edit under `packages/Webkul/`
   is allowed when it is deliberate and recorded in
   `.agents/context/guides/rebrand-boundary.md`.
 - **All schema changes go through migrations** — never edit the database directly.
@@ -93,12 +93,13 @@ This is a **private commercial product**, forked from an MIT-licensed open-sourc
 CRM (the upstream copyright notice is retained in `LICENSE`).
 
 - `main` is **our product**. Client work lands here and is never force-pushed.
-- `2.2` tracks upstream's `2.2` branch.
-- Upstream updates arrive by **merging `2.2` into `main`**. History is never
-  rewritten and `main` is never force-pushed, because a client's data and
-  review trail live on `main`.
-- Remotes: `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git`,
-  `upstream` = the upstream project's repository. Do not push to `upstream`.
+- The `upstream` remote was **retired on 2026-12-19** (epic crm-rvj): no
+  upstream branch is merged into `main` again, and the local `2.2` branch is the
+  retired upstream tip that receives nothing new.
+- History is never rewritten and `main` is never force-pushed, because a
+  client's data and review trail live on `main`.
+- Remotes: `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git`, and nothing
+  else. Do not re-add `upstream`.
 
 ## Rebrand boundary
 
@@ -108,7 +109,8 @@ and repo identity (README, `composer.json` package name, GitHub description and
 topics, `.env.example` comments). It excludes PHP namespaces, `packages/Webkul/**`
 paths, composer package and dependency names, upstream issue templates and CI
 workflows, `config/sijilna-vite.php` without an override path, and `vendor/` —
-those stay upstream so `2.2` keeps merging. Apply branding through an override or
+those are internals, and renaming a namespace or a path is the separate
+operator decision crm-rvj.3. Apply branding through an override or
 configuration surface, never a core edit. Upstream is MIT: forking is permitted,
 trademark rights are not. See
 [.agents/context/guides/rebrand-boundary.md](.agents/context/guides/rebrand-boundary.md).
@@ -254,9 +256,9 @@ one. See `scripts/README.md` for the full runbook.
   guard must never run `db-reset` against `sijilna` — test it against a scratch
   database.
 - **Never edit a core file by accident.** The never-modify rule was
-  retired on 2026-11-01 by operator decision: the product will be separated from
-  its upstream base entirely, so the `2.2` merge debt the rule guarded against is no longer
-  a design constraint. A targeted edit under `packages/Webkul/**` is permitted
+  retired on 2026-11-01 by operator decision, and the `upstream` remote on
+  2026-12-19, so no upstream merge is a design constraint any more. A targeted
+  edit under `packages/Webkul/**` is permitted
   when it is deliberate; branding still prefers a whole-file view override in
   `packages/Sijilna/Brand/resources/views/**` prepended by
   `BrandingServiceProvider`'s view namespace, and every core edit goes on the
@@ -298,10 +300,9 @@ that true is fragile and non-obvious:
   (the same store `.beads` points at).
 - `.beads/config.yaml` must contain **no `repos:` block**.
 
-**Never run a bare `bd init`.** It detects the `upstream` remote, restores
-`beads.role=contributor`, re-adds a read-only planning repo, and appends to
-`.gitignore`. Every issue mutation then fails with `embeddeddolt: store is
-read-only`, which reads like a disk fault. If re-initialising is genuinely
+**Never run a bare `bd init`.** It restores `beads.role=contributor`, re-adds a
+read-only planning repo, and appends to `.gitignore`. Every issue mutation then
+fails with `embeddeddolt: store is read-only`, which reads like a disk fault. If re-initialising is genuinely
 required, the only sanctioned command is:
 
 ```bash

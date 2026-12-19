@@ -1,4 +1,4 @@
-<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.3 | Updated: 2026-11-30 -->
+<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.4 | Updated: 2026-12-19 -->
 
 # Agent Workflow Rules
 
@@ -21,10 +21,9 @@ non-obvious — all three must hold:
   (the same store `.beads` points at).
 - `.beads/config.yaml` contains **no `repos:` block** (all examples commented).
 
-**Never run a bare `bd init`.** It detects the `upstream` remote, restores
-`beads.role=contributor`, re-adds a read-only planning repo and appends to
-`.gitignore`; every issue mutation then fails with `embeddeddolt: store is
-read-only`, which reads like a disk fault. If re-initialising is genuinely
+**Never run a bare `bd init`.** It restores `beads.role=contributor`, re-adds a
+read-only planning repo and appends to `.gitignore`; every issue mutation then
+fails with `embeddeddolt: store is read-only`, which reads like a disk fault. If re-initialising is genuinely
 required:
 
 ```bash
@@ -52,11 +51,11 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
   not make it refuse — an instance whose `.env` says `local` is still wiped.
   Test against a scratch database (`sijilna_scratch_*`).
 - **Never** run `docker volume prune` or `docker system prune`.
-- **Never** edit a core file by accident. The never-modify rule was
-  retired on 2026-11-01 — this product is separating from its upstream base, so
-  `2.2` merge debt no longer constrains design — so a deliberate edit under
-  `packages/Webkul/**` is allowed: prefer overrides for branding, and record the
-  edit in [rebrand-boundary.md](rebrand-boundary.md).
+- **Never** edit a core file by accident. The never-modify rule was retired on
+  2026-11-01 and the `upstream` remote on 2026-12-19, so no upstream merge
+  constrains design — a deliberate edit under `packages/Webkul/**` is allowed:
+  prefer overrides for branding, and record the edit in
+  [rebrand-boundary.md](rebrand-boundary.md).
 - **Never** commit `.env` or any credential. A credential has already been
   hardcoded in a committable script once.
 - **Never** use `pkill -f 'php artisan serve'`; it is unanchored and killed the

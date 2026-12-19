@@ -1,4 +1,4 @@
-<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.0 | Updated: 2026-11-30 -->
+<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.1 | Updated: 2026-12-19 -->
 
 # Rebrand Boundary
 
@@ -13,8 +13,9 @@ every composer package name stays exactly as it is. None of them is in scope.
 - They are not a client-visible surface. A rename buys nothing a user can see.
 - The scale is not small: `git grep -i webkul` matches 611 tracked files and
   about 1,770 lines at the time of writing, ~560 files of them under `packages/`.
-- Renaming collides on **every** future `2.2` merge, and upstream releases are
-  where fixes arrive. See
+- Renaming ~560 files is the later operator decision `crm-rvj.3`. The
+  `upstream` remote was retired on 2026-12-19, so no merge blocks a rename —
+  only its cost and churn do. See
   [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md)
   for the branch model.
 - Branding is presentation. It reaches users through override and configuration
@@ -45,8 +46,9 @@ The operator's decided scope, in substance:
 Branding goes through an override or configuration surface — a whole-file view
 under `packages/Sijilna/Brand/resources/views/**` prepended by
 `BrandingServiceProvider`'s view namespace. That is a preference now, not a
-prohibition: never-modify-core was retired on 2026-11-01, because this fork is
-separating from its upstream base and `2.2` merge debt no longer constrains design — `AGENTS.md` records it.
+prohibition: never-modify-core was retired on 2026-11-01 and the `upstream`
+remote on 2026-12-19, so no upstream merge constrains design — `AGENTS.md`
+records both.
 
 ## Recorded core edits
 
@@ -63,7 +65,7 @@ Every core upstream file this tree changes on purpose is listed here; merge debt
 | `tests/Feature/HelpTest.php` | Deleted, replaced by `tests/Feature/RebrandRegressionTest.php` | The upstream test asserted the vendor help content that the rebrand removes. |
 | `composer.lock` | One line, `content-hash` (`92387f91…` → `6133d5a2…`) | Must be regenerated with Composer's own algorithm if any hashed key in `composer.json` changes again; `composer update --lock` cannot resolve offline here. |
 | `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | One line, 318: the iCal `PRODID`, the vendor's own value → `PRODID:-//Sijilna//Sijilna//EN` | The string is hardcoded in a helper with no config key, view or lang surface, and calendar clients render it. |
-| `tests/Feature/Security/HtmlSanitizationTest.php` | The sanitisation fixture's URL and text swapped to the brand domain (the vendor domain and wordmark → `sijilna.com`/`Sijilna`) | A test fixture has no view or config surface to override; the file sits at an upstream path a `2.2` merge also owns. |
+| `tests/Feature/Security/HtmlSanitizationTest.php` | The sanitisation fixture's URL and text swapped to the brand domain (the vendor domain and wordmark → `sijilna.com`/`Sijilna`) | A test fixture has no view or config surface to override; the file sits at a `packages/Webkul` path kept as it is. |
 | `AGENTS.md` | Fork identity in the header (3 lines) plus a 17-line "Rebrand boundary" subsection, on a file the fork had already expanded from upstream's 70 lines to 274 at `HEAD` (+204 lines, commit `b9d80f3a`); 297 lines in the working tree | Agent instructions are read directly; nothing loads them as an overridable surface. A merge collides on the whole fork project section, rebrand or not. |
 | `packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php` | The header now prints the brand wordmark — `packages/Sijilna/Brand/resources/assets/sijilna-wordmark-ar.svg` for a right-to-left document, `sijilna-wordmark.svg` otherwise, chosen the way the login, mail and error blades choose theirs — resolved with `base_path()` and guarded by `is_file()`, in normal flow above the title; and the line-item table states every column's width while its six figure columns give up 12px of horizontal padding each, so the product-name column holds ~173pt of content instead of ~26pt. `crm-892`; carries the commit that adds this row. The percentage widths that row introduced were reworked to absolute mm widths summing inside the 577pt table (figure columns at their measured token minima, the name column widest at 54mm) after `crm-7d9` measured mPDF shrinking the percentage columns until discount digits broke mid-number beside a twice-demo-length name | The brand *mark* is reached from core code here rather than from an override because the fix is not only the mark: the same view's line-item table was over-constrained, and a whole-file copy of a 700-line PDF template to add a logo would fork a document that upstream owns in full — the copy would then miss upstream's own changes to it. The asset is read as a local `base_path()` path, never the `sijilna.asset` route, because dompdf fetches no remote URLs and mPDF would issue an HTTP request into the application it renders inside. |
 | `packages/Webkul/DataGrid/src/DataGrid.php`, `packages/Webkul/Admin/src/Config/acl.php`, six `packages/Webkul/Admin/src/DataGrids/**` grids and `packages/Webkul/User/src/Database/Migrations/2026_11_29_000000_grant_export_permissions_to_custom_roles.php` | A security fix (`crm-hb1`), not branding: `DataGrid` gains `getExportPermissionKey()` (null by default) and refuses `processExportRequest()` with a 401 when the declared key is missing; `acl.php` gains six `*.export` keys whose route names sit outside the `admin.*` tree; the six client-data grids declare their key; the migration grants each new key to custom roles already holding that module's view key | Export has no route of its own — it is a query flag on the grid's index route, dispatched inside the shared base class — so there is no route, middleware or view to override, and a `custom` role's permission list is database data no override reaches. |
@@ -80,10 +82,11 @@ Every core upstream file this tree changes on purpose is listed here; merge debt
 | `packages/Webkul/WebForm/src/Http/Controllers/WebFormController.php`, new `packages/Webkul/WebForm/src/Services/LeadCaptureService.php`, `packages/Webkul/WebForm/src/Routes/routes.php`, `packages/Webkul/WebForm/src/Providers/WebFormServiceProvider.php`, `packages/Webkul/WebForm/src/Models/WebForm.php`, the `2026_12_13_213529` web_forms migration, `packages/Webkul/Attribute/src/Repositories/AttributeRepository.php` (restricted codes), `packages/Webkul/Admin/src/Http/Controllers/Settings/WebFormController.php` + create/edit blades + `webforms.{create,edit}.{source,owner}` in all nine Admin locales, and both preview blades (core and the `packages/Sijilna/Brand/` override) | `crm-5t4` slice A: a named `web-form-submit` rate limiter (10/min/IP+form) on the public POST, a hidden honeypot input in both preview copies that silently drops bot-filled submissions with the normal success shape, `user_id`/`lead_source_id` columns on `web_forms` with admin Source/Owner selects so a submission lands on the form's own source and owner (lead and new person), the seeded-source fallback matched across every installer locale instead of the literal English name, and the capture logic extracted to `LeadCaptureService` with the controller delegating | The submission logic, route, limiter registration, schema and admin CRUD are core code with no override surface; the preview blade exists twice and the Brand copy replaces the core one wholesale, so the honeypot had to land in both or it would never render. |
 | `packages/Webkul/Admin/src/Http/Controllers/Settings/WhatsAppController.php`, new `packages/Webkul/Admin/src/Resources/views/settings/whatsapp/index.blade.php`, the WhatsApp group in `packages/Webkul/Admin/src/Routes/Admin/settings-routes.php`, `settings.whatsapp` in `routes/breadcrumbs.php`, and `whatsapp`/`whatsapp-info` plus `settings.whatsapp.*` in all nine `packages/Webkul/Admin/src/Resources/lang/<locale>/app.php` files | `crm-2vi.3` slice 3: a read-only Settings → WhatsApp status screen showing `WHATSAPP_*` variable names with configured booleans only (the new `Webkul\WhatsApp\Services\WhatsAppSettingsStatus` never returns a value); menu and ACL keys are registered from the WhatsApp package's own `Config/menu.php`/`acl.php`, following the Google Contacts precedent | The route has to sit inside the admin settings group so the Bouncer and the `user` guard apply, and the view and its strings are Admin surfaces: the WhatsApp package is view-less by design, so per the localization rule its settings strings live in Admin rather than in a new package lang namespace. No Brand override is involved. |
 
-A `2.2` merge sees more than this table: `git diff --name-only upstream/2.2`
-also lists pre-existing fork work the rebrand did not touch — `.agents/context/**`,
-`Makefile`, `scripts/**`, the Playwright e2e suite, `phpunit.xml`, `CHANGELOG.md`,
-both CI workflows and `.gitignore` — reconciled separately.
+The table lists the rebrand's own core edits. Pre-existing fork work the rebrand
+did not touch — `.agents/context/**`, `Makefile`, `scripts/**`, the Playwright
+e2e suite, `phpunit.xml`, `CHANGELOG.md`, both CI workflows and `.gitignore` —
+is separate; the upstream remote it used to be compared against was retired on
+2026-12-19 (`crm-rvj.2`).
 
 ## Core edits outside the rebrand — the responsive pass (crm-0b9)
 
@@ -186,9 +189,10 @@ eight locales past `BACKLOG`).
 176 locale-key pairs (22 × 8) keep the older phrasing re-branded and drift from
 the new English until reviewed. No reviewer for those languages exists here.
 
-Upstream restores the vendor *values* on every `2.2` merge, which is what
-`tests/Feature/RebrandRegressionTest.php` guards: a merge turns into a visible
-test failure instead of a silent regression.
+The `upstream` remote is retired (2026-12-19), so nothing restores the vendor
+values automatically; `tests/Feature/RebrandRegressionTest.php` is the guard
+that turns a reintroduction into a visible test failure instead of a silent
+regression.
 
 **crm-941 is satisfied in substance — operator ruling, 2026-10-17.** The layer
 exists (`packages/Sijilna/Brand` plus the provider) and per-client branding is
@@ -269,8 +273,8 @@ outbound vendor contact, so this is **fixed**, never one of the five above.
 - **The core listener class still exists but is never invoked**, so nothing
   calls `installed()`; deleting it or the `Event::listen()` line would be a core
   edit, which is why the fork owns the one-line `forget`.
-- **Not merge debt** — no second core change; an upstream `2.2` merge that
-  restores the listener is caught by `tests/Feature/VendorTelemetryTest.php`.
+- **Not merge debt** — no second core change; a reintroduced listener is
+  caught by `tests/Feature/VendorTelemetryTest.php`.
 
 ## Deliberately unchanged — two additions
 
@@ -348,11 +352,11 @@ is the regression gate that fails on it.
    MIT requires, and the README "Licence and attribution" section names the
    upstream origin while stating no affiliation or endorsement. That is a
    legal notice, not branding.
-6. **Provenance wording in repo identity.** The `composer.json` description
-   ("built on" the upstream CRM) and the README attribution section describe where
-   the code came from; the package name itself is `sijilna/crm`. Changing
-   the description changes the composer content hash, so it moves with the
-   retirement slice (`crm-rvj.2`) rather than riding along here.
+6. **Provenance wording in repo identity.** The README "Licence and attribution"
+   section describes where the code came from. The `composer.json` description
+   is first-party — `Sijilna — a self-hosted, Arabic-first CRM and sales
+   platform.` — since the retirement slice `crm-rvj.2`, and the package name is
+   `sijilna/crm`.
 7. **The five accepted residuals** listed above (installer console advert
    and banner, `storage_path` marker filenames, the unreachable vendor logo
    route/controller, the `sijilna:*` command signatures, and the info
@@ -367,4 +371,4 @@ is the regression gate that fails on it.
 
 - Core-edit rule, retired 2026-11-01 → `AGENTS.md` (fork-specific project section)
 - Attribution and dependency licences → `THIRD-PARTY-NOTICES.md`
-- Branch model and upstream merges → [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md)
+- Branch model, and the retired upstream remote → [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md)

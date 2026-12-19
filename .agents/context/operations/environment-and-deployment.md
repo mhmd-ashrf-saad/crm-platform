@@ -1,4 +1,4 @@
-<!-- Context: operations/environment-and-deployment.md | Priority: high | Version: 1.0 | Updated: 2026-10-16 -->
+<!-- Context: operations/environment-and-deployment.md | Priority: high | Version: 1.1 | Updated: 2026-12-19 -->
 
 # Environment and Deployment
 
@@ -6,10 +6,11 @@ Verified against the running machine on 2026-10-16.
 
 ## Repository model
 
-- `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git` (private fork).
-- `upstream` = `github.com/UPSTREAM_REPO.git` (MIT-licensed source).
-- `main` is the product and is **never force-pushed**. `2.2` tracks upstream.
-  Upstream updates are merged from `2.2` into `main`, never rebased onto it.
+- `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git` (private product).
+- `main` is the product and is **never force-pushed**; history is never rewritten.
+- The `upstream` remote was retired on 2026-12-19 (epic `crm-rvj`): `origin` is
+  the only remote, and no upstream branch is merged into `main` again. The local
+  `2.2` branch is the retired upstream tip.
 
 ## The runtime
 

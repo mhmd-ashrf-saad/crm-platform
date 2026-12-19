@@ -560,7 +560,7 @@ Notes:
 | File / location | Reason |
 | --- | --- |
 | `LICENSE`, `THIRD-PARTY-NOTICES.md` | MIT attribution is a **legal requirement**. This is where the vendor mark belongs; the footer is not. |
-| Every PHP namespace, `use Webkul\…`, `packages/Webkul/**` path (~560 files) | Out of scope by `rebrand-boundary.md`; renaming collides on every `2.2` merge. |
+| Every PHP namespace, `use Webkul\…`, `packages/Webkul/**` path (~560 files) | Out of scope by `rebrand-boundary.md`; renaming is the later operator decision `crm-rvj.3` (the `upstream` remote was retired on 2026-12-19). |
 | `composer.json` dependency names, `composer.lock` | Same as above; package names only. |
 | `config/sijilna-vite.php` (file name and header comment) | Explicitly out of scope; rename has no user-visible effect. |
 | `packages/Webkul/Admin/src/Resources/views/components/tinymce/index.blade.php:7` | Code comment (`TODO (@devansh-webkul)`), never rendered. |

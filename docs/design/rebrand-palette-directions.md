@@ -469,7 +469,7 @@ Elevation: None. Separators are 1px rules at the border tokens; nothing floats. 
 
 ### B.10 What it costs to ship
 
-Most expensive to ship: four font families (two of them Arabic), a serif display path that has to be threaded through every heading in 204 view files, and a badge that is deliberately not a pill - so the existing `rounded-full` status markup has to be handled explicitly. It is also the direction most at risk in a `2.2` merge, because serif headings will meet upstream sans headings in the same rules.
+Most expensive to ship: four font families (two of them Arabic), a serif display path that has to be threaded through every heading in 204 view files, and a badge that is deliberately not a pill - so the existing `rounded-full` status markup has to be handled explicitly. It is also the direction most intrusive to the upstream base's styles, because serif headings meet the existing sans headings in the same rules.
 
 ## C. Direction C - Signal (إشارة)
 
