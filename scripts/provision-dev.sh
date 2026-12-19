@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# provision-dev.sh - unattended, idempotent local setup for this Krayin CRM checkout.
+# provision-dev.sh - unattended, idempotent local setup for this Sijilna CRM checkout.
 #
 # IDEMPOTENCY (the important contract): re-running this on an already-provisioned checkout is safe
 # and changes no data. Every step creates only what is missing --
@@ -30,20 +30,20 @@
 # described above.
 #
 # Environment overrides (defaults in brackets) - optional, except the admin pair on a fresh install:
-#   KRAYIN_APP_PORT           port for `artisan serve`                    [8000]
-#   KRAYIN_DB_CONTAINER       MySQL container name                        [crm-platform-mysql]
-#   KRAYIN_DB_VOLUME          NAMED docker volume for /var/lib/mysql      [crm-platform-mysql-data]
-#   KRAYIN_DB_HOST_PORT       host port published for MySQL, bound to 127.0.0.1 only [3306]
-#   KRAYIN_DB_NAME            database name                               [krayin]
-#   KRAYIN_DB_USER            application database user                   [same as KRAYIN_DB_NAME]
-#   KRAYIN_SESSION_COOKIE     session cookie name (create path only)      [krayin_crm_session_<slug of KRAYIN_DB_NAME>]
-#   KRAYIN_DB_ROOT_PASSWORD   MySQL root password; generated if unset and persisted to .env
-#   KRAYIN_APP_URL            explicit APP_URL for the create path  [http://127.0.0.1:$PORT]
-#   KRAYIN_DB_MEMORY_LIMIT    optional docker memory cap for the MySQL container, e.g. 512m;
+#   SIJILNA_APP_PORT           port for `artisan serve`                    [8000]
+#   SIJILNA_DB_CONTAINER       MySQL container name                        [crm-platform-mysql]
+#   SIJILNA_DB_VOLUME          NAMED docker volume for /var/lib/mysql      [crm-platform-mysql-data]
+#   SIJILNA_DB_HOST_PORT       host port published for MySQL, bound to 127.0.0.1 only [3306]
+#   SIJILNA_DB_NAME            database name                               [sijilna]
+#   SIJILNA_DB_USER            application database user                   [same as SIJILNA_DB_NAME]
+#   SIJILNA_SESSION_COOKIE     session cookie name (create path only)      [sijilna_crm_session_<slug of SIJILNA_DB_NAME>]
+#   SIJILNA_DB_ROOT_PASSWORD   MySQL root password; generated if unset and persisted to .env
+#   SIJILNA_APP_URL            explicit APP_URL for the create path  [http://127.0.0.1:$PORT]
+#   SIJILNA_DB_MEMORY_LIMIT    optional docker memory cap for the MySQL container, e.g. 512m;
 #                             unset means unbounded (create path; on reuse a differing value warns)
-#   KRAYIN_ADMIN_NAME         admin display name [Mohamed Ashraf]; passed to create-admin.php
-#   KRAYIN_ADMIN_EMAIL        REQUIRED on a fresh install - admin login email, NO default
-#   KRAYIN_ADMIN_PASSWORD     REQUIRED on a fresh install - admin password (>= 8 chars), NO default
+#   SIJILNA_ADMIN_NAME         admin display name [Mohamed Ashraf]; passed to create-admin.php
+#   SIJILNA_ADMIN_EMAIL        REQUIRED on a fresh install - admin login email, NO default
+#   SIJILNA_ADMIN_PASSWORD     REQUIRED on a fresh install - admin password (>= 8 chars), NO default
 #
 set -euo pipefail
 
@@ -53,7 +53,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
-PORT="${KRAYIN_APP_PORT:-8000}"
+PORT="${SIJILNA_APP_PORT:-8000}"
 REINSTALL=0
 DISCARD_EXISTING_DATA=0
 DISCARD_ARGS=()
@@ -82,7 +82,7 @@ if [ "$REINSTALL" -eq 1 ] && [ "$DISCARD_EXISTING_DATA" -ne 1 ]; then
 provision-dev: --reinstall was given without --discard-existing-data, so nothing was done.
 
   --reinstall re-runs the schema installer, whose internal step is migrate:fresh: it drops every
-  table. krayin-crm:install refuses that on a database that already holds an installed application
+  table. sijilna:install refuses that on a database that already holds an installed application
   (administrator rows, or installation.completed) unless --discard-existing-data is passed, and this
   script does not pass it on your behalf.
 
@@ -97,17 +97,17 @@ EOF
     exit 1
 fi
 
-DB_CONTAINER="${KRAYIN_DB_CONTAINER:-crm-platform-mysql}"
-DB_VOLUME="${KRAYIN_DB_VOLUME:-crm-platform-mysql-data}"
-DB_HOST_PORT="${KRAYIN_DB_HOST_PORT:-3306}"
-DB_NAME="${KRAYIN_DB_NAME:-krayin}"
-# The application user defaults to the database name, not to a fixed 'krayin': two installs that
-# share one MySQL server must not both be granted the same user. With the default DB_NAME=krayin the
-# user stays 'krayin', so nothing changes for the existing instance.
-DB_USER="${KRAYIN_DB_USER:-$DB_NAME}"
+DB_CONTAINER="${SIJILNA_DB_CONTAINER:-crm-platform-mysql}"
+DB_VOLUME="${SIJILNA_DB_VOLUME:-crm-platform-mysql-data}"
+DB_HOST_PORT="${SIJILNA_DB_HOST_PORT:-3306}"
+DB_NAME="${SIJILNA_DB_NAME:-sijilna}"
+# The application user defaults to the database name, not to a fixed 'sijilna': two installs that
+# share one MySQL server must not both be granted the same user. With the default DB_NAME=sijilna the
+# user stays 'sijilna', so nothing changes for the existing instance.
+DB_USER="${SIJILNA_DB_USER:-$DB_NAME}"
 # Optional per-client cap on the dev MySQL container (crm-0m1). Empty means
 # unbounded, which is what every container created before this existed has.
-DB_MEMORY_LIMIT="${KRAYIN_DB_MEMORY_LIMIT:-}"
+DB_MEMORY_LIMIT="${SIJILNA_DB_MEMORY_LIMIT:-}"
 ENV_FILE="$PROJECT_ROOT/.env"
 
 # A docker size such as 512m, 1g or a plain byte count, and never 0 (docker
@@ -115,11 +115,11 @@ ENV_FILE="$PROJECT_ROOT/.env"
 # before anything is created, so a typo refuses instead of reaching `docker run`.
 if [ -n "$DB_MEMORY_LIMIT" ]; then
     if ! [[ "$DB_MEMORY_LIMIT" =~ ^[0-9]+[bkmgBKMG]?$ ]]; then
-        echo "provision-dev: KRAYIN_DB_MEMORY_LIMIT must be a docker memory size such as 512m, 1g or a byte count; got '$DB_MEMORY_LIMIT'. Leave it unset for no limit." >&2
+        echo "provision-dev: SIJILNA_DB_MEMORY_LIMIT must be a docker memory size such as 512m, 1g or a byte count; got '$DB_MEMORY_LIMIT'. Leave it unset for no limit." >&2
         exit 1
     fi
     if [[ "$DB_MEMORY_LIMIT" =~ ^0+[bkmgBKMG]?$ ]]; then
-        echo "provision-dev: KRAYIN_DB_MEMORY_LIMIT=0 would mean unlimited, not a zero-byte limit. Leave it unset for no limit." >&2
+        echo "provision-dev: SIJILNA_DB_MEMORY_LIMIT=0 would mean unlimited, not a zero-byte limit. Leave it unset for no limit." >&2
         exit 1
     fi
 fi
@@ -154,8 +154,8 @@ session_slug() {
     printf '%s' "$1" | tr '[:upper:]' '[:lower:]' \
         | sed -e 's/[^a-z0-9]\+/_/g' -e 's/^_*//' -e 's/_*$//'
 }
-SESSION_COOKIE_DEFAULT="krayin_crm_session_$(session_slug "$DB_NAME")"
-SESSION_COOKIE_VALUE="${KRAYIN_SESSION_COOKIE:-$SESSION_COOKIE_DEFAULT}"
+SESSION_COOKIE_DEFAULT="sijilna_crm_session_$(session_slug "$DB_NAME")"
+SESSION_COOKIE_VALUE="${SIJILNA_SESSION_COOKIE:-$SESSION_COOKIE_DEFAULT}"
 
 step() { printf '\n==> %s\n' "$1"; }
 
@@ -237,8 +237,8 @@ resolve_connection_block() {
         RESOLVED_DB_DATABASE="$DB_NAME"
         RESOLVED_DB_USERNAME="$DB_USER"
         RESOLVED_SESSION_COOKIE="$SESSION_COOKIE_VALUE"
-        # An explicit KRAYIN_APP_URL wins; otherwise serve exactly the URL this run starts.
-        RESOLVED_APP_URL="${KRAYIN_APP_URL:-http://127.0.0.1:$PORT}"
+        # An explicit SIJILNA_APP_URL wins; otherwise serve exactly the URL this run starts.
+        RESOLVED_APP_URL="${SIJILNA_APP_URL:-http://127.0.0.1:$PORT}"
         DB_DATABASE_ACTION=upsert
         return 0
     fi
@@ -287,9 +287,9 @@ resolve_connection_block() {
         local requested_bytes
         requested_bytes="$(memory_limit_bytes "$DB_MEMORY_LIMIT" || true)"
         if [ -z "$requested_bytes" ]; then
-            CONNECTION_MISMATCHES+=("KRAYIN_DB_MEMORY_LIMIT: '$DB_MEMORY_LIMIT' is not a docker memory size")
+            CONNECTION_MISMATCHES+=("SIJILNA_DB_MEMORY_LIMIT: '$DB_MEMORY_LIMIT' is not a docker memory size")
         elif [ "$CONTAINER_REAL_MEMORY_LIMIT" != "$requested_bytes" ]; then
-            CONNECTION_MISMATCHES+=("KRAYIN_DB_MEMORY_LIMIT: requested '$DB_MEMORY_LIMIT' ($requested_bytes bytes) but container '$DB_CONTAINER' has a limit of ${CONTAINER_REAL_MEMORY_LIMIT:-<inspect failed>} bytes; recreating the container (same named volume) is required to change it")
+            CONNECTION_MISMATCHES+=("SIJILNA_DB_MEMORY_LIMIT: requested '$DB_MEMORY_LIMIT' ($requested_bytes bytes) but container '$DB_CONTAINER' has a limit of ${CONTAINER_REAL_MEMORY_LIMIT:-<inspect failed>} bytes; recreating the container (same named volume) is required to change it")
         fi
     fi
 
@@ -322,7 +322,7 @@ if [ "$CHECK_ENV" -eq 1 ]; then
     printf 'check-env: project_root=%s\n' "$PROJECT_ROOT"
     printf 'check-env: env_file=%s .env_would_be_created_from_example=%s\n' "$ENV_FILE" "$CHECK_ENV_CREATED"
     printf 'check-env: container=%s exists=%s\n' "$DB_CONTAINER" "$CHECK_ENV_CONTAINER"
-    printf 'check-env: KRAYIN_DB_NAME=%s KRAYIN_DB_USER=%s KRAYIN_DB_HOST_PORT=%s KRAYIN_APP_PORT=%s KRAYIN_DB_MEMORY_LIMIT=%s\n' \
+    printf 'check-env: SIJILNA_DB_NAME=%s SIJILNA_DB_USER=%s SIJILNA_DB_HOST_PORT=%s SIJILNA_APP_PORT=%s SIJILNA_DB_MEMORY_LIMIT=%s\n' \
         "$DB_NAME" "$DB_USER" "$DB_HOST_PORT" "$PORT" "${DB_MEMORY_LIMIT:-<unset - unbounded>}"
     printf 'check-env: action=%s\n' "$CONNECTION_ACTION"
     if [ "$CONNECTION_ACTION" = "create" ]; then
@@ -341,7 +341,7 @@ if [ "$CHECK_ENV" -eq 1 ]; then
     else
         printf 'check-env: container_real_host=%s real_port=%s real_database=%s real_username=%s real_memory_limit_bytes=%s\n' \
             "$CONTAINER_REAL_HOST" "${CONTAINER_REAL_PORT:-<none>}" "$CONTAINER_REAL_DATABASE" "$CONTAINER_REAL_USERNAME" "${CONTAINER_REAL_MEMORY_LIMIT:-<none>}"
-        printf 'check-env: KRAYIN_DB_MEMORY_LIMIT=%s action=%s\n' "${DB_MEMORY_LIMIT:-<unset - unbounded>}" "$(memory_verdict)"
+        printf 'check-env: SIJILNA_DB_MEMORY_LIMIT=%s action=%s\n' "${DB_MEMORY_LIMIT:-<unset - unbounded>}" "$(memory_verdict)"
         printf 'check-env: DB_CONNECTION=%s action=keep\n' "$RESOLVED_DB_CONNECTION"
         printf 'check-env: DB_HOST=%s action=%s\n' "$RESOLVED_DB_HOST" "$(key_verdict "$RESOLVED_DB_HOST" "$CONTAINER_REAL_HOST")"
         printf 'check-env: DB_PORT=%s action=%s\n' "$RESOLVED_DB_PORT" "$(port_verdict "$RESOLVED_DB_PORT" "$CONTAINER_REAL_PORT")"
@@ -489,8 +489,8 @@ else
     # The root password is fixed when the data directory is first initialised and cannot be read back
     # out of an existing container, so it is only resolved here, on the create path. Generating one
     # for a container that already exists would write a value into .env that does not work.
-    if [ -n "${KRAYIN_DB_ROOT_PASSWORD:-}" ]; then
-        DB_ROOT_PASSWORD="$KRAYIN_DB_ROOT_PASSWORD"
+    if [ -n "${SIJILNA_DB_ROOT_PASSWORD:-}" ]; then
+        DB_ROOT_PASSWORD="$SIJILNA_DB_ROOT_PASSWORD"
     elif [ -n "$(read_env DB_ROOT_PASSWORD)" ]; then
         DB_ROOT_PASSWORD="$(read_env DB_ROOT_PASSWORD)"
     else
@@ -503,7 +503,7 @@ else
     MEMORY_ARGS=()
     if [ -n "$DB_MEMORY_LIMIT" ]; then
         MEMORY_ARGS=(--memory="$DB_MEMORY_LIMIT")
-        echo "  applying memory limit $DB_MEMORY_LIMIT to container '$DB_CONTAINER' (KRAYIN_DB_MEMORY_LIMIT)"
+        echo "  applying memory limit $DB_MEMORY_LIMIT to container '$DB_CONTAINER' (SIJILNA_DB_MEMORY_LIMIT)"
     fi
     docker run -d --name "$DB_CONTAINER" --restart unless-stopped "${MEMORY_ARGS[@]}" \
         -v "$DB_VOLUME:/var/lib/mysql" \
@@ -537,7 +537,7 @@ echo "  MySQL ready"
 
 # ------------------------------------------------------------ admin account policy
 # Whether this run may create the administrator is decided HERE, before the schema step:
-# `krayin-crm:install` runs `migrate:fresh` and then seeds a placeholder `admin@example.com` row, so
+# `sijilna:install` runs `migrate:fresh` and then seeds a placeholder `admin@example.com` row, so
 # a count taken afterwards cannot tell a fresh install from a provisioned one. Re-running this
 # script on an instance that already has users must never touch its admin account -- an earlier
 # revision reset the password on every pass, silently locking the real owner out.
@@ -565,17 +565,17 @@ fi
 
 echo "  $USERS_BEFORE row(s) in '$APP_DB_NAME'.users before provisioning"
 
-if [ "$NEED_ADMIN" -eq 1 ] && { [ -z "${KRAYIN_ADMIN_EMAIL:-}" ] || [ -z "${KRAYIN_ADMIN_PASSWORD:-}" ]; }; then
+if [ "$NEED_ADMIN" -eq 1 ] && { [ -z "${SIJILNA_ADMIN_EMAIL:-}" ] || [ -z "${SIJILNA_ADMIN_PASSWORD:-}" ]; }; then
     cat >&2 <<'EOF'
 provision-dev: this is a fresh install and no administrator credential was supplied.
 
   A client instance needs its own admin account, so this script has no default email and no default
   password and will not pick one for you. Both variables are required for a fresh install:
-    KRAYIN_ADMIN_EMAIL     the admin's login email
-    KRAYIN_ADMIN_PASSWORD  the admin's password (at least 8 characters)
+    SIJILNA_ADMIN_EMAIL     the admin's login email
+    SIJILNA_ADMIN_PASSWORD  the admin's password (at least 8 characters)
 
   Re-run with them supplied (nothing has been created yet):
-    KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
+    SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
       bash scripts/provision-dev.sh
 EOF
     exit 1
@@ -598,12 +598,12 @@ php artisan optimize:clear >/dev/null 2>&1 || true
 
 step "Database schema and seed data"
 if [ -f "$PROJECT_ROOT/storage/installed" ] && [ "$REINSTALL" -ne 1 ]; then
-    echo "  storage/installed present - skipping 'krayin-crm:install' (it would run migrate:fresh)"
+    echo "  storage/installed present - skipping 'sijilna:install' (it would run migrate:fresh)"
 else
     if [ "$REINSTALL" -eq 1 ] && [ -f "$PROJECT_ROOT/storage/installed" ]; then
         echo "  --reinstall --discard-existing-data given: the installer runs migrate:fresh and WILL ERASE the current database"
     fi
-    php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction "${DISCARD_ARGS[@]}"
+    php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction "${DISCARD_ARGS[@]}"
 fi
 
 step "Administrator account"
@@ -613,7 +613,7 @@ else
     echo "  skipping admin creation: $USERS_BEFORE user row(s) already exist in '$APP_DB_NAME'.users"
     echo "  and the schema is already installed, so the admin account keeps its current password."
     echo "  To change it deliberately, run that step on its own with both variables set:"
-    echo "    KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD=... php scripts/create-admin.php"
+    echo "    SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... php scripts/create-admin.php"
 fi
 
 step "Development server"

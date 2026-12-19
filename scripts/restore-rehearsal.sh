@@ -11,7 +11,7 @@
 # WHAT IT NEVER DOES
 #   * It never writes to the live database. The only statement it aims at the live database is a
 #     SELECT, and it re-reads the live counts at the end to prove they are unchanged.
-#   * It never touches `krayin_test` - that database belongs to the Pest suite.
+#   * It never touches `sijilna_test` - that database belongs to the Pest suite.
 #   * It never imports a dump into the database the dump names. `mysqldump --databases` emits
 #     `CREATE DATABASE`/`USE` for the source database, so importing the file as-is would write to the
 #     LIVE database. Those two statements are stripped, the stripped file is asserted to contain no
@@ -44,9 +44,9 @@ cd "$PROJECT_ROOT"
 
 ENV_FILE="$PROJECT_ROOT/.env"
 PHPUNIT_FILE="$PROJECT_ROOT/phpunit.xml"
-DB_CONTAINER="${DB_CONTAINER:-${KRAYIN_DB_CONTAINER:-crm-platform-mysql}}"
+DB_CONTAINER="${DB_CONTAINER:-${SIJILNA_DB_CONTAINER:-crm-platform-mysql}}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups/crm-platform}"
-REHEARSAL_DB="${REHEARSAL_DB:-krayin_backup_rehearsal}"
+REHEARSAL_DB="${REHEARSAL_DB:-sijilna_backup_rehearsal}"
 DUMP_ARG=''
 KEEP=0
 

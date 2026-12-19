@@ -59,7 +59,7 @@ test('neither onboarding document carries a credential value', function () {
     foreach (['docs/ops/client-onboarding.md', 'docs/ops/handover-packs/simulated-acme-trading.md'] as $relative) {
         $document = (string) file_get_contents(base_path($relative));
 
-        expect(preg_match('/^(APP_KEY|DB_PASSWORD|DB_ROOT_PASSWORD|MAIL_PASSWORD|KRAYIN_ADMIN_PASSWORD)=.+$/m', $document))
+        expect(preg_match('/^(APP_KEY|DB_PASSWORD|DB_ROOT_PASSWORD|MAIL_PASSWORD|SIJILNA_ADMIN_PASSWORD)=.+$/m', $document))
             ->toBe(0, "{$relative} carries a credential assignment");
     }
 });

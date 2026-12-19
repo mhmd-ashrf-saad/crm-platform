@@ -25,7 +25,7 @@ const csvPath = (name: string) => path.resolve(__dirname, `../../data/data-trans
  *
  * Every case that needs one builds its own. The three lead cases used to share a describe-scoped
  * `personId` that only the create case wrote, so a failure there left update and delete pointing at
- * whatever the list happened to contain. Email and contact number are unique in Krayin, so the
+ * whatever the list happened to contain. Email and contact number are unique in Sijilna, so the
  * instance is built per call rather than reused.
  */
 async function importablePerson(adminPage: Page): Promise<string> {

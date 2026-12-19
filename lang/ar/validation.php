@@ -138,7 +138,7 @@ return [
     | Custom Validation Attributes
     |--------------------------------------------------------------------------
     |
-    | Left empty on purpose: Krayin's fields are user-defined attributes, and
+    | Left empty on purpose: Sijilna's fields are user-defined attributes, and
     | their names already arrive translated from the attribute set. A mapping
     | here would replace those names with hardcoded ones.
     |

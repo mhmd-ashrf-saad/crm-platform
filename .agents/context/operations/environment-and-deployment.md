@@ -7,7 +7,7 @@ Verified against the running machine on 2026-10-16.
 ## Repository model
 
 - `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git` (private fork).
-- `upstream` = `github.com/krayin/laravel-crm.git` (MIT-licensed source).
+- `upstream` = `github.com/UPSTREAM_REPO.git` (MIT-licensed source).
 - `main` is the product and is **never force-pushed**. `2.2` tracks upstream.
   Upstream updates are merged from `2.2` into `main`, never rebased onto it.
 
@@ -20,10 +20,10 @@ Verified against the running machine on 2026-10-16.
 | Server log | `storage/logs/serve.log` |
 | MySQL | Docker container `crm-platform-mysql` (`mysql:8.4`) published on `127.0.0.1:3306` only (loopback) |
 | MySQL data | **named volume** `crm-platform-mysql-data` mounted at `/var/lib/mysql` |
-| Live database | `krayin` — 61 tables |
-| Test database | `krayin_test` — 61 tables, pinned in `phpunit.xml` |
+| Live database | `sijilna` — 61 tables |
+| Test database | `sijilna_test` — 61 tables, pinned in `phpunit.xml` |
 
-The container reports `MYSQL_DATABASE=krayin` and `MYSQL_USER=krayin`. The
+The container reports `MYSQL_DATABASE=sijilna` and `MYSQL_USER=sijilna`. The
 application never runs on the host; only `php artisan` and `curl` do.
 
 The MySQL port is bound to loopback: `-p 127.0.0.1:3306:3306`, never
@@ -49,7 +49,7 @@ All secrets are in the gitignored `.env`: `APP_KEY`, `DB_PASSWORD`,
 `DB_ROOT_PASSWORD`, mail/IMAP/S3 credentials. `.env.example` holds placeholders
 only. Never print a secret value; refer to keys by name. A development
 credential is still a credential — always set a private
-`KRAYIN_ADMIN_PASSWORD` for anything a client can reach.
+`SIJILNA_ADMIN_PASSWORD` for anything a client can reach.
 
 ## Filesystem caveats
 

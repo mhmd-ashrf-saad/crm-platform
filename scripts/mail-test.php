@@ -234,7 +234,7 @@ if ($error !== null) {
     }
 
     fwrite(STDERR, "mail-test: the same failure is written to the application log at error level, so a send that\n");
-    fwrite(STDERR, "mail-test: Krayin swallows is still visible there (storage/logs/laravel.log).\n");
+    fwrite(STDERR, "mail-test: Sijilna swallows is still visible there (storage/logs/laravel.log).\n");
     fwrite(STDERR, "mail-test: provider-side causes, in the order they bite:\n");
     fwrite(STDERR, "mail-test:   * 525 Unauthorized IP address  -> the relay only accepts IPs listed at your\n");
     fwrite(STDERR, "mail-test:     provider. Brevo: SMTP & API -> SMTP -> Authorized IPs. The credentials are fine;\n");

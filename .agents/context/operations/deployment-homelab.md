@@ -73,9 +73,9 @@ instance is down, not wiped. Every step checks before acting, so `restart`,
 
 The install itself uses the same two-step path as
 [provisioning.md](provisioning.md): unattended
-`krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction`,
-then `scripts/create-admin.php` from `KRAYIN_ADMIN_EMAIL` /
-`KRAYIN_ADMIN_PASSWORD`. Result on 2026-10-20: 61 tables, 1 administrator row,
+`sijilna:install --skip-env-check --skip-admin-creation --no-interaction`,
+then `scripts/create-admin.php` from `SIJILNA_ADMIN_EMAIL` /
+`SIJILNA_ADMIN_PASSWORD`. Result on 2026-10-20: 61 tables, 1 administrator row,
 `storage/installed` present, `core_config installation.completed=1`.
 
 ## Runtime limits and failures
@@ -117,7 +117,7 @@ exactly that reason: narrow it to a client-supplied header and the version is
 public. Read the running tag from `/opt/sijilna/deployed-tag`, not a local `/up`.
 
 Sentry is live: DSN in `/opt/sijilna/app/.env` only, `environment` from `APP_ENV`,
-`release` `sijilna-crm@<KRAYIN_VERSION>`, trace sampling `0.1` in production,
+`release` `sijilna-crm@<SIJILNA_VERSION>`, trace sampling `0.1` in production,
 profiling off; health failures are deliberately not reported (see
 [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md)).
 **Monitor 11 still polls `/admin/login`, not `/up`**, so a dependency failure is

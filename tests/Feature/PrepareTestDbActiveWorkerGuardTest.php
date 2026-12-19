@@ -3,8 +3,8 @@
 /**
  * `scripts/prepare-test-db.sh` in ensure mode used to drop every `{pin}_test_*`
  * schema on the MySQL server it could reach. Every worktree pins the same
- * `krayin_test` and shares one server, so one lane running `make test-db`
- * dropped another lane's in-use `krayin_test_test_*` worker databases mid
+ * `sijilna_test` and shares one server, so one lane running `make test-db`
+ * dropped another lane's in-use `sijilna_test_test_*` worker databases mid
  * `pest --parallel` (crm-z9s). Ensure mode now refuses while a worker database
  * has a live connection, and `--check` reports the active ones.
  *
@@ -103,9 +103,9 @@ beforeEach(function () {
         // The script resolves the live database from the exported environment before .env, and
         // refuses when it equals the phpunit.xml pin. CI writes a .env whose DB_DATABASE is the
         // pinned test name itself, so without this the pin guard fires first and neither case
-        // reaches the worker check under test. `krayin` is the conventional live name, distinct
+        // reaches the worker check under test. `sijilna` is the conventional live name, distinct
         // from the pin; the script only compares names at this point.
-        $command = 'DB_DATABASE=krayin bash '.escapeshellarg(base_path('scripts/prepare-test-db.sh')).($check ? ' --check' : '').' 2>&1';
+        $command = 'DB_DATABASE=sijilna bash '.escapeshellarg(base_path('scripts/prepare-test-db.sh')).($check ? ' --check' : '').' 2>&1';
         exec($command, $output, $status);
 
         return [$status, implode("\n", $output)];

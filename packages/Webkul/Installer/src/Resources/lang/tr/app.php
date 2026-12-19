@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'Yönetici',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'confirm-password' => 'Şifreyi Onayla',
                 'email' => 'E-posta',
                 'email-address' => 'admin@ornek.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'Uygulama Adı',
                 'argentine-peso' => 'Arjantin Pezosu (ARS)',
                 'australian-dollar' => 'Avustralya Doları (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => 'Bangladeş Takası (BDT)',
                 'brazilian-real' => 'Brezilya Reali (BRL)',
                 'british-pound-sterling' => 'İngiliz Sterlini (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'Sijilna Kurulumu',
-                'krayin-info' => 'Veritabanı tabloları oluşturuluyor, bu birkaç dakika sürebilir',
+                'sijilna' => 'Sijilna Kurulumu',
+                'sijilna-info' => 'Veritabanı tabloları oluşturuluyor, bu birkaç dakika sürebilir',
                 'title' => 'Kurulum',
             ],
 
             'installation-completed' => [
                 'admin-panel' => 'Yönetici Paneli',
-                'krayin-forums' => 'Sijilna Forumu',
+                'sijilna-forums' => 'Sijilna Forumu',
                 'customer-panel' => 'Müşteri Paneli',
-                'explore-krayin-extensions' => 'Sijilna Uzantılarını Keşfedin',
+                'explore-sijilna-extensions' => 'Sijilna Uzantılarını Keşfedin',
                 'title' => 'Kurulum Tamamlandı',
                 'title-info' => 'Sijilna sisteminize başarıyla kuruldu.',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => 'Geri',
-            'krayin' => 'Sijilna',
-            'krayin-info' => 'bir Topluluk Projesi',
-            'krayin-logo' => 'Sijilna Logosu',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => 'bir Topluluk Projesi',
+            'sijilna-logo' => 'Sijilna Logosu',
             'continue' => 'Devam Et',
             'installation-description' => 'Sijilna kurulumu genellikle birkaç adım içerir. İşte Sijilna\'nun kurulum sürecine genel bir bakış',
             'installation-info' => 'Sizi burada görmekten mutluluk duyuyoruz!',

@@ -14,11 +14,11 @@ class Core
     use Sanitizer;
 
     /**
-     * The Krayin version.
+     * The Sijilna version.
      *
      * @var string
      */
-    const KRAYIN_VERSION = '2.2.7';
+    const SIJILNA_VERSION = '2.2.7';
 
     /**
      * The bidirectional isolate pair (`LRI`, `PDI`), documented on `isolateCurrencySymbol()`.
@@ -44,13 +44,13 @@ class Core
     ) {}
 
     /**
-     * Get the version number of the Krayin.
+     * Get the version number of the Sijilna.
      *
      * @return string
      */
     public function version()
     {
-        return static::KRAYIN_VERSION;
+        return static::SIJILNA_VERSION;
     }
 
     /**

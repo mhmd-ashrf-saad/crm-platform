@@ -32,7 +32,7 @@
  *
  * Usage:
  *
- *     printf '%s' '<img src=x onerror="...">' | php seed-mail.php --database=krayin_test "Subject"
+ *     printf '%s' '<img src=x onerror="...">' | php seed-mail.php --database=sijilna_test "Subject"
  *
  * Answers one JSON line: {"id": <id>, "database": "<name>", "storedReply": "<body as stored>"}.
  */

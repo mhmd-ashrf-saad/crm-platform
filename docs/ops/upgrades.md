@@ -111,7 +111,7 @@ What you prove the version from instead:
 - `git -C /opt/sijilna/app rev-parse --short HEAD` — the commit that tag checked
   out.
 - The newest released heading in `CHANGELOG.md`, which must equal
-  `'v'.Core::KRAYIN_VERSION`; `tests/Feature/VersionParityTest.php` enforces it,
+  `'v'.Core::SIJILNA_VERSION`; `tests/Feature/VersionParityTest.php` enforces it,
   so a heading that drifts fails the suite instead of misleading this reading.
 
 `status` is `up` with HTTP 200, or `down` with HTTP 500. It answers `up` only

@@ -27,8 +27,8 @@ None of these is hypothetical.
   bare re-run "just works". A default in a committable script is a credential
   in the repository, and it also silently resets a live account.
 - **Check:** `git grep -nE "(password|secret)\\s*=\\s*['\\"]" scripts/` returns
-  no literal; the admin script reads `KRAYIN_ADMIN_EMAIL` /
-  `KRAYIN_ADMIN_PASSWORD` from the environment and exits 1 when either is
+  no literal; the admin script reads `SIJILNA_ADMIN_EMAIL` /
+  `SIJILNA_ADMIN_PASSWORD` from the environment and exits 1 when either is
   missing.
 
 ## 3. `DB_DATABASE` disagrees between `.env.example` and the container
@@ -36,23 +36,23 @@ None of these is hypothetical.
 - **Symptom:** the app connects but the database is empty, or provisioning
   succeeds while artisan writes to a database the container never created.
 - **Cause:** `.env.example` ships `DB_DATABASE=laravel-crm` while the container
-  was created with `MYSQL_DATABASE=krayin`. A set-if-unset `.env` writer would
+  was created with `MYSQL_DATABASE=sijilna`. A set-if-unset `.env` writer would
   keep the placeholder and disagree with the container on name, user and port.
   The provisioning script now **upserts** the whole connection block on the
   create path.
 - **Check:** compare the two directly —
   `docker inspect crm-platform-mysql --format '{{range .Config.Env}}{{println .}}{{end}}' | grep MYSQL_DATABASE`
-  against `grep '^DB_DATABASE=' .env`. They must match (`krayin`).
+  against `grep '^DB_DATABASE=' .env`. They must match (`sijilna`).
 
 ## 4. The interactive installer hangs forever
 
-- **Symptom:** a scripted `php artisan krayin-crm:install` never returns. It
+- **Symptom:** a scripted `php artisan sijilna:install` never returns. It
   consumes the whole run budget with no output and no error.
 - **Cause:** the installer's `Laravel\Prompts` TUI pre-fills its own defaults
   and never receives EOF, so it blocks instead of accepting piped input. There
   is no "answer everything" flag.
 - **Check:** never drive it interactively; provisioning uses
-  `php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction`
+  `php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction`
   followed by `php scripts/create-admin.php`. If a run hangs on that command,
   this is why.
 

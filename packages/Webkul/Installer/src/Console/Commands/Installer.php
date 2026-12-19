@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Throwable;
 use Webkul\Core\Providers\CoreServiceProvider;
-use Webkul\Installer\Database\Seeders\DatabaseSeeder as KrayinDatabaseSeeder;
+use Webkul\Installer\Database\Seeders\DatabaseSeeder as SijilnaDatabaseSeeder;
 use Webkul\Installer\Events\ComposerEvents;
 use Webkul\Installer\Helpers\DatabaseManager;
 
@@ -23,7 +23,7 @@ class Installer extends Command
      *
      * @var string
      */
-    protected $signature = 'krayin-crm:install
+    protected $signature = 'sijilna:install
         { --skip-env-check : Skip env check. }
         { --skip-admin-creation : Skip admin creation. }
         { --target-database= : Install into this database, instead of the one the resolved configuration names. }
@@ -34,7 +34,7 @@ class Installer extends Command
      *
      * @var string
      */
-    protected $description = 'krayin installer.';
+    protected $description = 'sijilna installer.';
 
     /**
      * Values this run's interactive wizard wrote to `.env`, by key.
@@ -136,7 +136,7 @@ class Installer extends Command
     ];
 
     /**
-     * Install and configure krayin.
+     * Install and configure sijilna.
      */
     public function handle()
     {
@@ -170,8 +170,8 @@ class Installer extends Command
 
         $this->call('migrate:fresh');
 
-        $this->warn('Step: Seeding basic data for Krayin kickstart...');
-        $this->info(app(KrayinDatabaseSeeder::class)->run([
+        $this->warn('Step: Seeding basic data for Sijilna kickstart...');
+        $this->info(app(SijilnaDatabaseSeeder::class)->run([
             /*
              * The seeders resolve every name they write through the install locale, and fall back
              * to the running app locale when they are not told one. Passing a hardcoded `en` here
@@ -249,7 +249,7 @@ class Installer extends Command
         $this->updateEnvVariable(
             'APP_NAME',
             'Please enter the application name',
-            env('APP_NAME', 'Krayin CRM')
+            env('APP_NAME', 'Sijilna CRM')
         );
 
         $this->updateEnvVariable(
@@ -414,7 +414,7 @@ class Installer extends Command
 
             $filePath = storage_path('installed');
 
-            File::put($filePath, 'Krayin is successfully installed');
+            File::put($filePath, 'Sijilna is successfully installed');
 
             /**
              * Recorded in the database as well as on disk, so losing the marker file cannot reopen
@@ -426,13 +426,13 @@ class Installer extends Command
 
             $this->info('-----------------------------');
             $this->info('Congratulations!');
-            $this->info('The installation has been finished and you can now use Krayin.');
+            $this->info('The installation has been finished and you can now use Sijilna.');
             $this->info('Go to '.env('APP_URL').'/admin/dashboard'.' and authenticate with:');
             $this->info('Email: '.$adminEmail);
             $this->info('Password: the one you just set.');
             $this->info('Cheers!');
 
-            Event::dispatch('krayin.installed');
+            Event::dispatch('sijilna.installed');
         } catch (\Exception $e) {
             return $this->error($e->getMessage());
         }

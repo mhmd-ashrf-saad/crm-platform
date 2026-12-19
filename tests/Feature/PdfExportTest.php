@@ -18,7 +18,7 @@ uses(DatabaseTransactions::class);
  * `Content-Disposition` attachment header; API clients, PDF viewers that sniff `Content-Type` and
  * corporate proxies do not.
  *
- * Both files that would be the natural place to fix it are upstream Krayin code, which this fork may
+ * Both files that would be the natural place to fix it are upstream code, which this fork may
  * not edit because every `2.2` merge would collide on them. The correction therefore lives in
  * `Webkul\Admin\Http\Middleware\ForcePdfContentType`, registered on the `web` middleware group, and
  * these tests pin it across both rendering branches: mPDF (`ar`, streamed) and dompdf (`en`).

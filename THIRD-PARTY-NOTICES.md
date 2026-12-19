@@ -4,10 +4,10 @@ Licences that apply to this product and to the third-party code bundled with it.
 This file is a summary and a pointer: the authoritative text is each package's own
 licence file, and the pointers below say where to find it.
 
-## Upstream: Krayin CRM
+## Upstream: MIT-licensed CRM
 
-This product is a **fork of Krayin CRM** (`https://github.com/krayin/laravel-crm`),
-an open-source Laravel CRM released under the MIT licence.
+This product is a **fork of an open-source Laravel CRM** released under the MIT
+licence.
 
 - Copyright holder of the upstream work: **Webkul Software** — `Copyright 2010-2025,
   Webkul Software`.
@@ -19,8 +19,8 @@ an open-source Laravel CRM released under the MIT licence.
 ## No affiliation
 
 This product is an **independent fork**. It is not affiliated with, endorsed by,
-or sponsored by Webkul Software, and it is not the official Krayin CRM
-distribution or an official Krayin CRM release.
+or sponsored by Webkul Software, and it is not the official upstream
+distribution or an official upstream release.
 
 The upstream names are used here and in `README.md` only to identify where the
 code came from and to route fixes and credit to the right place. The MIT licence

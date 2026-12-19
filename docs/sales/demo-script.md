@@ -1,6 +1,6 @@
 # Demo script — first Egyptian SME client (20-30 min)
 
-Seller speaks Arabic; English gloss follows each talking point. Base URL: `https://<demo-host>/admin/...`. Demo login: `manager@sijilna.demo` from `/var/tmp/pi-scratch/demo-seed/credentials-krayin.txt`. The beat minutes sum to 31, or 33 with the optional beat 11; on a 20-minute slot drop beat 9 and beat 10 rather than rushing the three moments that land.
+Seller speaks Arabic; English gloss follows each talking point. Base URL: `https://<demo-host>/admin/...`. Demo login: `manager@sijilna.demo` from `/var/tmp/pi-scratch/demo-seed/credentials-sijilna.txt`. The beat minutes sum to 31, or 33 with the optional beat 11; on a 20-minute slot drop beat 9 and beat 10 rather than rushing the three moments that land.
 
 ## Pre-demo checklist
 
@@ -10,7 +10,7 @@ Seller speaks Arabic; English gloss follows each talking point. Base URL: `https
 - [ ] Mail configured and a test message received; do not promise inbound sync (see "If they ask").
 - [ ] Demo dataset seeded: `php artisan db:seed --class='Database\Seeders\Demo\DemoSeeder' --force`.
 - [ ] Counts match `docs/ops/demo-dataset.md`: 3 users, 8 organizations, 19 contacts, 12 products, 27 leads, 10 quotes / 22 lines, 23 activities, 5 mail threads.
-- [ ] Read `/var/tmp/pi-scratch/demo-seed/credentials-krayin.txt`; header must say `# Bound to connection [mysql], database [krayin]`.
+- [ ] Read `/var/tmp/pi-scratch/demo-seed/credentials-sijilna.txt`; header must say `# Bound to connection [mysql], database [sijilna]`.
 - [ ] All three accounts verified by logging in through the real form: `manager@`, `agent@`, `support@sijilna.demo`.
 - [ ] Delete the credentials file when the demo ends.
 

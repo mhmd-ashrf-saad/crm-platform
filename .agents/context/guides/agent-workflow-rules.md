@@ -40,8 +40,8 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
 
 - **Never** run `migrate:fresh`, `db:wipe` or `migrate --force` by hand against
   the live database. Use `make db-reset`, whose confirmation must name the
-  database it destroys (`CONFIRM=krayin`) and which also requires
-  `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`, refusing before it destroys
+  database it destroys (`CONFIRM=sijilna`) and which also requires
+  `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`, refusing before it destroys
   anything when either is missing. It refuses while
   `bootstrap/cache/config.php` exists (a cached config makes artisan read a
   different database name than the guards do) and it ends fully installed, with
@@ -50,11 +50,11 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
 - **Never** test the `db-reset` guard against the live database. `APP_ENV` is
   read from `.env` only, so setting `APP_ENV=production` in the environment does
   not make it refuse — an instance whose `.env` says `local` is still wiped.
-  Test against a scratch database (`krayin_scratch_*`).
+  Test against a scratch database (`sijilna_scratch_*`).
 - **Never** run `docker volume prune` or `docker system prune`.
-- **Never** edit a core Krayin file by accident. The never-modify rule was
-  retired on 2026-11-01 — this fork is separating from Krayin, so `2.2` merge
-  debt no longer constrains design — so a deliberate edit under
+- **Never** edit a core file by accident. The never-modify rule was
+  retired on 2026-11-01 — this product is separating from its upstream base, so
+  `2.2` merge debt no longer constrains design — so a deliberate edit under
   `packages/Webkul/**` is allowed: prefer overrides for branding, and record the
   edit in [rebrand-boundary.md](rebrand-boundary.md).
 - **Never** commit `.env` or any credential. A credential has already been
@@ -67,7 +67,7 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
   `deploy-<sha7>` and the homelab deploys it within three minutes, so a push is
   a production deploy, not a save. Have both local gates green first — see
   [../operations/deployment-homelab.md](../operations/deployment-homelab.md).
-- **Never** run the installer (`krayin-crm:install`) against an instance holding
+- **Never** run the installer (`sijilna:install`) against an instance holding
   data — it runs `migrate:fresh` and rotates `APP_KEY`.
 - **Never** run artisan as root in a container. On the homelab that leaves
   root-owned directories under `storage/` and then every uid-33 artisan command

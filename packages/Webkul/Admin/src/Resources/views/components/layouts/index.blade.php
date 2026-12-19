@@ -112,8 +112,8 @@
            peer checkbox/radio, and the inline edit pencil revealed on focus-within.
            The ring is doubled (white inner, brand outer) because --brand-color is a
            dark blue that disappears against the dark theme's background. */
-        .skip-to-content{position:absolute;left:-9999px;top:0;z-index:10010;background:var(--brand-color);color:#fff;padding:.5rem 1rem;border-radius:0 0 .375rem 0}
-        .skip-to-content:focus{left:0;outline:2px solid #fff;outline-offset:-4px}
+        .skip-to-content{position:absolute;top:0;inset-inline-start:0;z-index:10010;background:var(--brand-color);color:#fff;padding:.5rem 1rem;border-radius:0 0 .375rem 0;transform:translateY(-150%)}
+        .skip-to-content:focus{transform:none;outline:2px solid #fff;outline-offset:-4px}
         :focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px var(--brand-color);outline-offset:2px}
         input.peer:focus-visible+span,input.peer:focus-visible+i{outline:2px solid #fff;box-shadow:0 0 0 4px var(--brand-color)}
         .group:focus-within .icon-edit{opacity:1}

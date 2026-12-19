@@ -8,13 +8,13 @@ one.
 ## How to run
 
 ```bash
-make test      # migrate + seed krayin_test, then php artisan test --compact
+make test      # migrate + seed sijilna_test, then php artisan test --compact
 make test-db   # -> bash scripts/prepare-test-db.sh (idempotent)
 bash scripts/prepare-test-db.sh --check   # read-only: resolved db/host/port/user + action
 ```
 
 `make test-db` and CI call the **same** script, `scripts/prepare-test-db.sh`. It reads
-`krayin_test` from `phpunit.xml` (the pin, not the command line), resolves the connection from the
+`sijilna_test` from `phpunit.xml` (the pin, not the command line), resolves the connection from the
 caller's environment then `.env`, creates the database and grants the `.env` user, then migrates and
 seeds it. Because both gates run one path, adding a database name to `phpunit.xml` without
 provisioning it is the exact failure mode that turned the CI Pest job red once — do not repeat it.
@@ -28,7 +28,7 @@ anything — otherwise it would create, migrate and seed whatever database the
 cache names while its guards read `phpunit.xml`.
 
 **One `make test-db` at a time per MySQL server.** Every worktree pins
-`krayin_test` and all lanes share the one `crm-platform-mysql` container, so
+`sijilna_test` and all lanes share the one `crm-platform-mysql` container, so
 ensure mode cannot tell its own stale `{pin}_test_*` worker databases from
 another lane's live ones by name alone. It therefore refuses — on both the PDO
 route and the docker fallback, before dropping or migrating anything — when
@@ -63,7 +63,7 @@ more than once. Three ways that happens:
   `ParallelTesting::setUpTestDatabase` callback that runs `db:seed` when the
   worker database is created (after `migrate`, before the test's transaction
   opens), so every worker starts from the same seeded baseline as
-  `krayin_test`. `ParallelSeedBaselineTest` pins that baseline. The callback
+  `sijilna_test`. `ParallelSeedBaselineTest` pins that baseline. The callback
   only fires on creation, so a worker database left over from before seeding
   existed stays unseeded: `make test-db` (ensure mode) drops every
   `{pin}_test_*` database that has no live connection and prints each name;
@@ -115,17 +115,17 @@ hold the pattern to copy.
 
 ## The double-env pin
 
-`phpunit.xml` pins the connection to `krayin_test` and **each key appears
+`phpunit.xml` pins the connection to `sijilna_test` and **each key appears
 twice**:
 
 ```xml
-<server name="DB_DATABASE" value="krayin_test" force="true" />
-<env    name="DB_DATABASE" value="krayin_test" force="true" />
+<server name="DB_DATABASE" value="sijilna_test" force="true" />
+<env    name="DB_DATABASE" value="sijilna_test" force="true" />
 ```
 
 `<env>` sets the process environment and `$_ENV`; `<server>` sets `$_SERVER`.
 Laravel's dotenv repository reads `$_SERVER` first, so with `<env>` alone an
-inherited `DB_DATABASE=krayin` still won and `RefreshDatabase` would have run
+inherited `DB_DATABASE=sijilna` still won and `RefreshDatabase` would have run
 `migrate:fresh` against the **live** database. `force="true"` stops PHPUnit
 deferring to an already-set variable, so the pin is not overridable from the
 shell — change it by editing `phpunit.xml`. There is deliberately no
@@ -146,12 +146,12 @@ naming what is missing.
 
 The suite uses `DatabaseTransactions` against a migrated, seeded baseline — the schema and seed data
 a fresh install has, administrator row included (`UserSeeder` inserts admin id=1, and
-`krayin_test.users` holds exactly that row) — which is why both `make test-db` and `make test`
+`sijilna_test.users` holds exactly that row) — which is why both `make test-db` and `make test`
 migrate and seed before running.
 
 Bypassing the Makefile with a bare `php artisan test` is safe but not loud:
 Laravel's `migrate --force` creates a missing MySQL database itself, so the
-suite silently creates `krayin_test` rather than falling back to `krayin`.
+suite silently creates `sijilna_test` rather than falling back to `sijilna`.
 
 ## The tracked cache file
 

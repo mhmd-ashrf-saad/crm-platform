@@ -42,7 +42,7 @@ cd "$PROJECT_ROOT"
 
 ENV_FILE="$PROJECT_ROOT/.env"
 PHPUNIT_FILE="$PROJECT_ROOT/phpunit.xml"
-DB_CONTAINER="${DB_CONTAINER:-${KRAYIN_DB_CONTAINER:-crm-platform-mysql}}"
+DB_CONTAINER="${DB_CONTAINER:-${SIJILNA_DB_CONTAINER:-crm-platform-mysql}}"
 
 CHECK_ONLY=0
 while [ $# -gt 0 ]; do
@@ -89,7 +89,7 @@ DB_USERNAME="$(env_value DB_USERNAME)"
 DB_PASSWORD="$(env_value DB_PASSWORD)"
 DB_ROOT_PASSWORD="$(env_value DB_ROOT_PASSWORD)"
 LIVE_DB="$(env_value DB_DATABASE)"
-LIVE_DB="${LIVE_DB:-krayin}"
+LIVE_DB="${LIVE_DB:-sijilna}"
 
 [ -n "$DB_HOST" ] || refuse "DB_HOST is not set in the environment or .env, so the MySQL server is unknown"
 [ -n "$DB_PORT" ] || refuse "DB_PORT is not set in the environment or .env, so the MySQL port is unknown"

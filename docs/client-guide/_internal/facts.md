@@ -1,8 +1,8 @@
-# حقائق المنتج المُتحقَّق منها — سجلنا (Krayin fork)
+# حقائق المنتج المُتحقَّق منها — سجلنا (نسخة مشتقة من CRM مفتوح المصدر برخصة MIT)
 
 **الغرض:** المصدر الوحيد للحقائق الذي تقتبس منه فصول دليل العميل السبعة عشر. لا تعِد اشتقاق أي حقيقة من الواجهة أو من الذاكرة — اقتبس من هنا، واتبع الإحالة إلى الملف الأصلي إن احتجت نصاً أطول.
 
-**الأساس:** قراءة ساكنة لهذا المستودع عند `04c20425` (2026-10-20)، `KRAYIN_VERSION = 2.2.7` (`packages/Webkul/Core/src/Core.php:21`). لم يُشغَّل أي اختبار أو خادم أو أمر قاعدة بيانات أثناء إعداد هذا الملف.
+**الأساس:** قراءة ساكنة لهذا المستودع عند `04c20425` (2026-10-20)، `SIJILNA_VERSION = 2.2.7` (`packages/Webkul/Core/src/Core.php:21`). لم يُشغَّل أي اختبار أو خادم أو أمر قاعدة بيانات أثناء إعداد هذا الملف.
 
 **تحديث المصطلحات (2026-11-04):** طُبِّقت مصطلحات `.agents/context/guides/arabic-terminology.md` على النصوص المشحونة، فالنصوص العربية المنقولة هنا احتُذيت من شجرة العمل **بعد** التطبيق ولم تعد تقرأ كما كانت عند `04c20425`. الأرقام والمسارات والمعرّفات لم تتغيّر. ولم يبقَ مصطلح مشحون ناقص التطبيق: المفتاحان اللذان كانا متأخرين (`layouts.configuration` و`products.view.inventory.add-warehouse`) صارا «التهيئة» و«إضافة مخزن»، والتفصيل في §8.
 
@@ -14,7 +14,7 @@
 
 ## 1. المنتج واللغة
 
-- **المنتج:** سجلنا — CRM عربي أولاً، مستضاف ذاتياً، مبني على Krayin (ترخيص MIT). الاسم والوسم «سجلنا» منقولان في `packages/Sijilna/Brand`، والنبرة المعتمدة «كل فرصة لها سجل.» (`app/Providers/BrandingServiceProvider.php:341-342`).
+- **المنتج:** سجلنا — CRM عربي أولاً، مستضاف ذاتياً، مبني على قاعدة CRM مفتوحة المصدر (ترخيص MIT). الاسم والوسم «سجلنا» منقولان في `packages/Sijilna/Brand`، والنبرة المعتمدة «كل فرصة لها سجل.» (`app/Providers/BrandingServiceProvider.php:341-342`).
 - **الوسم يظهر على سطحين فقط:** شاشة الدخول وقشرة البريد. شاشة الدخول تقرأ `sijilna.tagline.ar` (`packages/Sijilna/Brand/resources/views/admin/sessions/login.blade.php:24-27`)، والبريد يقرؤه في `packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php:27`. لا يظهر الوسم في شاشات العمل ولا في تذييل الصفحة (`.agents/context/operations/brand.md`).
 - **اللغة العربية مكتملة في واجهة الإدارة:** `packages/Webkul/Admin/src/Resources/lang/ar/app.php` يحوي **1922** مفتاحاً، وتطابق 1:1 مع `en/app.php` (1922 مقابل 1922، صفر مفاتيح زائدة في أي جهة).
 - **بقية ملفات اللغة العربية وتطابقها:** المُثبِّت `packages/Webkul/Installer/src/Resources/lang/ar/app.php` = **224** (تطابق 1:1)؛ نماذج الويب `packages/Webkul/WebForm/src/Resources/lang/ar/app.php` = **8** (تطابق 1:1)؛ جهات اتصال Google `packages/Webkul/GoogleContact/src/Resources/lang/ar/app.php` = **3** (تطابق 1:1).

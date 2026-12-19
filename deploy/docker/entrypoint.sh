@@ -13,7 +13,7 @@
 # rebuild the image to be believed.
 #
 # The install path is the one scripts/provision-dev.sh uses, in the same order:
-# unattended `krayin-crm:install --skip-env-check --skip-admin-creation
+# unattended `sijilna:install --skip-env-check --skip-admin-creation
 # --no-interaction`, then scripts/create-admin.php with the administrator taken
 # from the environment. Nothing here invents a credential.
 set -eu
@@ -152,7 +152,7 @@ if [ -f "$APP_DIR/storage/installed" ]; then
 else
     log "no storage/installed marker: running the unattended installer to build the schema"
     # APP_ENV=local here only: migrate:fresh refuses to run under production without --force.
-    if ! APP_ENV=local run_artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction; then
+    if ! APP_ENV=local run_artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction; then
         # `if !` disables errexit, so the exit below is what stops a half-installed container.
         log "FATAL: the installer refused, so the schema was NOT built and this container exits."
         log "       It will not wipe a database that already holds an installed"
@@ -174,16 +174,16 @@ else
         exit 1
     fi
 
-    if [ -n "${KRAYIN_ADMIN_EMAIL:-}" ] && [ -n "${KRAYIN_ADMIN_PASSWORD:-}" ]; then
+    if [ -n "${SIJILNA_ADMIN_EMAIL:-}" ] && [ -n "${SIJILNA_ADMIN_PASSWORD:-}" ]; then
         log "creating the administrator account"
         run_php scripts/create-admin.php
     else
-        log "WARNING: administrator NOT created - KRAYIN_ADMIN_EMAIL and"
-        log "         KRAYIN_ADMIN_PASSWORD are both required and neither was supplied."
+        log "WARNING: administrator NOT created - SIJILNA_ADMIN_EMAIL and"
+        log "         SIJILNA_ADMIN_PASSWORD are both required and neither was supplied."
         log "         The schema is installed, so the installer will not run again."
         log "         Create the account deliberately, on the host:"
         log "           docker compose -f deploy/docker-compose.yml exec app \\"
-        log "             env KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD=... \\"
+        log "             env SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... \\"
         log "             php scripts/create-admin.php"
     fi
 fi

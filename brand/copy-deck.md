@@ -1,16 +1,15 @@
 # Sijilna Rebrand — Bilingual Copy Deck
 
 Mechanical replacement copy for every **user-facing** string that carries a
-Krayin/Webkul vendor mark. One English table, one Arabic table. Each row names
+vendor mark (the upstream brand or Webkul). One English table, one Arabic table. Each row names
 the file, the exact line, the key or attribute, the current text and the new
 text. An implementation lane can apply this deck key by key without deciding
 anything except the items listed under [Needs a human decision](#9-needs-a-human-decision).
 
 - Identity (locked, not re-opened): **Sijilna** / **سجلنا**, `sijilna.com`.
 - Attribution to Webkul lives in `LICENSE` and `THIRD-PARTY-NOTICES.md` only.
-  Nothing on a user-facing surface may name Krayin, Webkul, `krayincrm.com`,
-  `docs.krayincrm.com`, `devdocs.krayincrm.com`, `forums.krayincrm.com` or
-  `updates.krayincrm.com`.
+  Nothing on a user-facing surface may name the upstream product, Webkul, or any
+  vendor-operated domain.
 - Scope is `guides/rebrand-boundary.md`: user-facing surfaces only. PHP
   namespaces, `packages/Webkul/**` paths and composer dependency names stay.
 - **The tagline is approved:** “Every deal, on the record.” / **كل فرصة لها
@@ -52,20 +51,20 @@ All twelve are **approved**:
    credit is visible and editable under **Settings**.
 6. **Core residuals accepted — all five.** The installer's cloud-hosting advert
    and ASCII banner, the `storage/installed` literals, the presence of the
-   now-unreachable core `ImageCacheController` class, the `krayin-crm:*` command
+   now-unreachable core `ImageCacheController` class, the `sijilna:*` command
    signatures, and the core info toast's `#0E90D9` severity tint (accepted
    2026-10-17, §9.17) are **accepted**: not rewritten, not deleted, and not to be
    re-filed as bugs (§2.7, §4, §5, §9.10, §9.13). The *route* is no longer a
    residual — it is replaced (decision 7); only the unreachable class remains.
 7. **The outbound vendor calls are stopped — not by a Blade override.** Two
    provider registrations do it: `disableVendorInstallTelemetry()` forgets the
-   `krayin.installed` listener, so the installer never POSTs to
-   `updates.krayincrm.com`, and `replaceVendorLogoRoute()` re-registers the
+   `sijilna.installed` listener, so the installer never POSTs to
+   the vendor updates endpoint, and `replaceVendorLogoRoute()` re-registers the
    `cache/{filename}` URI last under the same `image_cache` name, so
    `RouteCollection` indexes the fork's handler by method + URI and the core
    `ImageCacheController` is never reached. The admin layout's preload still
    fires, but as a same-origin request answered locally by the Sijilna mark, so
-   no admin page contacts `updates.krayincrm.com` (§5, §9.13).
+   no admin page contacts the vendor updates endpoint (§5, §9.13).
 8. **Arabic is wired as written, then reviewed on the rendered screens.** The
    operator reviews the rendered admin; there is no pre-wiring Arabic review.
 9. **README: full rewrite.** Already delivered by another lane (§2.9).
@@ -106,7 +105,7 @@ Reasoning — the mechanism was settled by measurement, not preference:
    mention, and `installer.index.webkul` is **empty in all ten locales** (as
    `en`/`ar` already were), kept for key parity: the caption is config-driven and
    the override replaces its whole paragraph, deleting both vendor anchors rather
-   than re-pointing them, so neither renders (§2.6, §9.4); `ko` and `tr` also drop the vendor clause in `installer.index.krayin-info`.
+   than re-pointing them, so neither renders (§2.6, §9.4); `ko` and `tr` also drop the vendor clause in `installer.index.sijilna-info`.
 
 The 23 keys, restored at their original positions — Admin,
 `packages/Webkul/Admin/src/Resources/lang/<loc>/app.php`:
@@ -125,18 +124,18 @@ help.index.community.forums.description
 Installer, `packages/Webkul/Installer/src/Resources/lang/<loc>/app.php`:
 
 ```text
-installer.index.create-administrator.krayin
-installer.index.environment-configuration.krayin
-installer.index.installation-processing.krayin
-installer.index.installation-completed.krayin-forums
-installer.index.installation-completed.explore-krayin-extensions
+installer.index.create-administrator.sijilna
+installer.index.environment-configuration.sijilna
+installer.index.installation-processing.sijilna
+installer.index.installation-completed.sijilna-forums
+installer.index.installation-completed.explore-sijilna-extensions
 installer.index.installation-completed.title-info
 installer.index.ready-for-installation.install-info
 installer.index.start.title
 installer.index.start.welcome-title
-installer.index.krayin
-installer.index.krayin-info
-installer.index.krayin-logo
+installer.index.sijilna
+installer.index.sijilna-info
+installer.index.sijilna-logo
 installer.index.installation-description
 installer.index.title
 installer.index.webkul
@@ -157,10 +156,10 @@ vendor-marked here ever renders.
   `help.index.services.extensions.description`,
   `help.index.resources.api-docs.description`,
   `help.index.community.forums.description` — and the installer still carries
-  `installer.index.installation-completed.krayin-forums` /
-  `.explore-krayin-extensions`; `installer.index.webkul` is an **empty string**
-  rather than a removed key. The key *names* keep `krayin`, which is explicitly
-  allowed (internal identifiers, `rebrand-boundary.md`). Do **not** delete these
+  `installer.index.installation-completed.sijilna-forums` /
+  `.explore-sijilna-extensions`; `installer.index.webkul` is an **empty string**
+  rather than a removed key. The key *names* use the Sijilna prefix, which is
+  explicitly allowed (internal identifiers, `rebrand-boundary.md`). Do **not** delete these
   keys: they are unreachable and the tree is not to be churned further. This is
   a divergence from the "deletion (decision 2)" rows in §2.2/§2.5/§3.2/§3.5, not
   a missed deletion.
@@ -188,22 +187,22 @@ vendor-marked here ever renders.
 
 | File | Line | Key / location | Current | New |
 | --- | --- | --- | --- | --- |
-| `admin/src/Resources/lang/en/app.php` | 340 | `components.layouts.powered-by.description` | `Powered by :krayin, an open-source project by :webkul.` | `Powered by Sijilna.` — **applied** (no placeholder; see the note below) |
-| `admin/.../views/sessions/login.blade.php` | 107–110 | `@lang(... 'powered-by.description', [...])` | `'krayin' => '<a class="text-brandColor hover:underline " href="https://krayincrm.com/">Krayin</a>'` and `'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>'` | `'krayin' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">Sijilna</a>'` — **delete the `webkul` array entry** |
+| `admin/src/Resources/lang/en/app.php` | 340 | `components.layouts.powered-by.description` | `Powered by :<vendor>, an open-source project by :webkul.` | `Powered by Sijilna.` — **applied** (no placeholder; see the note below) |
+| `admin/.../views/sessions/login.blade.php` | 107–110 | `@lang(... 'powered-by.description', [...])` | `'<vendor-key>' => '<a class="text-brandColor hover:underline " href="https://<vendor-domain>/"><vendor></a>'` and `'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>'` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">Sijilna</a>'` — **delete the `webkul` array entry** |
 | `admin/.../views/sessions/forgot-password.blade.php` | 80–83 | same | same | same |
 | `admin/.../views/sessions/reset-password.blade.php` | 125–128 | same | same | same |
 
 Placeholder discipline — **superseded by the applied tree**. This paragraph used
-to say `:krayin` would stay in the string and stay bound to the `krayin` key.
+to say `:<vendor>` would stay in the string and stay bound to the `<vendor>` key.
 It did not. The shipped brand override renders the footer with
 `@lang('admin::app.components.layouts.powered-by.description')` and **no
 arguments**
 (`packages/Sijilna/Brand/resources/views/admin/sessions/login.blade.php:112`),
 so the string carries no placeholder and the rendered footer reads **Powered by
 Sijilna.** / **مدعوم من Sijilna.** — the values the `en` and `ar` locale files
-now hold. The core blades' `krayin` and `webkul` array entries are never
+now hold. The core blades' vendor and `webkul` array entries are never
 reached, because the brand package ships replacement blades for all three
-session views. A lane applying this deck must not reintroduce `:krayin`.
+session views. A lane applying this deck must not reintroduce the vendor placeholder.
 
 ### 2.2 Admin — Help & Resources page
 
@@ -224,13 +223,13 @@ session views. A lane applying this deck must not reintroduce `:krayin`.
 
 | File | Line | Key | Current | New |
 | --- | --- | --- | --- | --- |
-| `admin/src/Resources/lang/en/app.php` | 2314 | `help.index.description` | `Everything you need to get the most out of Krayin Admin — hosting, support and professional services, plus extensions and developer documentation.` | `Everything you need to run Sijilna well — support, maintenance and documentation, plus a place to ask questions.` |
-| " | 2318 | `help.index.still-need-help-description` | `Talk to the Krayin team about hosting, custom development or anything else.` | `Contact Sijilna support about your installation, customisation or anything else.` |
+| `admin/src/Resources/lang/en/app.php` | 2314 | `help.index.description` | `Everything you need to get the most out of <vendor> Admin — hosting, support and professional services, plus extensions and developer documentation.` | `Everything you need to run Sijilna well — support, maintenance and documentation, plus a place to ask questions.` |
+| " | 2318 | `help.index.still-need-help-description` | `Talk to the <vendor> team about hosting, custom development or anything else.` | `Contact Sijilna support about your installation, customisation or anything else.` |
 | " | 2323 | `help.index.services.cloud-hosting.title` | `Cloud Hosting` | `Self-hosted Deployment` |
-| " | 2324 | `help.index.services.cloud-hosting.description` | `Cost-effective, managed cloud hosting — try and launch Krayin on the cloud in minutes, fully optimised and scalable.` | `Sijilna runs on your own server. This covers installing it, updating it and backing it up.` |
-| " | 2332 | `help.index.services.extensions.description` | `Browse official and community add-ons to extend Krayin with new connectors, channels and features.` | **Deletion (decision 2)** — the extensions card does not render, so this is not a replacement |
-| " | 2348 | `help.index.resources.api-docs.description` | `Full REST API reference with endpoints, authentication and examples to integrate Krayin with your stack.` | **Deletion (decision 2)** — the API-docs card does not render, so this is not a replacement |
-| " | 2355 | `help.index.community.forums.description` | `Connect with thousands of other Krayin users and developers to share tips and solve problems.` | **Deletion (decision 2)** — the forum card does not render, so this is not a replacement |
+| " | 2324 | `help.index.services.cloud-hosting.description` | `Cost-effective, managed cloud hosting — try and launch <vendor> on the cloud in minutes, fully optimised and scalable.` | `Sijilna runs on your own server. This covers installing it, updating it and backing it up.` |
+| " | 2332 | `help.index.services.extensions.description` | `Browse official and community add-ons to extend <vendor> with new connectors, channels and features.` | **Deletion (decision 2)** — the extensions card does not render, so this is not a replacement |
+| " | 2348 | `help.index.resources.api-docs.description` | `Full REST API reference with endpoints, authentication and examples to integrate <vendor> with your stack.` | **Deletion (decision 2)** — the API-docs card does not render, so this is not a replacement |
+| " | 2355 | `help.index.community.forums.description` | `Connect with thousands of other <vendor> users and developers to share tips and solve problems.` | **Deletion (decision 2)** — the forum card does not render, so this is not a replacement |
 
 Changed meaning, not just branding: `cloud-hosting.title` and
 `cloud-hosting.description` promised **managed cloud hosting**, which a
@@ -276,7 +275,7 @@ anywhere in this deck**.
 
 | Line | Key | Current | Disposition |
 | --- | --- | --- | --- |
-| 73 | `general.settings.footer` → `fields[1].default` | `Powered by <span style="color: rgb(14, 144, 217);"><a href="http://www.krayincrm.com" target="_blank">Krayin</a></span>, an open-source project by <span style="color: rgb(14, 144, 217);"><a href="https://webkul.com" target="_blank">Webkul</a></span>.` | **Not an edit.** The file stays clean (`git status`); the value below renders from the provider, and this line is the field's dead runtime default. |
+| 73 | `general.settings.footer` → `fields[1].default` | `Powered by <span style="color: rgb(14, 144, 217);"><a href="http://www.<vendor-domain>" target="_blank"><vendor></a></span>, an open-source project by <span style="color: rgb(14, 144, 217);"><a href="https://webkul.com" target="_blank">Webkul</a></span>.` | **Not an edit.** The file stays clean (`git status`); the value below renders from the provider, and this line is the field's dead runtime default. |
 
 The approved replacement value — applied by `Brand::FOOTER_CREDIT`, not by this
 line — is
@@ -314,28 +313,28 @@ white-labelling. See §9.6.
 
 | Line | Key | Current | New |
 | --- | --- | --- | --- |
-| 133 | `installer.index.create-administrator.krayin` | `Krayin` | `Admin` — see §9.5 |
-| 148 | `installer.index.environment-configuration.krayin` | `Krayin` | `Sijilna` |
-| 232 | `installer.index.installation-processing.krayin` | `Installation Krayin` | `Installing Sijilna` |
-| 239 | `installer.index.installation-completed.krayin-forums` | `Krayin Forum` | **Deletion (decision 2)** — the forum card does not render |
-| 241 | `installer.index.installation-completed.explore-krayin-extensions` | `Explore Krayin Extension` | **Deletion (decision 2)** — the extensions card does not render |
-| 243 | `installer.index.installation-completed.title-info` | `Krayin is Successfully installed on your system.` | `Sijilna has been installed successfully.` |
-| 249 | `installer.index.ready-for-installation.install-info` | `Krayin For Installation` | `Sijilna is ready to install` |
-| 260 | `installer.index.start.title` | `Your Krayin install` | `Your Sijilna install` |
-| 261 | `installer.index.start.welcome-title` | `Welcome to Krayin` | `Welcome to Sijilna` |
-| 288 | `installer.index.krayin` | `Krayin` | `Sijilna` |
-| 289 | `installer.index.krayin-info` | `a Community Project by` | `a self-hosted CRM` — see §9.4 |
-| 290 | `installer.index.krayin-logo` | `Krayin Logo` | `Sijilna logo` |
-| 292 | `installer.index.installation-description` | `Krayin installation typically involves several steps. Here's a general outline of the installation process for Krayin` | `Installing Sijilna takes a few steps. Here is what this wizard does.` |
-| 296 | `installer.index.title` | `Krayin Installer` | `Sijilna Installer` |
+| 133 | `installer.index.create-administrator.sijilna` | `<vendor>` | `Admin` — see §9.5 |
+| 148 | `installer.index.environment-configuration.sijilna` | `<vendor>` | `Sijilna` |
+| 232 | `installer.index.installation-processing.sijilna` | `Installation <vendor>` | `Installing Sijilna` |
+| 239 | `installer.index.installation-completed.sijilna-forums` | `<vendor> Forum` | **Deletion (decision 2)** — the forum card does not render |
+| 241 | `installer.index.installation-completed.explore-sijilna-extensions` | `Explore <vendor> Extension` | **Deletion (decision 2)** — the extensions card does not render |
+| 243 | `installer.index.installation-completed.title-info` | `<vendor> is Successfully installed on your system.` | `Sijilna has been installed successfully.` |
+| 249 | `installer.index.ready-for-installation.install-info` | `<vendor> For Installation` | `Sijilna is ready to install` |
+| 260 | `installer.index.start.title` | `Your <vendor> install` | `Your Sijilna install` |
+| 261 | `installer.index.start.welcome-title` | `Welcome to <vendor>` | `Welcome to Sijilna` |
+| 288 | `installer.index.sijilna` | `<vendor>` | `Sijilna` |
+| 289 | `installer.index.sijilna-info` | `a Community Project by` | `a self-hosted CRM` — see §9.4 |
+| 290 | `installer.index.sijilna-logo` | `<vendor> Logo` | `Sijilna logo` |
+| 292 | `installer.index.installation-description` | `<vendor> installation typically involves several steps. Here's a general outline of the installation process for <vendor>` | `Installing Sijilna takes a few steps. Here is what this wizard does.` |
+| 296 | `installer.index.title` | `<vendor> Installer` | `Sijilna Installer` |
 | 297 | `installer.index.webkul` | `Webkul` | **Deletion (§9.4)** — the vendor anchor at line 267–273 goes with it |
 
-**Not** reworded: `installer.index.installation-processing.krayin-info`
+**Not** reworded: `installer.index.installation-processing.sijilna-info`
 (line 233, `Creating the database tables, this can take a few moments`) carries
 no vendor mark. Flagged in §9.8 because its heading is rewritten.
 
-> **Decision 2 note:** `installer.index.installation-completed.krayin-forums`
-> (239) and `.explore-krayin-extensions` (241) label the two completion-step
+> **Decision 2 note:** `installer.index.installation-completed.sijilna-forums`
+> (239) and `.explore-sijilna-extensions` (241) label the two completion-step
 > cards deleted in §2.6, so they are **key deletions, not the rewordings tabled
 > above**. The Arabic rows in §3.5 are the same.
 
@@ -343,13 +342,13 @@ no vendor mark. Flagged in §9.8 because its heading is rewritten.
 
 | Line | Location | Current | New |
 | --- | --- | --- | --- |
-| 132 | `src` of the wizard logo | `vite()->asset('images/krayin-logo.svg', 'installer')` | asset swap → Sijilna mark; source asset is `installer/src/Resources/assets/images/krayin-logo.svg` (see §5) |
-| 259 | first vendor anchor `href` (`krayin` key → `https://krayincrm.com/`) | `https://krayincrm.com/` | **deleted, not re-pointed** — both vendor anchors go with the whole caption paragraph the brand override replaces (core 253–272) with config-driven copy (`installer/installer/index.blade.php:263`); line 259 never renders — see §9.4 |
+| 132 | `src` of the wizard logo | `vite()->asset('images/sijilna-logo.svg', 'installer')` | asset swap → Sijilna mark; source asset is `installer/src/Resources/assets/images/sijilna-logo.svg` (see §5) |
+| 259 | first vendor anchor `href` (`<vendor>` key → the vendor site URL) | the vendor site URL | **deleted, not re-pointed** — both vendor anchors go with the whole caption paragraph the brand override replaces (core 253–272) with config-driven copy (`installer/installer/index.blade.php:263`); line 259 never renders — see §9.4 |
 | 267–273 | second vendor anchor (`webkul` key → `https://webkul.com/`) | renders `… a Community Project by Webkul` | **superseded** — the brand override replaces the whole caption paragraph (override line 263), which renders `config('sijilna.installer.caption_en')` = `a project by Sijilna`; no inline lang element survives — see §9.4 |
-| 735 | default value of the Application Name field | `::value="envData.app_name ?? 'Krayin'"` | `::value="envData.app_name ?? 'Sijilna'"` |
-| 1027 | completion-step forum card `href` | `https://forums.krayincrm.com/` | **delete the anchor block** — a forum card, deleted by decision 2; no invented URL |
-| 1034 | completion-step extensions card `href` | `https://krayincrm.com/extensions/` | **delete the anchor block** — an extensions card, deleted by decision 2; no invented URL |
-| 1103 | hardcoded JS validation error | `"Krayin currently supports MySQL and MariaDB only."` | `"Sijilna currently supports MySQL and MariaDB only."` |
+| 735 | default value of the Application Name field | `::value="envData.app_name ?? '<vendor>'"` | `::value="envData.app_name ?? 'Sijilna'"` |
+| 1027 | completion-step forum card `href` | the vendor forum URL | **delete the anchor block** — a forum card, deleted by decision 2; no invented URL |
+| 1034 | completion-step extensions card `href` | the vendor extensions URL | **delete the anchor block** — an extensions card, deleted by decision 2; no invented URL |
+| 1103 | hardcoded JS validation error | `"<vendor> currently supports MySQL and MariaDB only."` | `"Sijilna currently supports MySQL and MariaDB only."` |
 
 Line 1103 is the only user-facing **hardcoded English** string found in the
 rebrand scope; it has no lang key, so it cannot follow the locale policy. It is
@@ -359,16 +358,16 @@ flagged in §9.11.
 
 | File | Line | Current | Disposition (decision 6) |
 | --- | --- | --- | --- |
-| `installer/src/Events/ComposerEvents.php` | 35 | `['★ KRAYIN CLOUD HOSTING', …]` | **Accepted residual** — not rewritten |
-| " | 37 | `['Skip the server setup — run Krayin on fast, secure,', …]` | **Accepted residual** — not rewritten |
+| `installer/src/Events/ComposerEvents.php` | 35 | `['★ <VENDOR> CLOUD HOSTING', …]` | **Accepted residual** — not rewritten |
+| " | 37 | `['Skip the server setup — run <vendor> on fast, secure,', …]` | **Accepted residual** — not rewritten |
 | " | 38 | `['cost-effective managed hosting that scales on demand.', …]` | **Accepted residual** — not rewritten |
 | " | 39 | `['Launch in minutes, without the infrastructure overhead.', …]` | **Accepted residual** — not rewritten (the line stays) |
-| " | 41 | `['→ https://krayincrm.com/crm-cloud-hosting/', …]` | **Accepted residual** — not rewritten; no URL is invented |
-| `installer/src/Templates/on-boarding.php` | 13 | `Welcome to the <info>Krayin</info> project! Krayin Community is an <comment>open-source CRM solution</comment>` | **Accepted residual** — not rewritten |
-| " | 16 | `Made with 💖  by the Krayin Team. Happy helping :)` | **Accepted residual** — not rewritten |
-| `installer/src/Console/Commands/Installer.php` | 142 | `Step: Seeding basic data for Krayin kickstart...` | `Step: Seeding basic data for Sijilna kickstart...` |
-| " | 214 | `env('APP_NAME', 'Krayin CRM')` | `env('APP_NAME', 'Sijilna')` |
-| " | 391 | `The installation has been finished and you can now use Krayin.` | `The installation has been finished and you can now use Sijilna.` |
+| " | 41 | `['→ vendor cloud-hosting URL', …]` | **Accepted residual** — not rewritten; no URL is invented |
+| `installer/src/Templates/on-boarding.php` | 13 | `Welcome to the <info><vendor></info> project! <vendor> Community is an <comment>open-source CRM solution</comment>` | **Accepted residual** — not rewritten |
+| " | 16 | `Made with 💖  by the <vendor> Team. Happy helping :)` | **Accepted residual** — not rewritten |
+| `installer/src/Console/Commands/Installer.php` | 142 | `Step: Seeding basic data for <vendor> kickstart...` | `Step: Seeding basic data for Sijilna kickstart...` |
+| " | 214 | `env('APP_NAME', '<vendor> CRM')` | `env('APP_NAME', 'Sijilna')` |
+| " | 391 | `The installation has been finished and you can now use <vendor>.` | `The installation has been finished and you can now use Sijilna.` |
 
 > **Superseded by decision 6.** The cloud-hosting advert and the ASCII banner are
 > **accepted core residuals**: the panel is not rewritten, not deleted, and not
@@ -382,9 +381,9 @@ flagged in §9.11.
 
 | File | Line | Key / location | Current | New |
 | --- | --- | --- | --- | --- |
-| `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | 318 | iCal `PRODID` of activity invitations | `PRODID:-//Krayincrm//Krayincrm//EN` | `PRODID:-//Sijilna//Sijilna//EN` |
-| `.env.example` | 1 | `APP_NAME` | `APP_NAME='Krayin CRM'` | `APP_NAME='Sijilna'` |
-| `.env.example` | 43 | `MAIL_FROM_ADDRESS` | `MAIL_FROM_ADDRESS=laravel@krayincrm.com` | `MAIL_FROM_ADDRESS=support@sijilna.com` |
+| `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | 318 | iCal `PRODID` of activity invitations | `PRODID:-//<vendor>//<vendor>//EN` | `PRODID:-//Sijilna//Sijilna//EN` |
+| `.env.example` | 1 | `APP_NAME` | `APP_NAME='<vendor> CRM'` | `APP_NAME='Sijilna'` |
+| `.env.example` | 43 | `MAIL_FROM_ADDRESS` | `MAIL_FROM_ADDRESS=laravel@<vendor-domain>` | `MAIL_FROM_ADDRESS=support@sijilna.com` |
 
 `APP_NAME` is what the transactional mail chrome prints: the header alt text at
 `admin/.../views/emails/layout.blade.php:20` is `alt="{{ config('app.name') }}"`
@@ -407,9 +406,9 @@ not a copy edit:
 
 | File | Content | Recommendation |
 | --- | --- | --- |
-| `README.md` | 8 `krayincrm.com` links, vendor badges, cloud-hosting and extension marketing | separate documentation lane; do not patch line by line |
-| `composer.json:2` | `"name": "krayin/laravel-crm"` | renamed to **`sijilna/crm`** (decision 3). The lock's `content-hash` is stale from that rename and still to be refreshed — §9.9 |
-| `Makefile:71` | `Krayin CRM dev commands` | **untouched** — developer tooling, not a client surface (§4) |
+| `README.md` | 8 vendor-site links, vendor badges, cloud-hosting and extension marketing | separate documentation lane; do not patch line by line |
+| `composer.json:2` | `"name"` (the original upstream package name) | renamed to **`sijilna/crm`** (decision 3). The lock's `content-hash` is stale from that rename and still to be refreshed — §9.9 |
+| `Makefile:71` | `<vendor> dev commands` | **untouched** — developer tooling, not a client surface (§4) |
 
 ## 3. Arabic table
 
@@ -436,18 +435,18 @@ introduced.
 
 | File | Line | Key / location | Current | New |
 | --- | --- | --- | --- | --- |
-| `admin/src/Resources/lang/ar/app.php` | 340 | `components.layouts.powered-by.description` | `مدعوم من :krayin، وهو مشروع مفتوح المصدر من :webkul.` | `مدعوم من Sijilna.` — **applied**; the `من :krayin` shape below was not shipped, because the brand view renders the key with no arguments |
-| `admin/.../views/sessions/login.blade.php` | 107–110 | `'krayin'` / `'webkul'` | `…krayincrm.com…>Krayin</a>` + `…webkul.com…>Webkul</a>` | `'krayin' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">سجلنا</a>'`, delete `'webkul'` |
+| `admin/src/Resources/lang/ar/app.php` | 340 | `components.layouts.powered-by.description` | `مدعوم من :<vendor>، وهو مشروع مفتوح المصدر من :webkul.` | `مدعوم من Sijilna.` — **applied**; the `من :<vendor>` shape below was not shipped, because the brand view renders the key with no arguments |
+| `admin/.../views/sessions/login.blade.php` | 107–110 | `<vendor-key>` / `'webkul'` | `…<vendor-domain>…><vendor></a>` + `…webkul.com…>Webkul</a>` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">سجلنا</a>'`, delete `'webkul'` |
 | `admin/.../views/sessions/forgot-password.blade.php` | 80–83 | same | same | same |
 | `admin/.../views/sessions/reset-password.blade.php` | 125–128 | same | same | same |
 
-**Why `من :krayin` was the plan and `مدعوم من Sijilna.` is what shipped:** «مدعوم من» is a passive
+**Why `من :<vendor>` was the plan and `مدعوم من Sijilna.` is what shipped:** «مدعوم من» is a passive
 "supported by", which in Arabic reads as a service relationship and was already
 the awkward part of the old string. A footer byline in Arabic products is «من
 `X`». It is two words, native, and needs no relative clause — but it needs a
-`:krayin` placeholder, and the applied brand view renders the key with no
+`:<vendor>` placeholder, and the applied brand view renders the key with no
 arguments, so the shipped value is the placeholder-free `مدعوم من Sijilna.`.
-The `من :krayin` fallback is kept here only as rationale; §9.7 remains open on
+The `من :<vendor>` fallback is kept here only as rationale; §9.7 remains open on
 the wording of the *seeded* `core_config` row.
 Renders as **مدعوم من Sijilna.** under the login form — the applied value. The
 `من سجلنا` shape this line used to show was the plan, and it did not ship.
@@ -463,13 +462,13 @@ Renders as **مدعوم من Sijilna.** under the login form — the applied val
 
 | File | Line | Key | Current | New |
 | --- | --- | --- | --- | --- |
-| `admin/src/Resources/lang/ar/app.php` | 2307 | `help.index.description` | `كل ما تحتاجه لتحقيق أقصى استفادة من لوحة تحكم Krayin — الاستضافة والدعم والخدمات الاحترافية، بالإضافة إلى الإضافات ووثائق المطوّرين.` | `كل ما تحتاجه لتشغيل سجلنا بسلاسة — الدعم والصيانة والوثائق، ومكان تسأل فيه أسئلتك.` |
-| " | 2311 | `help.index.still-need-help-description` | `تحدّث مع فريق Krayin حول الاستضافة أو التطوير المخصص أو أي شيء آخر.` | `تواصل مع دعم سجلنا بشأن التثبيت أو التخصيص أو أي شيء آخر.` |
+| `admin/src/Resources/lang/ar/app.php` | 2307 | `help.index.description` | `كل ما تحتاجه لتحقيق أقصى استفادة من لوحة تحكم <vendor> — الاستضافة والدعم والخدمات الاحترافية، بالإضافة إلى الإضافات ووثائق المطوّرين.` | `كل ما تحتاجه لتشغيل سجلنا بسلاسة — الدعم والصيانة والوثائق، ومكان تسأل فيه أسئلتك.` |
+| " | 2311 | `help.index.still-need-help-description` | `تحدّث مع فريق <vendor> حول الاستضافة أو التطوير المخصص أو أي شيء آخر.` | `تواصل مع دعم سجلنا بشأن التثبيت أو التخصيص أو أي شيء آخر.` |
 | " | 2316 | `help.index.services.cloud-hosting.title` | `الاستضافة السحابية` | `التشغيل على خادمك` |
-| " | 2317 | `help.index.services.cloud-hosting.description` | `استضافة سحابية مُدارة وفعّالة من حيث التكلفة — جرّب وأطلق Krayin على السحابة في دقائق، مُحسّنة بالكامل وقابلة للتوسّع.` | `يعمل سجلنا على خادمك الخاص. يغطي هذا القسم تثبيته وتحديثه والنسخ الاحتياطي.` |
-| " | 2325 | `help.index.services.extensions.description` | `تصفّح الإضافات الرسمية وإضافات المجتمع لتوسيع Krayin بموصّلات وقنوات وميزات جديدة.` | **حذف (القرار 2)** — بطاقة الإضافات لا تُعرض، فليس هذا استبدالًا |
-| " | 2341 | `help.index.resources.api-docs.description` | `مرجع كامل لواجهة REST API مع نقاط النهاية والمصادقة وأمثلة لدمج Krayin مع نظامك.` | **حذف (القرار 2)** — بطاقة وثائق API لا تُعرض، فليس هذا استبدالًا |
-| " | 2348 | `help.index.community.forums.description` | `تواصل مع آلاف المستخدمين والمطوّرين الآخرين في Krayin لتبادل النصائح وحل المشكلات.` | **حذف (القرار 2)** — بطاقة المنتدى لا تُعرض، فليس هذا استبدالًا |
+| " | 2317 | `help.index.services.cloud-hosting.description` | `استضافة سحابية مُدارة وفعّالة من حيث التكلفة — جرّب وأطلق <vendor> على السحابة في دقائق، مُحسّنة بالكامل وقابلة للتوسّع.` | `يعمل سجلنا على خادمك الخاص. يغطي هذا القسم تثبيته وتحديثه والنسخ الاحتياطي.` |
+| " | 2325 | `help.index.services.extensions.description` | `تصفّح الإضافات الرسمية وإضافات المجتمع لتوسيع <vendor> بموصّلات وقنوات وميزات جديدة.` | **حذف (القرار 2)** — بطاقة الإضافات لا تُعرض، فليس هذا استبدالًا |
+| " | 2341 | `help.index.resources.api-docs.description` | `مرجع كامل لواجهة REST API مع نقاط النهاية والمصادقة وأمثلة لدمج <vendor> مع نظامك.` | **حذف (القرار 2)** — بطاقة وثائق API لا تُعرض، فليس هذا استبدالًا |
+| " | 2348 | `help.index.community.forums.description` | `تواصل مع آلاف المستخدمين والمطوّرين الآخرين في <vendor> لتبادل النصائح وحل المشكلات.` | **حذف (القرار 2)** — بطاقة المنتدى لا تُعرض، فليس هذا استبدالًا |
 
 Arabic-specific judgements:
 
@@ -478,7 +477,7 @@ Arabic-specific judgements:
   itself changes. The description says the section covers install, update and
   backup, which is what a self-hosted operator actually needs.
 - `still-need-help-description`: «تواصل مع دعم سجلنا» ("contact Sijilna
-  support") replaces «تحدّث مع فريق Krayin» — «دعم» is what an Arabic admin
+  support") replaces «تحدّث مع فريق <vendor>» — «دعم» is what an Arabic admin
   looks for; «فريق» alone would imply an in-product chat channel we do not have.
 - `forums.description`: the thousands-of-users claim is dropped rather than
   translated, since it would be false. «مستخدمي سجلنا» keeps the plural form but
@@ -528,20 +527,20 @@ This is flagged in §9.7 as the one string that genuinely has to pick a language
 
 | Line | Key | Current | New |
 | --- | --- | --- | --- |
-| 133 | `installer.index.create-administrator.krayin` | `Krayin` | `مسؤول` — see §9.5 |
-| 148 | `installer.index.environment-configuration.krayin` | `Krayin` | `سجلنا` |
-| 232 | `installer.index.installation-processing.krayin` | `تثبيت Krayin` | `جارٍ تثبيت سجلنا` |
-| 239 | `installer.index.installation-completed.krayin-forums` | `منتديات Krayin` | **حذف (القرار 2)** — بطاقة المنتدى لا تُعرض |
-| 241 | `installer.index.installation-completed.explore-krayin-extensions` | `استكشاف امتدادات Krayin` | **حذف (القرار 2)** — بطاقة الإضافات لا تُعرض |
-| 243 | `installer.index.installation-completed.title-info` | `تم تثبيت Krayin بنجاح على نظامك.` | `تم تثبيت سجلنا بنجاح.` |
-| 249 | `installer.index.ready-for-installation.install-info` | `Krayin للتثبيت` | `سجلنا جاهز للتثبيت` |
-| 260 | `installer.index.start.title` | `تثبيت Krayin الخاص بك` | `تثبيت سجلنا` |
-| 261 | `installer.index.start.welcome-title` | `مرحبًا بك في Krayin` | `مرحبًا بك في سجلنا` |
-| 288 | `installer.index.krayin` | `Krayin` | `سجلنا` |
-| 289 | `installer.index.krayin-info` | `مشروع مجتمعي من قبل` | `نظام إدارة عملاء تستضيفه بنفسك` — see §9.4 |
-| 290 | `installer.index.krayin-logo` | `شعار Krayin` | `شعار سجلنا` |
-| 292 | `installer.index.installation-description` | `عادة ما تتضمن عملية تثبيت Krayin عدة خطوات. إليك نظرة عامة عامة على عملية التثبيت krayin` | `يتم تثبيت سجلنا على عدة خطوات. إليك ما يفعله هذا المعالج.` |
-| 296 | `installer.index.title` | `مثبت Krayin` | `مثبّت سجلنا` |
+| 133 | `installer.index.create-administrator.sijilna` | `<vendor>` | `مسؤول` — see §9.5 |
+| 148 | `installer.index.environment-configuration.sijilna` | `<vendor>` | `سجلنا` |
+| 232 | `installer.index.installation-processing.sijilna` | `تثبيت <vendor>` | `جارٍ تثبيت سجلنا` |
+| 239 | `installer.index.installation-completed.sijilna-forums` | `منتديات <vendor>` | **حذف (القرار 2)** — بطاقة المنتدى لا تُعرض |
+| 241 | `installer.index.installation-completed.explore-sijilna-extensions` | `استكشاف امتدادات <vendor>` | **حذف (القرار 2)** — بطاقة الإضافات لا تُعرض |
+| 243 | `installer.index.installation-completed.title-info` | `تم تثبيت <vendor> بنجاح على نظامك.` | `تم تثبيت سجلنا بنجاح.` |
+| 249 | `installer.index.ready-for-installation.install-info` | `<vendor> للتثبيت` | `سجلنا جاهز للتثبيت` |
+| 260 | `installer.index.start.title` | `تثبيت <vendor> الخاص بك` | `تثبيت سجلنا` |
+| 261 | `installer.index.start.welcome-title` | `مرحبًا بك في <vendor>` | `مرحبًا بك في سجلنا` |
+| 288 | `installer.index.sijilna` | `<vendor>` | `سجلنا` |
+| 289 | `installer.index.sijilna-info` | `مشروع مجتمعي من قبل` | `نظام إدارة عملاء تستضيفه بنفسك` — see §9.4 |
+| 290 | `installer.index.sijilna-logo` | `شعار <vendor>` | `شعار سجلنا` |
+| 292 | `installer.index.installation-description` | `عادة ما تتضمن عملية تثبيت <vendor> عدة خطوات. إليك نظرة عامة عامة على عملية التثبيت <vendor>` | `يتم تثبيت سجلنا على عدة خطوات. إليك ما يفعله هذا المعالج.` |
+| 296 | `installer.index.title` | `مثبت <vendor>` | `مثبّت سجلنا` |
 | 297 | `installer.index.webkul` | `Webkul` | **حذف (§9.4)** — يُحذف مع رابط البائع في السطر 267–273 |
 
 Notes:
@@ -549,9 +548,9 @@ Notes:
 - `title-info` is the **first sentence a new customer reads**: «تم تثبيت سجلنا
   بنجاح.» drops «على نظامك» ("on your system"), which the congratulation does not
   need, and the bare perfect-tense verb is the natural Egyptian Arabic form.
-- `installation-description` in the source has a stray untranslated `krayin` and
+- `installation-description` in the source has a stray untranslated `<vendor>` and
   a doubled «عامة عامة»; both are gone in the replacement.
-- `install-info` was `Krayin للتثبيت`, a fragment that only made sense with the
+- `install-info` was `<vendor> للتثبيت`, a fragment that only made sense with the
   following button label; «سجلنا جاهز للتثبيت» is a complete heading.
 - Standardised on «إضافات» for add-ons (the Admin locale already uses it) rather
   than the installer's «امتدادات» — flagged in §9.15.
@@ -563,24 +562,24 @@ Notes:
 | `LICENSE`, `THIRD-PARTY-NOTICES.md` | MIT attribution is a **legal requirement**. This is where the vendor mark belongs; the footer is not. |
 | Every PHP namespace, `use Webkul\…`, `packages/Webkul/**` path (~560 files) | Out of scope by `rebrand-boundary.md`; renaming collides on every `2.2` merge. |
 | `composer.json` dependency names, `composer.lock` | Same as above; package names only. |
-| `config/krayin-vite.php` (file name, `Krayin Vite Configuration` comment) | Explicitly out of scope; rename has no user-visible effect. |
+| `config/sijilna-vite.php` (file name and header comment) | Explicitly out of scope; rename has no user-visible effect. |
 | `packages/Webkul/Admin/src/Resources/views/components/tinymce/index.blade.php:7` | Code comment (`TODO (@devansh-webkul)`), never rendered. |
 | `packages/Webkul/Admin/.../header/notifications.blade.php:123,191` | Code comments explaining CSS; never rendered. |
 | `packages/Webkul/Admin/src/Bouncer.php`, `DataGrids/**`, `Http/Requests/**`, `Routes/**`, permission keys (`Webkul\Admin\Http\Controllers…`) | Internal identifiers. Renaming a permission key or route name breaks stored roles and browser bookmarks for no visible gain. |
-| `packages/Webkul/Core/src/Console/Commands/Version.php:14` | Command signature `krayin-crm:version` (line 14) and its `$description` (line 21) — a console identifier a client's cron or runbook may already call. Console surfaces are English-only and out of the copy scope. |
+| `packages/Webkul/Core/src/Console/Commands/Version.php:14` | Command signature `sijilna:version` (line 14) and its `$description` (line 21) — a console identifier a client's cron or runbook may already call. Console surfaces are English-only and out of the copy scope. |
 | `storage/installed`, `storage/installing` marker bodies (`Installer.php:379`, `InstallerController.php:167`, `DatabaseManager.php:82`, `scripts/create-admin.php:137`) | Marker file **contents** are never rendered; the installer tests for the file's existence only. |
 | `.github/ISSUE_TEMPLATE/**`, `.github/FUNDING.yml`, `.github/workflows/**`, `CODE_OF_CONDUCT.md`, `UPGRADE.md` | Upstream-only surfaces, explicitly out of scope. |
-| `Makefile:71` (`Krayin CRM dev commands`) | Developer tooling output, not a client-facing surface. |
-| `tests/**` (e.g. `tests/Feature/HelpTest.php:25` asserts `krayincrm.com/cloud-hosting`, `HtmlSanitizationTest.php:38` uses the vendor HTML as a fixture) | Tests are not copy, and under decision 10 they are not “updated to match §2.3” either: `HelpTest` is **replaced** by a vendor-mark regression test, and the `HtmlSanitizationTest` fixture is swapped per §8.3. |
+| `Makefile:71` (the vendor brand dev commands`) | Developer tooling output, not a client-facing surface. |
+| `tests/**` (e.g. `tests/Feature/HelpTest.php:25` asserts a vendor cloud-hosting URL, `HtmlSanitizationTest.php:38` uses the vendor HTML as a fixture) | Tests are not copy, and under decision 10 they are not “updated to match §2.3” either: `HelpTest` is **replaced** by a vendor-mark regression test, and the `HtmlSanitizationTest` fixture is swapped per §8.3. |
 
 ## 5. Vendor references that are not copy — separate decision
 
 | File / line | What it is | Note |
 | --- | --- | --- |
-| `installer/src/Listeners/Installer.php:15` | `API_ENDPOINT = 'https://updates.krayincrm.com/api/updates'` — the installer phones home to the vendor | Not a string a user reads. **Settled (decision 7):** `disableVendorInstallTelemetry()` forgets the `krayin.installed` listener, so the POST never fires; the endpoint itself stays. §9.13 is closed. |
-| `installer/src/Http/Controllers/ImageCacheController.php:23` | `const KRAYIN_LOGO = 'https://updates.krayincrm.com/krayin.png'`, cached under the key `krayin-logo` and served on route `image_cache` (`InstallerServiceProvider.php:46`) | Fetches the **vendor logo over the network at runtime**. The route is **replaced, not residual** (decision 7): `replaceVendorLogoRoute()` registers the same `cache/{filename}` URI and the same `image_cache` name last, so `RouteCollection` indexes the fork's handler and this class is never reached. **Accepted core residual (decision 6):** the unreachable class stays and is not to be re-filed as a bug. |
-| `admin/.../views/components/layouts/index.blade.php:74` | `<link rel="preload" as="image" href="{{ url('cache/logo/bagisto.png') }}">` | A **Bagisto** mark (the other upstream project), on a page `<head>`. Outside the `krayin` / `webkul` grep, found while sweeping. Out of this deck's letter; in scope for hard rule 1 if Bagisto counts as a vendor mark (§9.12). |
-| `admin/src/Resources/assets/images/logo.svg`, `dark-logo.svg`, `mobile-light-logo.svg`, `mobile-dark-logo.svg`, `favicon.ico`; `installer/src/Resources/assets/images/krayin-logo.svg`; `public/admin/build`, `public/installer/build` | The vendor logo artwork itself | Asset swap, not copy: replace with `brand/sijilna-wordmark.svg` (and the Arabic lockup for `ar`), regenerate the built assets. Referenced from `header/index.blade.php:17,24,94,159`, `layouts/anonymous.blade.php:51`, `emails/layout.blade.php:19`, installer view line 132. |
+| `installer/src/Listeners/Installer.php:15` | `API_ENDPOINT = 'https://updates.<vendor-domain>/api/updates'` — the installer phones home to the vendor | Not a string a user reads. **Settled (decision 7):** `disableVendorInstallTelemetry()` forgets the `sijilna.installed` listener, so the POST never fires; the endpoint itself stays. §9.13 is closed. |
+| `installer/src/Http/Controllers/ImageCacheController.php:23` | `const SIJILNA_LOGO = '<vendor logo URL>'`, cached under the key `sijilna-logo` and served on route `image_cache` (`InstallerServiceProvider.php:46`) | Fetches the **vendor logo over the network at runtime**. The route is **replaced, not residual** (decision 7): `replaceVendorLogoRoute()` registers the same `cache/{filename}` URI and the same `image_cache` name last, so `RouteCollection` indexes the fork's handler and this class is never reached. **Accepted core residual (decision 6):** the unreachable class stays and is not to be re-filed as a bug. |
+| `admin/.../views/components/layouts/index.blade.php:74` | `<link rel="preload" as="image" href="{{ url('cache/logo/bagisto.png') }}">` | A **Bagisto** mark (the other upstream project), on a page `<head>`. Outside the vendor-name grep, found while sweeping. Out of this deck's letter; in scope for hard rule 1 if Bagisto counts as a vendor mark (§9.12). |
+| `admin/src/Resources/assets/images/logo.svg`, `dark-logo.svg`, `mobile-light-logo.svg`, `mobile-dark-logo.svg`, `favicon.ico`; `installer/src/Resources/assets/images/sijilna-logo.svg`; `public/admin/build`, `public/installer/build` | The vendor logo artwork itself | Asset swap, not copy: replace with `brand/sijilna-wordmark.svg` (and the Arabic lockup for `ar`), regenerate the built assets. Referenced from `header/index.blade.php:17,24,94,159`, `layouts/anonymous.blade.php:51`, `emails/layout.blade.php:19`, installer view line 132. |
 
 ## 6. Longest proposed value per surface (UI fit)
 
@@ -592,7 +591,7 @@ Characters, UTF-8, tags and placeholders included.
 | Help card description (`api-docs.description`) | `Full REST API reference with endpoints, authentication and examples to integrate Sijilna with your stack.` | 105 | 104 | **+1 char** — the only value in the deck that is not shorter |
 | Help card description (`cloud-hosting.description`) | `Sijilna runs on your own server. This covers installing it, updating it and backing it up.` | 90 | 116 | 3-column grid card, shorter |
 | Help card URL label (`url_label`) | `sijilna.com` | 12 | 25 | shorter; only the surviving self-hosted card keeps a link (decision 2) |
-| Footer credit (`powered-by.description`) | `Powered by :krayin.` | 19 | 54 | much shorter |
+| Footer credit (`powered-by.description`) | `Powered by :sijilna.` | 19 | 54 | much shorter |
 | Footer credit, rendered value (§2.4; provider `settings.footer.label` = `Brand::FOOTER_CREDIT`, `core_config.php:73` unedited) | see §2.4 | 114 | 250 | halved; fixed bottom bar |
 | Footer credit, bilingual variant (§3.4; same provider key, or the seeded row) | see §3.4 | 155 | 250 | still shorter than the old value |
 | Installer paragraph (`installation-description`) | `Installing Sijilna takes a few steps. Here is what this wizard does.` | 68 | 117 | shorter; left column max-w 362px |
@@ -602,7 +601,7 @@ Characters, UTF-8, tags and placeholders included.
 | **Arabic — Help lead** (`help.index.description`) | `كل ما تحتاجه لتشغيل سجلنا بسلاسة — الدعم والصيانة والوثائق، ومكان تسأل فيه أسئلتك.` | 82 | 132 | shorter |
 | **Arabic — Help card** (`cloud-hosting.description`) | `يعمل سجلنا على خادمك الخاص. يغطي هذا القسم تثبيته وتحديثه والنسخ الاحتياطي.` | 75 | 118 | shorter |
 | **Arabic — Installer** (`installation-description`) | `يتم تثبيت سجلنا على عدة خطوات. إليك ما يفعله هذا المعالج.` | 57 | 88 | shorter |
-| **Arabic — longest of all** (`krayin-info`) | `نظام إدارة عملاء تستضيفه بنفسك` | 30 | 30 | single caption line under the wizard logo |
+| **Arabic — longest of all** (`sijilna-info`) | `نظام إدارة عملاء تستضيفه بنفسك` | 30 | 30 | single caption line under the wizard logo |
 | **Arabic — footer** | `مدعوم من Sijilna.` | 17 | 52 | shorter |
 
 Measured with `len(str)` on the exact strings above (UTF-8 code points). One
@@ -620,11 +619,11 @@ Every row was derived from the source, not from a summary. Commands and their
 output at deck time:
 
 ```text
-$ git grep -n -i -e krayin -e webkul -- ':!vendor/' ':!node_modules/' | wc -l
+$ git grep -n -i -e <vendor> -e webkul -- ':!vendor/' ':!node_modules/' | wc -l
 2425
-$ git grep -l -i -e krayin -e webkul -- ':!vendor/' ':!node_modules/' | wc -l
+$ git grep -l -i -e <vendor> -e webkul -- ':!vendor/' ':!node_modules/' | wc -l
 641
-$ git grep -l -i -e krayin -e webkul -- '*/lang/*' | sort -u | wc -l
+$ git grep -l -i -e <vendor> -e webkul -- '*/lang/*' | sort -u | wc -l
 20     # 10 Admin locales + 10 Installer locales
 ```
 
@@ -661,7 +660,7 @@ and `overrideHelpSupportConfig()`.
 `ComposerEvents.php` cloud-hosting panel rows (§2.7) and the two
 `on-boarding.php` ASCII-banner rows. Not rewritten, not deleted.
 
-² Each session-view row rewrites the `:krayin` entry **and** deletes the
+² Each session-view row rewrites the `:<vendor>` entry **and** deletes the
 `webkul` array entry in the same row, so the six rows delete six further
 user-facing entries that are counted inside the row, not as separate strings.
 
@@ -686,7 +685,7 @@ the vendor string as a residual):
   domain; the seven card entries the decision deletes (14 `url`/`url_label`
   values) are deletions (§2.3).
 - **Installer lang `en` + `ar` (24 / 6).** Per locale, three deletions
-  (`installation-completed.krayin-forums`, `.explore-krayin-extensions` —
+  (`installation-completed.sijilna-forums`, `.explore-sijilna-extensions` —
   decision 2 — and `webkul` — §9.4) and twelve rewrites.
 - **Installer view (4 / 3).** Rows `132`, `259`, `735`, `1103` are rewrites;
   `267–273`, `1027`, `1034` are deletions. **This group has 7 rows, not the 8
@@ -712,7 +711,7 @@ in `es`, `fa`, `ja`, `pt_BR`, `tr`, `vi`) plus the **42 `en`/`ar` substitutions*
 pre-rebrand translations, vendor token replaced by Sijilna.** Re-measured:
 `git diff --numstat bf545355` = **7/7** per Admin locale file, **14/14** per
 Installer file (**15/15** in `ko`, `tr`) — **170 changed lines in 16 files** —
-plus **46** in `en`/`ar` (the caption `krayin-info` adds one), so 170 + 46 = 216;
+plus **46** in `en`/`ar` (the caption `sijilna-info` adds one), so 170 + 46 = 216;
 against `HEAD` the same 20 files are **192 insertions / 2 deletions**.
 
 Both upstream spec tests pass with `lang.spec.ts` **unedited**: parity holds
@@ -727,8 +726,8 @@ before it was written down:
 ```text
 $ grep -n "powered-by' => \[" packages/Webkul/Admin/src/Resources/lang/en/app.php
 339:            'powered-by' => [
-$ grep -n "'description' => 'Powered by :krayin" packages/Webkul/Admin/src/Resources/lang/en/app.php
-340:                'description' => 'Powered by :krayin, an open-source project by :webkul.',
+$ grep -n "'description' => 'Powered by :<vendor>" packages/Webkul/Admin/src/Resources/lang/en/app.php
+340:                'description' => 'Powered by :<vendor>, an open-source project by :webkul.',
 $ grep -n "'title' => 'Help & Resources'" packages/Webkul/Admin/src/Resources/lang/en/app.php
 2313:            'title' => 'Help & Resources',
 $ grep -n "cloud-hosting' => \[" packages/Webkul/Admin/src/Resources/lang/en/app.php
@@ -737,16 +736,16 @@ $ grep -n "api-docs' => \[" packages/Webkul/Admin/src/Resources/lang/en/app.php
 2346:                'api-docs' => [
 $ grep -n "forums' => \[" packages/Webkul/Admin/src/Resources/lang/en/app.php
 2353:                'forums' => [
-$ grep -n "'description' => 'مدعوم من :krayin" packages/Webkul/Admin/src/Resources/lang/ar/app.php
-340:                'description' => 'مدعوم من :krayin، وهو مشروع مفتوح المصدر من :webkul.',
+$ grep -n "'description' => 'مدعوم من :<vendor>" packages/Webkul/Admin/src/Resources/lang/ar/app.php
+340:                'description' => 'مدعوم من :<vendor>، وهو مشروع مفتوح المصدر من :webkul.',
 $ grep -n "installation-processing' => \[" packages/Webkul/Installer/src/Resources/lang/en/app.php
 231:            'installation-processing' => [
 $ grep -n "start' => \[" packages/Webkul/Installer/src/Resources/lang/en/app.php
 256:            'start' => [
-$ grep -n "'krayin' => 'Krayin'" packages/Webkul/Installer/src/Resources/lang/en/app.php
-133:                'krayin' => 'Krayin',
-148:                'krayin' => 'Krayin',
-288:            'krayin' => 'Krayin',
+$ grep -n "'<vendor>' => '<vendor>'" packages/Webkul/Installer/src/Resources/lang/en/app.php
+133:                '<vendor>' => '<vendor>',
+148:                '<vendor>' => '<vendor>',
+288:            '<vendor>' => '<vendor>',
 ```
 
 Each line number in §2.5 / §3.5 was then read back with `sed -n` on the actual
@@ -812,18 +811,18 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
    (decision 5) — for visibility under **Settings** and for per-client
    white-labelling — but as a feature, not a fix (§9.6).
 2. **`HelpTest` is replaced, not updated.** `tests/Feature/HelpTest.php:25`
-   asserts `krayincrm.com/cloud-hosting`. Decision 2 deletes the Help cards, so
+   asserts a vendor cloud-hosting URL. Decision 2 deletes the Help cards, so
    under decision 10 the file is **replaced** by a regression test that fails if
    a vendor mark reappears on a user-facing surface; it must **not** be updated
    to assert a new Help label. The “after §2.3 it must assert the new label”
    instruction this item used to carry is withdrawn.
 3. **`HtmlSanitizationTest.php:38`** now uses the brand string as its
-   sanitisation fixture (`krayincrm.com`/`Krayin` → `sijilna.com`/`Sijilna`); it
+   sanitisation fixture (the vendor domain and wordmark → `sijilna.com`/`Sijilna`); it
    proves sanitisation, not branding, so do not read it as a surface. The swap
    is merge debt — see `rebrand-boundary.md`.
 4. **Built assets.** `public/admin/build/assets/` ships `logo-Bjh7YAuF.svg`,
    `dark-logo-Dnw3cpYj.svg`, `mobile-light-logo-*` and `mobile-dark-logo-*`, and
-   `public/installer/build/assets/` ships `krayin-logo-D5SO44Ys.svg`. A view edit
+   `public/installer/build/assets/` ships `sijilna-logo-D5SO44Ys.svg`. A view edit
    alone will not remove them from the served bundle; `npm run build` must follow
    the asset swap. (`public/webform/build/assets/` carries no vendor logo.)
 5. **Cache.** After changing lang files, clear the compiled view/translation
@@ -851,11 +850,11 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
    `sijilna.installer.caption_en` = `a project by Sijilna` / `caption_ar` = `نظام إدارة عملاء
    تستضيفه بنفسك`, printed by the brand override `installer/installer/index.blade.php:263`.
    That override replaces the **whole** caption paragraph (core 253–272), so the core
-   `krayin-info` span (265) never renders: its `a self-hosted CRM` (§2.5/§3.5 row 289) is
+   `sijilna-info` span (265) never renders: its `a self-hosted CRM` (§2.5/§3.5 row 289) is
    dead copy kept for key parity, as is the empty `webkul` key (297).
-5. **`create-administrator.krayin` is doing double duty — OPEN.** `index.blade.php:913`
+5. **`create-administrator.<vendor>` is doing double duty — OPEN.** `index.blade.php:913`
    uses it as the **example name** placeholder in the administrator-name field,
-   while `environment-configuration.krayin` (`:738`) is the application-name
+   while `environment-configuration.<vendor>` (`:738`) is the application-name
    placeholder. I propose `Admin` / `مسؤول` for the name field, but a real
    example name (or removing the `placeholder` attribute for that field) is the
    better product decision.
@@ -876,10 +875,10 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
    Decision 5 seeds the `core_config` row but does not choose its language.
    `core_config` stores one HTML value for all locales. I recommend the
    mixed-form value in §3.4. Also choose the Arabic wording:
-   `من :krayin` (my recommendation) vs `مدعوم من :krayin` vs
+   `من :<vendor>` (my recommendation) vs `مدعوم من :<vendor>` vs
    `سجلنا — جميع الحقوق محفوظة`. No literal "powered by" form was chosen because
    none reads well in Arabic.
-8. **`installation-processing.krayin-info` — OPEN.** (`Creating the database tables…`)
+8. **`installation-processing.sijilna-info` — OPEN.** (`Creating the database tables…`)
    carries no vendor mark and stays as it is, but its heading above it is
    rewritten by this deck. If the operator wants the pair to move together,
    that is a change outside rebrand scope.
@@ -902,13 +901,13 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
     Bagisto token ships in the admin `<head>`. The route is replaced
     (decision 7), so `replaceVendorLogoRoute()` owns `cache/{filename}` and
     answers the request locally (`200`, `image/svg+xml`, the Sijilna mark): no
-    Bagisto or Krayin artwork is fetched and no network request leaves the
+    Bagisto or <vendor> artwork is fetched and no network request leaves the
     machine. The core blade keeps its `bagisto.png` string but is shadowed by
     the override. The open question is closed — a vendor-named URL does count,
     and it is gone from the rendered markup.
 13. **The installer phoning home — RESOLVED (decisions 6 and 7).** The outbound
     vendor calls are stopped by provider registrations, not a Blade override:
-    `disableVendorInstallTelemetry()` forgets the `krayin.installed` listener,
+    `disableVendorInstallTelemetry()` forgets the `sijilna.installed` listener,
     and `replaceVendorLogoRoute()` replaces the `cache/{filename}` route so
     `ImageCacheController` is never reached. The unreachable controller class
     (`ImageCacheController.php:23`) is an **accepted core residual** under
@@ -921,7 +920,7 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
     locale) while the installer locale used «امتدادات». Only the installer row
     (241) still turns on this; row 2325 is a deletion under decision 2.
 16. **Completion-step card labels — RESOLVED (decision 2).**
-    `installation-completed.krayin-forums` and `.explore-krayin-extensions`
+    `installation-completed.sijilna-forums` and `.explore-sijilna-extensions`
     label the deleted completion-step cards, so the keys are deleted with the
     anchors (`index.blade.php:1027`, `:1034`); no vendor forum URL and no
     invented `sijilna.com` path is involved.

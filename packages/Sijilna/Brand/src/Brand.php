@@ -28,7 +28,7 @@ final class Brand
      *
      * This is the value the admin's `--brand-color` custom property must carry.
      * Upstream's `general.settings.menu_color.brand_color` field defaults to
-     * `#0E90D9` (Krayin's blue), and `SystemConfig::getDefaultConfig()` can only
+     * `#0E90D9` (the legacy upstream blue), and `SystemConfig::getDefaultConfig()` can only
      * reach a config key when one is set — so `#0E90D9` was what every branded
      * surface rendered until this constant existed.
      */

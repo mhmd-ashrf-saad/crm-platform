@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  * attachment header saves the download. API clients, PDF viewers that sniff `Content-Type`, and
  * corporate proxies all read the file as a web page.
  *
- * The two files that would be the natural place to fix this are upstream Krayin code, and this fork
+ * The two files that would be the natural place to fix this are upstream code, and this fork
  * must not edit upstream files: every `2.2` merge would collide on them. So the correction is made
  * once here, for every route, from a package-level middleware.
  *

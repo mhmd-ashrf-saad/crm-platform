@@ -30,7 +30,7 @@ beforeEach(function () {
      * clear each other's uploads.
      */
     config([
-        'filesystems.disks.public.root' => sys_get_temp_dir().'/krayin-file-attribute-'.bin2hex(random_bytes(8)),
+        'filesystems.disks.public.root' => sys_get_temp_dir().'/sijilna-file-attribute-'.bin2hex(random_bytes(8)),
         'filesystems.disks.public.driver' => 'local',
     ]);
 

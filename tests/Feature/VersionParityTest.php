@@ -19,5 +19,5 @@ it('heads the changelog with the version the code reports', function () {
     preg_match('/^## \*\*(v\d+\.\d+\.\d+)/', $released[0], $matches);
 
     expect($matches)->toHaveCount(2)
-        ->and($matches[1])->toBe('v'.Core::KRAYIN_VERSION);
+        ->and($matches[1])->toBe('v'.Core::SIJILNA_VERSION);
 });

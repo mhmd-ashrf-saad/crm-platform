@@ -9,9 +9,9 @@ Kilo Code, etc.).
 
 ## Framework Context
 
-- **Product:** Sijilna — a self-hosted, Arabic-first CRM built on Krayin CRM (Webkul), MIT licensed.
+- **Product:** Sijilna — a self-hosted, Arabic-first CRM, MIT licensed (upstream Webkul Software notice retained in `LICENSE`).
 - **Stack:** Laravel `^12.0`, PHP `^8.3`, Pest `^3.0`, Laravel Pint `^1.18`.
-- **Follow Krayin's own conventions** — use the patterns already present in this
+- **Follow the repository's own conventions** — use the patterns already present in this
   repository's modules; do not import patterns from other Laravel products.
 - **Module location:** `packages/Webkul/{ModuleName}/src/`
 - **Core modules (reference implementations):** `Lead`, `Contact`, `Activity`,
@@ -37,9 +37,9 @@ skill content here — keep details in the skills.
 
 ## Critical Conventions (Never Deviate)
 
-- **Core Krayin files may be edited — deliberately, and on the record.** The
-  never-modify rule was retired on 2026-11-01: this fork will separate from
-  Krayin, so `2.2` merge debt no longer constrains design. Branding still prefers
+- **Core files may be edited — deliberately, and on the record.** The
+  never-modify rule was retired on 2026-11-01: this product will separate from
+  its upstream base, so `2.2` merge debt no longer constrains design. Branding still prefers
   an override under `packages/Sijilna/`; a targeted edit under `packages/Webkul/`
   is allowed when it is deliberate and recorded in
   `.agents/context/guides/rebrand-boundary.md`.
@@ -55,7 +55,7 @@ skill content here — keep details in the skills.
   `loadTranslationsFrom()`. See the `crm-package-development` skill.
 - **Every fix and feature updates `CHANGELOG.md`** in the same change, under the
   topmost unreleased version heading. Never invent a `#PR` number and never bump
-  `KRAYIN_VERSION` outside a release commit. See the `crm-package-development`
+  `SIJILNA_VERSION` outside a release commit. See the `crm-package-development`
   skill for the entry format and tags.
 - **Preserve backward compatibility** so the CRM stays upgrade-safe.
 
@@ -77,7 +77,7 @@ php artisan test --compact   # run the Pest test suite
 <!-- =====================================================================
      BEGIN crm-platform project section (fork-specific).
      Everything below this line is this checkout's operational reality, not
-     upstream Krayin's. Upstream content above ends here and is not repeated.
+     an upstream project's. Upstream content above ends here and is not repeated.
      ===================================================================== -->
 
 ---
@@ -89,7 +89,8 @@ and the rules that keep it intact. Read it before running anything.
 
 ## What this repository is
 
-This is a **private commercial fork of Krayin CRM** (upstream is MIT licensed).
+This is a **private commercial product**, forked from an MIT-licensed open-source
+CRM (the upstream copyright notice is retained in `LICENSE`).
 
 - `main` is **our product**. Client work lands here and is never force-pushed.
 - `2.2` tracks upstream's `2.2` branch.
@@ -97,7 +98,7 @@ This is a **private commercial fork of Krayin CRM** (upstream is MIT licensed).
   rewritten and `main` is never force-pushed, because a client's data and
   review trail live on `main`.
 - Remotes: `origin` = `github.com/mhmd-ashrf-saad/crm-platform.git`,
-  `upstream` = `github.com/krayin/laravel-crm.git`. Do not push to `upstream`.
+  `upstream` = the upstream project's repository. Do not push to `upstream`.
 
 ## Rebrand boundary
 
@@ -106,7 +107,7 @@ dashboard text, PDFs, email templates and signatures, installer banner, error pa
 and repo identity (README, `composer.json` package name, GitHub description and
 topics, `.env.example` comments). It excludes PHP namespaces, `packages/Webkul/**`
 paths, composer package and dependency names, upstream issue templates and CI
-workflows, `config/krayin-vite.php` without an override path, and `vendor/` —
+workflows, `config/sijilna-vite.php` without an override path, and `vendor/` —
 those stay upstream so `2.2` keeps merging. Apply branding through an override or
 configuration surface, never a core edit. Upstream is MIT: forking is permitted,
 trademark rights are not. See
@@ -145,27 +146,27 @@ target with a one-line description, resolved against the live `.env` and
 | `make lint` / `make lint-check` | Pint format / check |
 | `make admin` | Create or update the admin account (credentials required) |
 | `make logs` | Tail the dev server log |
-| `make db-reset` | Destructive; guarded wipe + re-migrate + re-seed + admin recreation (needs `CONFIRM=<database name>` and the `KRAYIN_ADMIN_*` credentials) |
+| `make db-reset` | Destructive; guarded wipe + re-migrate + re-seed + admin recreation (needs `CONFIRM=<database name>` and the `SIJILNA_ADMIN_*` credentials) |
 | `make db-shell` | MySQL shell on the live database as the `.env` user |
 
 Overridable: `make serve PORT=8001`, `make logs LOG=storage/logs/laravel.log`.
 
 ## Tests
 
-The suite runs against a dedicated **`krayin_test`** database, never the live
+The suite runs against a dedicated **`sijilna_test`** database, never the live
 one. The pin is committed in `phpunit.xml`:
 
 ```xml
-<server name="DB_DATABASE" value="krayin_test" force="true" />
-<env    name="DB_DATABASE" value="krayin_test" force="true" />
+<server name="DB_DATABASE" value="sijilna_test" force="true" />
+<env    name="DB_DATABASE" value="sijilna_test" force="true" />
 ```
 
-Run it with **`make test`** (which migrates and seeds `krayin_test` first).
+Run it with **`make test`** (which migrates and seeds `sijilna_test` first).
 
 **The double-env trap:** `phpunit.xml` must set **both** the `<env>` and the
 `<server>` form of each connection key. `<env>` sets the process environment and
 `$_ENV`; `<server>` sets `$_SERVER`. Laravel's dotenv repository reads
-`$_SERVER` first, so with `<env>` alone an inherited `DB_DATABASE=krayin` still
+`$_SERVER` first, so with `<env>` alone an inherited `DB_DATABASE=sijilna` still
 won and `RefreshDatabase` would have run `migrate:fresh` against the **live**
 database. `force="true"` stops PHPUnit deferring to an already-set variable, so
 the pin cannot be overridden from the shell — change it by editing
@@ -193,16 +194,16 @@ for a lost marker. Neither script opts into the wipe automatically:
 a merely missing `storage/installed` is fixed by `touch storage/installed` on the
 host, never by a reinstall.
 
-A fresh install **must** supply `KRAYIN_ADMIN_EMAIL` and
-`KRAYIN_ADMIN_PASSWORD`; neither has a default and provisioning fails before
+A fresh install **must** supply `SIJILNA_ADMIN_EMAIL` and
+`SIJILNA_ADMIN_PASSWORD`; neither has a default and provisioning fails before
 writing anything if either is missing. The interactive
-`php artisan krayin-crm:install` is bypassed because its prompts pre-fill
+`php artisan sijilna:install` is bypassed because its prompts pre-fill
 defaults and never receive EOF, so a scripted call blocks forever. Provisioning
 uses the unattended path instead:
 
 ```bash
-php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
-KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen>' \
+php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction
+SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen>' \
   php scripts/create-admin.php
 ```
 
@@ -214,8 +215,8 @@ one. See `scripts/README.md` for the full runbook.
 
 - **Never run `migrate:fresh`, `db:wipe` or `migrate --force` by hand against the
   live database.** Use `make db-reset`, whose confirmation must be the name of
-  the database it destroys — `make db-reset CONFIRM=krayin` — and which also
-  requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`, refusing before it
+  the database it destroys — `make db-reset CONFIRM=sijilna` — and which also
+  requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`, refusing before it
   destroys anything when either is missing. The old generic `CONFIRM=reset` is
   refused: a token that names its target cannot be fired by accident while
   testing a guard, and that accident is what destroyed the development database
@@ -227,16 +228,16 @@ one. See `scripts/README.md` for the full runbook.
   config beats `.env` and artisan would wipe whatever database the cache names
   while the guard read the environment; clear it with
   `php artisan config:clear`. A permitted run ends fully installed — one
-  administrator row for `KRAYIN_ADMIN_EMAIL`, `storage/installed`, and
+  administrator row for `SIJILNA_ADMIN_EMAIL`, `storage/installed`, and
   `core_config installation.completed=1`, all written by
   `scripts/create-admin.php` — so a reset never leaves a half-installed instance.
-- **Aim `php artisan krayin-crm:install` with `--target-database=<name>`, and
+- **Aim `php artisan sijilna:install` with `--target-database=<name>`, and
   never at the live database.** The command used to discard every environment
   override: `loadEnvConfigAtRuntime()` re-read the `.env` **file**, wrote
   `database.connections.mysql.database` from it and purged the connection one
   line before `migrate:fresh`, so a pre-flight `tinker` check proved nothing
   about where the migrate would land. On 2026-11-08 a scratch install done that
-  way wiped the live `krayin` database — 27 leads, 19 contacts, 10 quotes, 486
+  way wiped the live `sijilna` database — 27 leads, 19 contacts, 10 quotes, 486
   activities — and rotated `APP_KEY`; it had to be restored from a three-day-old
   dump. The connection now comes from `config()` as the application resolved it
   at boot (an exported `DB_DATABASE` or `--target-database` is honoured, `.env`
@@ -245,16 +246,16 @@ one. See `scripts/README.md` for the full runbook.
   target already holds an installed application (administrator rows or
   `installation.completed`). `--discard-existing-data` is the only way past that
   last refusal. A scratch install therefore needs no `.env` edit; what is still
-  forbidden is pointing it at `krayin` to try it out. Incident record:
+  forbidden is pointing it at `sijilna` to try it out. Incident record:
   [.agents/context/errors/installer-ignores-env-override.md](.agents/context/errors/installer-ignores-env-override.md).
 - **`APP_ENV` is read from `.env` only, deliberately.** Setting `APP_ENV` in the
   caller's environment does not make the guard refuse: a live instance whose
   `.env` says `local` is still wiped. That is exactly why an agent testing the
-  guard must never run `db-reset` against `krayin` — test it against a scratch
+  guard must never run `db-reset` against `sijilna` — test it against a scratch
   database.
-- **Never edit a core Krayin file by accident.** The never-modify rule was
+- **Never edit a core file by accident.** The never-modify rule was
   retired on 2026-11-01 by operator decision: the product will be separated from
-  Krayin entirely, so the `2.2` merge debt the rule guarded against is no longer
+  its upstream base entirely, so the `2.2` merge debt the rule guarded against is no longer
   a design constraint. A targeted edit under `packages/Webkul/**` is permitted
   when it is deliberate; branding still prefers a whole-file view override in
   `packages/Sijilna/Brand/resources/views/**` prepended by

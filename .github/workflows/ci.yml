@@ -58,7 +58,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: krayin
+          MYSQL_DATABASE: sijilna
         ports:
           - 3306:3306
         options: >-
@@ -91,7 +91,7 @@ jobs:
           sed -i "s|^\(APP_ENV=\s*\).*$|\1testing|" .env
           sed -i "s|^\(DB_HOST=\s*\).*$|\1127.0.0.1|" .env
           sed -i "s|^\(DB_PORT=\s*\).*$|\1$MYSQL_PORT|" .env
-          sed -i "s|^\(DB_DATABASE=\s*\).*$|\1krayin|" .env
+          sed -i "s|^\(DB_DATABASE=\s*\).*$|\1sijilna|" .env
           sed -i "s|^\(DB_USERNAME=\s*\).*$|\1root|" .env
           sed -i "s|^\(DB_PASSWORD=\s*\).*$|\1root|" .env
           # prepare-test-db.sh uses DB_ROOT_PASSWORD for its
@@ -101,9 +101,9 @@ jobs:
           sed -i "/^DB_ROOT_PASSWORD=/d" .env
           echo 'DB_ROOT_PASSWORD=root' >> .env
 
-      - name: Running Krayin Installer
+      - name: Running Sijilna Installer
         run: >-
-          php artisan krayin-crm:install --skip-env-check --skip-admin-creation
+          php artisan sijilna:install --skip-env-check --skip-admin-creation
 
       - name: Preparing Test Database
         run: bash scripts/prepare-test-db.sh

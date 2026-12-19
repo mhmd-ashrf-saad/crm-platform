@@ -10,7 +10,7 @@ use Webkul\Admin\Notifications\Common;
 /**
  * A send that cannot leave the building has to be visible.
  *
- * Krayin swallows mail failures in upstream code that this fork may not edit: six
+ * Sijilna swallows mail failures in upstream code that this fork may not edit: six
  * `catch (\Exception $e) {}` blocks around `Mail::queue()` in
  * `packages/Webkul/Automation/src/Helpers/Entity/{Lead,Quote,Activity}.php`, which is the
  * workflow "send email to person / sales owner" action. Those files are upstream, so the

@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => '管理者',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'confirm-password' => 'パスワード（確認）',
                 'email' => 'メールアドレス',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'アプリケーション名',
                 'argentine-peso' => 'アルゼンチン・ペソ (ARS)',
                 'australian-dollar' => 'オーストラリア・ドル (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => 'バングラデシュ・タカ (BDT)',
                 'brazilian-real' => 'ブラジル・レアル (BRL)',
                 'british-pound-sterling' => '英ポンド (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'Sijilnaのインストール',
-                'krayin-info' => 'データベーステーブルを作成しています。しばらくお待ちください',
+                'sijilna' => 'Sijilnaのインストール',
+                'sijilna-info' => 'データベーステーブルを作成しています。しばらくお待ちください',
                 'title' => 'インストール',
             ],
 
             'installation-completed' => [
                 'admin-panel' => '管理パネル',
-                'krayin-forums' => 'Sijilnaフォーラム',
+                'sijilna-forums' => 'Sijilnaフォーラム',
                 'customer-panel' => '顧客パネル',
-                'explore-krayin-extensions' => 'Sijilna拡張機能を探す',
+                'explore-sijilna-extensions' => 'Sijilna拡張機能を探す',
                 'title' => 'インストール完了',
                 'title-info' => 'Sijilnaのインストールが正常に完了しました。',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => '戻る',
-            'krayin' => 'Sijilna',
-            'krayin-info' => 'コミュニティプロジェクト by',
-            'krayin-logo' => 'Sijilnaロゴ',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => 'コミュニティプロジェクト by',
+            'sijilna-logo' => 'Sijilnaロゴ',
             'continue' => '続行',
             'installation-description' => 'Sijilnaのインストールは通常いくつかのステップで行います。以下はSijilnaのインストール手順の概要です',
             'installation-info' => 'ようこそ！お会いできてうれしいです。',

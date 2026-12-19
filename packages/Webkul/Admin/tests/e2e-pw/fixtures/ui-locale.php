@@ -38,10 +38,10 @@
  * Usage:
  *
  *     php ui-locale.php read                                          # .env's database
- *     php ui-locale.php read  --database=krayin_e2e_scratch           # a named database
- *     php ui-locale.php set en --database=krayin_e2e_scratch           # {"previous":"ar","current":"en",...}
- *     php ui-locale.php unset  --database=krayin_e2e_scratch           # removes the row again
- *     php ui-locale.php set en --database=krayin --allow-env-database   # the instance .env describes
+ *     php ui-locale.php read  --database=sijilna_e2e_scratch           # a named database
+ *     php ui-locale.php set en --database=sijilna_e2e_scratch           # {"previous":"ar","current":"en",...}
+ *     php ui-locale.php unset  --database=sijilna_e2e_scratch           # removes the row again
+ *     php ui-locale.php set en --database=sijilna --allow-env-database   # the instance .env describes
  *
  * `set` is an update of the existing row when there is one, never an insert: `core_config` has no
  * unique index on `code`, and a second row would leave `findOneWhere()` free to answer either one.

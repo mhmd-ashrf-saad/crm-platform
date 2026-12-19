@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'مدیر',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'confirm-password' => 'تایید رمز عبور',
                 'email' => 'ایمیل',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'نام برنامه',
                 'argentine-peso' => 'پزو آرژانتین (ARS)',
                 'australian-dollar' => 'دلار استرالیا (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => 'تاکا بنگلادش (BDT)',
                 'brazilian-real' => 'رئال برزیل (BRL)',
                 'british-pound-sterling' => 'پوند استرلینگ بریتانیا (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'نصب Sijilna',
-                'krayin-info' => 'در حال ایجاد جداول پایگاه داده، این ممکن است چند لحظه طول بکشد',
+                'sijilna' => 'نصب Sijilna',
+                'sijilna-info' => 'در حال ایجاد جداول پایگاه داده، این ممکن است چند لحظه طول بکشد',
                 'title' => 'نصب',
             ],
 
             'installation-completed' => [
                 'admin-panel' => 'پنل مدیریت',
-                'krayin-forums' => 'انجمن Sijilna',
+                'sijilna-forums' => 'انجمن Sijilna',
                 'customer-panel' => 'پنل مشتری',
-                'explore-krayin-extensions' => 'کاوش افزونه‌های Sijilna',
+                'explore-sijilna-extensions' => 'کاوش افزونه‌های Sijilna',
                 'title' => 'نصب کامل شد',
                 'title-info' => 'Sijilna با موفقیت بر روی سیستم شما نصب شد.',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => 'بازگشت',
-            'krayin' => 'Sijilna',
-            'krayin-info' => 'یک پروژه اجتماعی توسط',
-            'krayin-logo' => 'لوگوی Sijilna',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => 'یک پروژه اجتماعی توسط',
+            'sijilna-logo' => 'لوگوی Sijilna',
             'continue' => 'ادامه',
             'installation-description' => 'نصب Sijilna معمولاً شامل چندین مرحله است. در اینجا یک طرح کلی از فرآیند نصب Sijilna آمده است',
             'installation-info' => 'خوشحالیم که شما را اینجا می‌بینیم!',

@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'Administrador',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'confirm-password' => 'Confirmar Senha',
                 'email' => 'E-mail',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'Nome do Aplicativo',
                 'argentine-peso' => 'Peso Argentino (ARS)',
                 'australian-dollar' => 'Dólar Australiano (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => 'Taka de Bangladesh (BDT)',
                 'brazilian-real' => 'Real Brasileiro (BRL)',
                 'british-pound-sterling' => 'Libra Esterlina (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'Instalação do Sijilna',
-                'krayin-info' => 'Criando as tabelas do banco de dados, isso pode levar alguns momentos',
+                'sijilna' => 'Instalação do Sijilna',
+                'sijilna-info' => 'Criando as tabelas do banco de dados, isso pode levar alguns momentos',
                 'title' => 'Instalação',
             ],
 
             'installation-completed' => [
                 'admin-panel' => 'Painel de Administração',
-                'krayin-forums' => 'Fórum Sijilna',
+                'sijilna-forums' => 'Fórum Sijilna',
                 'customer-panel' => 'Painel do Cliente',
-                'explore-krayin-extensions' => 'Explorar Extensões Sijilna',
+                'explore-sijilna-extensions' => 'Explorar Extensões Sijilna',
                 'title' => 'Instalação Concluída',
                 'title-info' => 'Sijilna foi instalado com sucesso no seu sistema.',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => 'Voltar',
-            'krayin' => 'Sijilna',
-            'krayin-info' => 'um projeto comunitário de',
-            'krayin-logo' => 'Logotipo Sijilna',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => 'um projeto comunitário de',
+            'sijilna-logo' => 'Logotipo Sijilna',
             'continue' => 'Continuar',
             'installation-description' => 'A instalação do Sijilna geralmente envolve várias etapas. Aqui está uma visão geral do processo de instalação do Sijilna',
             'installation-info' => 'Estamos felizes em ver você aqui!',

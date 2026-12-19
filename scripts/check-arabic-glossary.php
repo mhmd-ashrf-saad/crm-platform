@@ -975,7 +975,7 @@ const EXEMPTIONS = [
     ],
     [
         'file' => 'packages/Webkul/Installer/src/Resources/lang/ar/app.php',
-        'match' => 'installer.index.krayin-info',
+        'match' => 'installer.index.sijilna-info',
         'concept' => 'customer (reserved word)',
         'why' => '§4.2 customer / §6.1 OQ-1 — `نظام إدارة عملاء تستضيفه بنفسك` names the product category in prose (the English is `a self-hosted CRM`), not a person, organisation, deal or user, so the reserved-word constraint does not reach it. Judged and kept on 2026-11-04, second look: it is also the only place that phrase ships, and it names the wizard tagline rather than being a second name for the `عميل` record. The neighbouring Arabic expansions of the CRM acronym say `إدارة علاقات العملاء (CRM)` (`A`:2444, `A`:2446) — a shorter form for a different slot, not a rival record name; unifying them would change the installer tagline, which is a decision for the copy deck, not for this rule. Its sibling `installation-completed.customer-panel` (`I`:240 `لوحة العميل`) is stripped as an approved phrase because it labels a panel, and no second name for that panel ships.',
     ],

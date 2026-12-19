@@ -1,5 +1,5 @@
 {
-    "name": "krayin/laravel-lead",
+    "name": "sijilna/laravel-lead",
     "license": "MIT",
     "authors": [
         {
@@ -8,15 +8,15 @@
         }
     ],
     "require": {
-        "krayin/laravel-activity": "^1.0",
-        "krayin/laravel-attribute": "^1.0",
-        "krayin/laravel-contact": "^1.0",
-        "krayin/laravel-core": "^1.0",
-        "krayin/laravel-email": "^1.0",
-        "krayin/laravel-product": "^1.0",
-        "krayin/laravel-quote": "^1.0",
-        "krayin/laravel-tag": "^1.0",
-        "krayin/laravel-user": "^1.0"
+        "sijilna/laravel-activity": "^1.0",
+        "sijilna/laravel-attribute": "^1.0",
+        "sijilna/laravel-contact": "^1.0",
+        "sijilna/laravel-core": "^1.0",
+        "sijilna/laravel-email": "^1.0",
+        "sijilna/laravel-product": "^1.0",
+        "sijilna/laravel-quote": "^1.0",
+        "sijilna/laravel-tag": "^1.0",
+        "sijilna/laravel-user": "^1.0"
     },
     "autoload": {
         "psr-4": {

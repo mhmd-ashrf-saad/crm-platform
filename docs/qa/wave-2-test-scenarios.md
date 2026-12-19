@@ -44,7 +44,7 @@ never consults the permission list, so every export keeps working for them.
 - **Server:** `http://127.0.0.1:8000`, started with `make serve`. It serves the merged `main` at
   `250fbc7f`. MySQL is the `crm-platform-mysql` container, already running.
 - **Migration applied:** `2026_11_29_000000_grant_export_permissions_to_custom_roles` was run
-  against the local `krayin` database (it was the only pending migration).
+  against the local `sijilna` database (it was the only pending migration).
 - **Two accounts exist for this UAT** (password for both is given to you in the session that
   delivered this file — treat it as throwaway, local, and never reuse it anywhere):
 
@@ -270,19 +270,19 @@ scenario, on your own dev database.
 php artisan tinker --execute='$dm = app(Webkul\Installer\Helpers\DatabaseManager::class); echo var_export($dm->destructiveMigrationProblem(), true), "\n", var_export($dm->destructiveMigrationProblem(true), true), "\n";'
 ```
 
-**Must see:** a refusal string naming the **`krayin`** database and saying nothing has been migrated,
+**Must see:** a refusal string naming the **`sijilna`** database and saying nothing has been migrated,
 followed by `NULL` (the second call is the explicit `--discard-existing-data` opt-in, and only then is
 the fence silent):
 
 ```text
-'Refusing to wipe "krayin": it already holds an installed application (administrator rows present). Nothing has been migrated. Pass --discard-existing-data only if that data is disposable.'
+'Refusing to wipe "sijilna": it already holds an installed application (administrator rows present). Nothing has been migrated. Pass --discard-existing-data only if that data is disposable.'
 NULL
 ```
 
 **Failure looks like:** the first call returns `NULL`, meaning the fence would let the wipe through
 against a database with 15 users in it.
 
-**Already verified on your behalf** against the local `krayin` database: exactly the output above.
+**Already verified on your behalf** against the local `sijilna` database: exactly the output above.
 
 ---
 

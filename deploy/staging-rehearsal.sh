@@ -20,7 +20,7 @@
 #     temporary env file in a mktemp directory that is removed on exit
 #   * read a real .env or print a secret: the compose render uses dummy
 #     values in the temp file, and the provision dry run passes the caller's
-#     KRAYIN_ADMIN_* through or a fixed dummy string. The dummy is safe only
+#     SIJILNA_ADMIN_* through or a fixed dummy string. The dummy is safe only
 #     because --dry-run writes and starts nothing (provision-instance.sh
 #     guarantees that); never pass it to a real provision run.
 #
@@ -67,7 +67,7 @@ Writes and starts nothing; the optional report file is the only output file.
 
 Staging identity overrides (environment): STAGING_HOSTNAME, STAGING_DIR,
 STAGING_PROJECT, STAGING_PORT, STAGING_DB_NAME, STAGING_DB_USER.
-KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD are passed through to the
+SIJILNA_ADMIN_EMAIL / SIJILNA_ADMIN_PASSWORD are passed through to the
 provision dry run when set; otherwise a dummy pair is used, which is safe
 only because a dry run writes and starts nothing.
 USAGE
@@ -149,8 +149,8 @@ if command -v docker >/dev/null 2>&1; then
             SIJILNA_WEB_PORT="$STAGING_PORT" \
             SIJILNA_DB_NAME="$STAGING_DB_NAME" \
             SIJILNA_DB_USER="$STAGING_DB_USER" \
-            KRAYIN_ADMIN_EMAIL="${KRAYIN_ADMIN_EMAIL:-admin@client.test}" \
-            KRAYIN_ADMIN_PASSWORD="${KRAYIN_ADMIN_PASSWORD:-staging-rehearsal-dry-run-dummy}" \
+            SIJILNA_ADMIN_EMAIL="${SIJILNA_ADMIN_EMAIL:-admin@client.test}" \
+            SIJILNA_ADMIN_PASSWORD="${SIJILNA_ADMIN_PASSWORD:-staging-rehearsal-dry-run-dummy}" \
             bash "$ROOT/deploy/provision-instance.sh" --dry-run 2>&1
     )"
     dry_run_status=$?

@@ -23,7 +23,7 @@ make test-db    # create/grant/migrate/seed the test database
 make lint       # ./vendor/bin/pint
 make admin      # php scripts/create-admin.php with credentials from the environment
 make logs       # tail -f the dev server log
-make db-reset   # DESTRUCTIVE: wipe the dev database, rebuild it and recreate the admin (CONFIRM + KRAYIN_ADMIN_* required)
+make db-reset   # DESTRUCTIVE: wipe the dev database, rebuild it and recreate the admin (CONFIRM + SIJILNA_ADMIN_* required)
 make db-shell   # MySQL shell on the live database as the .env user
 make backup     # dump the live database with a manifest, enforcing retention (read-only against the live db)
 make backup-verify   # check the newest dump against its manifest
@@ -33,7 +33,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | Target | What it does |
 | ------ | ------------ |
 | `help` | Lists the targets (the default target). |
-| `setup` | Runs `scripts/provision-dev.sh`, described below. A fresh install still needs `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`. |
+| `setup` | Runs `scripts/provision-dev.sh`, described below. A fresh install still needs `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`. |
 | `serve` | Starts `php artisan serve` detached on the app port, logging to `storage/logs/serve.log`. |
 | `stop` | Stops the dev server this checkout is running. |
 | `restart` | `stop` followed by `serve`. |
@@ -41,13 +41,13 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
-| `admin` | Runs `scripts/create-admin.php`. Requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
+| `admin` | Runs `scripts/create-admin.php`. Requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
 | `logs` | `tail -f storage/logs/serve.log`; `LOG=storage/logs/laravel.log` for application errors. |
-| `db-reset` | Drops every table in the development database, re-migrates it, re-seeds it and recreates the administrator from `KRAYIN_ADMIN_EMAIL`/`KRAYIN_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=krayin`) and both credentials must be set. See the guards below. |
+| `db-reset` | Drops every table in the development database, re-migrates it, re-seeds it and recreates the administrator from `SIJILNA_ADMIN_EMAIL`/`SIJILNA_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=sijilna`) and both credentials must be set. See the guards below. |
 | `db-shell` | A MySQL shell on the live database as the `.env` user. |
 | `backup` | Runs `scripts/backup-db.sh`: a consistent gzipped dump of the live database into `$HOME/backups/crm-platform/` with a sibling manifest (sha256, sizes, database, table and row counts), then enforces retention. Reads the live database; writes only the dump. See [Backups](#backups-dump-verify-rehearse). |
 | `backup-verify` | Runs `scripts/backup-db.sh --verify`: re-checks the newest dump's sha256, byte size, gzip integrity, `-- Dump completed` trailer and table count against its manifest. Writes nothing. |
-| `backup-rehearse` | Runs `scripts/restore-rehearsal.sh`: verifies the newest dump, restores it into a throwaway `*_rehearsal` database, compares the restored counts with the manifest, proves an administrator signs in, proves the live database did not change, and drops the throwaway database. Never writes to the live database or to `krayin_test`. |
+| `backup-rehearse` | Runs `scripts/restore-rehearsal.sh`: verifies the newest dump, restores it into a throwaway `*_rehearsal` database, compares the restored counts with the manifest, proves an administrator signs in, proves the live database did not change, and drops the throwaway database. Never writes to the live database or to `sijilna_test`. |
 
 Nothing in the Makefile is a credential: every password is read from `.env` at run time and handed to
 `docker`/`mysql` through the environment (`MYSQL_PWD`), never as a `-p<password>` argument.
@@ -85,12 +85,12 @@ did not save the instance that was wiped while this rule was being tested, which
 guard must never be tested against the live database: test it against a scratch database. It refuses
 unless all of the following hold:
 
-- `CONFIRM` is exactly the resolved database name — `make db-reset CONFIRM=krayin` for the default
+- `CONFIRM` is exactly the resolved database name — `make db-reset CONFIRM=sijilna` for the default
   instance. Anything else is refused, including the old generic `CONFIRM=reset`, and the refusal names
   the database it would have destroyed together with the exact token to type instead. A confirmation
   that names its target cannot be typed out of habit while testing a guard.
 - The resolved name is non-empty.
-- `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD` are both set; the refusal names the variable that
+- `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD` are both set; the refusal names the variable that
   is missing. The credentials are required before anything is destroyed, because a permitted reset
   recreates the administrator (below), and an operator with no credentials to give has no database
   they should be firing this target at.
@@ -111,13 +111,13 @@ Because the same resolved name feeds the guard and the wipe, a
 scratch database can be exercised safely, with the guard and the wipe aimed at the same name:
 
 ```bash
-KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
-DB_DATABASE=krayin_scratch CONFIRM=krayin_scratch make db-reset
+SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
+DB_DATABASE=sijilna_scratch CONFIRM=sijilna_scratch make db-reset
 ```
 
 That wipes and rebuilds exactly that database, which is how this rule is verified without ever
 pointing the target at the development database. A permitted reset always ends **fully installed**:
-one administrator row for `KRAYIN_ADMIN_EMAIL` (the installer's placeholder admin is replaced),
+one administrator row for `SIJILNA_ADMIN_EMAIL` (the installer's placeholder admin is replaced),
 `storage/installed`, and `core_config installation.completed=1`. That is deliberately more than the
 test database's migrated-and-seeded baseline, which never carries an administrator. The provisioning
 path can erase and rebuild too — including a new `APP_KEY` — but only when the wipe is asked for
@@ -127,28 +127,28 @@ own refuses before doing anything (see "Reinstall: the wipe needs an explicit op
 ## The test database
 
 The suite never touches the development database. `phpunit.xml` pins the test connection to
-`krayin_test` on the same container:
+`sijilna_test` on the same container:
 
 ```xml
 <server name="DB_CONNECTION" value="mysql" force="true" />
 <server name="DB_HOST" value="127.0.0.1" force="true" />
 <server name="DB_PORT" value="3306" force="true" />
-<server name="DB_DATABASE" value="krayin_test" force="true" />
+<server name="DB_DATABASE" value="sijilna_test" force="true" />
 <env    name="DB_CONNECTION" value="mysql" force="true" />
 <env    name="DB_HOST" value="127.0.0.1" force="true" />
 <env    name="DB_PORT" value="3306" force="true" />
-<env    name="DB_DATABASE" value="krayin_test" force="true" />
+<env    name="DB_DATABASE" value="sijilna_test" force="true" />
 ```
 
 None of that is a secret, which is why it is committed: a database name, a host and a port. There is
 deliberately no `DB_PASSWORD` and no `DB_USERNAME` in `phpunit.xml` — the credential stays in
 `.env`, where it already lives, and the suite inherits it. Before this was added the suite inherited
-`DB_DATABASE=krayin` from `.env` as well, so the first test written with `RefreshDatabase` would have
+`DB_DATABASE=sijilna` from `.env` as well, so the first test written with `RefreshDatabase` would have
 run `migrate:fresh` against the live development database.
 
 Each key is set twice on purpose. `<env>` sets the process environment and `$_ENV`; `<server>` sets
 `$_SERVER`. Laravel's dotenv repository reads `$_SERVER` first, so with `<env>` alone
-`DB_DATABASE=krayin php artisan test` still resolved to `krayin` — the `<server>` entries are what
+`DB_DATABASE=sijilna php artisan test` still resolved to `sijilna` — the `<server>` entries are what
 make the pin hold against an inherited variable, and `force="true"` stops PHPUnit from deferring to a
 variable that is already set. The pin is therefore not overridable from the shell; changing it means
 editing `phpunit.xml`.
@@ -164,9 +164,9 @@ Both `make test-db` and the CI workflow call **`scripts/prepare-test-db.sh`**, s
 the CI gate use the same provisioning path and cannot drift apart. The script reads the database
 name from `phpunit.xml` — the pin above is the single source of truth — and resolves the connection
 the way the application does: the caller's environment first, then `.env`. It creates the database
-if it is absent, grants the application user (`DB_USERNAME`, `krayin` here) full access to it, then
+if it is absent, grants the application user (`DB_USERNAME`, `sijilna` here) full access to it, then
 migrates and seeds it. The application's database user is created by the container with a grant on
-`krayin` only, which is why the create-and-grant step exists and why it needs a privileged user.
+`sijilna` only, which is why the create-and-grant step exists and why it needs a privileged user.
 
 Creation is attempted over PDO first, because PDO behaves identically on a CI runner and on this
 machine: as `root` with `DB_ROOT_PASSWORD` when that is set (the local container), otherwise as the
@@ -194,12 +194,12 @@ can tell beforehand whether an ensure run would refuse.
 The script is idempotent, and both targets can be re-run at any time. `make test` migrates and seeds
 before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
 the schema and seed data a freshly provisioned instance has, administrator row included
-(`UserSeeder` inserts admin id=1, and `krayin_test.users` holds exactly that row). The script
+(`UserSeeder` inserts admin id=1, and `sijilna_test.users` holds exactly that row). The script
 refuses, before it creates or migrates anything, when `bootstrap/cache/config.php` exists (a cached
 config beats both `.env` and `phpunit.xml`) and when the pin names the live database.
 
-CI used to rewrite `.env` to `DB_DATABASE=krayin` and install against that database, but never
-created or migrated the pinned `krayin_test`, so the suite ran against a database that had never
+CI used to rewrite `.env` to `DB_DATABASE=sijilna` and install against that database, but never
+created or migrated the pinned `sijilna_test`, so the suite ran against a database that had never
 been prepared. That is exactly the defect this path removes: a database name added to `phpunit.xml`
 must be provisioned by the same step in both places. The CI workflow now calls this script between
 the installer and the pest run, and pins the MySQL service to host port 3306 so the suite's
@@ -210,22 +210,22 @@ the installer and the pest run, and pins the MySQL service to host port 3306 so 
 `make test` refuses before it starts, naming the database and the fix:
 
 ```text
-test: test database 'krayin_test' does not exist on crm-platform-mysql - run: make test-db
+test: test database 'sijilna_test' does not exist on crm-platform-mysql - run: make test-db
 ```
 
 Bypassing the Makefile and running `php artisan test` directly is safe but not loud: Laravel's
 `migrate --force` creates a missing MySQL database itself
 (`vendor/laravel/framework/src/Illuminate/Database/Console/Migrations/MigrateCommand.php`), and the
-application user can create `krayin_test` because its grant is `ALL PRIVILEGES ON krayin_test.*` — so
-the suite silently creates and migrates the **test** database. It cannot fall back to `krayin`: the
+application user can create `sijilna_test` because its grant is `ALL PRIVILEGES ON sijilna_test.*` — so
+the suite silently creates and migrates the **test** database. It cannot fall back to `sijilna`: the
 pin above is what decides the target, and `make test` additionally refuses when `phpunit.xml` pins the
 live database name or pins nothing at all, or when `bootstrap/cache/config.php` exists (a cached
 config beats both `.env` and `phpunit.xml`, so run `php artisan config:clear`).
 
 ### A second install
 
-The four pinned values describe the default instance: `127.0.0.1:3306`, database `krayin_test`. A
-second checkout provisioned with its own `KRAYIN_DB_HOST_PORT` (see [Adding a second
+The four pinned values describe the default instance: `127.0.0.1:3306`, database `sijilna_test`. A
+second checkout provisioned with its own `SIJILNA_DB_HOST_PORT` (see [Adding a second
 install](#adding-a-second-install)) must have those values changed in its own `phpunit.xml`, and its
 `make test-db` will then create the database on its own server. Leaving them alone means the tests of
 the second checkout run against the first install's test database. `scripts/prepare-test-db.sh`
@@ -250,10 +250,10 @@ It runs, in order:
    rather than half-provisioning.
 2. **`.env`** — copied from `.env.example` only when absent. Whenever this run creates `.env` **or**
    creates the container (the *create path*), the script writes the whole connection block from its
-   own values: `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=KRAYIN_DB_HOST_PORT`,
-   `DB_DATABASE=KRAYIN_DB_NAME`, `DB_USERNAME=KRAYIN_DB_USER` (which itself defaults to
-   `KRAYIN_DB_NAME`, so two installs on one MySQL server do not share a username), `DB_PASSWORD`
-   (generated when empty), `APP_URL=http://127.0.0.1:$PORT` — or `KRAYIN_APP_URL` when that is set —
+   own values: `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=SIJILNA_DB_HOST_PORT`,
+   `DB_DATABASE=SIJILNA_DB_NAME`, `DB_USERNAME=SIJILNA_DB_USER` (which itself defaults to
+   `SIJILNA_DB_NAME`, so two installs on one MySQL server do not share a username), `DB_PASSWORD`
+   (generated when empty), `APP_URL=http://127.0.0.1:$PORT` — or `SIJILNA_APP_URL` when that is set —
    and `SESSION_COOKIE`, derived from the database name (see below). It upserts every
    key; it never falls back to set-if-unset, because `.env.example` ships a value for all of them
    and set-if-unset would keep the placeholders (`DB_USERNAME=root`, `DB_PORT=3306`,
@@ -272,7 +272,7 @@ It runs, in order:
    re-generates it on an installed app, because that would invalidate encrypted data. The schema
    installer in step 6 does not have that restraint — see [The installer rotates
    `APP_KEY`](#the-installer-rotates-app_key) below.
-6. **Schema** — `php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction`
+6. **Schema** — `php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction`
    when the app is not yet installed, with `--discard-existing-data` appended on the reinstall path.
    The installer is fenced: it refuses to run `migrate:fresh` over a database that already holds an
    installed application (administrator rows, or `installation.completed`) unless that flag is
@@ -280,7 +280,7 @@ It runs, in order:
 7. **Admin user** — only on a fresh install. The script counts the `users` table **before** the
    schema step, because the installer seeds a placeholder `admin@example.com` row and a later count
    could not tell a fresh install from a provisioned one. No rows yet (or `--reinstall`) means the
-   account is created from `KRAYIN_ADMIN_EMAIL` + `KRAYIN_ADMIN_PASSWORD`; both are **required** and
+   account is created from `SIJILNA_ADMIN_EMAIL` + `SIJILNA_ADMIN_PASSWORD`; both are **required** and
    have **no default**, so a fresh install without them fails here, before anything is written or
    wiped. If the instance already has users, the step is skipped with a message and provisioning
    still exits 0.
@@ -310,7 +310,7 @@ bash scripts/provision-dev.sh --reinstall --discard-existing-data   # erases and
 bash scripts/provision-dev.sh --reinstall                            # refuses, changes nothing
 ```
 
-`--discard-existing-data` implies `--reinstall` and is forwarded to `krayin-crm:install`. Without it
+`--discard-existing-data` implies `--reinstall` and is forwarded to `sijilna:install`. Without it
 the script stops before the prerequisite check, before `composer install` and before any
 `config:clear`, and prints both the recovery below and this opt-in.
 
@@ -324,14 +324,14 @@ touch storage/installed
 
 ## Why the interactive installer is bypassed
 
-`php artisan krayin-crm:install` wrapped in `Laravel\Prompts` cannot be driven unattended: the
+`php artisan sijilna:install` wrapped in `Laravel\Prompts` cannot be driven unattended: the
 prompts pre-fill their own defaults and never receive EOF, so a scripted invocation blocks forever
 instead of accepting input. There is no supported "answer every question" flag, so provisioning uses
 the two-step path that is known to work on this machine:
 
 ```bash
-php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
-KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
+php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction
+SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
   php scripts/create-admin.php
 ```
 
@@ -340,18 +340,18 @@ KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>'
 `installation.completed=1`; clearing `storage/installing`). It updates an existing account instead of
 inserting a second one, so running it twice leaves one user — but provisioning runs it only on a
 fresh install, so this update path is for deliberate changes. It does **not** dispatch the
-`krayin.installed` event, because that event's only listener POSTs the admin name, email and domain
-to `updates.krayincrm.com` — telemetry with no effect on the install.
+`sijilna.installed` event, because that event's only listener POSTs the admin name, email and domain
+to the vendor updates endpoint — telemetry with no effect on the install.
 
 The account it creates takes its email and password from the environment. **Neither has a default**,
 and that is deliberate: a default would be a credential literal in this repository, and a bare
 re-run would silently reset an existing admin's password. With either variable missing,
-`create-admin.php` names both of them, exits 1 and writes nothing. `KRAYIN_ADMIN_NAME` is the only
+`create-admin.php` names both of them, exits 1 and writes nothing. `SIJILNA_ADMIN_NAME` is the only
 optional one (default `Mohamed Ashraf`).
 
 ```bash
-KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
-KRAYIN_ADMIN_NAME='Mohamed Ashraf' php scripts/create-admin.php
+SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
+SIJILNA_ADMIN_NAME='Mohamed Ashraf' php scripts/create-admin.php
 ```
 
 ## Running the app
@@ -387,7 +387,7 @@ reachable from the LAN:
 
 ```bash
 docker ps --filter name=crm-platform-mysql
-docker exec -it crm-platform-mysql mysql -ukrayin -p krayin
+docker exec -it crm-platform-mysql mysql -usijilna -p sijilna
 ```
 
 ## Where credentials live
@@ -404,8 +404,8 @@ Current local development login:
 | Field | Value |
 | ----- | ----- |
 | URL | http://127.0.0.1:8000/admin/login |
-| Email | set with `KRAYIN_ADMIN_EMAIL` when the instance was provisioned |
-| Password | set with `KRAYIN_ADMIN_PASSWORD` when the instance was provisioned |
+| Email | set with `SIJILNA_ADMIN_EMAIL` when the instance was provisioned |
+| Password | set with `SIJILNA_ADMIN_PASSWORD` when the instance was provisioned |
 
 No credential is stored in this repository, and there is no default credential to fall back on.
 Provisioning will not change the account on an instance that already has users: the admin step runs
@@ -414,12 +414,12 @@ live instance. To change the account deliberately, run the admin step on its own
 want — it updates the existing row instead of adding a second user:
 
 ```bash
-KRAYIN_ADMIN_EMAIL='you@example.com' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
-KRAYIN_ADMIN_NAME='Mohamed Ashraf' php scripts/create-admin.php
+SIJILNA_ADMIN_EMAIL='you@example.com' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
+SIJILNA_ADMIN_NAME='Mohamed Ashraf' php scripts/create-admin.php
 ```
 
 Any credential that was ever used here is a development credential. Always set a private
-`KRAYIN_ADMIN_PASSWORD` (or change it in the admin UI) for anything a client can reach.
+`SIJILNA_ADMIN_PASSWORD` (or change it in the admin UI) for anything a client can reach.
 
 ## Adding a second install
 
@@ -429,48 +429,48 @@ container + volume — one database per client, never a shared one:
 ```bash
 git clone <repo> /srv/crm-client-b
 cd /srv/crm-client-b
-KRAYIN_APP_PORT=8001 \
-KRAYIN_DB_CONTAINER=crm-client-b-mysql \
-KRAYIN_DB_VOLUME=crm-client-b-mysql-data \
-KRAYIN_DB_HOST_PORT=3307 \
-KRAYIN_DB_NAME=krayin_client_b \
-KRAYIN_DB_USER=krayin_client_b \
-KRAYIN_ADMIN_NAME='Client B Admin' \
-KRAYIN_ADMIN_EMAIL=admin@client-b.test \
-KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
+SIJILNA_APP_PORT=8001 \
+SIJILNA_DB_CONTAINER=crm-client-b-mysql \
+SIJILNA_DB_VOLUME=crm-client-b-mysql-data \
+SIJILNA_DB_HOST_PORT=3307 \
+SIJILNA_DB_NAME=sijilna_client_b \
+SIJILNA_DB_USER=sijilna_client_b \
+SIJILNA_ADMIN_NAME='Client B Admin' \
+SIJILNA_ADMIN_EMAIL=admin@client-b.test \
+SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
 bash scripts/provision-dev.sh
 ```
 
-This is a fresh install, so `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD` are required here —
+This is a fresh install, so `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD` are required here —
 there is no default to inherit from the first install.
 
-Every `KRAYIN_*` value above reaches the application and the container, because the create path
-upserts the whole connection block: `DB_DATABASE=KRAYIN_DB_NAME`, `DB_USERNAME=KRAYIN_DB_USER`,
-`DB_PORT=KRAYIN_DB_HOST_PORT` (the same port is passed to `docker run -p`), and
-`APP_URL=http://127.0.0.1:KRAYIN_APP_PORT`. Set `KRAYIN_APP_URL` when the instance is reached
+Every `SIJILNA_*` value above reaches the application and the container, because the create path
+upserts the whole connection block: `DB_DATABASE=SIJILNA_DB_NAME`, `DB_USERNAME=SIJILNA_DB_USER`,
+`DB_PORT=SIJILNA_DB_HOST_PORT` (the same port is passed to `docker run -p`), and
+`APP_URL=http://127.0.0.1:SIJILNA_APP_PORT`. Set `SIJILNA_APP_URL` when the instance is reached
 through some other address.
 
 Nothing is shared with the first install: not the directory, not the `.env`, not the database, not
 the volume, not the port, not the database username, and not the session cookie.
 
-`KRAYIN_DB_USER` is optional in the recipe because it now defaults to `KRAYIN_DB_NAME`, but setting
+`SIJILNA_DB_USER` is optional in the recipe because it now defaults to `SIJILNA_DB_NAME`, but setting
 it explicitly is clearer — and it must match what the container was created with (`docker run -e
 MYSQL_USER=...`), because the application connects with `DB_USERNAME`.
 
 ### Session cookies do not follow the port
 
 Browsers scope cookies by host and ignore the port, so both installs would otherwise present themselves
-to `127.0.0.1` as `krayin_crm_session` and one login would evict the other. On the create path the
+to `127.0.0.1` as `sijilna_crm_session` and one login would evict the other. On the create path the
 script therefore writes `SESSION_COOKIE` into `.env`, derived from the instance's own database name
-(`krayin_crm_session_krayin_client_b` here; `config/session.php` reads the name from
-`env('SESSION_COOKIE')`). Set `KRAYIN_SESSION_COOKIE` to override it — an existing instance is on the
+(`sijilna_crm_session_sijilna_client_b` here; `config/session.php` reads the name from
+`env('SESSION_COOKIE')`). Set `SIJILNA_SESSION_COOKIE` to override it — an existing instance is on the
 reuse path, so it is never rewritten there. The `XSRF-TOKEN` cookie name, by contrast, is hardcoded
 in `Illuminate\Foundation\Http\Middleware\VerifyCsrfToken` with no config hook, so it stays shared;
 that is harmless, because it is bound to the session's CSRF token and the sessions are now distinct.
 
 ## The installer rotates `APP_KEY`
 
-`krayin-crm:install` runs `key:generate` itself. It prints `Generating key` and overwrites the
+`sijilna:install` runs `key:generate` itself. It prints `Generating key` and overwrites the
 `APP_KEY` written one step earlier, with no confirmation and no warning that anything was replaced.
 
 - On a **fresh install** this is harmless — nothing was encrypted with the previous key yet.
@@ -526,7 +526,7 @@ Details that matter:
   ISO week for `KEEP_WEEKLY` weeks, and per calendar month for `KEEP_MONTHLY` months — the union, as
   restic does it, so any policy that keeps a file keeps it. At one dump a day that settles at roughly
   20–24 files. Only names matching the timestamp pattern are ever deleted; a hand-taken dump such as
-  `krayin-2026-11-05-1422.sql` does not match and is never touched (`--list` says so explicitly).
+  `sijilna-2026-11-05-1422.sql` does not match and is never touched (`--list` says so explicitly).
   The buckets are **per database**: each client keeps its own daily/weekly/monthly set, so one
   client's dump can never crowd another client's out of the same day bucket.
 - **Per-client fan-out.** `BACKUP_DATABASES="client_a client_b"` dumps each named database in turn
@@ -611,8 +611,8 @@ gzip -dc "<db-name>-<timestamp>.sql.gz" \
   | docker exec -i -e MYSQL_PWD="<app-password>" <container> mysql -u<app-user> <db-name>
 ```
 
-For the default provisioned instance that is container `crm-platform-mysql`, user `krayin`, database
-`krayin`; a second install uses the `KRAYIN_DB_CONTAINER` / `KRAYIN_DB_USER` / `KRAYIN_DB_NAME` values
+For the default provisioned instance that is container `crm-platform-mysql`, user `sijilna`, database
+`sijilna`; a second install uses the `SIJILNA_DB_CONTAINER` / `SIJILNA_DB_USER` / `SIJILNA_DB_NAME` values
 from its own recipe above, and `scripts/backup-db.sh` picks those up from its own `.env` with no flags.
 
 One thing this repository still does not do, and never claims: **no restore has been rehearsed on a
@@ -672,9 +672,9 @@ A dev-provisioned instance is not production. At minimum:
 - `php artisan optimize` (config/route/view caches) after the environment is final.
 - `npm ci && npm run build` if you changed anything under `resources/`.
 - Serve with a real web server (nginx/Apache + PHP-FPM) against `public/`, not `artisan serve`.
-- Keep `APP_KEY` and the database; do not re-run `krayin-crm:install`, which runs `migrate:fresh`.
+- Keep `APP_KEY` and the database; do not re-run `sijilna:install`, which runs `migrate:fresh`.
 - Set the admin password to something private:
-  `KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD='<chosen-password>' php scripts/create-admin.php`
+  `SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD='<chosen-password>' php scripts/create-admin.php`
   (both are required — there is no default).
 - Make sure `storage/` survives deploys, or rely on the `installation.completed` flag recorded in
   `core_config` — either one keeps the installer closed.

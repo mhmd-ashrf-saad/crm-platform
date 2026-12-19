@@ -1,6 +1,6 @@
 # Client guide — operator notes
 
-The Arabic client manual for Sijilna (this Krayin fork). Clients read `ar/`. Everything in `_internal/` is for whoever builds and maintains the guide, and is never shipped to a client.
+The Arabic client manual for Sijilna. Clients read `ar/`. Everything in `_internal/` is for whoever builds and maintains the guide, and is never shipped to a client.
 
 **Status:** all 17 chapters are written and marked `جاهز` in `ar/README.md`. Screenshots are pending capture: every `🖼️` line is a placeholder with a reserved `assets/NN-name.webp` path.
 

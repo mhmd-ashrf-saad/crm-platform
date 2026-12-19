@@ -72,8 +72,8 @@ someone believes it; it is done when its evidence can be pointed at.
 ### 5. Administrator account and password policy
 
 - [ ] The administrator account is created or updated by
-      `scripts/create-admin.php` from `KRAYIN_ADMIN_EMAIL` /
-      `KRAYIN_ADMIN_PASSWORD` in the environment — never a default, never
+      `scripts/create-admin.php` from `SIJILNA_ADMIN_EMAIL` /
+      `SIJILNA_ADMIN_PASSWORD` in the environment — never a default, never
       typed into a committed file.
 - [ ] The password policy state and the rotation route are stated to the
       client; the password itself is handed over out of band.

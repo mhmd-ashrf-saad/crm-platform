@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'مدير',
-                'krayin' => 'مسؤول',
+                'sijilna' => 'مسؤول',
                 'confirm-password' => 'تأكيد كلمة المرور',
                 'email' => 'البريد الإلكتروني',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'اسم التطبيق',
                 'argentine-peso' => 'البيزو الأرجنتيني (ARS)',
                 'australian-dollar' => 'الدولار الأسترالي (AUD)',
-                'krayin' => 'سجلنا',
+                'sijilna' => 'سجلنا',
                 'bangladeshi-taka' => 'التاكا البنغلاديشي (BDT)',
                 'brazilian-real' => 'الريال البرازيلي (BRL)',
                 'british-pound-sterling' => 'الجنيه الإسترليني البريطاني (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'جارٍ تثبيت سجلنا',
-                'krayin-info' => 'إنشاء جداول قاعدة البيانات، وقد يستغرق ذلك بضع دقائق',
+                'sijilna' => 'جارٍ تثبيت سجلنا',
+                'sijilna-info' => 'إنشاء جداول قاعدة البيانات، وقد يستغرق ذلك بضع دقائق',
                 'title' => 'التثبيت',
             ],
 
             'installation-completed' => [
                 'admin-panel' => 'لوحة المشرف',
-                'krayin-forums' => 'دعم سجلنا',
+                'sijilna-forums' => 'دعم سجلنا',
                 'customer-panel' => 'لوحة العميل',
-                'explore-krayin-extensions' => 'استكشاف إضافات سجلنا',
+                'explore-sijilna-extensions' => 'استكشاف إضافات سجلنا',
                 'title' => 'اكتمال التثبيت',
                 'title-info' => 'تم تثبيت سجلنا بنجاح.',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => 'رجوع',
-            'krayin' => 'سجلنا',
-            'krayin-info' => 'نظام إدارة عملاء تستضيفه بنفسك',
-            'krayin-logo' => 'شعار سجلنا',
+            'sijilna' => 'سجلنا',
+            'sijilna-info' => 'نظام إدارة عملاء تستضيفه بنفسك',
+            'sijilna-logo' => 'شعار سجلنا',
             'continue' => 'متابعة',
             'installation-description' => 'يتم تثبيت سجلنا على عدة خطوات. إليك ما يفعله هذا المعالج.',
             'installation-info' => 'نحن سعداء برؤيتك هنا!',

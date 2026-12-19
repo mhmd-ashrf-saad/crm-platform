@@ -10,14 +10,14 @@ use Webkul\Installer\Console\Commands\Installer;
 /**
  * The installer used to take its database from the `.env` **file** rather than from the
  * configuration the application had already resolved, so an exported `DB_DATABASE` was overwritten
- * one line before `migrate:fresh` ran. On 2026-11-08 that destroyed the live `krayin` database and
+ * one line before `migrate:fresh` ran. On 2026-11-08 that destroyed the live `sijilna` database and
  * rotated `APP_KEY`; see .agents/context/errors/installer-ignores-env-override.md.
  *
  * Every database these tests write to is a throwaway created and dropped by the test itself. The
  * migration test asserts that the target it resolved is the throwaway *before* it calls
  * `migrate:fresh`, and that assertion is what stops it: `expect()` throws, so a build in which the
- * installer would retarget the connection never reaches the destructive call, and the live `krayin`
- * database and `krayin_test` are never migrated by this file.
+ * installer would retarget the connection never reaches the destructive call, and the live `sijilna`
+ * database and `sijilna_test` are never migrated by this file.
  */
 beforeEach(function () {
     $this->originalDatabase = config('database');
@@ -257,7 +257,7 @@ it('migrates the requested database and leaves every other database untouched', 
      * And the two databases this machine cannot afford to lose, unchanged.
      */
     expect(($this->tableCount)(($this->dotEnvValue)('DB_DATABASE')))->toBe($liveTables)
-        ->and(($this->tableCount)('krayin_test'))->toBe($testTables);
+        ->and(($this->tableCount)('sijilna_test'))->toBe($testTables);
 });
 
 it('refuses to wipe a database that already holds an installed application', function () {

@@ -131,9 +131,8 @@ services:
     container_name: ${SIJILNA_APP_CONTAINER:-sijilna-app}
     logging: *sijilna-logging
     mem_limit: ${SIJILNA_APP_MEMORY_LIMIT:-0}
-    # The container environment. The first-boot administrator pair
-    # (KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD) is read from here too; remove
-    # them after the first successful boot.
+    # The first-boot administrator pair is read from this env file too; remove
+    # SIJILNA_ADMIN_EMAIL / SIJILNA_ADMIN_PASSWORD once the first boot succeeds.
     env_file: .env
     depends_on:
       db:

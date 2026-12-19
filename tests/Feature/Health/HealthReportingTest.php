@@ -51,7 +51,7 @@ it('sends nothing to Sentry when the health probe fails on a dead database', fun
             'driver' => 'mysql',
             'host' => '127.0.0.1',
             'port' => 1,
-            'database' => 'krayin_health_check_probe',
+            'database' => 'sijilna_health_check_probe',
             'username' => 'health_check_probe',
             'password' => 'health_check_probe',
             'charset' => 'utf8mb4',

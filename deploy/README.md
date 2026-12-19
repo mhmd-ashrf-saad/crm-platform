@@ -50,7 +50,7 @@ KEY=$(docker run --rm php:8.3-fpm-bookworm php -r 'echo "base64:".base64_encode(
 sed -i "s|^APP_KEY=.*|APP_KEY=${KEY}|" .env
 
 # 3. Secrets. DB_PASSWORD, DB_ROOT_PASSWORD and the first-boot administrator
-#    pair KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD. Nothing is defaulted
+#    pair SIJILNA_ADMIN_EMAIL / SIJILNA_ADMIN_PASSWORD. Nothing is defaulted
 #    anywhere in this stack; an empty APP_KEY stops the container on purpose.
 $EDITOR .env
 chmod 600 .env
@@ -74,23 +74,23 @@ sudo docker compose -f deploy/docker-compose.yml up -d --build
 On that first start the `app` container waits for MySQL, runs
 `package:discover`, `migrate --force`, then — because `storage/installed` does
 not exist yet — the unattended installer
-(`krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction`)
+(`sijilna:install --skip-env-check --skip-admin-creation --no-interaction`)
 followed by `scripts/create-admin.php`. If the administrator pair was left empty
 the container logs a warning and keeps running; create the account deliberately:
 
 ```bash
 sudo docker compose -f deploy/docker-compose.yml exec app \
-  env KRAYIN_ADMIN_EMAIL='admin@example.com' KRAYIN_ADMIN_PASSWORD='<chosen>' \
+  env SIJILNA_ADMIN_EMAIL='admin@example.com' SIJILNA_ADMIN_PASSWORD='<chosen>' \
   php scripts/create-admin.php
 ```
 
-After a successful first boot, delete `KRAYIN_ADMIN_EMAIL` and
-`KRAYIN_ADMIN_PASSWORD` from `.env` and restart the app container: the
+After a successful first boot, delete `SIJILNA_ADMIN_EMAIL` and
+`SIJILNA_ADMIN_PASSWORD` from `.env` and restart the app container: the
 credentials have done their job and do not need to sit in a file the container
 keeps reading.
 
 The installer is fenced against data loss, and the fence is not a formality.
-`krayin-crm:install` refuses to run `migrate:fresh` on a database that already
+`sijilna:install` refuses to run `migrate:fresh` on a database that already
 holds an installed application — administrator rows, or
 `installation.completed` — unless `--discard-existing-data` is passed, and this
 entrypoint never passes it. So a container started with no `storage/installed`
@@ -110,7 +110,7 @@ priced in EGP. `deploy/provision-instance.sh` copies that template and re-states
 neither key, so a second instance inherits both.
 
 Both are plain configuration, read where they are used and nowhere cached:
-`config/app.php` reads them, `krayin-crm:install` re-reads them from `.env`
+`config/app.php` reads them, `sijilna:install` re-reads them from `.env`
 (`Installer.php:461-462`) and seeds the install locale from `config('app.locale')`,
 and every money surface formats through `config('app.currency')` —
 `Core::formatBasePrice()`, `Core::currencySymbol()`, the datagrid money columns and
@@ -530,7 +530,7 @@ cat /opt/sijilna/deployed-tag             # the tag deployed, and it must name t
 #     instance is not running. The commit follows the tag:
 git -C /opt/sijilna/app rev-parse --short HEAD   # the commit that tag checked out
 #     The version the code reports is the tag's own changelog heading: the newest
-#     released `## **vX.Y.Z ...**` in CHANGELOG.md must equal 'v'.Core::KRAYIN_VERSION,
+#     released `## **vX.Y.Z ...**` in CHANGELOG.md must equal 'v'.Core::SIJILNA_VERSION,
 #     which tests/Feature/VersionParityTest.php enforces, so a heading that drifts
 #     fails the suite instead of misleading this reading.
 
@@ -622,8 +622,8 @@ sudo SIJILNA_INSTANCE_HOSTNAME=crm-test.mohamedlabs.com \
      SIJILNA_WEB_PORT=3103 \
      SIJILNA_DB_NAME=sijilna_test \
      SIJILNA_DB_USER=sijilna_test \
-     KRAYIN_ADMIN_EMAIL='admin@client.test' \
-     KRAYIN_ADMIN_PASSWORD='<chosen>' \
+     SIJILNA_ADMIN_EMAIL='admin@client.test' \
+     SIJILNA_ADMIN_PASSWORD='<chosen>' \
      bash deploy/provision-instance.sh --dry-run
 
 # 2. The same command without --dry-run provisions the instance.
@@ -637,7 +637,7 @@ shell history. Missing ones are reported together, before anything is written.
 
 Required: `SIJILNA_INSTANCE_HOSTNAME`, `SIJILNA_INSTANCE_DIR`, `SIJILNA_PROJECT`,
 `SIJILNA_WEB_PORT`, `SIJILNA_DB_NAME`, `SIJILNA_DB_USER`, plus
-`KRAYIN_ADMIN_EMAIL` / `KRAYIN_ADMIN_PASSWORD` **while the instance has no
+`SIJILNA_ADMIN_EMAIL` / `SIJILNA_ADMIN_PASSWORD` **while the instance has no
 `storage/installed` marker and no pair recorded in `.env`** — on a re-run the
 pair is neither asked for nor used.
 
@@ -669,7 +669,7 @@ hostname carries a scheme or a path; `SIJILNA_INSTANCE_DIR` is not an absolute
 path or is `/opt/sijilna`; the project name is `sijilna` (the live instance);
 `COMPOSE_PROJECT_NAME` is set in the environment (it outranks both
 `SIJILNA_PROJECT` and the compose file's `name:`, so it would start a different
-project than the one just validated — `unset` it); `KRAYIN_ADMIN_EMAIL` is not a
+project than the one just validated — `unset` it); `SIJILNA_ADMIN_EMAIL` is not a
 plain dotted email address (it is the one value written into `.env` that an
 operator types freely, and a newline in it would inject a second `.env` line); a
 container name, the data volume or the host port is already owned by **another**
@@ -713,8 +713,8 @@ sudo SIJILNA_INSTANCE_HOSTNAME=crm-test.mohamedlabs.com \
      SIJILNA_DB_NAME=sijilna_test \
      SIJILNA_DB_USER=sijilna_test \
      SIJILNA_DB_PASSWORD='<the existing server user's password>' \
-     KRAYIN_ADMIN_EMAIL='admin@client.test' \
-     KRAYIN_ADMIN_PASSWORD='<chosen>' \
+     SIJILNA_ADMIN_EMAIL='admin@client.test' \
+     SIJILNA_ADMIN_PASSWORD='<chosen>' \
      bash deploy/provision-instance.sh
 ```
 
@@ -1595,7 +1595,7 @@ is the half that makes either layout correct, so it is the half that ships.
 cd /opt/sijilna/app
 sudo docker compose -f deploy/docker-compose.yml down -v     # -v deletes sijilna-db-data
 sudo rm -f storage/installed                                  # unnecessary after `down -v`
-# re-enter KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD in .env first
+# re-enter SIJILNA_ADMIN_EMAIL / SIJILNA_ADMIN_PASSWORD in .env first
 sudo docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
@@ -1717,7 +1717,7 @@ a re-run that asks for a different set than the `.env` already records —
 change them deliberately in the `.env` and recreate the affected service.
 
 The development stack has the same option for its MySQL container:
-`KRAYIN_DB_MEMORY_LIMIT` in `scripts/provision-dev.sh`, applied as
+`SIJILNA_DB_MEMORY_LIMIT` in `scripts/provision-dev.sh`, applied as
 `docker run --memory` when the container is created. On a reuse run a
 requested limit that differs from the running container's warns (with the
 container's real limit from `docker inspect`) instead of silently pretending;

@@ -12,7 +12,7 @@ use Sijilna\Brand\Brand;
 
 /**
  * Applies the Sijilna brand to user-facing surfaces without editing a single
- * core Krayin file under packages/Webkul.
+ * core file under packages/Webkul.
  *
  * The brand resources live in packages/Sijilna/Brand; only this thin provider
  * sits in app/Providers so that no composer manifest change (and therefore no
@@ -24,9 +24,9 @@ use Sijilna\Brand\Brand;
 class BrandingServiceProvider extends ServiceProvider
 {
     /**
-     * Cache key the vendor's ImageCacheController warms with the Krayin logo.
+     * Cache key the core ImageCacheController warms for its logo.
      */
-    protected const VENDOR_LOGO_CACHE_KEY = 'krayin-logo';
+    protected const VENDOR_LOGO_CACHE_KEY = 'sijilna-logo';
 
     /**
      * Bootstrap the branding overrides.
@@ -76,11 +76,11 @@ class BrandingServiceProvider extends ServiceProvider
      * `packages/Webkul/Installer/src/Providers/InstallerServiceProvider.php:38`
      * registers the event's only listener:
      *
-     *     Event::listen('krayin.installed', 'Webkul\Installer\Listeners\Installer@installed');
+     *     Event::listen('sijilna.installed', 'Webkul\Installer\Listeners\Installer@installed');
      *
      * and that listener (`packages/Webkul/Installer/src/Listeners/Installer.php:29-52`)
      * POSTs the site domain, the installing administrator's email and name, and a
-     * country code to https://updates.krayincrm.com/api/updates on every
+     * country code to the vendor updates endpoint on every
      * successful install. The operator decision is that no such ping is sent at
      * all, and no core file may be edited to achieve it, so the listener is
      * forgotten here instead.
@@ -96,12 +96,12 @@ class BrandingServiceProvider extends ServiceProvider
      * unrelated wildcard listener in
      * `packages/Webkul/Automation/src/Providers/WorkflowServiceProvider.php:20`
      * is deliberately left alone: it listens to every event, and it ignores
-     * `krayin.installed` because that name is not a `workflows.trigger_entities`
+     * `sijilna.installed` because that name is not a `workflows.trigger_entities`
      * event.
      */
     protected function disableVendorInstallTelemetry(): void
     {
-        Event::forget('krayin.installed');
+        Event::forget('sijilna.installed');
     }
 
     /**
@@ -272,7 +272,7 @@ class BrandingServiceProvider extends ServiceProvider
      * Settings screen and `php artisan sijilna:brand` both write rows.
      *
      *  - `settings.menu_color.brand_color`: unset upstream, so the core field
-     *    default `#0E90D9` (Krayin's blue) was what `--brand-color` rendered on
+     *    default `#0E90D9` (the legacy upstream blue) was what `--brand-color` rendered on
      *    every admin page, including the login screen.
      *  - `general.admin_logo.logo_image`: unset, so the dashboard PDF rendered no
      *    logo at all. It is also read by the header, the mobile sidebar and the
@@ -533,7 +533,7 @@ class BrandingServiceProvider extends ServiceProvider
      *
      * InstallerServiceProvider registers GET cache/{filename} as `image_cache`
      * pointing at ImageCacheController, which ignores the filename and fetches
-     * https://updates.krayincrm.com/krayin.png over the network. The admin
+     * a vendor-hosted logo over the network. The admin
      * layout preloads url('cache/logo/bagisto.png'), which matches that route.
      *
      * This provider boots last, and RouteCollection::addToCollections indexes

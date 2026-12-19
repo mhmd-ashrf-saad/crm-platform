@@ -31,9 +31,9 @@ calls only the installer's seeder.
 4. **Passwords are per run, in a clear-text file bound to one database.** Default
    `/var/tmp/pi-scratch/demo-seed/credentials-<database>.txt`, named from the connection's
    database via `DemoCredentials::provenance()`. A database name that is already
-   filename-safe keeps that exact name (`krayin` → `credentials-krayin.txt`); a name
+   filename-safe keeps that exact name (`sijilna` → `credentials-sijilna.txt`); a name
    slugging would lose gets the slug plus the first eight hex of `sha1(raw name)`
-   (`krayin$test` → `credentials-krayin-test-<digest>.txt`), so colliding names stay two
+   (`sijilna$test` → `credentials-sijilna-test-<digest>.txt`), so colliding names stay two
    files. `DEMO_SEED_CREDENTIALS_PATH` overrides the whole path and skips that naming. Mode
    `0600`, never committed, deleted after the demo. The header names the connection and
    database; the old global `credentials.txt` (`LEGACY_PATH`) is named by the seeder in a
@@ -41,8 +41,8 @@ calls only the installer's seeder.
    console.
 5. **A rerun is idempotent** — same record set, same links, same quote totals
    (wipe and rebuild share one transaction). Resetting the instance first means
-   `make db-reset` with `CONFIRM=<database name>` plus `KRAYIN_ADMIN_EMAIL` and
-   `KRAYIN_ADMIN_PASSWORD`; it refuses on a non-`local` `APP_ENV`, a non-loopback
+   `make db-reset` with `CONFIRM=<database name>` plus `SIJILNA_ADMIN_EMAIL` and
+   `SIJILNA_ADMIN_PASSWORD`; it refuses on a non-`local` `APP_ENV`, a non-loopback
    host, and while `bootstrap/cache/config.php` exists, and it destroys the named
    database with no undo.
 

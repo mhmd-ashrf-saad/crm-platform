@@ -2,7 +2,7 @@ name: Admin | Playwright Tests
 
 # THE ONLY GUARD ON THE ADMIN UI IN A BROWSER. Nothing else runs the Playwright
 # suite, so it is kept — but it is the single most expensive workflow here: 15
-# shards, each paying a composer install, a Krayin install, an npm install and a
+# shards, each paying a composer install, a Sijilna install, an npm install and a
 # browser download before its shard runs, on a private repository billed per
 # minute. A docs-only commit used to buy all fifteen.
 #
@@ -70,7 +70,7 @@ jobs:
     # none, and the install's own attempt cap fails it before either fires.
     #
     # Neither cap promises that no slow shard is ever cancelled. A slow browser
-    # install can leave composer install, the Krayin installer and an atypically
+    # install can leave composer install, the Sijilna installer and an atypically
     # long shard to approach the cap together; should they reach it, the
     # 25-minute job cap is what fires, and the job fails closed -- red, never
     # silently green. That is the difference the caps buy.
@@ -92,7 +92,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: krayin
+          MYSQL_DATABASE: sijilna
         ports:
           - 3306
         options: >-
@@ -332,7 +332,7 @@ jobs:
           sed -i "s|^\(APP_TIMEZONE=\s*\).*$|\1Africa/Cairo|" .env
           sed -i "s|^\(DB_HOST=\s*\).*$|\1127.0.0.1|" .env
           sed -i "s|^\(DB_PORT=\s*\).*$|\1$MYSQL_PORT|" .env
-          sed -i "s|^\(DB_DATABASE=\s*\).*$|\1krayin|" .env
+          sed -i "s|^\(DB_DATABASE=\s*\).*$|\1sijilna|" .env
           sed -i "s|^\(DB_USERNAME=\s*\).*$|\1root|" .env
           sed -i "s|^\(DB_PASSWORD=\s*\).*$|\1root|" .env
           sed -i "s|^\(APP_DEBUG=\s*\).*$|\1true|" .env
@@ -347,9 +347,9 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install
 
-      - name: Running Krayin Installer
+      - name: Running Sijilna Installer
         run: >-
-          php artisan krayin-crm:install --skip-env-check
+          php artisan sijilna:install --skip-env-check
           --skip-admin-creation
 
       - name: Clear Laravel Caches

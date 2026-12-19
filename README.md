@@ -66,7 +66,7 @@ Then open `.env` and set, at minimum:
 Run the installer:
 
 ```bash
-php artisan krayin-crm:install
+php artisan sijilna:install
 ```
 
 It prompts for the application name, the default locale and currency, the
@@ -86,8 +86,8 @@ npm run build
 
 This checkout ships a provisioning path that performs the whole sequence above
 and starts the database container: `make setup` (which runs
-`scripts/provision-dev.sh`). On a first install it requires `KRAYIN_ADMIN_EMAIL`
-and `KRAYIN_ADMIN_PASSWORD` and fails before writing anything if either is
+`scripts/provision-dev.sh`). On a first install it requires `SIJILNA_ADMIN_EMAIL`
+and `SIJILNA_ADMIN_PASSWORD` and fails before writing anything if either is
 missing. `make admin` creates or updates the administrator later on, from the
 same two environment variables. `scripts/README.md` is the full runbook.
 
@@ -220,8 +220,7 @@ upstream project's channels apply to it.
 
 ## Licence and attribution
 
-Sijilna is an independent fork of [Krayin CRM](https://github.com/krayin/laravel-crm),
-which is MIT licensed. The upstream copyright notice is retained in full and
+Sijilna is an independent fork of an MIT-licensed open-source CRM. The upstream copyright notice is retained in full and
 unmodified — see [LICENSE](LICENSE), which carries the MIT copyright of Webkul
 Software (`Copyright 2010-2025, Webkul Software`). Modifications in this fork are
 distributed under the same MIT terms.
@@ -235,8 +234,8 @@ The MIT grant conveys no trademark rights, so the upstream name and marks are
 used here only to describe the origin of the code, never to imply that this
 product is official, endorsed or sponsored by Webkul Software.
 
-Upstream fixes are still pulled in: `upstream` points at the Krayin repository,
-the `2.2` branch tracks upstream's `2.2`, and an upstream release arrives by
-merging `2.2` into `main`. Those remotes and the merge rule are documented in
+Upstream fixes are still pulled in: `upstream` points at the upstream
+repository, the `2.2` branch tracks upstream's `2.2`, and an upstream release
+arrives by merging `2.2` into `main`. Those remotes and the merge rule are documented in
 `AGENTS.md` ("What this repository is"); nothing is pulled
 automatically.

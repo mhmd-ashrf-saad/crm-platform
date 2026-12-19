@@ -66,7 +66,7 @@ Operator steps that turn the dry run into a real staging instance and a real
 release rehearsal, in order:
 
 1. Provision: run the `provision-instance.sh` command in README "Second
-   instance" without `--dry-run`, with a real `KRAYIN_ADMIN_PASSWORD` chosen
+   instance" without `--dry-run`, with a real `SIJILNA_ADMIN_PASSWORD` chosen
    by the operator. Remove the admin pair from the staging `.env` after the
    first boot.
 2. DNS and tunnel: add the proxied `crm-test` CNAME and the ingress rule above

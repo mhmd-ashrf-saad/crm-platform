@@ -10,7 +10,7 @@ use Symfony\Component\Mime\RawMessage;
 /**
  * Wraps a mail transport so a failed send can never disappear.
  *
- * Krayin sends mail from places that swallow the exception outright — six empty
+ * Sijilna sends mail from places that swallow the exception outright — six empty
  * `catch (\Exception $e) {}` blocks around `Mail::queue()` in
  * `packages/Webkul/Automation/src/Helpers/Entity/{Lead,Quote,Activity}.php`, which is the
  * workflow "send email to person" / "send email to sales owner" action, and the same shape

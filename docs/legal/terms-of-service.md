@@ -15,7 +15,8 @@
 ## 1. What is being provided
 
 1.1 The vendor provides **Sijilna**, a self-hosted, Arabic-first CRM and sales
-register built on Krayin CRM (MIT licensed), installed on a server for the client.
+register built on an MIT-licensed open-source CRM, installed on a server for the
+client.
 
 1.2 **The licence is perpetual.** On payment of the licence fee the client owns
 its installation and may keep running it indefinitely. What ends if maintenance
@@ -112,8 +113,8 @@ work starts, never agreed verbally in a meeting
 5.2 A custom module is a separate engagement from maintenance. It does not become
 part of the maintained product unless that is written into the add-on.
 
-5.3 Upstream updates: the fork tracks Krayin `2.2` and merges it into the product
-line. The client is told when an upgrade needs a maintenance window, and agrees
+5.3 Upstream updates: the product tracks the upstream `2.2` branch and merges it
+into the product line. The client is told when an upgrade needs a maintenance window, and agrees
 the window (`docs/client-guide/ar/16-limits-and-provider.md`, "ورقة التسليم").
 
 ## 6. Support

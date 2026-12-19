@@ -27,7 +27,7 @@ which was luck about timing, not a property of the deletion.
 - `demo-evidence/dash-window/` — 5 files.
 - `demo-evidence/money-format/` — 8 files.
 - `demo-evidence/README.md`.
-- `krayin-2026-11-05-1422.sql` — the only copy inside the checkout of the last
+- `sijilna-2026-11-05-1422.sql` — the only copy inside the checkout of the last
   full-cluster recovery dump, the artefact the 2026-11-08 recovery ran from
   (see [installer-ignores-env-override.md](installer-ignores-env-override.md)).
 

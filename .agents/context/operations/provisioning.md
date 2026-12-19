@@ -17,7 +17,7 @@ bash scripts/provision-dev.sh --reinstall --discard-existing-data   # DESTRUCTIV
 `--reinstall` alone is **refused** before any step runs: the installer will not
 run `migrate:fresh` over a database that already holds an installed application,
 so the wipe needs its own explicit opt-in, `--discard-existing-data` (which is
-forwarded to `krayin-crm:install`). A merely missing `storage/installed` marker is
+forwarded to `sijilna:install`). A merely missing `storage/installed` marker is
 not a reinstall — recreate it with `touch storage/installed`; only its existence
 is ever read.
 
@@ -27,7 +27,7 @@ account → detached dev server.
 
 Guards an agent must know:
 
-- **Fresh install requires `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`.**
+- **Fresh install requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`.**
   Neither has a default; a fresh install without them fails before writing
   anything. There is no credential literal in the repository, by design.
 - **The reuse path never rewrites `.env`.** If `.env` and the container both
@@ -41,18 +41,18 @@ Guards an agent must know:
   re-running provisioning cannot reset a live admin password. Deleting the
   marker re-arms a refusal, not a wipe: `--reinstall` alone stops with the
   recovery command, and the container's entrypoint does the same.
-- **MySQL is published on loopback only** (`-p 127.0.0.1:$KRAYIN_DB_HOST_PORT:3306`),
+- **MySQL is published on loopback only** (`-p 127.0.0.1:$SIJILNA_DB_HOST_PORT:3306`),
   never on `0.0.0.0`, so a provisioned instance is not exposed to the LAN.
 
 ## The interactive installer is bypassed
 
-`php artisan krayin-crm:install` cannot be driven unattended: its
+`php artisan sijilna:install` cannot be driven unattended: its
 `Laravel\Prompts` TUI pre-fills defaults and never receives EOF, so a scripted
 call blocks forever. Provisioning uses the known-good two-step path:
 
 ```bash
-php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
-KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen>' \
+php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction
+SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen>' \
   php scripts/create-admin.php
 ```
 
@@ -61,11 +61,11 @@ with `role_id=1, status=1`, bcrypt cost 10; the `storage/installed` marker; the
 `core_config` row `installation.completed=1`). It **updates** an existing
 account instead of inserting a second one, takes both values from the
 environment, requires both, and exits 1 without writing when either is missing.
-`KRAYIN_ADMIN_NAME` is the only optional one.
+`SIJILNA_ADMIN_NAME` is the only optional one.
 
 ## The installer rotates `APP_KEY`
 
-`krayin-crm:install` runs `key:generate` itself, silently overwriting the key
+`sijilna:install` runs `key:generate` itself, silently overwriting the key
 written one step earlier. On a fresh install that is harmless. With
 `--discard-existing-data` it also wipes the database. On an instance that holds
 data, key rotation makes encrypted values undecryptable and logs every user out.
@@ -74,9 +74,9 @@ Never run the installer against a client instance with data.
 ## A second client install
 
 One client, one directory, one `.env`, one database, one container, one volume,
-one port. Run the provisioning script with `KRAYIN_APP_PORT`,
-`KRAYIN_DB_CONTAINER`, `KRAYIN_DB_VOLUME`, `KRAYIN_DB_HOST_PORT`,
-`KRAYIN_DB_NAME`, `KRAYIN_DB_USER` and the three `KRAYIN_ADMIN_*` values set; see
+one port. Run the provisioning script with `SIJILNA_APP_PORT`,
+`SIJILNA_DB_CONTAINER`, `SIJILNA_DB_VOLUME`, `SIJILNA_DB_HOST_PORT`,
+`SIJILNA_DB_NAME`, `SIJILNA_DB_USER` and the three `SIJILNA_ADMIN_*` values set; see
 `scripts/README.md` for the full recipe. On the create path the script also
 writes `SESSION_COOKIE` derived from the database name, because browsers scope
 cookies by host and ignore the port — without it two installs on `127.0.0.1`
@@ -101,6 +101,6 @@ strings only.
 
 ## Related
 
-- Full runbook and all `KRAYIN_*` variables → `scripts/README.md`
+- Full runbook and all `SIJILNA_*` variables → `scripts/README.md`
 - The timezone as one value across templates, CI and the layouts → [app-timezone.md](app-timezone.md)
 - Database names and reset → [database.md](database.md)

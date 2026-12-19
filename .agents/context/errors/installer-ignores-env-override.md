@@ -3,7 +3,7 @@
 # The installer ignores the environment override and wipes the live database
 
 On 2026-11-08 a scratch-database install ran `migrate:fresh` against the live
-`krayin` database. The command discards the environment override one line before
+`sijilna` database. The command discards the environment override one line before
 it migrates, so a pre-flight check that reads the environment proves nothing.
 The database was restored from a three-day-old dump; three days of writes are
 gone for good.
@@ -13,10 +13,10 @@ gone for good.
 - At ~20:31 a lane was asked to verify the demo dataset on a fresh install.
 - It printed the target first —
   `php artisan tinker --execute="echo DB::connection()->getDatabaseName();"` —
-  which returned `krayin_demo_verify`, and then ran `php artisan
-  krayin-crm:install` with `DB_DATABASE=krayin_demo_verify` set.
-- `migrate:fresh` ran against `krayin` instead.
-- `krayin_demo_verify` was left with **0 tables**. That empty scratch database is
+  which returned `sijilna_demo_verify`, and then ran `php artisan
+  sijilna:install` with `DB_DATABASE=sijilna_demo_verify` set.
+- `migrate:fresh` ran against `sijilna` instead.
+- `sijilna_demo_verify` was left with **0 tables**. That empty scratch database is
   the proof of where the migrate actually landed.
 
 ## 2. Why the guard failed
@@ -53,13 +53,13 @@ gone for good.
   3. Verified `APP_KEY` compatibility with a negative control: zero encrypted
      values existed in the data, so a different key could not break it.
   4. Ran 18/18 login assertions against the restored copy on port 8002.
-  5. Only then dropped and recreated `krayin` and imported wholesale.
+  5. Only then dropped and recreated `sijilna` and imported wholesale.
   6. Applied the two post-dump migrations additively, counts unchanged.
-  7. Re-set the three demo passwords and rewrote `credentials-krayin.txt`.
+  7. Re-set the three demo passwords and rewrote `credentials-sijilna.txt`.
 
 ## 5. What is permanently lost
 
-- Everything written to `krayin` between **2026-11-05 14:22** and **2026-11-08
+- Everything written to `sijilna` between **2026-11-05 14:22** and **2026-11-08
   20:31**: any record, edit or config changed in that window. The dump is the
   ceiling of what survives.
 - The binlogs could not close the gap — `mysqlbinlog` is absent from the
@@ -82,9 +82,9 @@ gone for good.
   overridden, target = live database — that last refusal is the only one that
   fires, which is why the fence is the data and not a name comparison.
 - Evidence: `tests/Feature/Security/InstallerTargetDatabaseTest.php`. Against the
-  old code it resolves `krayin` where a scratch target was configured and stops
+  old code it resolves `sijilna` where a scratch target was configured and stops
   before `migrate:fresh`; against this code `migrate:fresh` lands in the throwaway
-  database, a canary database keeps its marker row, and `krayin` and `krayin_test`
+  database, a canary database keeps its marker row, and `sijilna` and `sijilna_test`
   keep their table and row counts. No test in it touches either of those.
 - Not covered by the fix, still true of the command: it rotates `APP_KEY` via
   `key:generate` (the guard runs before it, so a refused run leaves the key
@@ -110,14 +110,14 @@ gone for good.
   wizard admitted on a database that already held an administrator. The new
   fence does not consult that file.
 - Evidence: `tests/Feature/Security/InstallerWebMigrationFenceTest.php`. Each
-  test creates its own `krayin_rkf_scratch_<8 hex>` database through the
+  test creates its own `sijilna_rkf_scratch_<8 hex>` database through the
   container as root, asserts the name against that pattern before any
-  destructive call, and drops it in a `finally` block; `krayin` and the suite's
+  destructive call, and drops it in a `finally` block; `sijilna` and the suite's
   database are only ever counted.
 
 ## Related
 
-- The rule this produced → `AGENTS.md`, "Aim `php artisan krayin-crm:install`
+- The rule this produced → `AGENTS.md`, "Aim `php artisan sijilna:install`
   with `--target-database=<name>`, and never at the live database".
 - `bd show crm-7ov` — the hazard itself; fixed as above.
 - `bd show crm-avm` — the backup gap this exposed (see also `crm-7rj`).

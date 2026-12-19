@@ -5,7 +5,7 @@ import { AdminPage } from "../pages/AdminPage";
 /**
  * Shared vocabulary and helpers for the authorization suites.
  *
- * Krayin authorization has two orthogonal dimensions and the helpers below are split along the
+ * Sijilna authorization has two orthogonal dimensions and the helpers below are split along the
  * same seam:
  *
  *   - ACL        -> which actions a role may perform  (roles.permission_type + roles.permissions)
@@ -28,7 +28,7 @@ import { AdminPage } from "../pages/AdminPage";
 export { ADMIN_EMAIL, ADMIN_PASSWORD } from "../fixtures/env";
 
 /**
- * Password handed to every user these suites create. Kept above Krayin's six character minimum.
+ * Password handed to every user these suites create. Kept above Sijilna's six character minimum.
  */
 export const TEST_PASSWORD = "password123";
 

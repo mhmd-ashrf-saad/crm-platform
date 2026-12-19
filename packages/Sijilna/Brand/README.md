@@ -1,6 +1,6 @@
 # Sijilna Brand
 
-The Sijilna branding override layer for this fork of Krayin CRM. It changes
+The Sijilna branding override layer for this fork of the upstream CRM. It changes
 user-facing vendor marks **without editing a single core file** under
 `packages/Webkul/**`; every surface here is an override or a configuration
 value, so upstream `2.2` keeps merging cleanly.
@@ -35,7 +35,7 @@ is the package's entire merge cost in upstream-owned files.
 | --- | --- |
 | Footer credit | `config(['settings.footer.label' => …])` — `SystemConfig::getDefaultConfig()` drops the leading code segment, so this config key is the rendered default. No core edit, no database row needed. |
 | View namespaces | `prependNamespace('admin' \| 'installer' \| 'web_form', …)` puts `resources/views/<namespace>` first. Anything not shipped here falls through to core. |
-| Vendor logo route | Replaces the `image_cache` route (same URI, same `where`, same name) so `ImageCacheController` — which fetched `https://updates.krayincrm.com/krayin.png` over the network — is never reached. The response is served from `resources/assets/`. |
+| Vendor logo route | Replaces the `image_cache` route (same URI, same `where`, same name) so `ImageCacheController` is never reached. The response is served from `resources/assets/`. |
 | Branding values | `php artisan sijilna:brand` upserts the `general.settings.footer.label` row through `CoreConfigRepository`, the same path the admin Settings screen uses. |
 
 `resources/views/vendor/<hint>` is deliberately **not** used: Laravel would probe

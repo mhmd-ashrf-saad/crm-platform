@@ -67,8 +67,8 @@
 #        SIJILNA_WEB_PORT=3103 \
 #        SIJILNA_DB_NAME=sijilna_test \
 #        SIJILNA_DB_USER=sijilna_test \
-#        KRAYIN_ADMIN_EMAIL='admin@client.test' \
-#        KRAYIN_ADMIN_PASSWORD='<chosen>' \
+#        SIJILNA_ADMIN_EMAIL='admin@client.test' \
+#        SIJILNA_ADMIN_PASSWORD='<chosen>' \
 #        bash deploy/provision-instance.sh
 #
 #   bash deploy/provision-instance.sh --dry-run    # resolve and check, write nothing
@@ -97,8 +97,8 @@ DB_ROOT_PASSWORD="${SIJILNA_DB_ROOT_PASSWORD:-}"
 # db container or volume exists for this instance.
 EXTERNAL_DB_HOST="${SIJILNA_DB_HOST:-}"
 EXTERNAL_DB_PORT="${SIJILNA_DB_PORT:-3306}"
-ADMIN_EMAIL="${KRAYIN_ADMIN_EMAIL:-}"
-ADMIN_PASSWORD="${KRAYIN_ADMIN_PASSWORD:-}"
+ADMIN_EMAIL="${SIJILNA_ADMIN_EMAIL:-}"
+ADMIN_PASSWORD="${SIJILNA_ADMIN_PASSWORD:-}"
 # Optional per-client container memory limits (crm-0m1): empty means no limit,
 # which is what every instance provisioned before this existed runs with.
 DB_MEMORY_LIMIT="${SIJILNA_DB_MEMORY_LIMIT:-}"
@@ -188,8 +188,8 @@ password in argv is a password in `ps`):
   SIJILNA_WEB_PORT            loopback port published by nginx, e.g. 3103
   SIJILNA_DB_NAME             database name, [A-Za-z0-9_]+
   SIJILNA_DB_USER             database user, [A-Za-z0-9_]+
-  KRAYIN_ADMIN_EMAIL          first-boot administrator email
-  KRAYIN_ADMIN_PASSWORD       first-boot administrator password
+  SIJILNA_ADMIN_EMAIL          first-boot administrator email
+  SIJILNA_ADMIN_PASSWORD       first-boot administrator password
                               (the last two are required only while the instance
                               has no storage/installed marker and no recorded pair)
 
@@ -262,9 +262,9 @@ env_value() {
 # compose's --env-file interpreter, and PHP's immutable dotenv behind env_file),
 # so the injected line is the value the instance actually boots with.
 #
-# The live defect this closes: KRAYIN_ADMIN_EMAIL was the one caller-supplied
+# The live defect this closes: SIJILNA_ADMIN_EMAIL was the one caller-supplied
 # value in the write path with no charset gate, and
-#     KRAYIN_ADMIN_EMAIL=$'admin@client.test\nAPP_DEBUG=true'
+#     SIJILNA_ADMIN_EMAIL=$'admin@client.test\nAPP_DEBUG=true'
 # turned debug mode ON for the first boot. That boot then created
 # storage/installed, so the .env gate refused the instance for the rest of its
 # life -- installed, publicly reachable, with stack traces on. The email now has
@@ -402,10 +402,10 @@ validate_identity() {
     # The write path, value by value, so that no input reaches .env ungated:
     # APP_KEY (generated), APP_ENV/APP_DEBUG/APP_FORCE_HTTPS (literals here),
     # APP_URL (INSTANCE_HOSTNAME, checked above), DB_DATABASE/DB_USERNAME
-    # (checked above), DB_PASSWORD/DB_ROOT_PASSWORD/KRAYIN_ADMIN_PASSWORD
+    # (checked above), DB_PASSWORD/DB_ROOT_PASSWORD/SIJILNA_ADMIN_PASSWORD
     # (validate_secret_charset), the SIJILNA_*_MEMORY_LIMIT caps
     # (validate_memory_limit), SESSION_COOKIE and the SIJILNA_* identity block
-    # (derived from the checked PROJECT and WEB_PORT), and KRAYIN_ADMIN_EMAIL --
+    # (derived from the checked PROJECT and WEB_PORT), and SIJILNA_ADMIN_EMAIL --
     # the only free-form one, which validate_admin_email owns. Anything added
     # later is covered by assert_env_value_is_single_line inside set_env_value.
     validate_admin_email "$ADMIN_EMAIL"
@@ -437,7 +437,7 @@ validate_identity() {
     # secrets are hex for exactly this reason; a supplied one is checked.
     validate_secret_charset SIJILNA_DB_PASSWORD "$DB_PASSWORD"
     validate_secret_charset SIJILNA_DB_ROOT_PASSWORD "$DB_ROOT_PASSWORD"
-    validate_secret_charset KRAYIN_ADMIN_PASSWORD "$ADMIN_PASSWORD"
+    validate_secret_charset SIJILNA_ADMIN_PASSWORD "$ADMIN_PASSWORD"
     validate_memory_limit SIJILNA_DB_MEMORY_LIMIT "$DB_MEMORY_LIMIT"
     validate_memory_limit SIJILNA_APP_MEMORY_LIMIT "$APP_MEMORY_LIMIT"
     validate_memory_limit SIJILNA_WORKER_MEMORY_LIMIT "$WORKER_MEMORY_LIMIT"
@@ -460,7 +460,7 @@ validate_memory_limit() {
     [ -n "$number" ] || die "$name is not a docker memory size; got '$value'"
 }
 
-# KRAYIN_ADMIN_EMAIL is the one write-path value an operator types freely, so it
+# SIJILNA_ADMIN_EMAIL is the one write-path value an operator types freely, so it
 # gets the strictest shape check rather than the "does it contain an @" this
 # script started with. Two jobs: the address has to be one that
 # scripts/create-admin.php's FILTER_VALIDATE_EMAIL accepts (a refusal there is a
@@ -472,9 +472,9 @@ validate_memory_limit() {
 validate_admin_email() {
     local value="$1"
     [ -n "$value" ] || return 0
-    ((${#value} <= 254)) || die "KRAYIN_ADMIN_EMAIL is ${#value} characters long; the maximum is 254"
+    ((${#value} <= 254)) || die "SIJILNA_ADMIN_EMAIL is ${#value} characters long; the maximum is 254"
     [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}$ ]] ||
-        die "KRAYIN_ADMIN_EMAIL is not a plain email address: '$value'
+        die "SIJILNA_ADMIN_EMAIL is not a plain email address: '$value'
     Allowed: letters, digits and . _ % + - before the @; letters, digits, - and . after
     it; and a dotted domain with a 2+ letter last label. That set excludes exactly the
     characters .env, docker compose and PHP read differently -- a newline, \$, #, a quote
@@ -770,8 +770,8 @@ compute_admin_requirement() {
         log "state: storage/installed exists -- this instance is installed, the administrator will not be recreated"
         return 0
     fi
-    recorded_email="$(env_value "$ENV_FILE" KRAYIN_ADMIN_EMAIL || true)"
-    recorded_password="$(env_value "$ENV_FILE" KRAYIN_ADMIN_PASSWORD || true)"
+    recorded_email="$(env_value "$ENV_FILE" SIJILNA_ADMIN_EMAIL || true)"
+    recorded_password="$(env_value "$ENV_FILE" SIJILNA_ADMIN_PASSWORD || true)"
     if [ -n "$recorded_email" ] && [ -n "$recorded_password" ]; then
         ADMIN_ALREADY_ACTIVE=1
         log "state: .env already records the first-boot administrator pair -- it will be used on the next boot"
@@ -927,8 +927,8 @@ write_env_file() {
     set_env_value "$tmp" DB_PASSWORD "$DB_PASSWORD"
     set_env_value "$tmp" DB_ROOT_PASSWORD "$DB_ROOT_PASSWORD"
     set_env_value "$tmp" SESSION_COOKIE "$SESSION_COOKIE"
-    set_env_value "$tmp" KRAYIN_ADMIN_EMAIL "$ADMIN_EMAIL"
-    set_env_value "$tmp" KRAYIN_ADMIN_PASSWORD "$ADMIN_PASSWORD"
+    set_env_value "$tmp" SIJILNA_ADMIN_EMAIL "$ADMIN_EMAIL"
+    set_env_value "$tmp" SIJILNA_ADMIN_PASSWORD "$ADMIN_PASSWORD"
 
     template_recorded="$(env_value "$tmp" APP_KEY || true)"
     case "$template_recorded" in
@@ -1360,7 +1360,7 @@ report() {
         printf '     config: %s -> http://127.0.0.1:%s\n' "$INSTANCE_HOSTNAME" "$WEB_PORT"
         printf '     Full snippet: deploy/README.md -> Second instance.\n'
         printf '  3. Verify: curl -s -o /dev/null -w %%{http_code} https://%s/admin/login\n' "$INSTANCE_HOSTNAME"
-        printf '  4. Remove KRAYIN_ADMIN_EMAIL / KRAYIN_ADMIN_PASSWORD from %s once the\n' "$ENV_FILE"
+        printf '  4. Remove SIJILNA_ADMIN_EMAIL / SIJILNA_ADMIN_PASSWORD from %s once the\n' "$ENV_FILE"
         printf '     instance has booted: the pair has done its job.\n'
         printf '  5. Backups and a deploy pipeline are per-instance host work; see\n'
         printf '     deploy/README.md -> Second instance -> What is NOT automated.\n'
@@ -1387,8 +1387,8 @@ main() {
     resolve_identity
     compute_admin_requirement
     if [ "$ADMIN_ALREADY_ACTIVE" -eq 0 ]; then
-        require_env KRAYIN_ADMIN_EMAIL "$ADMIN_EMAIL"
-        require_env KRAYIN_ADMIN_PASSWORD "$ADMIN_PASSWORD"
+        require_env SIJILNA_ADMIN_EMAIL "$ADMIN_EMAIL"
+        require_env SIJILNA_ADMIN_PASSWORD "$ADMIN_PASSWORD"
     fi
     # A fresh external instance signs in with credentials the operator created
     # on the server; generating a password here would only mint a mismatch.

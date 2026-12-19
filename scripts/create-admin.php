@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Create or update the Krayin administrator account, unattended.
+ * Create or update the Sijilna administrator account, unattended.
  *
- * This reproduces the admin step of `php artisan krayin-crm:install` -- see
+ * This reproduces the admin step of `php artisan sijilna:install` -- see
  * packages/Webkul/Installer/src/Console/Commands/Installer.php::createAdminCredentials() -- but
  * without the interactive `Laravel\Prompts` questions that step is wrapped in, so it can run from a
  * provisioning script. It writes the same durable state the command writes:
@@ -13,9 +13,9 @@
  *   - the `core_config` row `installation.completed` = 1,
  *   - and clears the `storage/installing` in-progress marker.
  *
- * It deliberately does NOT dispatch the `krayin.installed` event. That event's only listener,
+ * It deliberately does NOT dispatch the `sijilna.installed` event. That event's only listener,
  * Webkul\Installer\Listeners\Installer, POSTs the admin's name, email and domain to
- * updates.krayincrm.com -- pure telemetry with no effect on the install. A provisioning step should
+ * an outbound vendor telemetry endpoint — pure telemetry with no effect on the install. A provisioning step should
  * not re-report a client's admin email to a third party.
  *
  * Idempotent for the account it is given: that row is UPDATED when the email already exists, so
@@ -24,17 +24,17 @@
  * the comment at the lookup below for why the old "reuse row id 1" fallback was removed.
  *
  * Usage:
- *   KRAYIN_ADMIN_EMAIL=ops@client.test KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
+ *   SIJILNA_ADMIN_EMAIL=ops@client.test SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
  *     php scripts/create-admin.php
  *
  * Required environment -- there is deliberately no default for either, so that no credential
  * literal can live in this repository and a bare re-run cannot reset an existing admin's password:
- *   KRAYIN_ADMIN_EMAIL     the administrator's login email
- *   KRAYIN_ADMIN_PASSWORD  the administrator's password, at least 8 characters (the installer's
+ *   SIJILNA_ADMIN_EMAIL     the administrator's login email
+ *   SIJILNA_ADMIN_PASSWORD  the administrator's password, at least 8 characters (the installer's
  *                          own minimum)
  *
  * Optional:
- *   KRAYIN_ADMIN_NAME      display name                                 [Mohamed Ashraf]
+ *   SIJILNA_ADMIN_NAME      display name                                 [Mohamed Ashraf]
  *
  * Both required variables are validated before the application boots and before the `users` table
  * is read: with either one missing this script names both of them, exits 1 and writes nothing.
@@ -63,24 +63,24 @@ $fail = static function (string $message): never {
  * never has to read this file to discover what the script needs.
  */
 $usage = <<<'TXT'
-both KRAYIN_ADMIN_EMAIL and KRAYIN_ADMIN_PASSWORD must be set. This repository holds no default
+both SIJILNA_ADMIN_EMAIL and SIJILNA_ADMIN_PASSWORD must be set. This repository holds no default
 credential for either, and no default is written into the checkout.
 
 Required:
-  KRAYIN_ADMIN_EMAIL     the administrator's login email
-  KRAYIN_ADMIN_PASSWORD  the administrator's password (at least 8 characters)
+  SIJILNA_ADMIN_EMAIL     the administrator's login email
+  SIJILNA_ADMIN_PASSWORD  the administrator's password (at least 8 characters)
 
 Optional:
-  KRAYIN_ADMIN_NAME      display name [Mohamed Ashraf]
+  SIJILNA_ADMIN_NAME      display name [Mohamed Ashraf]
 
 Example:
-  KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' \
+  SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' \
     php scripts/create-admin.php
 TXT;
 
-$name = getenv('KRAYIN_ADMIN_NAME') ?: 'Mohamed Ashraf';
-$email = getenv('KRAYIN_ADMIN_EMAIL');
-$password = getenv('KRAYIN_ADMIN_PASSWORD');
+$name = getenv('SIJILNA_ADMIN_NAME') ?: 'Mohamed Ashraf';
+$email = getenv('SIJILNA_ADMIN_EMAIL');
+$password = getenv('SIJILNA_ADMIN_PASSWORD');
 
 // Validate everything up front, before bootstrap and before any read or write of the database, so
 // that a misconfigured run cannot change any state at all.
@@ -89,11 +89,11 @@ if ($email === false || trim($email) === '' || $password === false || $password 
 }
 
 if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $fail("KRAYIN_ADMIN_EMAIL (\"{$email}\") is not a valid email address.");
+    $fail("SIJILNA_ADMIN_EMAIL (\"{$email}\") is not a valid email address.");
 }
 
 if (strlen($password) < 8) {
-    $fail('KRAYIN_ADMIN_PASSWORD must be at least 8 characters, as the installer requires.');
+    $fail('SIJILNA_ADMIN_PASSWORD must be at least 8 characters, as the installer requires.');
 }
 
 if (! is_file($basePath.'/vendor/autoload.php')) {
@@ -141,7 +141,7 @@ if ($existing) {
     $action = "created user id {$id}";
 }
 
-File::put(storage_path('installed'), 'Krayin is successfully installed');
+File::put(storage_path('installed'), 'Sijilna is successfully installed');
 
 app(DatabaseManager::class)->markInstallationCompleted();
 app(DatabaseManager::class)->clearInstallationInProgress();

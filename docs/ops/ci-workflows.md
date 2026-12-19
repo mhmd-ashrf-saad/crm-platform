@@ -17,7 +17,7 @@ waking**; the tag then only appears when `Reconcile Deploy Tags` sweeps, up to
 | --- | --- | --- | --- | --- |
 | `CI` (`ci.yml`) | The **Pest suite**. Nothing else runs PHP tests. | A MySQL service, a composer install and a full `pest --parallel` for every push and every PR, including a commit that only touched Markdown. | **Kept, narrowed** | `push` / `pull_request` on `main` and `2.*`, with `paths-ignore` for `**/*.md`, `docs/**`, `brand/**`, `.agents/**`, `LICENSE`, `.github/skills/**`; plus `concurrency` with `cancel-in-progress` per ref. |
 | `Linting Tests` (`auto_commits.yml`) | **Pint formatting**. `make lint-check` is manual; nothing else formats. | Ran on PRs too, where its commit lands in a head branch nobody deploys; and its commit re-runs the whole fleet, 15 Playwright shards included. | **Kept, narrowed** | `push` on `main` and `2.*` only, `paths` limited to `**/*.php`, `pint.json` and the workflow itself; `concurrency` with `cancel-in-progress`. |
-| `Admin \| Playwright Tests` (`admin_playwright_tests.yml`) | The **admin UI in a browser**. Nothing else runs the e2e suite. | 15 shards, each paying composer install + Krayin install + `npm install` + browser download, on every push and every PR — a docs-only commit bought all fifteen. | **Kept, narrowed** | `push` / `pull_request` on `main` and `2.*`, allow-listed to paths that can change the admin UI (`app/**`, `bootstrap/**`, `config/**`, `database/**`, `lang/**`, `packages/**`, `public/**`, `resources/**`, `routes/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `phpunit.xml`, `pint.json`, `vite.config.js`, the workflow itself); `concurrency` with `cancel-in-progress`. |
+| `Admin \| Playwright Tests` (`admin_playwright_tests.yml`) | The **admin UI in a browser**. Nothing else runs the e2e suite. | 15 shards, each paying composer install + Sijilna install + `npm install` + browser download, on every push and every PR — a docs-only commit bought all fifteen. | **Kept, narrowed** | `push` / `pull_request` on `main` and `2.*`, allow-listed to paths that can change the admin UI (`app/**`, `bootstrap/**`, `config/**`, `database/**`, `lang/**`, `packages/**`, `public/**`, `resources/**`, `routes/**`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `phpunit.xml`, `pint.json`, `vite.config.js`, the workflow itself); `concurrency` with `cancel-in-progress`. |
 | `Skills Consistency` (`skills-consistency.yml`) | The **skill symlink layout** (`.github/skills` as source of truth, every runtime linked). | Already path-filtered to `.github/skills/**`, `.agents/**`, the runtime links and `bin/validate-skills.sh`, and the job is a shell script. Seconds. | **Kept unchanged** | none needed. |
 
 Cost after the change: a documentation, brand or `.agents/`-only push runs **no
@@ -39,7 +39,7 @@ should be deployed).
 ## What is still expensive, and what was not done about it
 
 - **Shard count.** 15 shards each pay the same fixed cost (composer install,
-  Krayin install, `npm install`) before a shard runs. Fewer shards would buy
+  Sijilna install, `npm install`) before a shard runs. Fewer shards would buy
   fewer fixed costs and a longer wall clock. There is no measured wall-clock
   figure for the whole suite in this repository, so the shard count was left
   alone rather than guessed at.

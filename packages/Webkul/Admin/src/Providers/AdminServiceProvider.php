@@ -41,7 +41,7 @@ class AdminServiceProvider extends ServiceProvider
         /**
          * A PDF download must say it is a PDF. The mPDF branch of `Webkul\Core\Traits\PDFHandler`
          * streams its bytes without a MIME type, so the response keeps the framework default
-         * `text/html`. Both files that would be the natural place to fix that are upstream Krayin
+         * `text/html`. Both files that would be the natural place to fix that are upstream
          * code this fork may not edit, so the header is corrected once, here, for every response
          * that is already a `.pdf` attachment (see the middleware for why that condition is safe).
          */

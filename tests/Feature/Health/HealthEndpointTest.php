@@ -30,7 +30,7 @@ it('reports the application unhealthy when the database cannot answer a query', 
             'driver' => 'mysql',
             'host' => '127.0.0.1',
             'port' => 1,
-            'database' => 'krayin_health_check_probe',
+            'database' => 'sijilna_health_check_probe',
             'username' => 'health_check_probe',
             'password' => 'health_check_probe',
             'charset' => 'utf8mb4',
@@ -50,7 +50,7 @@ it('reports the application unhealthy when the database cannot answer a query', 
     expect($response->getStatusCode())->toBe(500)
         ->and($response->getContent())
         ->not->toContain('health-check-dead')
-        ->not->toContain('krayin_health_check_probe')
+        ->not->toContain('sijilna_health_check_probe')
         ->not->toContain('health_check_probe')
         ->not->toContain('Stack trace')
         ->not->toContain('vendor/laravel');
@@ -83,7 +83,7 @@ it('reports the running version to a probe arriving on the loopback socket', fun
     expect($response->getStatusCode())->toBe(200)
         ->and($response->headers->get('Content-Type'))->toContain('application/json')
         ->and($response->json('status'))->toBe('up')
-        ->and($response->json('version'))->toBe(Core::KRAYIN_VERSION);
+        ->and($response->json('version'))->toBe(Core::SIJILNA_VERSION);
 });
 
 it('withholds the version when a forwarded header arrives on the loopback socket', function (string $header) {
@@ -105,7 +105,7 @@ it('reports the running version to a loopback peer read from the socket', functi
 
     expect($response->getStatusCode())->toBe(200)
         ->and($response->json('status'))->toBe('up')
-        ->and($response->json('version'))->toBe(Core::KRAYIN_VERSION);
+        ->and($response->json('version'))->toBe(Core::SIJILNA_VERSION);
 })->with([
     'ipv4 loopback' => '127.0.0.1',
     'ipv6 loopback' => '::1',
@@ -116,7 +116,7 @@ it('reports the running version to a private peer that carries no forwarded head
 
     expect($response->getStatusCode())->toBe(200)
         ->and($response->json('status'))->toBe('up')
-        ->and($response->json('version'))->toBe(Core::KRAYIN_VERSION);
+        ->and($response->json('version'))->toBe(Core::SIJILNA_VERSION);
 })->with([
     'docker bridge 172.19.0.4' => '172.19.0.4',
     'docker bridge 172.18.0.5' => '172.18.0.5',
@@ -155,7 +155,7 @@ it('reports the application unhealthy in JSON without disclosing the version', f
             'driver' => 'mysql',
             'host' => '127.0.0.1',
             'port' => 1,
-            'database' => 'krayin_health_check_probe',
+            'database' => 'sijilna_health_check_probe',
             'username' => 'health_check_probe',
             'password' => 'health_check_probe',
             'charset' => 'utf8mb4',

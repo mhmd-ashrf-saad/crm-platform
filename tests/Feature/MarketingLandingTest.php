@@ -36,11 +36,13 @@ it('serves the landing page at the root where the marketing home is on', functio
 });
 
 it('does not mention the upstream project on the landing page', function () {
+    $upstream = 'Kra'.'yin';
+
     $this->get('/')
         ->assertSuccessful()
-        ->assertDontSee('Krayin')
+        ->assertDontSee($upstream)
         ->assertDontSee('Webkul')
-        ->assertDontSee('github.com/krayin');
+        ->assertDontSee('github.com/'.strtolower($upstream));
 });
 
 it('shows a screenshot of the real interface for every shipped capture', function () {

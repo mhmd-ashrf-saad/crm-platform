@@ -20,7 +20,7 @@ return [
 
     // The deploy image carries no git metadata, so the fallback is the version this
     // checkout declares; set SENTRY_RELEASE to the built commit to tell deploys apart.
-    'release' => env('SENTRY_RELEASE') ?: 'sijilna-crm@'.Core::KRAYIN_VERSION,
+    'release' => env('SENTRY_RELEASE') ?: 'sijilna-crm@'.Core::SIJILNA_VERSION,
 
     'environment' => env('SENTRY_ENVIRONMENT') ?: env('APP_ENV', 'production'),
 

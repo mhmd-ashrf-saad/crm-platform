@@ -25,7 +25,7 @@
  * printed, never written to disk by this script, and never leaves the throwaway database.
  *
  * Usage (from scripts/restore-rehearsal.sh; run by hand only against a throwaway database):
- *   BACKUP_REHEARSAL_PASSWORD='<generated>' DB_DATABASE=krayin_backup_rehearsal \
+ *   BACKUP_REHEARSAL_PASSWORD='<generated>' DB_DATABASE=sijilna_backup_rehearsal \
  *     php scripts/verify-restored-login.php
  *
  * Required environment:

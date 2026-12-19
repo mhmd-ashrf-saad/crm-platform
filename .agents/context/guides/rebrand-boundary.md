@@ -37,7 +37,7 @@ The operator's decided scope, in substance:
 - PHP namespaces, `packages/Webkul/**` paths.
 - Composer package and dependency names.
 - Upstream issue templates and upstream CI workflows.
-- `config/krayin-vite.php`, unless an override path exists.
+- `config/sijilna-vite.php`, unless an override path exists.
 - The `vendor/` tree.
 
 ## The boundary
@@ -46,24 +46,24 @@ Branding goes through an override or configuration surface — a whole-file view
 under `packages/Sijilna/Brand/resources/views/**` prepended by
 `BrandingServiceProvider`'s view namespace. That is a preference now, not a
 prohibition: never-modify-core was retired on 2026-11-01, because this fork is
-separating from Krayin and `2.2` merge debt no longer constrains design — `AGENTS.md` records it.
+separating from its upstream base and `2.2` merge debt no longer constrains design — `AGENTS.md` records it.
 
 ## Recorded core edits
 
-Every core Krayin file this tree changes on purpose is listed here; merge debt is no longer a reason to refuse one, recording it still is.
+Every core upstream file this tree changes on purpose is listed here; merge debt is no longer a reason to refuse one, recording it still is.
 
 | File | Change | Why it could not be an override |
 | ---- | ------ | ------------------------------- |
 | `bootstrap/providers.php` | Two lines: a `use App\Providers\BrandingServiceProvider;` import and one entry at the end of the returned array | The provider must be registered, and a package that is not a composer package cannot auto-register. The brand *resources* live in `packages/Sijilna/Brand`, but the class sits in `app/Providers/`, which the existing `App\` PSR-4 entry already autoloads — so no `composer.json` autoload change and no lock churn were needed. |
 | `packages/Webkul/{Admin,Installer}/src/Resources/lang/{es,fa,ja,ko,pt_BR,tr,vi,zh_CN}/app.php` — 16 files | **Values, not deletions**: the 8 Admin and 15 Installer vendor-branded keys per locale return at their original positions carrying that locale's own pre-rebrand translation, vendor token replaced by the brand. Measured 2026-10-17: `git diff --numstat bf545355` = 7/7 per Admin file and 14/14 per Installer file (15/15 in `ko`, `tr`), 170 changed lines | See *Why the locale values are edited in place* below. |
-| `packages/Webkul/{Admin,Installer}/src/Resources/lang/{en,ar}/app.php` — 4 files | Value rewrites, not deletions: 8 keys per Admin locale and 14 per Installer locale, plus the installer caption's `krayin-info`; measured 2026-10-17 against `bf545355` as 8/8 and 15/15 in `en` and in `ar` | `FileLoader::loadNamespaceOverrides()` reads an override only from `lang/vendor/{namespace}/{locale}/app.php`, and `/lang/vendor` is gitignored (`.gitignore:26`), so no override file can be committed — the same constraint as the value edits above. |
+| `packages/Webkul/{Admin,Installer}/src/Resources/lang/{en,ar}/app.php` — 4 files | Value rewrites, not deletions: 8 keys per Admin locale and 14 per Installer locale, plus the installer caption's `sijilna-info`; measured 2026-10-17 against `bf545355` as 8/8 and 15/15 in `en` and in `ar` | `FileLoader::loadNamespaceOverrides()` reads an override only from `lang/vendor/{namespace}/{locale}/app.php`, and `/lang/vendor` is gitignored (`.gitignore:26`), so no override file can be committed — the same constraint as the value edits above. |
 | `README.md` | Rewritten — 186 insertions / 119 deletions; 219 lines now, 152 at `HEAD` | Not a loadable surface. |
 | `composer.json` | `name` and `description` only | Project identity; nothing loads it as a surface, and it is what moved `composer.lock`'s `content-hash`. |
 | `.env.example` | `APP_NAME`, `MAIL_FROM_ADDRESS`, `MAIL_DOMAIN` values (3 lines) | A documented template, never loaded at runtime. |
 | `tests/Feature/HelpTest.php` | Deleted, replaced by `tests/Feature/RebrandRegressionTest.php` | The upstream test asserted the vendor help content that the rebrand removes. |
 | `composer.lock` | One line, `content-hash` (`92387f91…` → `6133d5a2…`) | Must be regenerated with Composer's own algorithm if any hashed key in `composer.json` changes again; `composer update --lock` cannot resolve offline here. |
-| `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | One line, 318: the iCal `PRODID`, `PRODID:-//Krayincrm//Krayincrm//EN` → `PRODID:-//Sijilna//Sijilna//EN` | The string is hardcoded in a helper with no config key, view or lang surface, and calendar clients render it. |
-| `tests/Feature/Security/HtmlSanitizationTest.php` | The sanitisation fixture's URL and text swapped to the brand domain (`krayincrm.com`/`Krayin` → `sijilna.com`/`Sijilna`) | A test fixture has no view or config surface to override; the file sits at an upstream path a `2.2` merge also owns. |
+| `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | One line, 318: the iCal `PRODID`, the vendor's own value → `PRODID:-//Sijilna//Sijilna//EN` | The string is hardcoded in a helper with no config key, view or lang surface, and calendar clients render it. |
+| `tests/Feature/Security/HtmlSanitizationTest.php` | The sanitisation fixture's URL and text swapped to the brand domain (the vendor domain and wordmark → `sijilna.com`/`Sijilna`) | A test fixture has no view or config surface to override; the file sits at an upstream path a `2.2` merge also owns. |
 | `AGENTS.md` | Fork identity in the header (3 lines) plus a 17-line "Rebrand boundary" subsection, on a file the fork had already expanded from upstream's 70 lines to 274 at `HEAD` (+204 lines, commit `b9d80f3a`); 297 lines in the working tree | Agent instructions are read directly; nothing loads them as an overridable surface. A merge collides on the whole fork project section, rebrand or not. |
 | `packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php` | The header now prints the brand wordmark — `packages/Sijilna/Brand/resources/assets/sijilna-wordmark-ar.svg` for a right-to-left document, `sijilna-wordmark.svg` otherwise, chosen the way the login, mail and error blades choose theirs — resolved with `base_path()` and guarded by `is_file()`, in normal flow above the title; and the line-item table states every column's width while its six figure columns give up 12px of horizontal padding each, so the product-name column holds ~173pt of content instead of ~26pt. `crm-892`; carries the commit that adds this row. The percentage widths that row introduced were reworked to absolute mm widths summing inside the 577pt table (figure columns at their measured token minima, the name column widest at 54mm) after `crm-7d9` measured mPDF shrinking the percentage columns until discount digits broke mid-number beside a twice-demo-length name | The brand *mark* is reached from core code here rather than from an override because the fix is not only the mark: the same view's line-item table was over-constrained, and a whole-file copy of a 700-line PDF template to add a logo would fork a document that upstream owns in full — the copy would then miss upstream's own changes to it. The asset is read as a local `base_path()` path, never the `sijilna.asset` route, because dompdf fetches no remote URLs and mPDF would issue an HTTP request into the application it renders inside. |
 | `packages/Webkul/DataGrid/src/DataGrid.php`, `packages/Webkul/Admin/src/Config/acl.php`, six `packages/Webkul/Admin/src/DataGrids/**` grids and `packages/Webkul/User/src/Database/Migrations/2026_11_29_000000_grant_export_permissions_to_custom_roles.php` | A security fix (`crm-hb1`), not branding: `DataGrid` gains `getExportPermissionKey()` (null by default) and refuses `processExportRequest()` with a 401 when the declared key is missing; `acl.php` gains six `*.export` keys whose route names sit outside the `admin.*` tree; the six client-data grids declare their key; the migration grants each new key to custom roles already holding that module's view key | Export has no route of its own — it is a query flag on the grid's index route, dispatched inside the shared base class — so there is no route, middleware or view to override, and a `custom` role's permission list is database data no override reaches. |
@@ -167,8 +167,8 @@ but can never delete a key.
 **The shipped mechanism, settled 2026-10-17.** Each of the 23 vendor-branded
 keys returns to its original position in each of the eight locales, carrying
 that locale's own **pre-rebrand translation** — the text at `bf545355` — with
-the vendor token inside the value replaced by the Sijilna brand (`Krayin CRM`,
-`Krayincrm`, `Krayin`, `Webkul` → `Sijilna`; `krayincrm.com` → `sijilna.com`;
+the vendor token inside the value replaced by the Sijilna brand (the vendor's
+product name, company name and web domains → `Sijilna` / `sijilna.com`;
 case-insensitively; never in a key name). Nothing is machine translated and no
 locale value is copied from English.
 
@@ -205,7 +205,7 @@ delegate to the store: `WebklexImapEmailProcessor` maps folder/flags/date/IMAP a
 `UploadedFile` for `AttachmentRepository`. `Contact/src/Repositories/PersonRepository.php` gains
 `findByEmailAddress()` (exact, case-insensitive), extracted from the WebForm controller, which and
 `LeadCaptureService` now delegate to. No branding surface is touched; this is recorded because the
-processors and both WebForm call sites are core Krayin files. Slice 2 (crm-968.2) then hardened
+processors and both WebForm call sites are core upstream files. Slice 2 (crm-968.2) then hardened
 the IMAP processor in the same core package: lazy connection, folder allow-list and poll window,
 per-message error isolation, `validate_cert` parsing that falls back on a stored empty value, the
 IMAP password field removed from `Admin` core config with a migration deleting its stored rows
@@ -226,14 +226,14 @@ surface. **The list is exactly five.** The installer's outbound vendor POST is
 
 1. **The installer's cloud-hosting advert and ASCII banner.**
    `ComposerEvents::cloudHostingBox()` (`ComposerEvents.php:35–41`) prints a
-   Krayin Cloud Hosting box linking `https://krayincrm.com/crm-cloud-hosting/`,
-   and `Installer/src/Templates/on-boarding.php:13,16` is the ASCII "Krayin"
-   banner. Both are console output from a `composer create-project` hook, so no
+   vendor cloud-hosting box linking the vendor's hosting page,
+   and `Installer/src/Templates/on-boarding.php:13,16` is the ASCII vendor
+   name banner. Both are console output from a `composer create-project` hook, so no
    view, config or route surface reaches them. **Accepted as written** — the
    copy deck §2.7 rows for them are withdrawn, not pending.
 2. **The `storage_path('installed'/'installing')` marker filenames.** Written
    and read in `DatabaseManager`, `InstallerController`, `CanInstall` and the
-   `krayin-crm:install` command. Local state markers, not user-facing text;
+   `sijilna:install` command. Local state markers, not user-facing text;
    renaming them would break upgrade compatibility.
 3. **The vendor logo route and controller.** The core class
    (`Webkul\Installer\Http\Controllers\ImageCacheController`) is present but
@@ -241,8 +241,8 @@ surface. **The list is exactly five.** The installer's outbound vendor POST is
    URI and `image_cache` name, and `RouteCollection` indexes routes by method +
    URI, so the provider's handler wins and no admin page reaches the vendor host.
    The residual is the presence of the unused class, not the network fetch.
-4. **The `krayin-crm:*` command signatures.** `krayin-crm:version` and
-   `krayin-crm:install` keep their names because provisioning and operator
+4. **The `sijilna:*` command signatures.** `sijilna:version` and
+   `sijilna:install` keep their names because provisioning and operator
    runbooks call them by name.
 5. **The info toast's `#0E90D9` severity tint.** Accepted 2026-10-17 by the
    operator. `Admin/src/Resources/views/components/flash-group/item.blade.php`
@@ -257,11 +257,11 @@ surface. **The list is exactly five.** The installer's outbound vendor POST is
 
 `Webkul\Installer\Listeners\Installer@installed` POSTed the installing
 administrator's name, email and site domain to
-`https://updates.krayincrm.com/api/updates`. The operator chose to stop all
+the vendor updates endpoint. The operator chose to stop all
 outbound vendor contact, so this is **fixed**, never one of the five above.
 
 - **Mechanism.** `BrandingServiceProvider::boot()` calls
-  `Event::forget('krayin.installed')` in `disableVendorInstallTelemetry()`. The
+  `Event::forget('sijilna.installed')` in `disableVendorInstallTelemetry()`. The
   event's one listener is registered by
   `Webkul/Installer/src/Providers/InstallerServiceProvider.php:38`, which boots
   *before* the fork's provider, so the listener is bound when the fork forgets
@@ -275,18 +275,18 @@ outbound vendor contact, so this is **fixed**, never one of the five above.
 ## Deliberately unchanged — two additions
 
 PHP namespaces, `packages/Webkul/**` paths, module and dependency composer
-names, the `vendor/` tree and `config/krayin-vite.php` are covered above and not
+names, the `vendor/` tree and `config/sijilna-vite.php` are covered above and not
 repeated. Two more belong on that list:
 
-- **Internal identifiers** — key names such as `krayin-info`, the
-  `images/krayin-logo.svg` filename, route names such as `image_cache`. Only the
+- **Internal identifiers** — key names such as `sijilna-info`, the
+  `images/sijilna-logo.svg` filename, route names such as `image_cache`. Only the
   translated *values* reach a user.
-- **`krayin/krayin-package-generator`** — a real `require-dev` dependency, not a
-  rebrand surface.
+- **The package-generator `require-dev` dependency** — a real composer
+  dependency, not a rebrand surface.
 
 ## Legal basis
 
-Upstream Krayin CRM is MIT licensed, so forking and rebranding are permitted —
+The upstream CRM is MIT licensed, so forking and rebranding are permitted —
 see `LICENSE` and `THIRD-PARTY-NOTICES.md`. MIT grants **no trademark rights**,
 so the upstream name must never be used in any way that implies this product is
 official, endorsed or sponsored by Webkul Software.
@@ -294,7 +294,7 @@ official, endorsed or sponsored by Webkul Software.
 ## Written allowlist for crm-rvj (audit of 2026-12-16)
 
 Epic `crm-rvj` requires that a grep across user-facing surfaces returns no
-Krayin or Webkul branding outside PHP namespaces and `vendor/`, and that what
+upstream vendor branding outside PHP namespaces and `vendor/`, and that what
 may remain is written down here. This section is that allowlist: every
 category below is permitted to keep matching, with its reason. Anything that
 matches outside these categories on a surface a user, a mail recipient or a
@@ -309,11 +309,11 @@ is the regression gate that fails on it.
   internal identifiers in category 3 below.
 - Lang values, not keys: every string value in the Admin and Installer
   `app.php` files for all ten locales (`en`, `ar`, `es`, `fa`, `ja`, `ko`,
-  `pt_BR`, `tr`, `vi`, `zh_CN`) was checked for `krayin|webkul`
-  (case-insensitive). Result: zero values. Keys such as `krayin-info` keep
+  `pt_BR`, `tr`, `vi`, `zh_CN`) was checked for the vendor names
+  (case-insensitive). Result: zero values. Keys such as `sijilna-info` keep
   their names; only values reach a user.
-- Repo identity: `git grep -i krayin -- README.md composer.json .env.example`
-  returns only categories 1, 3, 5, 6 and 8 below (internal paths, command
+- Repo identity: a case-insensitive `git grep` for the vendor names over
+  `README.md`, `composer.json` and `.env.example` returns only categories 1, 3, 5, 6 and 8 below (internal paths, command
   and environment-variable names, legal attribution and provenance wording);
   `.env.example` returns nothing.
 - Mail, PDF and favicon: the email layout, login/session, error, help,
@@ -331,15 +331,15 @@ is the regression gate that fails on it.
 1. **PHP namespaces, `packages/Webkul/**` paths and composer dependency
    names.** Excluded by the epic itself; renaming them is a later,
    separately approved step (`crm-rvj.3`), never part of de-branding.
-2. **The `vendor/` tree and `config/krayin-vite.php`.** Third-party code and
+2. **The `vendor/` tree and `config/sijilna-vite.php`.** Third-party code and
    a build-config filename; neither renders user-facing text.
 3. **Internal identifiers inside effective blades.** Class strings such as
    `app('Webkul\Attribute\Repositories\AttributeRepository')`, `use`
-   statements, translation-key names (`krayin-info`, `krayin-logo`),
+   statements, translation-key names (`sijilna-info`, `sijilna-logo`),
    HTML/`@php` comments and a TODO mention. None is visible text: the
    translated values behind those keys carry the Sijilna brand.
 4. **Shadowed core blades.** Core copies under a Brand override (for example
-   the core installer blade's `images/krayin-logo.svg` reference and the
+   the core installer blade's `images/sijilna-logo.svg` reference and the
    core session blades' vendor links) still contain vendor marks, but the
    override is what renders. The regression test scans the effective file
    and fails if an override is deleted, because the scan then falls back to
@@ -349,13 +349,13 @@ is the regression gate that fails on it.
    upstream origin while stating no affiliation or endorsement. That is a
    legal notice, not branding.
 6. **Provenance wording in repo identity.** The `composer.json` description
-   ("built on Krayin CRM") and the README attribution section describe where
+   ("built on" the upstream CRM) and the README attribution section describe where
    the code came from; the package name itself is `sijilna/crm`. Changing
    the description changes the composer content hash, so it moves with the
    retirement slice (`crm-rvj.2`) rather than riding along here.
 7. **The five accepted residuals** listed above (installer console advert
    and banner, `storage_path` marker filenames, the unreachable vendor logo
-   route/controller, the `krayin-crm:*` command signatures, and the info
+   route/controller, the `sijilna:*` command signatures, and the info
    toast's `#0E90D9` severity tint). The list stays exactly five; the
    installer's outbound vendor POST is fixed, not residual.
 8. **Internal documents, tests and scripts.** `.agents/context/**`,

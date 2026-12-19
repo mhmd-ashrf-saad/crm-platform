@@ -24,9 +24,17 @@ it('renders a skip link to the main region before the sidebar content', function
     expect($html)
         ->toContain('href="#main-content" class="skip-to-content"')
         ->toContain('<main id="main-content" tabindex="-1"')
-        ->toContain(':focus-visible{');
+        ->toContain(':focus-visible{')
+        ->toContain('.skip-to-content{position:absolute;top:0;inset-inline-start:0;')
+        ->toContain('transform:translateY(-150%)')
+        ->toContain('.skip-to-content:focus{transform:none;')
+        ->not->toContain('left:-9999px');
 
     expect(strpos($html, 'skip-to-content'))->toBeLessThan(strpos($html, 'id="main-content"'));
+
+    $body = substr($html, strpos($html, '<body'));
+    expect(preg_match('/<a\b[^>]*class="skip-to-content"/', $body, $matches, PREG_OFFSET_CAPTURE))->toBe(1);
+    expect(substr($body, 0, $matches[0][1]))->not->toMatch('/<(?:a|button|input|select|textarea|summary)\b/i');
 });
 
 it('ships focus-trap wiring in the modal and drawer templates', function () {
@@ -53,7 +61,11 @@ it('keeps the skip link and main region in both layout copies', function () {
         expect($source)
             ->toContain('href="#main-content" class="skip-to-content"')
             ->toContain('<main id="main-content" tabindex="-1"')
-            ->toContain('</main>');
+            ->toContain('</main>')
+            ->toContain('.skip-to-content{position:absolute;top:0;inset-inline-start:0;')
+            ->toContain('transform:translateY(-150%)')
+            ->toContain('.skip-to-content:focus{transform:none;')
+            ->not->toContain('left:-9999px');
     }
 });
 

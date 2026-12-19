@@ -124,8 +124,8 @@
                     <div class="m-auto grid h-[100vh] max-w-[362px] items-end">
                         <div class="grid gap-4">
                             <img
-                                src="{{ vite()->asset('images/krayin-logo.svg', 'installer') }}"
-                                alt="@lang('installer::app.installer.index.krayin-logo')"
+                                src="{{ vite()->asset('images/sijilna-logo.svg', 'installer') }}"
+                                alt="@lang('installer::app.installer.index.sijilna-logo')"
                             >
 
                             <div class="grid gap-1.5">
@@ -248,24 +248,8 @@
                             </div>
                         </div>
 
-                        <p class="mb-6 w-full place-self-end text-left">
-                            <a
-                                class="bg-white text-brandColor underline"
-                                href="https://krayincrm.com/"
-                                target="_blank"
-                            >
-                                @lang('installer::app.installer.index.krayin')
-                            </a>
-
-                            <span>@lang('installer::app.installer.index.krayin-info')</span>
-
-                            <a
-                                class="bg-white text-brandColor underline"
-                                href="https://webkul.com/"
-                                target="_blank"
-                            >
-                                @lang('installer::app.installer.index.webkul')
-                            </a>
+                        <p class="mb-6 w-full place-self-end text-start">
+                            {{ app()->getLocale() === 'ar' ? config('sijilna.installer.caption_ar') : config('sijilna.installer.caption_en') }}
                         </p>
                     </div>
                 </div>
@@ -678,7 +662,7 @@
                     <div class="flex h-[484px] flex-col justify-center gap-4 overflow-y-auto px-7 py-4">
                         <div class="flex flex-col gap-4">
                             <p class="text-lg font-bold text-gray-800">
-                                @lang('installer::app.installer.index.installation-processing.krayin')
+                                @lang('installer::app.installer.index.installation-processing.sijilna')
                             </p>
 
                             <div class="grid gap-2.5">
@@ -690,7 +674,7 @@
                                 />
 
                                 <p class="text-sm text-gray-600">
-                                    @lang('installer::app.installer.index.installation-processing.krayin-info')
+                                    @lang('installer::app.installer.index.installation-processing.sijilna-info')
                                 </p>
                             </div>
                         </div>
@@ -727,10 +711,10 @@
                                     <x-installer::form.control-group.control
                                         type="text"
                                         name="app_name"
-                                        ::value="envData.app_name ?? 'Krayin'"
+                                        ::value="envData.app_name ?? 'Sijilna'"
                                         rules="required"
                                         :label="trans('installer::app.installer.index.environment-configuration.application-name')"
-                                        :placeholder="trans('installer::app.installer.index.environment-configuration.krayin')"
+                                        :placeholder="trans('installer::app.installer.index.environment-configuration.sijilna')"
                                     />
 
                                     <x-installer::form.control-group.error control-name="app_name" />
@@ -905,7 +889,7 @@
                                         rules="required"
                                         value="Admin"
                                         :label="trans('installer::app.installer.index.create-administrator.admin')"
-                                        :placeholder="trans('installer::app.installer.index.create-administrator.krayin')"
+                                        :placeholder="trans('installer::app.installer.index.create-administrator.sijilna')"
                                     />
 
                                     <x-installer::form.control-group.error control-name="admin" />
@@ -1016,22 +1000,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="flex items-center justify-between px-4 py-2.5">
-                        <a
-                            href="https://forums.krayincrm.com/"
-                            class="cursor-pointer text-xs font-semibold text-brandColor"
-                        >
-                            @lang('installer::app.installer.index.installation-completed.krayin-forums')
-                        </a>
-
-                        <a
-                            href="https://krayincrm.com/extensions/"
-                            class="cursor-pointer rounded-md border border-brandColor bg-white px-3 py-1.5 font-semibold text-brandColor hover:opacity-90"
-                        >
-                            @lang('installer::app.installer.index.installation-completed.explore-krayin-extensions')
-                        </a>
-                    </div>
                 </div>
             </script>
 
@@ -1095,7 +1063,7 @@
 
                                         this.envData = { ...this.envData, ...params };
                                     } else {
-                                        setErrors({ 'db_connection': ["Krayin currently supports MySQL and MariaDB only."] });
+                                        setErrors({ 'db_connection': ["Sijilna currently supports MySQL and MariaDB only."] });
                                     }
                                 },
 

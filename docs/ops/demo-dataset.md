@@ -140,18 +140,18 @@ on one file — not even two names a filename-safe slug would collapse together.
 
 - **The naming rule, two cases:**
   - **A name that is already filename-safe** — only `[A-Za-z0-9._-]`, no leading or trailing
-    `.` or `-` — is used unchanged: `credentials-<database>.txt`. `krayin` is
-    `credentials-krayin.txt`, `krayin_test` is `credentials-krayin_test.txt`.
+    `.` or `-` — is used unchanged: `credentials-<database>.txt`. `sijilna` is
+    `credentials-sijilna.txt`, `sijilna_test` is `credentials-sijilna_test.txt`.
   - **A name that slugging would lose** — anything holding another byte (a `$`, a space, any
     non-ASCII character), or a leading/trailing `.` or `-` — gets the slug *plus a short
     digest of the raw name*: `credentials-<slug>-<digest>.txt`, `digest` being the first
-    eight hex characters of `sha1(raw database name)`. So `krayin$test` resolves to
-    `credentials-krayin-test-c470a856.txt` — `sha1('krayin$test')` starts with those eight
-    characters — while `krayin-test` keeps `credentials-krayin-test.txt`, and two names that
+    eight hex characters of `sha1(raw database name)`. So `sijilna$test` resolves to
+    `credentials-sijilna-test-b1b04bd5.txt` — `sha1('sijilna$test')` starts with those eight
+    characters — while `sijilna-test` keeps `credentials-sijilna-test.txt`, and two names that
     differ only in non-ASCII bytes (both `unknown` after slugging) keep two digests. The slug
     alone is not one file per database: it collapses every run of disallowed bytes to one `-`.
 - **Default path:** `/var/tmp/pi-scratch/demo-seed/` + one of the names above —
-  `/var/tmp/pi-scratch/demo-seed/credentials-krayin.txt` on this checkout's default
+  `/var/tmp/pi-scratch/demo-seed/credentials-sijilna.txt` on this checkout's default
   instance, which is the exact name an operator is already reading, so a safe name keeps
   its path. Disk, not the small `/tmp` tmpfs. `path()` also takes an optional database name
   and directory, so the derivation can be exercised with the write landing in a directory a
@@ -174,7 +174,7 @@ on one file — not even two names a filename-safe slug would collapse together.
   demo user. The first header line carries the generation timestamp:
   `# Sijilna demo credentials — generated <ISO-8601> by Database\Seeders\Demo\DemoSeeder`.
   The lines after it name what the file is bound to — `# Bound to connection [mysql],
-  database [krayin]: …` and `# passwords authenticate against that database only.`
+  database [sijilna]: …` and `# passwords authenticate against that database only.`
 - The seeder also **prints every password to the console** in its report, together
   with the row counts and the file path. That terminal scrollback is a copy of the
   file; treat it the same way.
@@ -292,17 +292,17 @@ same transaction as the dataset.
    different databases).
 2. **Wipe and rebuild the instance, ending fully installed.** `make db-reset` requires
    `CONFIRM=<the database name>` (for this checkout's default instance
-   `CONFIRM=krayin`), plus `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD`. It refuses
+   `CONFIRM=sijilna`), plus `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`. It refuses
    unless all of the following hold, and the refusal names what is wrong:
 
    ```bash
-   KRAYIN_ADMIN_EMAIL='admin@example.test' KRAYIN_ADMIN_PASSWORD='<chosen>' \
-     make db-reset CONFIRM=krayin
+   SIJILNA_ADMIN_EMAIL='admin@example.test' SIJILNA_ADMIN_PASSWORD='<chosen>' \
+     make db-reset CONFIRM=sijilna
    ```
 
    - `CONFIRM` is exactly the resolved database name (the old generic `CONFIRM=reset`
      is refused), and the name is non-empty;
-   - `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD` are both set — checked *before*
+   - `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD` are both set — checked *before*
      anything is destroyed;
    - `APP_ENV` in `.env` is `local` (read from `.env` only: a caller's `APP_ENV` cannot
      make the guard refuse, and it cannot protect an instance either);
@@ -324,7 +324,7 @@ same transaction as the dataset.
 
 To exercise the guards themselves, point them at a scratch database — never at the
 live one:
-`KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD=... DB_DATABASE=krayin_scratch CONFIRM=krayin_scratch make db-reset`
+`SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... DB_DATABASE=sijilna_scratch CONFIRM=sijilna_scratch make db-reset`
 (worked example in `scripts/README.md`).
 
 ## Sources

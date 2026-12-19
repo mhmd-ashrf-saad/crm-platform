@@ -5,7 +5,7 @@
 #
 # WHY THIS EXISTS
 #   The 2026-11-08 restore of the live database was possible only because a full dump happened to sit
-#   in /var/tmp/pi-scratch/<run>/krayin.sql -- a directory a 48-hour reaper deletes. It was three days
+#   in /var/tmp/pi-scratch/<run>/sijilna.sql -- a directory a 48-hour reaper deletes. It was three days
 #   old, so three days of writes were gone. There was no schedule, no retention policy, no manifest
 #   and no rehearsed restore. A backup nobody can verify is a hypothesis, so every dump this script
 #   writes carries a manifest of its own sha256, its byte sizes, the database name and the row counts
@@ -48,7 +48,7 @@
 #     variable is given a default destination: choosing and provisioning the off-host machine (or
 #     bucket) is an operator decision this script cannot make for them.
 #   * Only files matching the pattern above are ever pruned. A hand-taken dump (for example the
-#     emergency copy `krayin-2026-11-05-1422.sql`) does not match and is never deleted by retention.
+#     emergency copy `sijilna-2026-11-05-1422.sql`) does not match and is never deleted by retention.
 #   * The backup directory defaults to $HOME/backups/crm-platform -- durable, outside this checkout and
 #     outside /tmp and /var/tmp. If BACKUP_DIR points INSIDE the checkout the script refuses unless
 #     `git check-ignore` proves the path is ignored, because a dump in a tracked directory holds live
@@ -88,7 +88,7 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
 ENV_FILE="$PROJECT_ROOT/.env"
-DB_CONTAINER="${DB_CONTAINER:-${KRAYIN_DB_CONTAINER:-crm-platform-mysql}}"
+DB_CONTAINER="${DB_CONTAINER:-${SIJILNA_DB_CONTAINER:-crm-platform-mysql}}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups/crm-platform}"
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"

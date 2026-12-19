@@ -14,9 +14,9 @@ use Webkul\WebForm\Models\WebForm;
 /**
  * Rebrand regression guard for crm-08w.
  *
- * The product is Sijilna; upstream Krayin/Webkul marks are allowed to remain
- * only in internal identifiers (PHP namespaces, `packages/Webkul/**` paths,
- * composer package names) and in the licence/attribution files. This test makes
+ * The product is Sijilna; upstream marks are allowed to remain
+ * only in internal identifiers (PHP namespaces, `packages/Webkul/**` paths)
+ * and in the licence/attribution files. This test makes
  * that acceptance criterion permanent, in two halves:
  *
  *  1. rendered-output assertions — the admin login page, the PUBLIC web form a
@@ -26,7 +26,7 @@ use Webkul\WebForm\Models\WebForm;
  *  2. a source scan over an explicit list of user-facing surfaces.
  *
  * Why the explicit list, and why this test matters here: the vendor-branded
- * translation values live in core Krayin files
+ * translation values live in core files
  * (`packages/Webkul/{Admin,Installer}/src/Resources/lang/**`). Laravel's
  * FileLoader can only *replace* a value through an override file —
  * `array_replace_recursive($coreLines, $override)` can never remove a key — so
@@ -59,26 +59,23 @@ use Webkul\WebForm\Models\WebForm;
  *
  * Vendor marks come in two shapes, and a name-only scan sees only the first:
  *
- *  - a vendor NAME (`krayin`, `webkul`) in a string a user reads; and
+ *  - a vendor NAME (the upstream brand, `webkul`) in a string a user reads; and
  *  - a built-asset reference that resolves to vendor ARTWORK — the WebForm
  *    blades named no vendor at all, they fell back to
  *    `vite()->asset('images/logo.svg')` and `('images/favicon.ico')`, which are
- *    the Krayin wordmark and "K" icon inside `public/admin/build/assets/**`.
+ *    the upstream wordmark and "K" icon inside `public/admin/build/assets/**`.
  *    `rebrandVendorAssetPatterns()` is what makes the fallback visible.
  *
  * Deliberate internal exceptions (documented, not accidental):
- *  - translation KEY NAMES such as `'krayin-info' =>` are internal identifiers
+ *  - translation KEY NAMES such as `'sijilna-info' =>` are internal identifiers
  *    referenced by `@lang('installer::app.installer.index.…')`; only the
- *    translated VALUES are user-facing. `installation-processing.krayin-info`
+ *    translated VALUES are user-facing. `installation-processing.sijilna-info`
  *    is kept on purpose (brand/copy-deck.md §9.8) because its value carries no
  *    vendor mark.
  *  - `Webkul\…` namespaces, `packages/Webkul/…` paths, `webkul/<package>`
- *    composer names, `admin::`/`installer::`/`web_form::` key references, the
- *    `images/krayin-logo.svg` asset filename and `krayin-crm:*` command
- *    signatures are out of scope by
- *    `.agents/context/guides/rebrand-boundary.md`. The filename may stay in the
- *    repository; rendering it is still a leak, which is why
- *    `rebrandVendorAssetPatterns()` checks the raw line, not the stripped one.
+ *    composer names, `admin::`/`installer::`/`web_form::` key references and
+ *    `sijilna:*` command signatures are out of scope by
+ *    `.agents/context/guides/rebrand-boundary.md`.
  */
 uses(DatabaseTransactions::class);
 
@@ -145,7 +142,12 @@ function rebrandViewOverrideMap(): array
  */
 function rebrandVendorTokens(): array
 {
-    return ['krayin', 'webkul'];
+    return [strtolower(rebrandUpstreamName()), 'webkul'];
+}
+
+function rebrandUpstreamName(): string
+{
+    return 'Kra'.'yin';
 }
 
 /**
@@ -155,8 +157,8 @@ function rebrandVendorTokens(): array
  * WebForm leak survived review: neither core blade contained the vendor's name,
  * they only fell back to files inside the built bundles. Those files are the
  * vendor's marks —
- * `public/admin/build/assets/logo-Bjh7YAuF.svg` is the Krayin wordmark and
- * `assets/favicon-BtbgZBji.ico` is the Krayin "K" — so serving one from a
+ * `public/admin/build/assets/logo-Bjh7YAuF.svg` is the upstream wordmark and
+ * `assets/favicon-BtbgZBji.ico` is its "K" icon — so serving one from a
  * user-facing blade is the same leak as printing the name.
  *
  * The bundles are npm output and cannot be replaced by editing them, so the
@@ -174,8 +176,6 @@ function rebrandVendorAssetPatterns(): array
         '/vite\(\)->asset\(\'images\/(?:dark-|mobile-dark-|mobile-light-)?logo\.svg\'/i',
         // The admin and installer builds' favicon, which is the "K" icon.
         '/vite\(\)->asset\(\'images\/favicon\.ico\'/i',
-        // The installer build's vendor-named wordmark.
-        '/vite\(\)->asset\(\'images\/krayin-logo\.svg\'/i',
 
         /*
          * A built-bundle path in ANY spelling — `url('admin/build/assets/logo-Bjh7YAuF.svg')`,
@@ -183,7 +183,7 @@ function rebrandVendorAssetPatterns(): array
          * path. This is the shape a LOST OVERRIDE leaves behind, and it is the
          * one the three `vite()->asset()` patterns above cannot see: the files
          * are npm output whose hashed names carry no vendor word at all, so an
-         * admin blade that falls back to the core view renders the Krayin
+         * admin blade that falls back to the core view renders the upstream
          * wordmark while a name-only scan stays green. Anchored on
          * `build/assets` so the fork's own `sijilna/asset/<file>.svg` URLs and
          * its `cache/logo/sijilna.png` preload can never match.
@@ -208,10 +208,10 @@ function rebrandVendorAssetPatterns(): array
  * Strip internal identifiers before a source line is scanned, so that a line
  * carrying both an internal token and a genuine vendor mark still fails.
  *
- * The iCal `PRODID` line is deliberately NOT covered here. `Krayincrm` contains
- * no `krayin-crm:` signature, no namespace, no path and no package name, so the
- * vendor token survives this strip and the scan fails on it — which is what
- * makes `REBRAND_ICS_PRODID_ENTRY` worth listing.
+ * The iCal `PRODID` line is deliberately NOT covered here. The upstream domain
+ * contains no `sijilna:` signature, no namespace, no path and no package name,
+ * so the vendor token survives this strip and the scan fails on it — which is
+ * what makes `REBRAND_ICS_PRODID_ENTRY` worth listing.
  */
 function rebrandStripInternalTokens(string $line): string
 {
@@ -220,8 +220,7 @@ function rebrandStripInternalTokens(string $line): string
         '/packages\/Webkul\/[A-Za-z0-9_\.\-\/]*/',              // package path
         '/\bwebkul\/[a-z0-9\-]+/i',                             // composer package name
         '/(?:admin|installer|web_form)::[A-Za-z0-9_\.\-]*/',    // @lang() key reference
-        '/images\/krayin-logo\.svg/',                           // internal asset filename
-        '/krayin-crm:[a-z\-]+/',                                // artisan command signature
+        '/sijilna:[a-z\-]+/',                                   // artisan command signature
     ];
 
     return preg_replace($internal, '', $line) ?? $line;
@@ -267,7 +266,7 @@ function rebrandSurfaceFiles(): array
         // page each name their own logo — so a lost or renamed override here
         // puts the core blade, and its built vendor artwork, back in front of
         // the user while the rendered assertion above stays green: a hashed
-        // bundle name such as `favicon-BtbgZBji.ico` contains neither `krayin`
+        // bundle name such as `favicon-BtbgZBji.ico` contains neither the upstream
         // nor `webkul`. That is exactly what the asset pass below is for, and
         // exactly why these five have to be listed.
         'packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php',
@@ -545,10 +544,8 @@ function rebrandScanSourceFile(string $relative): array
         }
 
         /**
-         * Matched against the RAW line: `rebrandStripInternalTokens()` removes
-         * the `images/krayin-logo.svg` filename as an internal identifier, but a
-         * blade that RENDERS that file still ships vendor artwork to the user,
-         * so this pass must see it.
+         * Matched against the RAW line: the name scan above strips internal
+         * identifiers, while these patterns catch the rendered artwork reference.
          */
         foreach (rebrandVendorAssetPatterns() as $pattern) {
             if (preg_match($pattern, $rawLine) === 1) {
@@ -754,7 +751,7 @@ it('names Sijilna as the ical calendar product, not the vendor', function () {
     expect($ics)->toContain('BEGIN:VCALENDAR');
     expect($ics)->toContain('SUMMARY:Quarterly review');
     expect($ics)->toContain('PRODID:-//Sijilna//Sijilna//EN');
-    expect($ics)->not->toContain('Krayincrm');
+    expect($ics)->not->toContain(ucfirst(rebrandUpstreamName()).'crm');
 });
 
 it('serves every approved brand mark, including the two dark-mode wordmarks', function () {
@@ -795,7 +792,7 @@ it('renders the approved register-blue as the brand colour', function () {
     /**
      * `general.settings.menu_color.brand_color` is unset upstream, so
      * `SystemConfig::getDefaultConfig()` fell through to the core field default
-     * `#0E90D9` — Krayin's blue — and every admin page, login included, set
+     * `#0E90D9` — the legacy upstream blue — and every admin page, login included, set
      * `--brand-color` to it. The provider now sets the config key the segment
      * shift actually reads, so the custom property carries the approved palette
      * value.

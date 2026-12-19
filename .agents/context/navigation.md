@@ -2,7 +2,7 @@
 
 # Context Navigation
 
-This is the project knowledge base for the crm-platform Krayin CRM fork. Read
+This is the project knowledge base for the crm-platform Sijilna product. Read
 `.agents/context/quick-start.md` first, then the 1–3 category files your task
 touches. The category list below is the whole map; nothing outside it is
 authoritative.

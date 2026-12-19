@@ -394,7 +394,7 @@ F12 need beads of their own (they are package-level work, not documentation).
 ```bash
 composer audit --locked --format=plain          # expect: "No security vulnerability advisories found"
 composer update --dry-run                       # confirm nothing else moves unexpectedly
-make test                                        # the suite, on krayin_test — owned by another lane
+make test                                        # the suite, on sijilna_test — owned by another lane
 curl -sI https://<instance>/admin/login | grep -iE 'x-frame|x-content-type|referrer|strict-transport'
 ```
 

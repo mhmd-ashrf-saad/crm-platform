@@ -156,7 +156,7 @@ test('the entrypoint exits explicitly, because `if !` has already disabled errex
 
     $branch = substr($entrypoint, (int) $start, (int) $end - (int) $start);
 
-    expect($branch)->toContain('if ! APP_ENV=local run_artisan krayin-crm:install')
+    expect($branch)->toContain('if ! APP_ENV=local run_artisan sijilna:install')
         ->and($branch)->toContain('exit 1')
         ->and($branch)->not->toContain('exec php-fpm');
 
@@ -197,7 +197,7 @@ test('provision-dev.sh forwards --discard-existing-data only behind its own opt-
     $installer = '';
 
     foreach (explode("\n", $source) as $line) {
-        if (str_contains($line, 'krayin-crm:install --skip-env-check')) {
+        if (str_contains($line, 'sijilna:install --skip-env-check')) {
             $installer .= $line."\n";
         }
     }
@@ -444,8 +444,8 @@ test('provision-instance.sh refuses a non-numeric external MySQL port before doc
         'SIJILNA_DB_HOST' => '127.0.0.1',
         'SIJILNA_DB_PORT' => 'notaport',
         'SIJILNA_DB_PASSWORD' => 'testpass123456',
-        'KRAYIN_ADMIN_EMAIL' => 'admin@client.test',
-        'KRAYIN_ADMIN_PASSWORD' => 'testpass123456',
+        'SIJILNA_ADMIN_EMAIL' => 'admin@client.test',
+        'SIJILNA_ADMIN_PASSWORD' => 'testpass123456',
     ];
     $prefix = 'env -u COMPOSE_PROJECT_NAME ';
     foreach ($env as $key => $value) {
@@ -515,7 +515,7 @@ test('docker compose renders a set memory limit and none when unset', function (
 test('provisioning refuses a malformed or zero memory limit before touching docker', function () {
     $base = 'SIJILNA_INSTANCE_HOSTNAME=client.example.test SIJILNA_INSTANCE_DIR=/tmp/crm-0m1-nonexistent '
         .'SIJILNA_PROJECT=sijilna-0m1 SIJILNA_WEB_PORT=3199 SIJILNA_DB_NAME=sijilna_0m1 SIJILNA_DB_USER=sijilna_0m1 '
-        ."KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='password123' ";
+        ."SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='password123' ";
 
     foreach (['SIJILNA_DB_MEMORY_LIMIT=12x' => 'must be a docker memory size', 'SIJILNA_APP_MEMORY_LIMIT=0' => 'would mean unlimited'] as $assignment => $message) {
         $output = [];
@@ -527,23 +527,23 @@ test('provisioning refuses a malformed or zero memory limit before touching dock
 
     $output = [];
     $status = 0;
-    exec('KRAYIN_DB_MEMORY_LIMIT=bogus bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1', $output, $status);
+    exec('SIJILNA_DB_MEMORY_LIMIT=bogus bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1', $output, $status);
     expect($status)->toBe(1)
-        ->and(implode("\n", $output))->toContain('KRAYIN_DB_MEMORY_LIMIT must be a docker memory size');
+        ->and(implode("\n", $output))->toContain('SIJILNA_DB_MEMORY_LIMIT must be a docker memory size');
 });
 
 test('provision-dev.sh dry run reports a requested memory limit', function () {
     $output = [];
     $status = 0;
     exec(
-        'KRAYIN_DB_MEMORY_LIMIT=512m bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1',
+        'SIJILNA_DB_MEMORY_LIMIT=512m bash '.escapeshellarg(base_path('scripts/provision-dev.sh')).' --check-env 2>&1',
         $output,
         $status
     );
     $text = implode("\n", $output);
 
     expect($status)->toBe(0)
-        ->and($text)->toContain('KRAYIN_DB_MEMORY_LIMIT=512m')
+        ->and($text)->toContain('SIJILNA_DB_MEMORY_LIMIT=512m')
         ->and($text)->toContain('check-env: read-only - nothing was written');
 });
 

@@ -91,7 +91,7 @@ function demoCredentialsFilePasswords(?string $path = null): array
  * and the seeder reads them and fails loudly when they are missing. So a test of the seeder needs
  * an installation to exist first, and this test has to build it rather than borrow it.
  *
- * Borrowing is what used to happen: `make test` seeds `krayin_test`, so locally the rows were
+ * Borrowing is what used to happen: `make test` seeds `sijilna_test`, so locally the rows were
  * already there, while CI runs `vendor/bin/pest --parallel`, and Laravel's parallel runner gives
  * each worker its own database that it creates and only `migrate`s (never seeds). Every demo test
  * therefore ran against a migrated-but-empty installation and failed on the missing role.
@@ -651,7 +651,7 @@ it('binds the credentials file to the database it describes', function () {
     config([
         'database.connections.demo_other_database' => array_merge(
             config('database.connections.'.$default),
-            ['database' => 'krayin_other']
+            ['database' => 'sijilna_other']
         ),
         'database.default' => 'demo_other_database',
     ]);
@@ -692,7 +692,7 @@ it('binds the credentials file to the database it describes', function () {
 
     try {
         expect($otherPath)->not->toBe($currentPath)
-            ->and(basename($otherPath))->toBe('credentials-krayin_other.txt')
+            ->and(basename($otherPath))->toBe('credentials-sijilna_other.txt')
             /**
              * The name comes from the connection, not from the default database configured in a
              * file: passing that name explicitly has to resolve to the very same path.
@@ -748,7 +748,7 @@ it('binds the credentials file to the database it describes', function () {
 it('gives every database its own filename, and keeps the current one for a safe name', function () {
     /**
      * A slug alone is not one filename per database. `filename()` collapses every run of disallowed
-     * bytes to a single `-`, so slugging alone puts `krayin$test` and `krayin-test` on one file, and
+     * bytes to a single `-`, so slugging alone puts `sijilna$test` and `sijilna-test` on one file, and
      * two multibyte names that differ only outside `[A-Za-z0-9._-]` on another.
      *
      * Nothing is written here: the derivation is pure, which is what lets it be checked against a
@@ -759,27 +759,27 @@ it('gives every database its own filename, and keeps the current one for a safe 
     $directory = demoCredentialsDirectory();
 
     /**
-     * A name that is already filename-safe keeps exactly the name it has today. `krayin` is the live
+     * A name that is already filename-safe keeps exactly the name it has today. `sijilna` is the live
      * instance's database and an operator is depending on the file that name already produced, so
      * renaming it would strand the credentials they are reading.
      */
-    expect(basename(DemoCredentials::path('krayin', $directory)))->toBe('credentials-krayin.txt')
-        ->and(basename(DemoCredentials::path('krayin_test', $directory)))->toBe('credentials-krayin_test.txt');
+    expect(basename(DemoCredentials::path('sijilna', $directory)))->toBe('credentials-sijilna.txt')
+        ->and(basename(DemoCredentials::path('sijilna_test', $directory)))->toBe('credentials-sijilna_test.txt');
 
-    $lossy = DemoCredentials::path('krayin$test', $directory);
-    $safe = DemoCredentials::path('krayin-test', $directory);
+    $lossy = DemoCredentials::path('sijilna$test', $directory);
+    $safe = DemoCredentials::path('sijilna-test', $directory);
 
     expect($lossy)->not->toBe($safe)
-        ->and(basename($safe))->toBe('credentials-krayin-test.txt')
-        ->and(basename($lossy))->toStartWith('credentials-krayin-test-')
+        ->and(basename($safe))->toBe('credentials-sijilna-test.txt')
+        ->and(basename($lossy))->toStartWith('credentials-sijilna-test-')
         ->and(basename($lossy))->toEndWith('.txt');
 
     /**
      * The digest is a function of the raw name alone, so the same database always resolves to the
      * same file and two different ones never do.
      */
-    expect(DemoCredentials::path('krayin$test', $directory))->toBe($lossy)
-        ->and(DemoCredentials::path('krayin@test', $directory))->not->toBe($lossy)
+    expect(DemoCredentials::path('sijilna$test', $directory))->toBe($lossy)
+        ->and(DemoCredentials::path('sijilna@test', $directory))->not->toBe($lossy)
         ->and(DemoCredentials::path('قاعدة', $directory))->not->toBe(DemoCredentials::path('بيانات', $directory))
         /**
          * Deriving a path writes nothing, so the directory above is still absent.

@@ -34,7 +34,7 @@ function rkfScratchServer(): PDO
 
 function rkfPinnedDatabase(): string
 {
-    return (string) (env('DB_DATABASE') ?: 'krayin_test_rkf');
+    return (string) (env('DB_DATABASE') ?: 'sijilna_test_rkf');
 }
 
 function rkfDotEnvDatabase(): string
@@ -56,9 +56,9 @@ function rkfCountTables(string $database): int
 
 function rkfCreateScratch(): string
 {
-    $name = 'krayin_rkf_scratch_'.bin2hex(random_bytes(4));
+    $name = 'sijilna_rkf_scratch_'.bin2hex(random_bytes(4));
 
-    expect($name)->toMatch('/^krayin_rkf_scratch_[0-9a-f]{8}$/');
+    expect($name)->toMatch('/^sijilna_rkf_scratch_[0-9a-f]{8}$/');
 
     $server = rkfScratchServer();
 
@@ -75,7 +75,7 @@ function rkfCreateScratch(): string
 
 function rkfDropScratch(string $name): void
 {
-    if (! preg_match('/^krayin_rkf_scratch_[0-9a-f]{8}$/', $name)) {
+    if (! preg_match('/^sijilna_rkf_scratch_[0-9a-f]{8}$/', $name)) {
         throw new RuntimeException("Refusing to drop \"{$name}\": it is not a scratch database of this test.");
     }
 
@@ -100,7 +100,7 @@ function rkfPostRunMigration(TestCase $case): TestResponse
 
 function rkfScratchStorage(): string
 {
-    return sys_get_temp_dir().'/krayin-rkf-fence-'.getmypid();
+    return sys_get_temp_dir().'/sijilna-rkf-fence-'.getmypid();
 }
 
 beforeEach(function () {
@@ -140,7 +140,7 @@ it('refuses to migrate a database that reports installation completed', function
 
         $before = rkfCountTables($scratch);
 
-        expect($scratch)->toMatch('/^krayin_rkf_scratch_[0-9a-f]{8}$/')
+        expect($scratch)->toMatch('/^sijilna_rkf_scratch_[0-9a-f]{8}$/')
             ->and($before)->toBe(2);
 
         $response = app(DatabaseManager::class)->migration();
@@ -180,7 +180,7 @@ it('refuses to migrate a database that holds administrator rows, even mid-instal
 
         $before = rkfCountTables($scratch);
 
-        expect($scratch)->toMatch('/^krayin_rkf_scratch_[0-9a-f]{8}$/');
+        expect($scratch)->toMatch('/^sijilna_rkf_scratch_[0-9a-f]{8}$/');
 
         $response = app(DatabaseManager::class)->migration();
 
@@ -209,7 +209,7 @@ it('migrates an empty scratch database and leaves every other database alone', f
 
         $testTables = rkfCountTables(rkfPinnedDatabase());
 
-        expect($scratch)->toMatch('/^krayin_rkf_scratch_[0-9a-f]{8}$/')
+        expect($scratch)->toMatch('/^sijilna_rkf_scratch_[0-9a-f]{8}$/')
             ->and(rkfCountTables($scratch))->toBe(0)
             ->and(app(DatabaseManager::class)->destructiveMigrationProblem())->toBeNull();
 
@@ -250,7 +250,7 @@ it('surfaces the refusal on the installer endpoint instead of wiping the databas
 
         $before = rkfCountTables($scratch);
 
-        expect($scratch)->toMatch('/^krayin_rkf_scratch_[0-9a-f]{8}$/');
+        expect($scratch)->toMatch('/^sijilna_rkf_scratch_[0-9a-f]{8}$/');
 
         $response = rkfPostRunMigration($this);
 

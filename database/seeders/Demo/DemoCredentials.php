@@ -166,12 +166,12 @@ class DemoCredentials
      * The filename stem a database name resolves to: its slug, disambiguated when slugging is lossy.
      *
      * A slug alone is not one name per database. `preg_replace()` collapses every run of disallowed
-     * bytes to a single `-`, so `krayin$test` and `krayin-test` both become `krayin-test`, and any two
+     * bytes to a single `-`, so `sijilna$test` and `sijilna-test` both become `sijilna-test`, and any two
      * multibyte names that differ only outside `[A-Za-z0-9._-]` collapse together well — which puts
      * two databases back on one file, the defect this class exists to prevent.
      *
      * A name that slugging leaves untouched resolves to that name exactly, so a file an operator
-     * already reads keeps its path: `krayin` is still `credentials-krayin.txt`. Only a name slugging
+     * already reads keeps its path: `sijilna` is still `credentials-sijilna.txt`. Only a name slugging
      * would have lost carries a short digest of the raw name beside the slug.
      */
     protected static function filename(string $database): string

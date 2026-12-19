@@ -105,7 +105,7 @@ export class MailPage extends CoreLocators {
      *    that window is adopted by the body but never by the editor — the body keeps the raw string,
      *    `getContent()` normalizes it, and no `change`/`keyup` fires — so the field stays empty. The
      *    editor's own `initialized` flag is the state before a user can type into it at all.
-     * 2. `fill()` on a contenteditable emits an `input` event, but Krayin's `v-tinymce` copies the
+     * 2. `fill()` on a contenteditable emits an `input` event, but Sijilna's `v-tinymce` copies the
      *    editor content back into the VeeValidate `reply` field on `change`, `paste` and `keyup`
      *    only. So even in a fully initialized editor the field still holds its previous value, and
      *    the sync the editor's blur triggers races the submit handler the same click runs. When the

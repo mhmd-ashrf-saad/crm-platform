@@ -2,15 +2,16 @@
 
 # Quick Start
 
-Private commercial fork of Krayin CRM (Laravel 12 + Pest 3). Branch `main` is
-the product; branch `2.2` tracks upstream `krayin/laravel-crm`.
+Private commercial Sijilna product (Laravel 12 + Pest 3), forked from an
+MIT-licensed open-source CRM. Branch `main` is the product; branch `2.2` tracks
+the upstream project.
 
 ## Orient in four commands
 
 ```bash
 make                 # list every target, with the live port, env and db names
 make status          # listener, HTTP codes, db table/row counts, container state
-make test            # Pest suite against krayin_test
+make test            # Pest suite against sijilna_test
 make serve / make stop
 ```
 
@@ -18,10 +19,10 @@ make serve / make stop
 
 1. **Never** run `migrate:fresh`, `db:wipe` or `migrate --force` by hand against
    the live database. Use `make db-reset` (guarded; the confirmation must name
-   the database, e.g. `CONFIRM=krayin`, and `KRAYIN_ADMIN_EMAIL` plus
-   `KRAYIN_ADMIN_PASSWORD` are required, so the reset ends fully installed).
+   the database, e.g. `CONFIRM=sijilna`, and `SIJILNA_ADMIN_EMAIL` plus
+   `SIJILNA_ADMIN_PASSWORD` are required, so the reset ends fully installed).
    `APP_ENV` comes from `.env` only — a caller's `APP_ENV` does not make the
-   guard refuse — so never test the guard against `krayin`.
+   guard refuse — so never test the guard against `sijilna`.
 2. **Never** run `docker volume prune` or `docker system prune` — the named
    volume `crm-platform-mysql-data` is the only copy of the data.
 3. **Never** run a bare `bd init` — it breaks the beads store. See

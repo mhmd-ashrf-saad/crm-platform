@@ -20,7 +20,7 @@ class ImageCacheController
      *
      * @var string
      */
-    const KRAYIN_LOGO = 'https://updates.krayincrm.com/krayin.png';
+    const SIJILNA_LOGO = 'sijilna-mark.svg';
 
     /**
      * Get HTTP response of template applied image file
@@ -31,8 +31,15 @@ class ImageCacheController
     public function getImage($filename)
     {
         try {
-            $content = Cache::remember('krayin-logo', 10080, function () {
-                return $this->getImageFromUrl(self::KRAYIN_LOGO);
+            $content = Cache::remember('sijilna-logo', 10080, function () {
+                $path = base_path('packages/Sijilna/Brand/resources/assets/'.self::SIJILNA_LOGO);
+                $data = @file_get_contents($path);
+
+                if ($data === false) {
+                    throw new \Exception('Unable to read '.$path.'.');
+                }
+
+                return $data;
             });
         } catch (\Exception $e) {
             $content = '';

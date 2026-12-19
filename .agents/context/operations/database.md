@@ -10,11 +10,11 @@ databases on the same server**.
 
 | Database | Name | Used by | Tables |
 | -------- | ---- | ------- | ------ |
-| Live (development) | `krayin` (`.env` `DB_DATABASE`) | the running app | 61 |
-| Test | `krayin_test` (pinned in `phpunit.xml`) | `make test`, Pest | 61 |
+| Live (development) | `sijilna` (`.env` `DB_DATABASE`) | the running app | 61 |
+| Test | `sijilna_test` (pinned in `phpunit.xml`) | `make test`, Pest | 61 |
 
 The test name is pinned in `phpunit.xml` and is the single source of truth;
-`make` reads it from there. Never let a test run against `krayin` — the double
+`make` reads it from there. Never let a test run against `sijilna` — the double
 env trap that once allowed it is documented in
 [../guides/testing.md](../guides/testing.md).
 
@@ -33,7 +33,7 @@ All schema changes go through migrations — never edit the database directly.
 ## Reset
 
 `make db-reset` is the only sanctioned destructive path. Its confirmation must
-name the database it destroys — `make db-reset CONFIRM=krayin` — and anything
+name the database it destroys — `make db-reset CONFIRM=sijilna` — and anything
 else is refused, including the old generic `CONFIRM=reset`. A token that names
 its target cannot be typed out of habit while testing a guard, which is exactly
 how the development database was wiped once. The refusal prints the database it
@@ -41,7 +41,7 @@ would have destroyed and the exact token to type instead, and it refuses unless
 it can prove the target is the local development database:
 
 - the resolved name is non-empty
-- `KRAYIN_ADMIN_EMAIL` and `KRAYIN_ADMIN_PASSWORD` are both set; the refusal
+- `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD` are both set; the refusal
   names the missing variable, and the check runs before anything is destroyed
   (a permitted reset recreates the administrator, so an operator with no
   credentials has no database they should fire this target at)
@@ -58,15 +58,15 @@ it can prove the target is the local development database:
 **`APP_ENV` is read from `.env` only, on purpose.** Setting it in the caller's
 environment does not make the guard refuse — a live instance whose `.env` says
 `local` is still wiped. That is exactly why a guard must never be tested against
-`krayin`: test it against a scratch database, or the test destroys real data.
+`sijilna`: test it against a scratch database, or the test destroys real data.
 
 It resolves `DB_DATABASE`, `DB_HOST`, `DB_PORT` and `DB_CONNECTION` once, inside
 its own recipe, at run time — the caller's environment wins, `.env` is the
 fallback — and hands exactly those values to `artisan`, so the guard and the
 wipe cannot disagree about which database is at stake. That also makes a scratch
 target safe:
-`KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD=... DB_DATABASE=krayin_scratch
-CONFIRM=krayin_scratch make db-reset` destroys only that database. It wipes,
+`SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... DB_DATABASE=sijilna_scratch
+CONFIRM=sijilna_scratch make db-reset` destroys only that database. It wipes,
 migrates, re-seeds and then runs `scripts/create-admin.php`, so every permitted
 reset ends fully installed: one administrator row for the supplied email,
 `storage/installed`, and `core_config installation.completed=1` — never a
@@ -105,7 +105,7 @@ measured timings) is `docs/ops/incident-response.md` §5-§6. What matters here:
   proves an administrator can sign in with `Hash::check()` and
   `Auth::guard('user')->attempt()` against the restored rows, proves the live
   database did not change, and drops the scratch database. It was last run on
-  2026-11-09 against the live `krayin`: PASS.
+  2026-11-09 against the live `sijilna`: PASS.
 - **Per-client dumps and off-host copies (crm-7rj, mechanism in place, destination
   still operator-provisioned)**: `BACKUP_DATABASES="a b"` dumps several client
   databases in one scheduled run, with retention buckets per database.
@@ -122,7 +122,7 @@ The raw command shapes, for a machine with no `make` (the application user lacks
 
 ```bash
 docker exec -e MYSQL_PWD="$DB_PASSWORD" crm-platform-mysql \
-  mysqldump -u"$DB_USERNAME" --no-tablespaces --databases krayin | gzip -9 > krayin-$(date -u +%Y%m%dT%H%M%SZ).sql.gz
+  mysqldump -u"$DB_USERNAME" --no-tablespaces --databases sijilna | gzip -9 > sijilna-$(date -u +%Y%m%dT%H%M%SZ).sql.gz
 
 gzip -dc <dump>.sql.gz | docker exec -i -e MYSQL_PWD="$DB_PASSWORD" crm-platform-mysql mysql -u"$DB_USERNAME"
 ```

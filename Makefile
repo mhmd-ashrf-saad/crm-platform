@@ -1,4 +1,4 @@
-# Makefile - the single documented command surface for this Krayin CRM checkout.
+# Makefile - the single documented command surface for this Sijilna CRM checkout.
 #
 # `make` (or `make help`) lists every target with a one-line description. The runbook behind these
 # targets -- provisioning, credentials, backup/restore, production hardening -- is scripts/README.md.
@@ -8,7 +8,7 @@
 #     commands through the environment, never as a `-p<password>` command line.
 #   * No target invents a credential: `make admin` requires them from the environment.
 #   * `make db-reset` is the only destructive target; it refuses unless CONFIRM is exactly the name of
-#     the database it would destroy (`CONFIRM=krayin`), KRAYIN_ADMIN_EMAIL and KRAYIN_ADMIN_PASSWORD are
+#     the database it would destroy (`CONFIRM=sijilna`), SIJILNA_ADMIN_EMAIL and SIJILNA_ADMIN_PASSWORD are
 #     both set, and every other guard passes. It resolves the connection once (DB_DATABASE, DB_HOST,
 #     DB_PORT, DB_CONNECTION -- the caller's environment wins over .env, because Laravel reads those
 #     same variables) and hands exactly that to artisan, so the guard and the action can never
@@ -27,7 +27,7 @@
 #     writes nothing. `make backup-rehearse` restores into a throwaway database whose name must end in
 #     `_rehearsal`, compares the restored counts with the manifest, proves an administrator can
 #     actually sign in, and then drops it: it never writes to the live database and never to
-#     `krayin_test`. A backup nobody has restored is a hypothesis, which is why the rehearsal is a
+#     `sijilna_test`. A backup nobody has restored is a hypothesis, which is why the rehearsal is a
 #     target rather than a paragraph.
 #
 # This file is a Makefile, not a shell script. Anything that pipes it through shellcheck with
@@ -42,7 +42,7 @@
 # Overridable from the command line: PORT, HOST, DB_CONTAINER, LOG.
 #   make serve PORT=8001
 #   make logs LOG=storage/logs/laravel.log
-#   make db-reset KRAYIN_ADMIN_EMAIL=... KRAYIN_ADMIN_PASSWORD=... DB_DATABASE=krayin_scratch CONFIRM=krayin_scratch   # a scratch target, never krayin
+#   make db-reset SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... DB_DATABASE=sijilna_scratch CONFIRM=sijilna_scratch   # a scratch target, never sijilna
 
 SHELL := /bin/bash
 .ONESHELL:
@@ -80,7 +80,7 @@ MAIL_TO ?=
 .PHONY: help setup serve stop restart status test test-db lint lint-check lint-arabic admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
 
 help: ## List the make targets (default target)
-	@printf '\nKrayin CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
+	@printf '\nSijilna CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
 	@awk 'BEGIN { FS = ":.*## " } /^[a-zA-Z0-9_-]+:.*## / { printf "  \033[36m%-11s\033[0m %s\n", $$1, $$2 }' '$(ROOT)/Makefile'
 	@port='$(PORT)'
 	@[ -n "$$port" ] || port=8000
@@ -284,13 +284,13 @@ backup-rehearse: ## Restore the newest dump into a throwaway _rehearsal database
 	@cd '$(ROOT)'
 	bash scripts/restore-rehearsal.sh
 
-admin: ## Create/update the admin account (requires KRAYIN_ADMIN_EMAIL and KRAYIN_ADMIN_PASSWORD)
+admin: ## Create/update the admin account (requires SIJILNA_ADMIN_EMAIL and SIJILNA_ADMIN_PASSWORD)
 	@cd '$(ROOT)'
 	set -u
-	if [ -z "$${KRAYIN_ADMIN_EMAIL:-}" ] || [ -z "$${KRAYIN_ADMIN_PASSWORD:-}" ]; then
+	if [ -z "$${SIJILNA_ADMIN_EMAIL:-}" ] || [ -z "$${SIJILNA_ADMIN_PASSWORD:-}" ]; then
 	    echo "admin: refusing to invent credentials - both are required and neither has a default." >&2
-	    echo "admin: KRAYIN_ADMIN_EMAIL='admin@client.test' KRAYIN_ADMIN_PASSWORD='<chosen-password>' make admin" >&2
-	    echo "admin: (optional: KRAYIN_ADMIN_NAME='Mohamed Ashraf')" >&2
+	    echo "admin: SIJILNA_ADMIN_EMAIL='admin@client.test' SIJILNA_ADMIN_PASSWORD='<chosen-password>' make admin" >&2
+	    echo "admin: (optional: SIJILNA_ADMIN_NAME='Mohamed Ashraf')" >&2
 	    exit 1
 	fi
 	php scripts/create-admin.php
@@ -315,7 +315,7 @@ logs: ## Tail the dev server log (LOG=storage/logs/laravel.log for application e
 	printf 'tail -n 50 -f %s  (Ctrl-C to stop)\n' '$(LOG)'
 	tail -n 50 -f '$(LOG)'
 
-db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreate the admin (needs CONFIRM=<db name> and the KRAYIN_ADMIN_* credentials)
+db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreate the admin (needs CONFIRM=<db name> and the SIJILNA_ADMIN_* credentials)
 	@cd '$(ROOT)'
 	set -eu
 	# The connection is resolved once, here, at run time: the caller's environment first (Laravel reads
@@ -339,8 +339,8 @@ db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreat
 	# The credentials are required before anything is destroyed, not after. A permitted reset always
 	# ends with a real administrator (below), so an operator with no credentials to give has no
 	# database they may fire this target at.
-	[ -n "$${KRAYIN_ADMIN_EMAIL:-}" ] || refuse "KRAYIN_ADMIN_EMAIL is not set - KRAYIN_ADMIN_EMAIL and KRAYIN_ADMIN_PASSWORD are both required, so a reset can recreate the administrator"
-	[ -n "$${KRAYIN_ADMIN_PASSWORD:-}" ] || refuse "KRAYIN_ADMIN_PASSWORD is not set - KRAYIN_ADMIN_EMAIL and KRAYIN_ADMIN_PASSWORD are both required, so a reset can recreate the administrator"
+	[ -n "$${SIJILNA_ADMIN_EMAIL:-}" ] || refuse "SIJILNA_ADMIN_EMAIL is not set - SIJILNA_ADMIN_EMAIL and SIJILNA_ADMIN_PASSWORD are both required, so a reset can recreate the administrator"
+	[ -n "$${SIJILNA_ADMIN_PASSWORD:-}" ] || refuse "SIJILNA_ADMIN_PASSWORD is not set - SIJILNA_ADMIN_EMAIL and SIJILNA_ADMIN_PASSWORD are both required, so a reset can recreate the administrator"
 	# The confirmation names the target, so it cannot be typed out of habit while testing a guard
 	# (CONFIRM=reset was, and that is how the development database was destroyed). No resolved name means
 	# nothing can be confirmed.
@@ -365,7 +365,7 @@ db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreat
 	# half-installed instance. create-admin.php writes all three of the admin row, storage/installed
 	# and the core_config installation.completed=1 row.
 	php scripts/create-admin.php
-	echo "db-reset: '$$db' is fully installed (administrator for $${KRAYIN_ADMIN_EMAIL}, storage/installed, installation.completed=1)"
+	echo "db-reset: '$$db' is fully installed (administrator for $${SIJILNA_ADMIN_EMAIL}, storage/installed, installation.completed=1)"
 
 db-shell: ## Open a MySQL shell on the live database as the .env user
 	@cd '$(ROOT)'

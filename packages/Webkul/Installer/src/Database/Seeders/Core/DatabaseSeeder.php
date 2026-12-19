@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
      * own recorded fact, chosen once, changeable afterwards in Configuration → General, and
      * unaffected by a later edit to the environment.
      *
-     * Both installer paths reach here — the console command (`krayin-crm:install`) and the web
+     * Both installer paths reach here — the console command (`sijilna:install`) and the web
      * installer, through `DatabaseManager::seeder()` — so this is the one place per install that
      * both cover. The console command passes the locale it also wrote into `.env`; the unattended
      * `--skip-env-check` run, which is how `scripts/provision-dev.sh` installs, passes nothing, and

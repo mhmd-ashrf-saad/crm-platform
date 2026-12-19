@@ -184,7 +184,7 @@ reason for the separate config: nothing below requires editing a shard.
    change that justifies it. The job never passes `--update-snapshots`; a snapshot that appears by
    itself is not a gate.
 5. **Shard budget impact: zero on the existing 15 shards** (separate config, nothing added to
-   `tests/`). The new job costs one checkout, one composer install, one Krayin install, one npm
+   `tests/`). The new job costs one checkout, one composer install, one Sijilna install, one npm
    install and one browser download — the same fixed cost as a single shard — plus ~5 minutes of
    comparison, and it needs **its own database seeded with the demo dataset** (`DemoSeeder`), because
    the baselines contain real records: a fresh empty install renders empty grids and would fail

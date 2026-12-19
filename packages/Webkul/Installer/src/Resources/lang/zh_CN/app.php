@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'Admin',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'confirm-password' => '确认密码',
                 'email' => '邮箱',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => '应用名称',
                 'argentine-peso' => '阿根廷比索 (ARS)',
                 'australian-dollar' => '澳大利亚元 (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => '孟加拉塔卡 (BDT)',
                 'brazilian-real' => '巴西雷亚尔 (BRL)',
                 'british-pound-sterling' => '英镑 (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => '正在安装 Sijilna',
-                'krayin-info' => '正在创建数据库表，这可能需要一些时间',
+                'sijilna' => '正在安装 Sijilna',
+                'sijilna-info' => '正在创建数据库表，这可能需要一些时间',
                 'title' => '安装',
             ],
 
             'installation-completed' => [
                 'admin-panel' => '管理面板',
-                'krayin-forums' => 'Sijilna 论坛',
+                'sijilna-forums' => 'Sijilna 论坛',
                 'customer-panel' => '客户面板',
-                'explore-krayin-extensions' => '探索 Sijilna 扩展',
+                'explore-sijilna-extensions' => '探索 Sijilna 扩展',
                 'title' => '安装完成',
                 'title-info' => 'Sijilna 已成功安装到您的系统中。',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => '返回',
-            'krayin' => 'Sijilna',
-            'krayin-info' => '社区项目，由',
-            'krayin-logo' => 'Sijilna 标志',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => '社区项目，由',
+            'sijilna-logo' => 'Sijilna 标志',
             'continue' => '继续',
             'installation-description' => 'Sijilna 的安装通常包含若干步骤。以下是 Sijilna 安装流程的总体概览',
             'installation-info' => '很高兴在这里见到您！',

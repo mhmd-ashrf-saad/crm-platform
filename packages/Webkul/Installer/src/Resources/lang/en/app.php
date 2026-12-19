@@ -134,7 +134,7 @@ return [
         'index' => [
             'create-administrator' => [
                 'admin' => 'Admin',
-                'krayin' => 'Admin',
+                'sijilna' => 'Admin',
                 'confirm-password' => 'Confirm Password',
                 'email' => 'Email',
                 'email-address' => 'admin@example.com',
@@ -149,7 +149,7 @@ return [
                 'application-name' => 'Application Name',
                 'argentine-peso' => 'Argentine Peso (ARS)',
                 'australian-dollar' => 'Australian Dollar (AUD)',
-                'krayin' => 'Sijilna',
+                'sijilna' => 'Sijilna',
                 'bangladeshi-taka' => 'Bangladeshi Taka (BDT)',
                 'brazilian-real' => 'Brazilian Real (BRL)',
                 'british-pound-sterling' => 'British Pound Sterling (GBP)',
@@ -233,16 +233,16 @@ return [
             ],
 
             'installation-processing' => [
-                'krayin' => 'Installing Sijilna',
-                'krayin-info' => 'Creating the database tables, this can take a few moments',
+                'sijilna' => 'Installing Sijilna',
+                'sijilna-info' => 'Creating the database tables, this can take a few moments',
                 'title' => 'Installation',
             ],
 
             'installation-completed' => [
                 'admin-panel' => 'Admin Panel',
-                'krayin-forums' => 'Sijilna Support',
+                'sijilna-forums' => 'Sijilna Support',
                 'customer-panel' => 'Customer Panel',
-                'explore-krayin-extensions' => 'Explore Sijilna Add-ons',
+                'explore-sijilna-extensions' => 'Explore Sijilna Add-ons',
                 'title' => 'Installation Completed',
                 'title-info' => 'Sijilna has been installed successfully.',
             ],
@@ -289,9 +289,9 @@ return [
             ],
 
             'back' => 'Back',
-            'krayin' => 'Sijilna',
-            'krayin-info' => 'a self-hosted CRM',
-            'krayin-logo' => 'Sijilna logo',
+            'sijilna' => 'Sijilna',
+            'sijilna-info' => 'a self-hosted CRM',
+            'sijilna-logo' => 'Sijilna logo',
             'continue' => 'Continue',
             'installation-description' => 'Installing Sijilna takes a few steps. Here is what this wizard does.',
             'installation-info' => 'We are happy to see you here!',

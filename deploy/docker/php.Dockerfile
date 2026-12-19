@@ -74,7 +74,7 @@ WORKDIR /var/www/html
 # state and the tooling directories are excluded there.
 COPY . .
 
-# --no-dev drops Pest, Pint, Debugbar, Faker and the package generator. Nothing on
+# --no-dev drops Pest, Pint, Debugbar and Faker. Nothing on
 # a request path or in the installer's seeders uses a require-dev package, and
 # composer.lock already pins the whole platform, so the production dependency set
 # is fully determined by the lock file.
@@ -93,7 +93,7 @@ RUN composer install \
 # host in production, so these are the fallback for a container run without the
 # mounts (and they are what makes the paths exist before the first chown).
 #
-# config/ is chowned because krayin-crm:install runs `vendor:publish --force` for
+# config/ is chowned because sijilna:install runs `vendor:publish --force` for
 # CoreServiceProvider during the first-boot install, and the entrypoint runs
 # artisan as www-data. The three files it copies (concord.php, cors.php,
 # sanctum.php) are already committed and identical, but a publish that cannot
