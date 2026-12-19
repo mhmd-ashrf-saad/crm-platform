@@ -131,3 +131,13 @@ It makes no decision, writes no code, wires no token, and edits no file under `p
 `app/`. It does not choose a direction - the direction was already chosen on `crm-7qu.1` (A,
 "Register") and its token layer sits on `wip/rebrand-token-layer`. The decision this feeds is
 recorded on `crm-cg3c`; the token foundation itself stays on `crm-7qu.3`.
+
+## Recorded choice
+
+| Field | Value |
+| --- | --- |
+| Chosen combination | Twenty CRM (product UI) + IBM Carbon (token model and RTL) + Wafeq/Zid (Arabic typography sanity check) |
+| Date | 2026-12-20 |
+| Recorded on | bead `crm-cg3c` |
+| Next step | `docs/design/design-clone-plan.md` and beads `crm-7qu.11` - `crm-7qu.18` under reopened epic `crm-7qu` |
+| Recorded by | operator, via the captain |
