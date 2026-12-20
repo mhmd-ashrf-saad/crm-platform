@@ -261,6 +261,8 @@ return [
                     'custom-filters' => 'Custom Filters',
                     'delete-error' => 'Something went wrong while deleting the filter, please try again.',
                     'delete-success' => 'Filter has been deleted successfully.',
+                    'delete-filter' => 'Delete filter',
+                    'name-required' => 'Filter name is required.',
                     'empty-description' => 'There is no selected filters available to save. Please select filters to save.',
                     'empty-title' => 'Add Filters to Save',
                     'name' => 'Name',
@@ -283,6 +285,9 @@ return [
             ],
             'filters' => [
                 'select' => 'Select',
+                'from' => 'From',
+                'to' => 'To',
+                'remove-filter' => 'Remove filter',
                 'title' => 'Filters',
                 'dropdown' => [
                     'searchable' => [
@@ -311,7 +316,12 @@ return [
             ],
             'table' => [
                 'actions' => 'Actions',
+                'label' => 'Records',
+                'loading' => 'Loading...',
+                'no-records-description' => 'Try adjusting the search or filters.',
                 'no-records-available' => 'No Records Available.',
+                'select-record' => 'Select record',
+                'clear-selection' => 'Clear selection',
             ],
         ],
         'modal' => [
@@ -2663,6 +2673,7 @@ return [
         'csv' => 'CSV',
         'download' => 'Download',
         'export' => 'Export',
+        'format' => 'Format',
         'google-contacts' => 'Google Contacts',
         'google-contacts-in-progress' => 'Exporting your contacts to Google… this may take a moment.',
         'google-contacts-total' => 'Total Contacts:',

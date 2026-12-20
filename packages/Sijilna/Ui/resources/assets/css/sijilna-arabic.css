@@ -75,10 +75,10 @@
     --sijilna-ui-page-grid-columns: 12;
     --sijilna-ui-page-grid-margin: 8px;
     --sijilna-ui-page-grid-row: 55px;
-    --sijilna-ui-col-min: 104px;
-    --sijilna-ui-col-min-date: 124px;
-    --sijilna-ui-col-min-money: 160px;
-    --sijilna-ui-col-min-name: 160px;
+    --sijilna-ui-col-min: 104px;       /* Twenty RECORD_TABLE_COLUMN_MIN_WIDTH */
+    --sijilna-ui-col-min-date: 104px;  /* Latin grid keeps Twenty's single 104px min */
+    --sijilna-ui-col-min-money: 104px;
+    --sijilna-ui-col-min-name: 104px;
 
     /*
      * Command menu geometry (slice 1b). Twenty's CommandMenuOpenContainer is a
@@ -132,10 +132,10 @@
     --t-font-size-md: 1.125rem;
     --t-font-weight-regular: 500;
     --t-text-line-height-md: 1.5;
-    --sijilna-ui-col-min: 128px;
-    --sijilna-ui-col-min-date: 124px;
-    --sijilna-ui-col-min-money: 160px;
-    --sijilna-ui-col-min-name: 160px;
+    --sijilna-ui-col-min: 128px;       /* generic text / relation / chip (operator ruling 128-160) */
+    --sijilna-ui-col-min-date: 128px;  /* date at the 128 floor; blueprint 124 raised to the ruling */
+    --sijilna-ui-col-min-money: 160px; /* nowrap money + currency token */
+    --sijilna-ui-col-min-name: 160px;  /* the identity column */
     letter-spacing: normal;
 }
 

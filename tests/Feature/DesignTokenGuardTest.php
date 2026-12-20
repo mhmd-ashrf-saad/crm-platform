@@ -60,6 +60,8 @@ it('scans the three view roots and committed stylesheets, and no colour literal 
         'packages/Webkul/Admin/src/Resources/views/dashboard/index/total-leads.blade.php',
         'packages/Sijilna/Brand/resources/views/design/tokens.blade.php',
         'packages/Webkul/WebForm/src/Resources/views/components/flash-group/item.blade.php',
+        'packages/Sijilna/Ui/resources/views/components/island.blade.php',
+        'packages/Sijilna/Ui/resources/js/components/SijilnaRecordTable.vue',
     );
 
     expect($scan['stylesheets'])->toContain(
@@ -67,6 +69,8 @@ it('scans the three view roots and committed stylesheets, and no colour literal 
         'packages/Webkul/Installer/src/Resources/assets/css/app.css',
         'packages/Webkul/WebForm/src/Resources/assets/css/app.css',
         'docs/sales/html/print.css',
+        'packages/Sijilna/Ui/resources/assets/css/components.css',
+        'packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css',
     );
     expect($scan['stylesheets'])->not->toContain(DESIGN_TOKEN_GUARD_STYLESHEET);
 

@@ -15,6 +15,8 @@ const registry = {
     'theme-toggle': () => import('./islands/ThemeToggle.vue'),
     'profile-menu': () => import('./islands/ProfileMenu.vue'),
     'snack-bar': () => import('./islands/SnackBar.vue'),
+    'record-table': () => import('./components/SijilnaRecordTable.vue'),
+    'record-table-export': () => import('./islands/RecordTableExport.vue'),
 };
 
 const configs = new Map();

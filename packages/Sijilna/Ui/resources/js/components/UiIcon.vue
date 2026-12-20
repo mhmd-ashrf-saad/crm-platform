@@ -31,6 +31,21 @@ const ICONS = {
     'bell': ['M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0'],
     'check': ['M5 12l5 5 9-10'],
     'dot': ['M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z'],
+    'minus': ['M5 12h14'],
+    'filter': ['M4 5h16l-6 7v6l-4 2v-8L4 5Z'],
+    'columns': ['M4 5h16v14H4zM9 5v14M15 5v14'],
+    'arrow-up': ['M12 19V5M6 11l6-6 6 6'],
+    'arrow-down': ['M12 5v14M6 13l6 6 6-6'],
+    'arrow-up-down': ['M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18'],
+    'export': ['M12 15V4M8 8l4-4 4 4', 'M5 14v5h14v-5'],
+    'trash': ['M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', 'M10 11v5M14 11v5'],
+    'edit': ['M4 20h4L20 8l-4-4L4 16v4Z', 'M14 6l4 4'],
+    'eye': ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'],
+    'more': ['M6 12h.01M12 12h.01M18 12h.01'],
+    'chevron-right': ['M9 6l6 6-6 6'],
+    'external': ['M14 5h5v5M19 5l-8 8M10 5H5v14h14v-5'],
+    'grip': ['M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01'],
+    'info': ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 11v5M12 8h.01'],
 };
 
 const paths = computed(() => ICONS[props.name] || ICONS.dot);
