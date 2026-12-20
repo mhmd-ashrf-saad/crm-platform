@@ -83,13 +83,24 @@
             --brand-color: {{ $brandColor }};
         }
 
+        /* A.5 type roles for the anonymous surfaces. Arabic is set larger and
+           heavier than Latin (brand floor 16px/500), so each role reads the
+           -ar column when the document is Arabic; the values stay in the
+           token layer (crm-7qu.13). */
+        .sijilna-type-display{font-size:var(--sijilna-text-display-size);line-height:var(--sijilna-text-display-line-height);font-weight:var(--sijilna-text-display-weight)}
+        .sijilna-type-body{font-size:var(--sijilna-text-body-size);line-height:var(--sijilna-text-body-line-height);font-weight:var(--sijilna-text-body-weight)}
+        .sijilna-type-small{font-size:var(--sijilna-text-small-size);line-height:var(--sijilna-text-small-line-height);font-weight:var(--sijilna-text-small-weight)}
+        :lang(ar) .sijilna-type-display{font-size:var(--sijilna-text-display-ar-size);line-height:var(--sijilna-text-display-ar-line-height);font-weight:var(--sijilna-text-display-ar-weight)}
+        :lang(ar) .sijilna-type-body{font-size:var(--sijilna-text-body-ar-size);line-height:var(--sijilna-text-body-ar-line-height);font-weight:var(--sijilna-text-body-ar-weight)}
+        :lang(ar) .sijilna-type-small{font-size:var(--sijilna-text-small-ar-size);line-height:var(--sijilna-text-small-ar-line-height);font-weight:var(--sijilna-text-small-ar-weight)}
+
         @php echo core()->getConfigData('general.content.custom_scripts.custom_css'); @endphp
     </style>
 
     {!! view_render_event('admin.layout.head') !!}
 </head>
 
-<body class="dark:bg-gray-950">
+<body class="bg-[var(--sijilna-surface-canvas)] dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <div id="app">

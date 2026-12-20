@@ -46,6 +46,7 @@
         'row-selected' => 'Datagrid row selected',
         'header-bar' => 'Admin header bar, follows the configured brand colour',
         'header-text' => 'Header bar text and the reversed wordmark',
+        'header-border' => 'Hairline under the header bar',
         'action-bg' => 'Primary button fill - the configured brand colour',
         'action-hover' => 'Primary button hover',
         'on-action' => 'Text on the primary button',

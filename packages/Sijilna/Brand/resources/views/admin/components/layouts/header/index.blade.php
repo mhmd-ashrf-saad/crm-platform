@@ -7,15 +7,20 @@
      */
     $sijilnaLocaleSuffix = app()->getLocale() === 'ar' ? '-ar' : '';
 
-    $sijilnaLogoLight = \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.$sijilnaLocaleSuffix.'.svg');
+    /**
+     * The bar is navy in both colour modes (--sijilna-header-bar), so the
+     * reversed paper lockup is the light one too; the toggle swaps two files
+     * that are the same mark.
+     */
+    $sijilnaLogoLight = \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.$sijilnaLocaleSuffix.'-reversed.svg');
 
-    $sijilnaLogoDark = \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.$sijilnaLocaleSuffix.'-reversed.svg');
+    $sijilnaLogoDark = $sijilnaLogoLight;
 @endphp
 
-<header class="sticky top-0 z-[10001] flex items-center justify-between gap-1 border-b border-gray-300 bg-white px-4 py-2.5 transition-all dark:border-gray-800 dark:bg-gray-900">  
+<header class="sticky top-0 z-[10001] flex items-center justify-between gap-1 border-b border-[var(--sijilna-header-border)] bg-[var(--sijilna-header-bar)] px-4 py-2.5 transition-all">
     <!-- logo -->
     <div
-        class="flex items-center gap-1.5"
+        class="flex items-center gap-1.5 text-[var(--sijilna-header-text)]"
         data-sijilna-brand="{{ $sijilnaLogoLight }}"
         data-sijilna-brand-dark="{{ $sijilnaLogoDark }}"
         data-sijilna-dark-mode="{{ request()->cookie('dark_mode') ?? 0 }}"
@@ -27,7 +32,7 @@
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
                     class="h-10"
-                    src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
+                    src="{{ $logo === \Sijilna\Brand\Brand::PUBLISHED_LOGO_PATH ? $sijilnaLogoLight : \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                     id="logo-image"
                     alt="{{ config('app.name') }}"
                 />
@@ -57,8 +62,8 @@
         @include('admin::components.layouts.header.quick-creation')
     </div>
 
-    <div class="flex items-center gap-2.5">
-        <div class="md:hidden">
+    <div class="flex items-center gap-2.5 text-[var(--sijilna-header-text)]">
+        <div class="text-[var(--sijilna-text-primary)] md:hidden">
             <!-- Mega Search Bar -->
             @include('admin::components.layouts.header.mobile.mega-search')
         </div>
@@ -93,7 +98,7 @@
                         />
                     </button>
                 @else
-                    <button class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-pink-400 font-semibold leading-6 text-white">
+                    <button class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--sijilna-surface-sunken)] font-semibold leading-6 text-[var(--sijilna-text-primary)]">
                         {{ substr($user->name, 0, 1) }}
                     </button>
                 @endif

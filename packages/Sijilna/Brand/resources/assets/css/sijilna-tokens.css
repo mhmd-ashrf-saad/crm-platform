@@ -374,6 +374,9 @@
 
     --sijilna-header-bar: var(--brand-color, #0B3C5D);
     --sijilna-header-text: #FAF7F1;
+    /* The hairline under the bar: a navy bar cannot rule itself, so the rule
+     * takes the 950 step of the same ramp (crm-7qu.13). */
+    --sijilna-header-border: #002843;
 
     /* ---------------------------------------------------------------------
      * A.7 - elevation. Three shadows at 4-10% navy; a card still carries its
@@ -625,6 +628,7 @@
 
     --sijilna-header-bar: #002843;
     --sijilna-header-text: #FAF7F1;
+    --sijilna-header-border: #445162;
 
     /* A shadow on a dark canvas needs more opacity to be seen at all, and it
      * separates surfaces rather than darkening them. */

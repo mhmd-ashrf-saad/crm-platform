@@ -5,7 +5,7 @@
     </x-slot>
 
     <!-- Error page Information -->
-	<div class="flex h-[100vh] items-center justify-center bg-white dark:bg-gray-900">
+	<div class="flex min-h-[100vh] items-center justify-center bg-[var(--sijilna-surface-canvas)]">
         <div class="flex max-w-[745px] items-center gap-5">
             <div class="flex w-full flex-col gap-6">
                 <img
@@ -17,43 +17,43 @@
                     class="w-40 ltr:pr-16 rtl:pl-16"
                 >
 
-				<div class="text-[38px] font-bold text-gray-800 dark:text-white">
+				<h1 class="sijilna-type-display text-[var(--sijilna-text-primary)]">
                     {{ $errorCode }}
-                </div>
+                </h1>
 
-                <p class="text-sm text-gray-800 dark:text-white">
+                <div class="sijilna-type-body text-[var(--sijilna-text-primary)]">
                     @lang("admin::app.errors.{$errorCode}.description")
-                </p>
+                </div>
 
                 <div class="flex items-center gap-2.5">
                     <a
                         href="{{ url()->previous() }}"
-                        class="cursor-pointer text-sm font-semibold text-blue-600 transition-all hover:underline"
+                        class="sijilna-type-body cursor-pointer text-[var(--sijilna-link)] transition-all hover:text-[var(--sijilna-link-hover)] hover:underline"
                     >
                         @lang('admin::app.errors.go-back')
                     </a>
 
                     <span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="6" height="7" viewBox="0 0 6 7" fill="none">
-                            <circle cx="3" cy="3.5" r="3" fill="#9CA3AF"/>
+                            <circle cx="3" cy="3.5" r="3" class="fill-[var(--sijilna-text-muted)]"/>
                         </svg>
                     </span>
 
                     <a
                         href="{{ route('admin.dashboard.index') }}"
-                        class="hover:underlsine text-sm font-semibold text-blue-600 transition-all"
+                        class="sijilna-type-body text-[var(--sijilna-link)] transition-all hover:text-[var(--sijilna-link-hover)] hover:underline"
                     >
                         @lang('admin::app.errors.dashboard')
                     </a>
                 </div>
 
-                <p class="text-sm text-gray-800 dark:text-white">
+                <div class="sijilna-type-body text-[var(--sijilna-text-primary)]">
                     @lang('admin::app.errors.support', [
                         'link' => 'mailto:support@example.com',
                         'email' => 'support@example.com',
-                        'class' => 'font-semibold text-blue-600 transition-all hover:underline',
+                        'class' => 'text-[var(--sijilna-link)] transition-all hover:text-[var(--sijilna-link-hover)] hover:underline',
                     ])
-                </p>
+                </div>
             </div>
 
             <div class="w-full">

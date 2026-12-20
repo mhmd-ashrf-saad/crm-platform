@@ -131,7 +131,7 @@
     {!! view_render_event('admin.layout.head.after') !!}
 </head>
 
-<body class="h-full font-inter dark:bg-gray-950">
+<body class="h-full bg-[var(--sijilna-surface-canvas)] font-inter dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <a href="#main-content" class="skip-to-content">@lang('admin::app.common.skip-to-content')</a>
@@ -167,7 +167,7 @@
                 $showPoweredBy = (bool) core()->getConfigData('general.settings.footer.show');
             @endphp
 
-            <div class="flex min-h-[calc(100vh-62px)] max-w-full flex-1 flex-col bg-gray-100 pt-3 transition-all duration-300 dark:bg-gray-950">
+            <div class="flex min-h-[calc(100vh-62px)] max-w-full flex-1 flex-col bg-[var(--sijilna-surface-canvas)] pt-3 transition-all duration-300 dark:bg-gray-950">
                 <!-- Page Content Blade Component -->
                 <main id="main-content" tabindex="-1" class="px-4 {{ $showPoweredBy ? 'pb-[72px]' : 'pb-4' }} transition-all duration-300 lg:ltr:pl-[215px] lg:group-[.sidebar-collapsed]/container:ltr:pl-[85px] lg:rtl:pr-[215px] lg:group-[.sidebar-collapsed]/container:rtl:pr-[85px]">
                     {{ $slot }}

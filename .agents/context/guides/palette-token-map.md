@@ -220,6 +220,46 @@ steps and steps `27..32` exist in the cached file but the recorded gap row names
 `--t-spacing-0..26`, so only that range is mapped; Twenty's underline shadow and
 fullscreen modal calc are likewise outside the gap table and not added.
 
+## Surface restyle (crm-7qu.13)
+
+The surfaces slice 3 restyled read the alias tokens straight from the brand package's own
+override views, as Tailwind arbitrary utilities, so the token a surface consumes is named at
+that point of use. No core view and no line of `app.css` was edited.
+
+| Surface | Mechanism in the brand view | Token(s) |
+| ------- | --------------------------- | -------- |
+| page canvas | `bg-[var(--sijilna-surface-canvas)]` on the shell body, the shell content column and the anonymous layout body | `--sijilna-surface-canvas` (paper `#FAF7F1`, dark `#031526`) |
+| app header bar | `bg-[var(--sijilna-header-bar)]` on the bar; the cream text colour sits on the logo group and the action group, never on the bar itself, so the search icons inside the white field keep the body ink | `--sijilna-header-bar`, `--sijilna-header-text` |
+| header hairline | `border-[var(--sijilna-header-border)]` | `--sijilna-header-border` (new: `#002843`, dark `#445162`) |
+| auth card | `bg-[var(--sijilna-surface-card)] border border-[var(--sijilna-border-subtle)] rounded-[var(--sijilna-radius-lg)] shadow-elevation-2` | surface, border, radius, elevation |
+| cards in the core views | the `.box-shadow` class 55 core card containers already carry, defined by a Tailwind plugin | `--sijilna-elevation-1` |
+| auth type roles | `.sijilna-type-display`, `-body`, `-small` in the anonymous layout; `:lang(ar)` reads the `-ar` column | A.5 role tokens |
+| links and marks | `text-[var(--sijilna-link)]`, `hover:text-[var(--sijilna-link-hover)]`, `fill-[var(--sijilna-text-muted)]` | alias tokens |
+
+### The two additions in `tailwind.config.js`
+
+- `theme.extend.boxShadow` maps `shadow-elevation-1..3` onto the elevation tokens. An
+  arbitrary `shadow-[var(--sijilna-elevation-2)]` does NOT work: Tailwind reads an
+  arbitrary shadow whose value is a `var()` as a shadow COLOUR and emits only
+  `--tw-shadow-color`, so the card renders with no shadow at all (measured in the built CSS).
+- the `plugins` entry defines `.box-shadow`. `app.css` never declares that class, so every
+  card in the core views shipped with its border and no elevation; defining the class in the
+  map is how this slice reached a core surface without editing it.
+
+### Not reachable without editing core
+
+Named with the file that blocks them, for the bead that owns the cut:
+
+| Blocked | File and rule |
+| ------- | ------------- |
+| A.5 role line-heights on a `<p>` | `packages/Webkul/Admin/src/Resources/assets/css/app.css` `p { @apply text-[14px] !leading-[17px]; }` - the `!important` beats an inline style, so the auth views use `<h1>`/`<div>` for role text and core `<p>` copy keeps 17px |
+| dark-mode icon colour inside the navy header | `app.css` `html.dark [class^="icon-"] { color: #d1d5db }` - the selector outranks a utility on the icon, so the search, bell and theme glyphs read neutral grey in dark rather than `--sijilna-header-text` |
+| skeleton surfaces | `app.css` `.light-shimmer-bg` / `.shimmer` literal `#f6f6f6`/`#f0f0f0`/`#1f2937`/`#1a2232` |
+| scrollbar chrome | `app.css` `::-webkit-scrollbar` and `.journal-scroll` literal `#f1f1f1`/`#888`/`#fff`/`#e9e9e9` |
+| the Arabic body floor on the sign-in form | `packages/Webkul/Admin/src/Resources/views/components/form/control-group/{label,control}.blade.php` set `text-sm font-normal`, so labels and inputs stay below 16px/500 in Arabic until the component slice (`crm-7qu.14`) |
+| the configured logo on the sign-in screens in dark | `tests/Feature/DemoPolishOriginAndCalendarTest.php:94` pins the sign-in logo to `/storage/<configured path>`, so the brand's navy-on-paper raster still shows as a paper plate on the dark canvas instead of the reversed cut the header uses |
+| the sidebar surface and its collapse control | `packages/Webkul/Admin/src/Resources/views/components/layouts/sidebar/desktop/index.blade.php` is core; it is already token-correct through the palette map (`bg-white`, `dark:bg-gray-900`, `border-gray-300`, `bg-brandColor`) and needed no edit |
+
 ## Related
 
 - Token values and their source → `docs/design/rebrand-palette-directions.md` section A

@@ -284,13 +284,36 @@ module.exports = {
             fontFamily: {
                 inter: ['Inter'],
                 icon: ['icomoon']
-            }
+            },
+
+            /*
+             * Direction A elevation (crm-7qu.13). Tailwind's own shadow scale is black at 10-25%;
+             * the recorded tiers are navy at 4-10%, and each token restates itself in `.dark`, so
+             * a surface that names an elevation follows the colour mode without a `dark:` class.
+             */
+            boxShadow: {
+                "elevation-1": "var(--sijilna-elevation-1)",
+                "elevation-2": "var(--sijilna-elevation-2)",
+                "elevation-3": "var(--sijilna-elevation-3)",
+            },
         },
     },
     
     darkMode: 'class',
 
-    plugins: [],
+    plugins: [
+        /**
+         * Krayin's card containers name a `box-shadow` class that app.css never defines, so every
+         * card shipped with its border and no elevation at all. Defining the class here resolves
+         * the existing name to the elevation token instead of rewriting the 55 core views that
+         * carry it.
+         */
+        function ({ addComponents }) {
+            addComponents({
+                ".box-shadow": { boxShadow: "var(--sijilna-elevation-1)" },
+            });
+        },
+    ],
 
     safelist: [
         {

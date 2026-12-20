@@ -4,7 +4,7 @@
         @lang('admin::app.users.reset-password.title')
     </x-slot>
 
-    <div class="flex h-[100vh] flex-col items-center justify-center gap-10">
+    <div class="flex min-h-[100vh] flex-col items-center justify-center gap-10">
         <div class="flex flex-col items-center gap-5">
             <!-- Logo -->
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
@@ -21,15 +21,15 @@
                 />
             @endif
 
-            <div class="box-shadow flex min-w-[300px] flex-col rounded-md bg-white dark:bg-gray-900">
+            <div class="flex min-w-[300px] flex-col rounded-[var(--sijilna-radius-lg)] border border-[var(--sijilna-border-subtle)] bg-[var(--sijilna-surface-card)] shadow-elevation-2">
                 {!! view_render_event('admin.sessions.reset-password.form_controls.before') !!}
 
                 <!-- Login Form -->
                 <x-admin::form :action="route('admin.reset_password.store')">
                     <div class="p-4">
-                        <p class="text-xl font-bold text-gray-800 dark:text-white">
+                        <h1 class="sijilna-type-display text-[var(--sijilna-text-primary)]">
                             @lang('admin::app.users.reset-password.title')
-                        </p>
+                        </h1>
                     </div>
 
                     <x-admin::form.control-group.control
@@ -102,7 +102,7 @@
                     <div class="flex items-center justify-between p-4">
                         <!-- Back Button-->
                         <a
-                            class="cursor-pointer text-xs font-semibold leading-6 text-brandColor dark:text-gray-300"
+                            class="sijilna-type-body cursor-pointer text-[var(--sijilna-link)] hover:text-[var(--sijilna-link-hover)]"
                             href="{{ route('admin.session.create') }}"
                         >
                             @lang('admin::app.users.reset-password.back-link-title')
@@ -121,7 +121,7 @@
         </div>
 
         <!-- Powered By -->
-        <div class="text-sm font-normal dark:text-gray-300">
+        <div class="sijilna-type-small text-[var(--sijilna-text-secondary)]">
             @lang('admin::app.components.layouts.powered-by.description')
         </div>
     </div>
