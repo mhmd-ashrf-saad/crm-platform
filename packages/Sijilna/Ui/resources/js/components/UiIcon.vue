@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { UI_ICONS_EXTRA } from './icons-extra.js';
 
 const props = defineProps({
     name: { type: String, required: true },
@@ -9,6 +10,7 @@ const props = defineProps({
 });
 
 const ICONS = {
+    ...UI_ICONS_EXTRA,
     'menu': ['M4 6h16M4 12h16M4 18h16'],
     'close': ['M6 6l12 12M18 6L6 18'],
     'chevron-left': ['M15 6l-6 6 6 6'],
