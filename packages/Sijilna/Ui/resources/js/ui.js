@@ -5,7 +5,11 @@ import '../assets/css/ui.css';
 
 import { createApp } from 'vue';
 
+const commandMenu = () => import('./islands/CommandMenuIsland.vue');
+
 const registry = {
+    'command-menu': commandMenu,
+    'command-menu-mobile': commandMenu,
     'navigation-drawer': () => import('./islands/NavigationDrawer.vue'),
     'navigation-toggle': () => import('./islands/NavigationToggle.vue'),
     'theme-toggle': () => import('./islands/ThemeToggle.vue'),

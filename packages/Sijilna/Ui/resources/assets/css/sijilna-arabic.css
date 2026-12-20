@@ -80,6 +80,20 @@
     --sijilna-ui-col-min-money: 160px;
     --sijilna-ui-col-min-name: 160px;
 
+    /*
+     * Command menu geometry (slice 1b). Twenty's CommandMenuOpenContainer is a
+     * full-height side panel list; the width is the measured 400px side-panel
+     * default, and the 32px/24px rows follow Twenty's 4px spacing scale
+     * (spacing[8] = 32, spacing[6] = 24) because ListItem's literal height was
+     * not extracted. Motion below uses the 75/150/300 tiers only.
+     */
+    --sijilna-ui-command-menu-width: var(--sijilna-ui-side-panel-width);
+    --sijilna-ui-command-menu-item-height: 32px;
+    --sijilna-ui-command-menu-tab-height: 32px;
+    --sijilna-ui-command-menu-section-height: 24px;
+    --sijilna-ui-command-menu-input-height: 32px;
+    --sijilna-ui-command-menu-z: 10050;
+
     /* Motion: only Twenty's 75 / 150 / 300 / 1500 ms tiers (blueprint §G.2). */
     --si-motion-instant: calc(var(--t-animation-duration-instant) * 1s);
     --si-motion-fast: calc(var(--t-animation-duration-fast) * 1s);
@@ -158,7 +172,17 @@
 }
 
 :lang(ar) .t-page-header__subtitle,
-:lang(ar) .t-auth__hint {
+:lang(ar) .t-auth__hint,
+:lang(ar) .t-search-input__field,
+:lang(ar) .t-command-menu__tab,
+:lang(ar) .t-command-menu__item-title,
+:lang(ar) .t-command-menu__item-subtitle,
+:lang(ar) .t-command-menu__item-meta,
+:lang(ar) .t-command-menu__explore,
+:lang(ar) .t-command-menu__hint,
+:lang(ar) .t-command-menu__empty-text,
+:lang(ar) .t-command-menu__badge,
+:lang(ar) .t-kbd {
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.5;

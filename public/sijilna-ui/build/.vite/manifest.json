@@ -1,67 +1,77 @@
 {
-  "_UiIcon-DIrmntkx.js": {
-    "file": "chunks/UiIcon-DIrmntkx.js",
+  "_UiIcon-TTs7pMGg.js": {
+    "file": "chunks/UiIcon-TTs7pMGg.js",
     "name": "UiIcon",
     "imports": [
       "resources/js/ui.js"
     ]
   },
-  "_drawer-BzH7tzcd.js": {
-    "file": "chunks/drawer-BzH7tzcd.js",
+  "_drawer-YEsnfPZ6.js": {
+    "file": "chunks/drawer-YEsnfPZ6.js",
     "name": "drawer",
     "imports": [
       "resources/js/ui.js"
     ]
   },
+  "resources/js/islands/CommandMenuIsland.vue": {
+    "file": "chunks/CommandMenuIsland-DL5hET4g.js",
+    "name": "CommandMenuIsland",
+    "src": "resources/js/islands/CommandMenuIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-TTs7pMGg.js"
+    ]
+  },
   "resources/js/islands/NavigationDrawer.vue": {
-    "file": "chunks/NavigationDrawer-D2f0PFYs.js",
+    "file": "chunks/NavigationDrawer-Drdj6wMY.js",
     "name": "NavigationDrawer",
     "src": "resources/js/islands/NavigationDrawer.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js",
-      "_drawer-BzH7tzcd.js"
+      "_UiIcon-TTs7pMGg.js",
+      "_drawer-YEsnfPZ6.js"
     ]
   },
   "resources/js/islands/NavigationToggle.vue": {
-    "file": "chunks/NavigationToggle-H2QbA13c.js",
+    "file": "chunks/NavigationToggle-BapPRiKB.js",
     "name": "NavigationToggle",
     "src": "resources/js/islands/NavigationToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-DIrmntkx.js",
-      "_drawer-BzH7tzcd.js",
+      "_UiIcon-TTs7pMGg.js",
+      "_drawer-YEsnfPZ6.js",
       "resources/js/ui.js"
     ]
   },
   "resources/js/islands/ProfileMenu.vue": {
-    "file": "chunks/ProfileMenu-CqB8mqqp.js",
+    "file": "chunks/ProfileMenu-CZulBc7N.js",
     "name": "ProfileMenu",
     "src": "resources/js/islands/ProfileMenu.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js"
+      "_UiIcon-TTs7pMGg.js"
     ]
   },
   "resources/js/islands/SnackBar.vue": {
-    "file": "chunks/SnackBar-B-L0DOOd.js",
+    "file": "chunks/SnackBar-BLvfZauI.js",
     "name": "SnackBar",
     "src": "resources/js/islands/SnackBar.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js"
+      "_UiIcon-TTs7pMGg.js"
     ]
   },
   "resources/js/islands/ThemeToggle.vue": {
-    "file": "chunks/ThemeToggle-CAAh6uNe.js",
+    "file": "chunks/ThemeToggle-CDwXIoCn.js",
     "name": "ThemeToggle",
     "src": "resources/js/islands/ThemeToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-DIrmntkx.js",
+      "_UiIcon-TTs7pMGg.js",
       "resources/js/ui.js"
     ]
   },
@@ -71,6 +81,7 @@
     "src": "resources/js/ui.js",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/islands/CommandMenuIsland.vue",
       "resources/js/islands/NavigationDrawer.vue",
       "resources/js/islands/NavigationToggle.vue",
       "resources/js/islands/ThemeToggle.vue",

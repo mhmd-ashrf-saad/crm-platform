@@ -243,7 +243,7 @@ test.describe("mega search modal", () => {
                     return false;
                 }
 
-                return !! el.closest('[class*="z-[10004]"]');
+                return !! el.closest('[data-command-menu-layer]');
             },
             { x: box.x + box.width / 2, y: box.y + box.height / 2 }
         );
@@ -257,7 +257,7 @@ test.describe("mega search modal", () => {
     test("the backdrop dims the page behind the modal", async ({ adminPage }) => {
         await adminPage.keyboard.press("Control+k");
 
-        const backdrop = adminPage.locator('[class*="z-[10004]"]').first();
+        const backdrop = adminPage.locator('[data-command-menu-layer]').first();
 
         await expect(backdrop).toBeVisible();
 
@@ -341,7 +341,7 @@ test.describe("mega search modal", () => {
     test("the page behind the modal is blurred", async ({ adminPage }) => {
         await adminPage.keyboard.press("Control+k");
 
-        const backdrop = adminPage.locator('[class*="z-[10004]"]').first();
+        const backdrop = adminPage.locator('[data-command-menu-layer]').first();
 
         await expect(backdrop).toBeVisible();
 

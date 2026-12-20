@@ -29,7 +29,7 @@
     </div>
 
     <div class="t-app-header__center">
-        <!-- Mega Search Bar (old-markup; rebuilt in slice 1b) -->
+        <!-- Mega Search Bar (CommandMenu island, slice 1b) -->
         @include('admin::components.layouts.header.desktop.mega-search')
 
         <!-- Quick Creation Bar -->
@@ -38,7 +38,7 @@
 
     <div class="t-app-header__actions">
         <div class="t-app-header__mobile-search">
-            <!-- Mega Search Bar (mobile, old-markup; slice 1b) -->
+            <!-- Mega Search Bar (mobile CommandMenu trigger, slice 1b) -->
             @include('admin::components.layouts.header.mobile.mega-search')
         </div>
 

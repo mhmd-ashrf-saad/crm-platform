@@ -80,7 +80,7 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 ./vendor/bin/pest tests/Feature/DesignTokenGuardTest.php --compact
 ```
 
-## Current baseline: 43 files, 289 occurrences
+## Current baseline: 41 files, 1014 occurrences
 
 | File | Counts by pattern | Why it stays |
 | --- | --- | --- |
@@ -91,6 +91,7 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 | `packages/Sijilna/Brand/resources/views/design/tokens.blade.php` | view-color-literal x1 | Prose on the token reference page quoting #12263A as an example of the channel mechanism. |
 | `packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php` | view-color-literal x2 | Installer flash message colours (#fde68a, #1F2937) in the Brand installer page. |
 | `packages/Sijilna/Brand/resources/views/marketing/layout.blade.php` | view-color-literal x20 | Marketing landing page inline style block brand custom properties and static document colours. |
+| `packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css` | stylesheet-color-literal x728 | Verbatim copy of Twenty's theme token sheet (`PROVENANCE.md`); it is the token source every kit component resolves through `var(--t-*)`, so its literal values are the definitions rather than usages. |
 | `packages/Webkul/Admin/src/Resources/assets/css/app.css` | arbitrary-color-utility x3, unmapped-palette-utility x2, stylesheet-color-literal x19 | Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI. |
 | `packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php` | arbitrary-color-utility x1 | Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision. |
 | `packages/Webkul/Admin/src/Resources/views/activities/index.blade.php` | inline-style-color x2, view-color-literal x37 | FullCalendar event colours, the 12-colour activity picker palette, and calendar chrome rgba/box-shadow literals inside the page style block. |
@@ -99,13 +100,11 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 | `packages/Webkul/Admin/src/Resources/views/components/dropdown/index.blade.php` | arbitrary-color-utility x2 | Two black #0000001F drop-shadow arbitrary utilities on the dropdown panels. |
 | `packages/Webkul/Admin/src/Resources/views/components/flash-group/item.blade.php` | arbitrary-color-utility x1, view-color-literal x13 | Legacy toast palette (#16A34A / #FF4D50 / #FBAD15 / #0E90D9) in inline colour strings plus a black shadow utility; recorded residual in palette-token-map.md. |
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/anonymous.blade.php` | view-color-literal x1 | $brandColor fallback #0E90D9 for the core anonymous layout when no brand colour is configured. |
-| `packages/Webkul/Admin/src/Resources/views/components/layouts/header/desktop/mega-search.blade.php` | arbitrary-color-utility x1 | Multi-layer black rgba() drop-shadow arbitrary utility on the desktop mega-search panel. |
-| `packages/Webkul/Admin/src/Resources/views/components/layouts/header/mobile/mega-search.blade.php` | arbitrary-color-utility x1 | Multi-layer black rgba() drop-shadow arbitrary utility on the mobile mega-search panel. |
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/header/notifications.blade.php` | inline-style-color x2 | #4CAF27 notification badge fill and icon colour set inline in the header notifications component. |
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php` | view-color-literal x5 | $brandColor fallback #0E90D9 plus the skip-link/focus #fff rules in the core shell inline style block. |
 | `packages/Webkul/Admin/src/Resources/views/components/tags/index.blade.php` | arbitrary-color-utility x1, inline-style-color x1, view-color-literal x12 | Stored tag colour swatches (database hex palette and #546E7A default), inline tag chip colour string and a black shadow utility. |
 | `packages/Webkul/Admin/src/Resources/views/configuration/field-type.blade.php` | view-color-literal x1 | Colour-picker field default #ffffff value in the configuration field component. |
-| `packages/Webkul/Admin/src/Resources/views/configuration/index.blade.php` | arbitrary-color-utility x1 | Multi-layer black rgba() drop-shadow arbitrary utility on the configuration mega-search panel. |
+| `packages/Webkul/Admin/src/Resources/views/configuration/index.blade.php` | arbitrary-color-utility x1 | Multi-layer black rgba() drop-shadow arbitrary utility on the configuration search panel. |
 | `packages/Webkul/Admin/src/Resources/views/dashboard/index/open-leads-by-states.blade.php` | view-color-literal x3 | Chart.js gradient rgba() stops and transparent border colour for the open-leads-by-state chart. |
 | `packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue-by-sources.blade.php` | view-color-literal x3 | Chart.js series colour palette for the revenue-by-sources chart. |
 | `packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue-by-types.blade.php` | view-color-literal x3 | Chart.js series colour palette for the revenue-by-types chart. |
@@ -115,7 +114,6 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 | `packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php` | inline-style-color x1 | Transactional email inline hex colour for mail-client compatibility. |
 | `packages/Webkul/Admin/src/Resources/views/emails/users/create.blade.php` | inline-style-color x2 | Transactional account email inline hex colours for mail-client compatibility. |
 | `packages/Webkul/Admin/src/Resources/views/emails/users/forget-password.blade.php` | inline-style-color x6 | Transactional password-reset email inline hex colours and button fill for mail-client compatibility. |
-| `packages/Webkul/Admin/src/Resources/views/errors/index.blade.php` | view-color-literal x1 | Error illustration SVG fill (#9CA3AF) baked into the inline vector. |
 | `packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php` | view-color-literal x12 | Kanban avatar and tag colour palette arrays for the pipeline board. |
 | `packages/Webkul/Admin/src/Resources/views/leads/view.blade.php` | view-color-literal x1 | Lead status colour map (#FEE2E2) for the record header badge. |
 | `packages/Webkul/Admin/src/Resources/views/mail/index.blade.php` | view-color-literal x12 | Mail list tag and avatar colour palette arrays. |

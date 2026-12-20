@@ -1,12 +1,12 @@
-@for ($i = 0; $i < 3; $i++)
-    <div class="flex justify-between gap-2.5 border-b border-slate-300 p-4 dark:border-gray-800">
-        <!-- Left Information -->
-        <div class="flex gap-2.5">
-            <!-- Details -->
-            <div class="grid place-content-start gap-1.5">
-                <p class="shimmer h-[17px] w-[150px]"></p>
-                <p class="shimmer h-[17px] w-[350px]"></p>
-            </div>
-        </div>
+@props(['rows' => 3])
+
+@for ($i = 0; $i < ($rows ?? 3); $i++)
+    <div class="t-command-menu__skeleton-row">
+        <span class="t-command-menu__skeleton-icon t-shimmer"></span>
+
+        <span class="t-command-menu__skeleton-copy">
+            <span class="t-command-menu__skeleton-line t-command-menu__skeleton-line--title t-shimmer"></span>
+            <span class="t-command-menu__skeleton-line t-command-menu__skeleton-line--subtitle t-shimmer"></span>
+        </span>
     </div>
 @endfor
