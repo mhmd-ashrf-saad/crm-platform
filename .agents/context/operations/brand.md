@@ -1,4 +1,4 @@
-<!-- Context: operations/brand.md | Priority: high | Version: 1.4 | Updated: 2026-11-04 -->
+<!-- Context: operations/brand.md | Priority: high | Version: 1.5 | Updated: 2026-12-20 -->
 
 # Sijilna Brand
 
@@ -114,10 +114,17 @@ null unless the path is set **and** the file exists on the `public` disk — and
 is a raster, never an SVG (the Settings field validates `bmp/jpeg/jpg/png/webp`).
 **Verification gap:** the rendered PDF has no suite guard (it needs a seeded admin,
 so it was checked out-of-band); `tests/Feature/RebrandRegressionTest.php` guards
-the mechanism, not the PDF itself. Two deliberate non-changes:
+the mechanism, not the PDF itself. One deliberate non-change:
 `general.design.admin_logo.favicon` stays unset (read by one view, which already
-falls back to the package's crisp SVG), and `Admin/src/Config/core_config.php`
-stays unedited.
+falls back to the package's crisp SVG). `Admin/src/Config/core_config.php` is no
+longer unedited: the footer credit default is plain text since 2026-12-20,
+recorded in [../guides/rebrand-boundary.md](../guides/rebrand-boundary.md).
+
+The footer credit `general.settings.footer.label` is plain text with no hyperlink:
+`Brand::FOOTER_CREDIT` is `مدعوم من Sijilna.`, the provider fallback matches it,
+and the `core_config.php` default is `Powered by Sijilna.`. Migration
+`2026_12_20_000000_drop_website_link_from_footer_credit` rewrites an existing
+stored shipped row to the plain wording and leaves a customised row untouched.
 
 `SIJILNA_BRAND_PRIMARY_COLOR` derives the full primary ramp in OKLCH through
 `PrimaryScale`, appends the override after the shipped token stylesheet and

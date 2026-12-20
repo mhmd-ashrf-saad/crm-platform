@@ -291,6 +291,12 @@ what an untouched row on an existing installation still holds, and
 operator's own edit. An English install now reads `Powered by` on the login page
 and the Arabic credit at the bottom of the same screen; that is the trade the
 one-stored-row design forces.
+
+Updated 2026-12-20 (operator request): the sijilna.com hyperlink was removed from
+the footer credit. The shipped value is now plain text — `مدعوم من Sijilna.` (and
+`Powered by Sijilna.` for the `core_config.php` default) — in `Brand::FOOTER_CREDIT`,
+the provider fallback and the config default; `2026_12_20_000000_drop_website_link_from_footer_credit`
+rewrites a stored shipped row and leaves a customised row untouched.
 `rgb(11, 60, 93)` is register blue `#0B3C5D` (10.80:1 on `#FAF7F1`, 11.55:1 on
 `#FFFFFF` — AA and AAA). It replaces the vendor blue `rgb(14, 144, 217)` not in
 the palette. The field type is a TinyMCE `editor` and the value passes through

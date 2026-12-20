@@ -197,15 +197,14 @@ class BrandingServiceProvider extends ServiceProvider
     protected function overrideFooterCredit(): void
     {
         /*
-         * A white-labelled instance credits its own product name, as plain
-         * text: the validated name carries no markup, so it needs none of
-         * the house credit's span/link. With no client name configured the
-         * shipped house credit is byte-identical to before (crm-xj8).
+         * Both the house credit and a white-labelled client's product name are
+         * plain text (crm-xj8): the validated name carries no markup, and the
+         * house credit's hyperlink was removed by operator request.
          */
         $credit = config('sijilna.footer_credit')
             ?? (class_exists(Brand::class)
                 ? Brand::FOOTER_CREDIT
-                : 'مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.');
+                : 'مدعوم من Sijilna.');
 
         config([
             'settings.footer.label' => $credit,
