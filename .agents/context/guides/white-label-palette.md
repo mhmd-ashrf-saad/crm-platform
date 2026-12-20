@@ -10,8 +10,9 @@ lives in `packages/Sijilna/Brand/src/PrimaryScale.php` and is wired by
 ## Key points
 
 - **Configuration surface:** `SIJILNA_BRAND_PRIMARY_COLOR` in the instance's
-  `.env`, read through `config/sijilna.php` as `sijilna.brand_color`. An unset
-  value keeps the house palette with no warning.
+  `.env`, read through `config/sijilna.php` as the raw `sijilna.primary_color`
+  and resolved at boot into `sijilna.brand_color` / `sijilna.brand_color_custom`.
+  An unset value keeps the house palette with no warning.
 - **Derivation:** `PrimaryScale::deriveSteps()` converts the anchor to OKLCH,
   pins it at `primary-900`, and builds the other steps from the recorded
   Direction A lightness ladder and chroma profile at the anchor's hue. Each
@@ -64,7 +65,9 @@ php artisan test --filter=WhiteLabelPaletteTest
 Expected: Pint exits 0; the palette test file covers exact Direction A steps,
 the `#7A1F1F` derivation and appended stylesheet, the `#B07D2B` anchor refusal,
 the `#8A5A1A` derived-role refusal, the default binary stylesheet, the default
-reference page, the override route/page and the unsafe fallback.
+reference page, the override route/page, the unsafe fallback and the boot-time
+config wiring (valid anchor sets `brand_color` and a hashed `tokens_version`;
+unsafe anchor keeps the house colour and the plain mtime version).
 
 ## Related
 

@@ -138,8 +138,8 @@ class BrandingServiceProvider extends ServiceProvider
         }
 
         /**
-         * The brand package is not a composer package (see README.md), so the
-         * file is loaded explicitly before the container resolves the class.
+         * The brand package is not a composer package (see README.md), so its
+         * files are loaded explicitly before the container resolves the class.
          */
         $this->loadBrandConstants();
 
@@ -167,10 +167,10 @@ class BrandingServiceProvider extends ServiceProvider
     }
 
     /**
-     * Load the brand package's constants class.
+     * Load the brand package's constant-bearing classes, Brand and PrimaryScale.
      *
-     * The package has no composer PSR-4 entry — see README.md for why — so the
-     * file is required explicitly at boot for web and console alike.
+     * The package has no composer PSR-4 entry — see README.md for why — so both
+     * files are required explicitly at boot for web and console alike.
      */
     protected function loadBrandConstants(): void
     {

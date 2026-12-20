@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Sijilna\Brand\Brand;
 use Sijilna\Brand\PrimaryScale;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -126,4 +127,54 @@ it('keeps the house stylesheet and page when the derivation is unsafe', function
     $page->assertOk();
 
     expect($page->getContent())->not->toContain('Per-client palette override');
+});
+
+it('derives the boot-time brand colour and token version from the configured primary colour', function () {
+    $key = 'SIJILNA_BRAND_PRIMARY_COLOR';
+    $backup = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
+
+    $version = (string) filemtime(base_path('packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css'));
+
+    try {
+        foreach ([
+            '#7A1F1F' => [
+                'color' => '#7A1F1F',
+                'custom' => true,
+                'tokens_version' => $version.'-'.substr(md5(PrimaryScale::resolve('#7A1F1F')['css']), 0, 8),
+            ],
+            '#8A5A1A' => [
+                'color' => Brand::PRIMARY_COLOR,
+                'custom' => false,
+                'tokens_version' => $version,
+            ],
+        ] as $anchor => $expected) {
+            $_ENV[$key] = $anchor;
+            $_SERVER[$key] = $anchor;
+            putenv("{$key}={$anchor}");
+
+            $this->refreshApplication();
+
+            expect(config('sijilna.brand_color'))->toBe($expected['color'])
+                ->and(config('sijilna.brand_color_custom'))->toBe($expected['custom'])
+                ->and(config('sijilna.tokens_version'))->toBe($expected['tokens_version']);
+        }
+    } finally {
+        if ($backup[0] === false) {
+            putenv($key);
+        } else {
+            putenv("{$key}={$backup[0]}");
+        }
+
+        if ($backup[1] === null) {
+            unset($_ENV[$key]);
+        } else {
+            $_ENV[$key] = $backup[1];
+        }
+
+        if ($backup[2] === null) {
+            unset($_SERVER[$key]);
+        } else {
+            $_SERVER[$key] = $backup[2];
+        }
+    }
 });
