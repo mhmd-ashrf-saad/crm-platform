@@ -211,11 +211,10 @@ final class Brand
      * crm-xj8: a client instance is re-branded by configuration alone —
      * product name (and its Arabic form), one primary colour, logo and
      * favicon paths on the `public` disk, and taglines — with no code edit
-     * and no client branch anywhere. There is deliberately NO derivation:
-     * a client supplies one complete primary colour or none; deriving a
-     * scale from a single hue was rejected because a derived shade can put
-     * unreadable text on the client's own colour, and the admin surfaces
-     * consume the single `--brand-color` token.
+     * and no client branch anywhere. This method validates each field on its
+     * own, including the primary anchor's contrast against the paper; the
+     * provider then asks `PrimaryScale` for the derived ramp and refuses an
+     * unsafe palette whole with the house palette kept.
      *
      * Fail-safe, per field and never partial: an absent value keeps the
      * house default silently; a present-but-invalid value (an unparseable

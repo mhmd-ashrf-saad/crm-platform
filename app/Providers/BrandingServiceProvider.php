@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Sijilna\Brand\Brand;
+use Sijilna\Brand\PrimaryScale;
 
 /**
  * Applies the Sijilna brand to user-facing surfaces without editing a single
@@ -137,8 +138,8 @@ class BrandingServiceProvider extends ServiceProvider
         }
 
         /**
-         * The brand package is not a composer package (see README.md), so the
-         * file is loaded explicitly before the container resolves the class.
+         * The brand package is not a composer package (see README.md), so its
+         * files are loaded explicitly before the container resolves the class.
          */
         $this->loadBrandConstants();
 
@@ -166,17 +167,17 @@ class BrandingServiceProvider extends ServiceProvider
     }
 
     /**
-     * Load the brand package's constants class.
+     * Load the brand package's constant-bearing classes, Brand and PrimaryScale.
      *
-     * The package has no composer PSR-4 entry — see README.md for why — so the
-     * file is required explicitly at boot for web and console alike.
+     * The package has no composer PSR-4 entry — see README.md for why — so both
+     * files are required explicitly at boot for web and console alike.
      */
     protected function loadBrandConstants(): void
     {
-        $file = $this->brandPath().'/src/Brand.php';
-
-        if (is_file($file)) {
-            require_once $file;
+        foreach ([$this->brandPath().'/src/Brand.php', $this->brandPath().'/src/PrimaryScale.php'] as $file) {
+            if (is_file($file)) {
+                require_once $file;
+            }
         }
     }
 
@@ -343,6 +344,16 @@ class BrandingServiceProvider extends ServiceProvider
                 return false;
             }
         });
+
+        if ($resolved['primary_color_custom']) {
+            $palette = PrimaryScale::resolve($resolved['primary_color']);
+
+            if (! $palette['valid']) {
+                $resolved['warnings'] = array_merge($resolved['warnings'], $palette['warnings']);
+                $resolved['primary_color'] = Brand::PRIMARY_COLOR;
+                $resolved['primary_color_custom'] = false;
+            }
+        }
 
         foreach ($resolved['warnings'] as $warning) {
             Log::warning('Sijilna branding: a configured brand value was rejected and the house value kept.', ['warning' => $warning]);
@@ -565,19 +576,47 @@ class BrandingServiceProvider extends ServiceProvider
     protected function registerTokenStylesheet(string $brandPath): void
     {
         $stylesheet = $brandPath.'/resources/assets/'.self::TOKENS_STYLESHEET;
+        $override = $this->tokenOverrideStylesheet();
+        $version = is_file($stylesheet) ? (string) filemtime($stylesheet) : '0';
 
         config([
-            'sijilna.tokens_version' => is_file($stylesheet) ? (string) filemtime($stylesheet) : '0',
+            'sijilna.tokens_version' => $override !== ''
+                ? $version.'-'.substr(md5($override), 0, 8)
+                : $version,
         ]);
 
         $this->app->make('router')->get(self::TOKENS_URI, function () use ($stylesheet) {
             abort_unless(is_file($stylesheet), 404);
 
-            return response()->file($stylesheet, [
+            $headers = [
                 'Content-Type' => 'text/css; charset=UTF-8',
                 'Cache-Control' => 'max-age=604800, public',
-            ]);
+            ];
+
+            $override = $this->tokenOverrideStylesheet();
+
+            if ($override === '') {
+                return response()->file($stylesheet, $headers);
+            }
+
+            return response((string) file_get_contents($stylesheet)."\n".$override, 200, $headers);
         })->name('sijilna.tokens');
+    }
+
+    protected function clientPrimaryScale(): ?array
+    {
+        if (! config('sijilna.brand_color_custom') || ! class_exists(PrimaryScale::class)) {
+            return null;
+        }
+
+        $palette = PrimaryScale::resolve((string) config('sijilna.brand_color', ''));
+
+        return $palette['valid'] ? $palette : null;
+    }
+
+    protected function tokenOverrideStylesheet(): string
+    {
+        return $this->clientPrimaryScale()['css'] ?? '';
     }
 
     /**
@@ -604,6 +643,7 @@ class BrandingServiceProvider extends ServiceProvider
         $this->app->make('router')->get(self::TOKENS_REFERENCE_URI, function () use ($page) {
             $html = view()->file($page, [
                 'stylesheet' => route('sijilna.tokens', ['v' => config('sijilna.tokens_version', '0')]),
+                'clientPalette' => $this->clientPrimaryScale(),
             ])->render();
 
             return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);

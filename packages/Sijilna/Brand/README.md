@@ -18,12 +18,13 @@ The brand *resources* live here, but the service provider is
 - The package is not a composer package on purpose. Adding `Sijilna\Brand\` to
   `autoload.psr-4` would dirty `composer.json`/`composer.lock` on every future
   merge for no functional gain.
-- Because of that, this package's classes are **not autoloaded**. Two files are
-  loaded explicitly, both from `app/Providers/BrandingServiceProvider.php`:
+- Because of that, this package's classes are **not autoloaded**. Three files are
+  loaded explicitly, all three from `app/Providers/BrandingServiceProvider.php`:
   - `src/Brand.php` (the brand constants, required at boot)
+  - `src/PrimaryScale.php` (the per-client OKLCH palette derivation, required at boot)
   - `src/Console/Commands/BrandCommand.php` (required in console only)
 
-  If this package ever becomes a composer package, both `require_once` calls and
+  If this package ever becomes a composer package, the `require_once` calls and
   the `loadBrandConstants()`/`register()` plumbing can be deleted.
 
 The provider is appended **last** in `bootstrap/providers.php` so its `boot()`
@@ -70,7 +71,7 @@ instance's `.env` (see `.env.example`), place the logo/favicon files on the
 | Variable | Meaning |
 | --- | --- |
 | `SIJILNA_BRAND_NAME` / `_NAME_AR` | Product name (Latin / Arabic). Also becomes `app.name`, so mail and titles carry it. |
-| `SIJILNA_BRAND_PRIMARY_COLOR` | The one primary colour (`#RGB` or `#RRGGBB`). There is no derivation: a client supplies one complete colour or none. |
+| `SIJILNA_BRAND_PRIMARY_COLOR` | The primary anchor (`#RGB` or `#RRGGBB`). `PrimaryScale` derives the full primary scale in OKLCH from it, pinned at `primary-900`; an anchor or derived role below its contrast floor is refused and the complete house palette is kept. |
 | `SIJILNA_BRAND_LOGO_PATH` / `_FAVICON_PATH` | Raster path relative to the `public` disk (bmp/jpeg/png/webp — the Settings logo field's formats). |
 | `SIJILNA_BRAND_TAGLINE_EN` / `_AR` | Taglines for the login screen and mail chrome. |
 
@@ -95,6 +96,16 @@ house navy itself would fail a dark-surface text floor).
 
 Nothing client-specific may be committed: client brand values belong to
 that instance's `.env` and storage, never to this repository.
+
+## Per-client token palette (crm-7qu.17)
+
+`SIJILNA_BRAND_PRIMARY_COLOR` now drives the token layer as well as
+`--brand-color`: `PrimaryScale` derives the primary ramp in OKLCH from the
+anchor, and `BrandingServiceProvider` appends the override stylesheet after
+`resources/assets/css/sijilna-tokens.css` on `sijilna.tokens`. The derivation
+is contrast-gated at the anchor and across the derived roles; any failure
+keeps the complete house palette and warns. See
+[../../../.agents/context/guides/white-label-palette.md](../../../.agents/context/guides/white-label-palette.md).
 
 ## Verification
 
