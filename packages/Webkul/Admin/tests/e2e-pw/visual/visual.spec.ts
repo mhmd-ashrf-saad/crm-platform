@@ -290,10 +290,9 @@ async function requireSession(page: Page, surface: VrSurface): Promise<void> {
  * Anonymous surfaces: the pages an unauthenticated visitor sees.
  *
  * A context with no stored session, which is not a second authentication mechanism — it is the
- * absence of one. The mode cookie still applies, because the server renders the `dark` class from
- * it; what the anonymous layout does *not* do with that cookie is read it (see
- * `honoursDark` in `./surfaces.ts`), so both modes capture the same light document for these
- * surfaces, and the coverage report says so.
+ * absence of one. The mode cookie still applies: the session, error and WebForm layouts
+ * server-render the `dark` class from it (crm-ei8, recorded as `honoursDark` in `./surfaces.ts`),
+ * so the two modes photograph distinct documents and the capture asserts the class.
  */
 test.describe("visual regression — anonymous surfaces", () => {
     for (const surface of SURFACES.filter((candidate) => candidate.anonymous)) {

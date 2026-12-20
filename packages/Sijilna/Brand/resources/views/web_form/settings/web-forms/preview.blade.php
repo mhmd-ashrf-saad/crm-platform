@@ -18,7 +18,7 @@
             id="v-web-form-template"
         >
             <div
-                class="flex h-[100vh] items-center justify-center"
+                class="sijilna-webform-page flex h-[100vh] items-center justify-center"
                 style="background-color: @vueSafe($webForm->background_color)"
             >
                 <div class="flex flex-col items-center gap-5">
@@ -26,7 +26,9 @@
                     @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                         <img
                             class="w-max"
-                            src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
+                            src="{{ $logo === \Sijilna\Brand\Brand::PUBLISHED_LOGO_PATH && request()->cookie('dark_mode')
+                                ? \Sijilna\Brand\Brand::assetUrlPath(app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar-reversed.svg' : 'sijilna-wordmark-reversed.svg')
+                                : \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                             alt="{{ config('app.name') }}"
                         />
                     @else
@@ -38,16 +40,18 @@
                     @endif
 
                     <h1
-                        class="text-2xl font-bold"
-                        style="color: @vueSafe($webForm->form_title_color) !important;"
+                        class="sijilna-webform-title text-2xl font-bold"
+                        @if (! request()->cookie('dark_mode'))
+                            style="color: @vueSafe($webForm->form_title_color) !important;"
+                        @endif
                     >
                         @vueSafe($webForm->title)
                     </h1>
 
-                    <p class="mt-2 text-base text-gray-600">@vueSafe($webForm->description)</p>
+                    <p class="sijilna-webform-description mt-2 text-base text-gray-600">@vueSafe($webForm->description)</p>
 
                     <div
-                        class="box-shadow flex min-w-[300px] flex-col rounded-lg border border-gray-300 bg-white p-4 dark:bg-gray-900"
+                        class="sijilna-webform-card box-shadow flex min-w-[300px] flex-col rounded-lg border border-gray-300 bg-white p-4 dark:bg-gray-900"
                         style="background-color: @vueSafe($webForm->form_background_color)"
                     >
                         {!! view_render_event('web_forms.web_forms.form_controls.before', ['webForm' => $webForm]) !!}

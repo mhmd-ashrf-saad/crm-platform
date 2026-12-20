@@ -1993,3 +1993,169 @@ html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
     border-color: var(--sijilna-kanban-card-border) !important;
     color: var(--sijilna-text-primary) !important;
 }
+
+/* =====================================================================
+ * DARK PARITY - bead crm-7qu.15 (slice 5).
+ * =====================================================================
+ *
+ * The token audit (every colour token in `:root` against `.dark`) left no
+ * colour token without a decision: each is either restated or mode-neutral by
+ * policy. What an audit of the file cannot see is a core view naming a
+ * light-mode value whose dark outcome breaks: a utility from the mode-neutral
+ * ramps, a base ink with no dark utility, an inline brand hex, a raster brand
+ * plate, or a vendor illustration on a baked white ground. Each rule below is
+ * the dark-mode reading of one of those; none changes a light-mode pixel.
+ */
+
+/* app.css paints `body` with the neutral-800 step. The ramp is mode-neutral,
+ * so anything without its own dark ink (the tags settings button, the
+ * won/lost stage chevron) inherited a light-mode grey in dark. */
+html.dark body {
+    color: var(--sijilna-text-primary);
+}
+
+/* The powered-by footer prints `core_config` HTML that colours the brand name
+ * with the navy brand hex inline; navy on the near-black canvas measures
+ * 1.4:1. The bar is the only `fixed bottom-0 left-0 right-0` block in the
+ * layouts, so the rule anchors to it and the label takes the secondary ink. */
+html.dark body div[class~="fixed"][class~="bottom-0"][class~="left-0"][class~="right-0"] p,
+html.dark body div[class~="fixed"][class~="bottom-0"][class~="left-0"][class~="right-0"] p * {
+    color: var(--sijilna-text-secondary) !important;
+}
+
+/* Record stage strip. `!bg-green-500` resolves to the success TEXT role in
+ * the palette map - a dark green in light, a light mint in dark - so the
+ * white label the view puts on a reached stage measures 1.6:1 in dark. A
+ * reached segment takes the semantic pair instead, the chevron pseudo-
+ * element following the fill so the strip stays continuous. */
+html.dark body .stage[class~="!bg-green-500"] {
+    background-color: var(--sijilna-success-bg) !important;
+}
+
+html.dark body .stage[class~="!bg-green-500"]::before,
+html.dark body .stage[class~="!bg-green-500"]::after {
+    background-color: var(--sijilna-success-bg);
+}
+
+html.dark body .stage[class~="!bg-green-500"] > span {
+    color: var(--sijilna-success-text);
+}
+
+html.dark body .stage[class~="!bg-red-500"] {
+    background-color: var(--sijilna-danger-bg) !important;
+}
+
+html.dark body .stage[class~="!bg-red-500"]::before,
+html.dark body .stage[class~="!bg-red-500"]::after {
+    background-color: var(--sijilna-danger-bg);
+}
+
+html.dark body .stage[class~="!bg-red-500"] > span {
+    color: var(--sijilna-danger-text);
+}
+
+/* The won/lost toggle is the same strip without the `stage` class, and its
+ * chevron span is `dark:text-gray-900` - the mode-neutral neutral-900 step,
+ * which disappeared against the neutral-900 fill. */
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"] {
+    background-color: var(--sijilna-success-bg) !important;
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"]::after {
+    background-color: var(--sijilna-success-bg);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"] > span {
+    color: var(--sijilna-success-text);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"] {
+    background-color: var(--sijilna-danger-bg) !important;
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"]::after {
+    background-color: var(--sijilna-danger-bg);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"] > span {
+    color: var(--sijilna-danger-text);
+}
+
+/* Primary-family pastel chips. blue/sky/cyan map to the PRIMARY ramp, which is
+ * mode-neutral because views pick the step per mode - and these three carry no
+ * dark step, so the two tinted activity buttons (the other two take a semantic
+ * surface), the timeline type discs and the blue avatar stayed light blocks in
+ * dark. They take the dark end of the same ramp, as the semantic chips do. */
+html.dark body button[class~="h-[74px]"][class~="w-[84px]"]:is([class~="bg-cyan-200"], [class~="bg-blue-200"]) {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb));
+}
+
+html.dark body button[class~="h-[74px]"][class~="w-[84px]"]:is([class~="bg-cyan-200"], [class~="bg-blue-200"]):hover {
+    border-color: rgb(var(--sijilna-primary-500-rgb));
+}
+
+html.dark body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 > div:first-child:is([class~="bg-cyan-200"], [class~="bg-blue-200"]) {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb)) !important;
+}
+
+html.dark body div[class~="h-9"][class~="min-w-9"][class~="rounded-full"][class~="bg-blue-200"] {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb));
+}
+
+/* A disabled lookup control paints the paper step (`bg-gray-50`) with no dark
+ * step, so the field stays a cream block in dark. */
+html.dark body .justify-between[class~="bg-gray-50"] {
+    background-color: var(--sijilna-disabled-bg);
+    color: var(--sijilna-disabled-text);
+}
+
+/* The vendor 404 illustration is grey line art on a baked white plate. In dark
+ * the plate inverts to black and screens away, leaving the line art on the
+ * canvas instead of a white square. */
+html.dark body .sijilna-error-illustration {
+    filter: invert(1);
+    mix-blend-mode: screen;
+}
+
+/* Public web form. The form builder stores light-mode surface and text
+ * colours per form and the WebForm bundle ships its own Tailwind build with
+ * the stock palette, so those inline colours outranked every dark utility
+ * and left a white card on a pastel page. The surfaces come from the token
+ * layer instead; the configured submit button keeps its own fill, since a
+ * filled control carries its own background (white clears AA on the teal). */
+html.dark body .sijilna-webform-page {
+    background-color: var(--sijilna-surface-canvas) !important;
+}
+
+html.dark body .sijilna-webform-card {
+    background-color: var(--sijilna-surface-card) !important;
+    border-color: var(--sijilna-border-default) !important;
+}
+
+html.dark body .sijilna-webform-title {
+    color: var(--sijilna-text-primary);
+}
+
+html.dark body .sijilna-webform-description {
+    color: var(--sijilna-text-secondary);
+}
+
+html.dark body .sijilna-webform-card input:not([type="hidden"]):not([type="checkbox"]),
+html.dark body .sijilna-webform-card textarea,
+html.dark body .sijilna-webform-card select {
+    background-color: var(--sijilna-surface-sunken) !important;
+    border-color: var(--sijilna-border-input) !important;
+    color: var(--sijilna-text-primary) !important;
+}
+
+html.dark body .sijilna-webform-card input::placeholder,
+html.dark body .sijilna-webform-card textarea::placeholder {
+    color: var(--sijilna-text-muted);
+}
+
+html.dark body .sijilna-webform-card label {
+    color: var(--sijilna-text-secondary);
+}

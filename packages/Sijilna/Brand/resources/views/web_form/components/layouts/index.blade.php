@@ -32,6 +32,14 @@
 
     @stack('meta')
 
+    {{-- The public form keeps its configured colours in light; the token sheet is linked under the dark cookie so it can take the dark palette. --}}
+    @if (request()->cookie('dark_mode'))
+        <link
+            rel="stylesheet"
+            href="{{ route('sijilna.tokens', ['v' => config('sijilna.tokens_version', '0')]) }}"
+        />
+    @endif
+
     {{
         vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'webform')
     }}

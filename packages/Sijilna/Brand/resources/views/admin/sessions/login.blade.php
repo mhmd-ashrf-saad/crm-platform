@@ -10,7 +10,9 @@
             @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
                     class="h-10 w-[110px]"
-                    src="{{ \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
+                    src="{{ $logo === \Sijilna\Brand\Brand::PUBLISHED_LOGO_PATH && request()->cookie('dark_mode')
+                        ? \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'-reversed.svg')
+                        : \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
                     alt="{{ config('app.name') }}"
                 />
             @else

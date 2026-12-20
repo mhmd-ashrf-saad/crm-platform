@@ -91,7 +91,7 @@
                 </div>
             </div>
 
-            <a href="{{ $support['contact_url'] }}" target="_blank" class="shrink-0 rounded-lg bg-white px-6 py-3 font-semibold text-brandColor transition-opacity hover:opacity-90">
+            <a href="{{ $support['contact_url'] }}" target="_blank" class="shrink-0 rounded-lg bg-[var(--sijilna-action-secondary-bg)] px-6 py-3 font-semibold text-[var(--sijilna-action-secondary-text)] transition-opacity hover:opacity-90">
                 @lang('admin::app.help.index.contact-us')
             </a>
         </div>

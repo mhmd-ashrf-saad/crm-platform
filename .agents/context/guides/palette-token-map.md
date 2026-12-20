@@ -345,6 +345,75 @@ escaping Tailwind's arbitrary-value syntax and without depending on class order.
 | the tags component's own six-colour swatch dots | still the stored Tailwind hexes (as in 4a) |
 | `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
 
+## Dark-mode parity audit (crm-7qu.15)
+
+Slice 5 audited every token in the `:root` block of `sijilna-tokens.css` against the `.dark`
+block and then proved the result in Chromium on `:8002` across the three archetypes, the
+anonymous surfaces and the design-tokens review page.
+
+### The matrix
+
+Parsed from the stylesheet (`:root` slice, `.dark` slice). A token is either **restated** in
+`.dark`, **mode-neutral** because the mode picks its step in the view (the two ramps) or because
+a filled control carries its own background, or **missing** (none).
+
+| Group | Tokens | Restated in `.dark` | Mode-neutral | Missing |
+| ----- | -----: | ------------------: | -----------: | ------: |
+| primary and neutral ramps (`-50..950-rgb` channel scales) | 22 | 0 | 22 | 0 |
+| semantic triples (success, danger, warning, info — value and `-rgb`) | 24 | 24 | 0 | 0 |
+| action, link, focus, on-\*, disabled | 14 | 13 | 1 | 0 |
+| surface, border, text, table, row, header | 16 | 16 | 0 | 0 |
+| tag families (24 families, bg + text) | 60 | 60 | 0 | 0 |
+| elevation | 5 | 5 | 0 | 0 |
+| component aliases (control, datagrid, empty-state, panel, timeline, kanban, kpi, chart) | 40 | 40 | 0 | 0 |
+| **colour total** | **181** | **158** | **23** | **0** |
+
+The stylesheet holds 378 `:root` tokens; 181 are colour-bearing once `var()` chains are
+resolved (hex, `rgb()`, or a bare channel triple), and the other 197 are measures. The 158 `.dark`
+declarations are exactly the 158 restated colour tokens — no measure is restated, and no dark
+token is dark-only. The 23 mode-neutral colour tokens are the 22 ramp channel scales, which the
+views step per mode, and `--sijilna-action-danger-bg` (`#99393B`), whose filled control carries
+its own background (white on it measures 6.99:1 on any canvas). A transitive alias scan found
+**0 stale aliases** — every alias whose meaning changes in dark is re-declared in `.dark`,
+because an alias declared on `:root` resolves its `var()` at `:root` and would otherwise keep the
+light value in a dark subtree.
+
+### What the file audit could not see, and the rules that close it
+
+Every gap the browser found belonged to the second class: a core view naming a light-mode value
+whose dark outcome broke. All are fixed as `html.dark` rules in the token stylesheet or in
+Brand-package views; no core view and no core stylesheet was edited.
+
+| Gap | Where it came from | Rule |
+| --- | ------------------ | ---- |
+| inherited body ink stayed neutral-800 in dark | `app.css` `body { @apply ... text-gray-800 }` has no dark variant, and `html.dark [class*=" icon-"] { color: inherit }` outranks the icon's own `dark:text-*` | `html.dark body { color: var(--sijilna-text-primary) }` |
+| powered-by footer brand name navy on near-black (~1.3:1) | `general.settings.footer.label` is stored HTML with an inline `color: rgb(11,60,93)` span | `html.dark body div[class~="fixed"][class~="bottom-0"][class~="left-0"][class~="right-0"] p, … p * { color: var(--sijilna-text-secondary) !important }` |
+| reached/lost stage strip white on mint (1.61:1) | `leads/view/stages.blade.php` `!bg-green-500` resolves to the success *text* role under the palette map, and the inner `dark:text-white` overrides the parent's `dark:text-gray-900` | `html.dark body .stage[class~="!bg-green-500"]` and `[class~="!bg-red-500"]` take `--sijilna-success-bg`/`-text` and `--sijilna-danger-bg`/`-text`, chevrons included; the won/lost toggle is the same rule on `div[class~="min-w-24"]` |
+| cyan/blue record action buttons stayed light | blue/sky/cyan map to the mode-neutral primary ramp and those two buttons carry no dark step | `html.dark body button[class~="h-[74px]"][class~="w-[84px]"]:is([class~="bg-cyan-200"], [class~="bg-blue-200"])` takes primary-950 bg with primary-200 ink; the timeline type discs and the blue avatar chip follow |
+| disabled lookup control stayed paper | `bg-gray-50` with no dark pair on a `div.justify-between` | `html.dark body .justify-between[class~="bg-gray-50"]` takes `--sijilna-disabled-bg`/`-text` |
+| 404 illustration was a white square | vendor `error.svg` has a baked white `<rect>` background | `html.dark body .sijilna-error-illustration { filter: invert(1); mix-blend-mode: screen }` on a class added to the Brand `errors/index.blade.php` |
+| login/forgot/reset logo stayed the cream PNG | the configured logo branch of the Brand session blades took `storedUrlPath` regardless of the `dark_mode` cookie | the cookie now selects the reversed wordmark; the light request still returns the `/storage/` path `DemoPolishOriginAndCalendarTest` pins |
+| help CTA was light-blue text on white in dark | Brand `help/index.blade.php` used `bg-white text-brandColor`, and the global dark brand-ink rule moved the text to the link colour | the anchor takes `action-secondary-bg` / `action-secondary-text` (identical in light, theme colours in dark) |
+| public web form left a white card on a pastel page | the form builder stores light-mode surface/text colours per form and the WebForm bundle has its own stock-palette build, so inline colours outranked every dark utility | the Brand web_form layout links the token stylesheet, the Brand preview blade drops the stored background/title colours in dark and picks the reversed wordmark, the Brand `control-group/label` drops the inline label colour in dark, and `html.dark` rules map the page/card/inputs/labels to tokens; the configured submit button keeps its own fill |
+
+### Accepted dark-mode residuals
+
+- Stored tag colours: the kanban tag chips and the mail list's tag pill read `tag.color` straight
+  from `tags` and index a light-pastel text map, so the saturated hexes the demo data holds
+  (`#16a34a`, `#2563eb`, `#dc2626`, `#7c3aed`, `#ea580c`, `#0891b2`) get dropped text colour and sit
+  at 2.0–3.2:1 **in both modes**. A stored-colour mapping gap, not a dark token gap.
+- The disabled lookup control's placeholder ink (`#8E847F` on the disabled fill `#2A3B4E`) sits
+  at 3.1:1 in dark; it is disabled-state text, which WCAG 1.4.3 exempts, and it was the same in
+  light before the rule moved the fill to `--sijilna-disabled-bg`.
+- Primary-family text utilities `500..900` without a `dark:` variant (`text-blue-600`,
+  `text-cyan-900`, …) compute the primary-600 step on a dark card (~3.2:1). A blanket override
+  would need `!important` against the `dark:!text-*` utilities and reach many core views.
+- The import wizard's blue icon chips (`bg-blue-200 text-blue-600 dark:!text-blue-600`) are the
+  same mode-neutral-ramp pattern as the fixed chips, left as a documented residual on a surface
+  outside the three archetypes.
+- The design-tokens review page renders both light and dark panels side by side on a light
+  chrome; its `.dark` wrapper is an internal panel, not the `html.dark` mode.
+
 ## Related
 
 - Token values and their source → `docs/design/rebrand-palette-directions.md` section A

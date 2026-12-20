@@ -57,7 +57,7 @@
             </div>
 
             <div class="w-full">
-                <img src="{{ vite()->asset('images/error.svg') }}" />
+                <img class="sijilna-error-illustration" src="{{ vite()->asset('images/error.svg') }}" />
             </div>
         </div>
 	</div>
