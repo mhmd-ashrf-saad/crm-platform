@@ -62,6 +62,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
+            "Sijilna\\Ui\\": "packages/Sijilna/Ui/src",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "Webkul\\Activity\\": "packages/Webkul/Activity/src",

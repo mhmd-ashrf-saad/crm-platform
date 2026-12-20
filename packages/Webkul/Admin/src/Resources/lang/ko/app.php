@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => '기본 탐색',
+                'open-navigation' => '탐색 열기',
+                'close-navigation' => '탐색 닫기',
+                'resize-navigation' => '탐색 크기 조정',
+                'theme-light' => '라이트 모드로 전환',
+                'theme-dark' => '다크 모드로 전환',
+                'profile-menu' => '계정 메뉴',
+            ],
             'powered-by' => [
                 'description' => 'Sijilna이(가) 제공하는 오픈소스 프로젝트입니다.',
             ],

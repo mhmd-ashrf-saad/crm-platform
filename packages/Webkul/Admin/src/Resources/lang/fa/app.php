@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'ناوبری اصلی',
+                'open-navigation' => 'باز کردن ناوبری',
+                'close-navigation' => 'بستن ناوبری',
+                'resize-navigation' => 'تغییر اندازه ناوبری',
+                'theme-light' => 'تغییر به حالت روشن',
+                'theme-dark' => 'تغییر به حالت تیره',
+                'profile-menu' => 'منوی حساب',
+            ],
             'powered-by' => [
                 'description' => 'توسعه یافته توسط Sijilna، یک پروژه متن باز.',
             ],

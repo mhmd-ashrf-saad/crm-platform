@@ -66,18 +66,38 @@
 
     @stack('styles')
 
+    <x-sijilna-ui::assets />
+
     <style>
         :root {
             --brand-color: {{ $brandColor }};
         }
 
-        {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
+
     </style>
+
+    @if (filled($customCss = core()->getConfigData('general.content.custom_scripts.custom_css')))
+        <template id="sijilna-custom-css">{!! json_encode($customCss, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</template>
+
+        <script type="text/javascript">
+            (function () {
+                var template = document.getElementById('sijilna-custom-css');
+
+                if (! template) {
+                    return;
+                }
+
+                var style = document.createElement('style');
+                style.textContent = JSON.parse(template.innerHTML);
+                document.head.appendChild(style);
+            })();
+        </script>
+    @endif
 
     {!! view_render_event('admin.layout.head') !!}
 </head>
 
-<body class="dark:bg-gray-950">
+<body class="t-ui dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <div id="app">
@@ -99,22 +119,46 @@
     {!! view_render_event('admin.layout.vue-app-mount.before') !!}
 
     <script>
-        /**
-         * Load event, the purpose of using the event is to mount the application
-         * after all of our `Vue` components which is present in blade file have
-         * been registered in the app. No matter what `app.mount()` should be
-         * called in the last.
-         */
-        window.addEventListener("load", function(event) {
-            app.mount("#app");
-        });
+        (function () {
+            const mountApp = () => window.app.mount("#app");
+            const announceLayout = () => {
+                document.dispatchEvent(new CustomEvent("sijilna:layout-mounted"));
+            };
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", mountApp, { once: true });
+                document.addEventListener("DOMContentLoaded", announceLayout, { once: true });
+            } else {
+                mountApp();
+                announceLayout();
+            }
+        })();
     </script>
 
     {!! view_render_event('admin.layout.vue-app-mount.after') !!}
 
-    <script type="text/javascript">
-        {!! core()->getConfigData('general.content.custom_scripts.custom_javascript') !!}
-    </script>
+    @php
+        $customJavascript = core()->getConfigData('general.content.custom_scripts.custom_javascript');
+    @endphp
+
+    @if (filled($customJavascript))
+        <template id="sijilna-custom-javascript">{!! json_encode($customJavascript, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</template>
+
+        <script type="text/javascript">
+            (function () {
+                var template = document.getElementById('sijilna-custom-javascript');
+
+                if (! template) {
+                    return;
+                }
+
+                var source = JSON.parse(template.innerHTML);
+                var script = document.createElement('script');
+                script.textContent = source;
+                document.body.appendChild(script);
+            })();
+        </script>
+    @endif
 </body>
 
 </html>

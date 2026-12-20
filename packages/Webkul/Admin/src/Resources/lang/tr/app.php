@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'Ana gezinme',
+                'open-navigation' => 'Gezinmeyi aç',
+                'close-navigation' => 'Gezinmeyi kapat',
+                'resize-navigation' => 'Gezinme genişliğini değiştir',
+                'theme-light' => 'Açık moda geç',
+                'theme-dark' => 'Koyu moda geç',
+                'profile-menu' => 'Hesap menüsü',
+            ],
             'powered-by' => [
                 'description' => 'Açık kaynaklı bir proje olan Sijilna tarafından desteklenmektedir.',
             ],

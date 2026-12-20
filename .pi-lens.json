@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
+  "ignore": [
+    "public/sijilna-ui/build/**",
+    "public/admin/build/**",
+    "public/installer/build/**",
+    "vendor/**",
+    "node_modules/**",
+    "packages/**/node_modules/**"
+  ]
+}

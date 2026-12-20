@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'التنقل الرئيسي',
+                'open-navigation' => 'فتح القائمة',
+                'close-navigation' => 'إغلاق القائمة',
+                'resize-navigation' => 'تغيير عرض القائمة',
+                'theme-light' => 'التبديل إلى الوضع الفاتح',
+                'theme-dark' => 'التبديل إلى الوضع الداكن',
+                'profile-menu' => 'قائمة الحساب',
+            ],
             'powered-by' => [
                 'description' => 'مدعوم من Sijilna.',
             ],

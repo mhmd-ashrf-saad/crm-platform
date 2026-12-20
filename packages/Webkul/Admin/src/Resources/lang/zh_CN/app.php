@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => '主导航',
+                'open-navigation' => '打开导航',
+                'close-navigation' => '关闭导航',
+                'resize-navigation' => '调整导航大小',
+                'theme-light' => '切换到浅色模式',
+                'theme-dark' => '切换到深色模式',
+                'profile-menu' => '账户菜单',
+            ],
             'powered-by' => [
                 'description' => '由 Sijilna 提供支持的开源项目。',
             ],

@@ -127,6 +127,12 @@ Committed under `public/` and served first-party, so no CDN hash is involved.
 The editor bundle itself is still loaded from cdnjs, pinned and hash-checked in
 `packages/Webkul/Admin/src/Resources/views/components/tinymce/index.blade.php`.
 
+### Vendored web fonts
+
+| File | Source | Version | Licence |
+| ---- | ------ | ------- | ------- |
+| `public/sijilna-ui/fonts/plex-arabic/plex-arabic-arabic-{400,500,600,700}.woff2` | IBM Plex Sans Arabic (Arabic subset, OFL.txt kept beside the files) | v15 | SIL Open Font License 1.1 — `Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"`; the full licence text is committed at `public/sijilna-ui/fonts/plex-arabic/OFL.txt` |
+
 ## Full texts
 
 Each dependency ships its own licence file, and that file — not this summary —

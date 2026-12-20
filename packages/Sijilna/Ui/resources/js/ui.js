@@ -1,0 +1,109 @@
+import '../assets/css/twenty-tokens.css';
+import '../assets/css/sijilna-arabic.css';
+import '../assets/css/components.css';
+import '../assets/css/ui.css';
+
+import { createApp } from 'vue';
+
+const registry = {
+    'navigation-drawer': () => import('./islands/NavigationDrawer.vue'),
+    'navigation-toggle': () => import('./islands/NavigationToggle.vue'),
+    'theme-toggle': () => import('./islands/ThemeToggle.vue'),
+    'profile-menu': () => import('./islands/ProfileMenu.vue'),
+    'snack-bar': () => import('./islands/SnackBar.vue'),
+};
+
+const configs = new Map();
+
+function parseConfig(raw, name) {
+    try {
+        return JSON.parse(raw || '{}');
+    } catch (error) {
+        console.error('[SijilnaUi] invalid island config', name, error);
+
+        return {};
+    }
+}
+
+function seedConfigs(root = document) {
+    root.querySelectorAll('script[data-island-config]').forEach((script) => {
+        const name = script.dataset.islandConfig;
+
+        if (name && !configs.has(name)) {
+            configs.set(name, parseConfig(script.textContent, name));
+        }
+    });
+}
+
+function readConfig(name) {
+    if (configs.has(name)) {
+        return configs.get(name);
+    }
+
+    const script = document.querySelector(`script[data-island-config="${CSS.escape(name)}"]`);
+
+    if (!script) {
+        return {};
+    }
+
+    const config = parseConfig(script.textContent, name);
+    configs.set(name, config);
+
+    return config;
+}
+
+function mount(host) {
+    if (host.__siIsland) {
+        return;
+    }
+
+    const name = host.dataset.sijilnaIsland;
+    const loader = registry[name];
+
+    if (!loader) {
+        return;
+    }
+
+    host.__siIsland = true;
+
+    const config = readConfig(name);
+
+    loader()
+        .then((module) => {
+            const app = createApp(module.default, config);
+            app.config.globalProperties.$emitter = window.emitter;
+            app.mount(host);
+        })
+        .catch((error) => {
+            host.__siIsland = false;
+            console.error('[SijilnaUi] failed to mount island', name, error);
+        });
+}
+
+function mountAll(root = document) {
+    seedConfigs(root);
+
+    root.querySelectorAll('[data-sijilna-island]').forEach((host) => {
+        if (!host.__siIsland) {
+            mount(host);
+        }
+    });
+}
+
+function boot() {
+    mountAll(document);
+}
+
+seedConfigs();
+
+document.addEventListener('sijilna:layout-mounted', boot);
+
+if (document.readyState === 'complete') {
+    boot();
+} else {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+}
+
+window.SijilnaUi = { mountAll, registry };
+
+export { mountAll, registry };

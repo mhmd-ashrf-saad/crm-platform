@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'メインナビゲーション',
+                'open-navigation' => 'ナビゲーションを開く',
+                'close-navigation' => 'ナビゲーションを閉じる',
+                'resize-navigation' => 'ナビゲーションのサイズを変更',
+                'theme-light' => 'ライトモードに切り替え',
+                'theme-dark' => 'ダークモードに切り替え',
+                'profile-menu' => 'アカウントメニュー',
+            ],
             'powered-by' => [
                 'description' => 'Sijilna によるオープンソースプロジェクト',
             ],

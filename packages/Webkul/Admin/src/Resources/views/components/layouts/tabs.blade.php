@@ -1,20 +1,15 @@
-@php
-    $tabs = menu()->getCurrentActiveMenu('admin')?->getChildren();
-@endphp
-
-@if (
-    $tabs
-    && $tabs->isNotEmpty()
-)
-    <div class="tabs">
-        <div class="mb-4 flex gap-4 border-b-2 pt-2 dark:border-gray-800 max-sm:hidden">
-            @foreach ($tabs as $tab)
-                <a href="{{ $tab->getUrl() }}">
-                    <div class="{{ $tab->isActive() ? "-mb-px border-blue-600 border-b-2 transition" : '' }} pb-3.5 px-2.5 text-base font-medium text-gray-600 dark:text-gray-300 cursor-pointer">
-                        {{ $tab->getName() }}
-                    </div>
+@if ($currentActiveMenu = menu()->getCurrentActiveMenu('admin'))
+    @if ($currentActiveMenu->haveChildren() && $currentActiveMenu->getChildren()->isNotEmpty())
+        <nav class="t-top-bar" aria-label="{{ trans('admin::app.layouts.ui.navigation') }}">
+            @foreach ($currentActiveMenu->getChildren() as $child)
+                <a
+                    href="{{ $child->getUrl() }}"
+                    class="t-topbar__tab {{ $child->isActive() ? 't-topbar__tab--active' : '' }}"
+                    @if ($child->isActive()) aria-current="page" @endif
+                >
+                    {{ $child->getName() }}
                 </a>
             @endforeach
-        </div>
-    </div>
+        </nav>
+    @endif
 @endif

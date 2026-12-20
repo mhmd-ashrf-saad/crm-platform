@@ -1,0 +1,85 @@
+{
+  "_UiIcon-DIrmntkx.js": {
+    "file": "chunks/UiIcon-DIrmntkx.js",
+    "name": "UiIcon",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
+  "_drawer-BzH7tzcd.js": {
+    "file": "chunks/drawer-BzH7tzcd.js",
+    "name": "drawer",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/islands/NavigationDrawer.vue": {
+    "file": "chunks/NavigationDrawer-D2f0PFYs.js",
+    "name": "NavigationDrawer",
+    "src": "resources/js/islands/NavigationDrawer.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-DIrmntkx.js",
+      "_drawer-BzH7tzcd.js"
+    ]
+  },
+  "resources/js/islands/NavigationToggle.vue": {
+    "file": "chunks/NavigationToggle-H2QbA13c.js",
+    "name": "NavigationToggle",
+    "src": "resources/js/islands/NavigationToggle.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiIcon-DIrmntkx.js",
+      "_drawer-BzH7tzcd.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/islands/ProfileMenu.vue": {
+    "file": "chunks/ProfileMenu-CqB8mqqp.js",
+    "name": "ProfileMenu",
+    "src": "resources/js/islands/ProfileMenu.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-DIrmntkx.js"
+    ]
+  },
+  "resources/js/islands/SnackBar.vue": {
+    "file": "chunks/SnackBar-B-L0DOOd.js",
+    "name": "SnackBar",
+    "src": "resources/js/islands/SnackBar.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-DIrmntkx.js"
+    ]
+  },
+  "resources/js/islands/ThemeToggle.vue": {
+    "file": "chunks/ThemeToggle-CAAh6uNe.js",
+    "name": "ThemeToggle",
+    "src": "resources/js/islands/ThemeToggle.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiIcon-DIrmntkx.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/ui.js": {
+    "file": "ui.js",
+    "name": "ui",
+    "src": "resources/js/ui.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/islands/NavigationDrawer.vue",
+      "resources/js/islands/NavigationToggle.vue",
+      "resources/js/islands/ThemeToggle.vue",
+      "resources/js/islands/ProfileMenu.vue",
+      "resources/js/islands/SnackBar.vue"
+    ]
+  },
+  "style.css": {
+    "file": "ui.css",
+    "src": "style.css"
+  }
+}

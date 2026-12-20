@@ -109,6 +109,8 @@
 
     @stack('styles')
 
+    <x-sijilna-ui::assets />
+
     <style>
         :root {
             --brand-color: {{ $brandColor }};
@@ -126,13 +128,31 @@
         .group:focus-within .icon-edit{opacity:1}
         #main-content:focus{outline:none;box-shadow:none}
 
-        @php echo core()->getConfigData('general.content.custom_scripts.custom_css'); @endphp
+
     </style>
+
+    @if (filled($customCss = core()->getConfigData('general.content.custom_scripts.custom_css')))
+        <template id="sijilna-custom-css">{!! json_encode($customCss, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</template>
+
+        <script type="text/javascript">
+            (function () {
+                var template = document.getElementById('sijilna-custom-css');
+
+                if (! template) {
+                    return;
+                }
+
+                var style = document.createElement('style');
+                style.textContent = JSON.parse(template.innerHTML);
+                document.head.appendChild(style);
+            })();
+        </script>
+    @endif
 
     {!! view_render_event('admin.layout.head.after') !!}
 </head>
 
-<body class="h-full bg-[var(--sijilna-surface-canvas)] font-inter dark:bg-gray-950">
+<body class="t-ui h-full bg-[var(--sijilna-surface-canvas)] font-inter dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <a href="#main-content" class="skip-to-content">@lang('admin::app.common.skip-to-content')</a>
@@ -149,39 +169,37 @@
 
         {!! view_render_event('admin.layout.content.before') !!}
 
-        <!-- Page Header Blade Component -->
-        <x-admin::layouts.header />
+        @php
+            $showPoweredBy = (bool) core()->getConfigData('general.settings.footer.show');
+            $drawerConfig = \Sijilna\Ui\Support\NavigationConfig::drawer();
+            $drawerInitialWidth = $drawerConfig['collapsed'] ? 48 : $drawerConfig['width'];
+        @endphp
 
         <div
-            class="group/container {{ request()->cookie('sidebar_collapsed') ?? 0 ? 'sidebar-collapsed' : 'sidebar-not-collapsed' }} flex gap-4"
+            class="t-app-shell t-ui"
             ref="appLayout"
+            style="--si-drawer-current: {{ $drawerInitialWidth }}px"
         >
-            <!-- Page Sidebar Blade Component -->
-            <x-admin::layouts.sidebar.desktop />
+            <!-- Page Header Blade Component -->
+            <x-admin::layouts.header />
 
-            @php
-                /**
-                 * The bar is fixed, so the content below reserves space for it.
-                 * When it is switched off that reserve goes away too, otherwise
-                 * every page keeps a strip of dead space at the bottom.
-                 */
-                $showPoweredBy = (bool) core()->getConfigData('general.settings.footer.show');
-            @endphp
+            <div class="t-app-body">
+                <!-- Page Sidebar Blade Component -->
+                <x-admin::layouts.sidebar.desktop :config="$drawerConfig" />
 
-            <div class="flex min-h-[calc(100vh-62px)] max-w-full flex-1 flex-col bg-[var(--sijilna-surface-canvas)] pt-3 transition-all duration-300 dark:bg-gray-950">
-                <!-- Page Content Blade Component -->
-                <main id="main-content" tabindex="-1" class="px-4 {{ $showPoweredBy ? 'pb-[72px]' : 'pb-4' }} transition-all duration-300 lg:ltr:pl-[215px] lg:group-[.sidebar-collapsed]/container:ltr:pl-[85px] lg:rtl:pr-[215px] lg:group-[.sidebar-collapsed]/container:rtl:pr-[85px]">
-                    {{ $slot }}
-                </main>
+                <div class="t-app-content">
+                    <!-- Page Content Blade Component -->
+                    <main id="main-content" tabindex="-1" class="t-app-main {{ $showPoweredBy ? 't-app-main--with-footer' : '' }}">
+                        {{ $slot }}
+                    </main>
 
-                @if ($showPoweredBy)
-                    <!-- Powered By -->
-                    <div class="fixed bottom-0 left-0 right-0 z-1">
-                        <div class="border-t bg-white py-5 text-center text-sm font-normal dark:border-gray-800 dark:bg-gray-900 dark:text-white max-md:py-3">
+                    @if ($showPoweredBy)
+                        <!-- Powered By -->
+                        <footer class="t-app-footer">
                             <p>{!! core()->sanitizeHtml(core()->getConfigData('general.settings.footer.label')) !!}</p>
-                        </div>
-                    </div>
-                @endif
+                        </footer>
+                    @endif
+                </div>
             </div>
         </div>
 
@@ -195,34 +213,18 @@
     {!! view_render_event('admin.layout.vue-app-mount.before') !!}
 
     <script>
-        /**
-         * The application is mounted as soon as the document has been parsed, not on the `load`
-         * event.
-         *
-         * Mounting last is still the rule -- every page pushes its app.component() calls into the
-         * scripts stack above, and a component registered after mount() never renders -- but `load`
-         * is not the event that guarantees it. `load` waits for every subresource (the Google Fonts
-         * stylesheet, images, the preloaded logo) and the server-rendered Blade fields are
-         * interactive the whole time. They are bound with `v-bind="field"`, so a value typed in
-         * that window is written into a DOM node that the mount then re-renders from Vue's own
-         * state: the value is silently discarded and the form reports the field as empty.
-         *
-         * `DOMContentLoaded` is both late enough and earlier. Deferred module scripts -- which is
-         * what `app.js` (the `window.app` global) and every pushed scripts block compile to -- are
-         * guaranteed to have run before it fires, and it fires without waiting for a single
-         * subresource. See bead crm-b73.
-         *
-         * The `readyState` branch covers a document that reaches this point with parsing already
-         * finished (a bfcache restore, for instance): waiting for an event that has already fired
-         * would leave the page inert, so it mounts immediately instead.
-         */
         (function () {
             const mountApp = () => window.app.mount("#app");
+            const announceLayout = () => {
+                document.dispatchEvent(new CustomEvent("sijilna:layout-mounted"));
+            };
 
             if (document.readyState === "loading") {
                 document.addEventListener("DOMContentLoaded", mountApp, { once: true });
+                document.addEventListener("DOMContentLoaded", announceLayout, { once: true });
             } else {
                 mountApp();
+                announceLayout();
             }
         })();
     </script>

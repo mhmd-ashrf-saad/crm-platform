@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\User;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -42,7 +43,7 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse
+    public function store(): RedirectResponse|Response
     {
         $this->validate(request(), [
             'email' => 'required|email',
@@ -56,7 +57,7 @@ class SessionController extends Controller
 
             session()->flash('error', trans('admin::app.users.login-error'));
 
-            return redirect()->back();
+            return response()->view('admin::sessions.login', [], 401);
         }
 
         $this->clearRateLimit();

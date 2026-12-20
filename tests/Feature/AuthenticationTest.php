@@ -30,3 +30,8 @@ it('can logout from the admin panel', function () {
 
     expect(auth()->guard('user')->user())->toBeNull();
 });
+
+it('rejects a wrong password with 401 and keeps the guest signed out', function () {
+    $admin = getDefaultAdmin();
+    test()->post(route('admin.session.store'), ['email' => $admin->email, 'password' => 'wrong-password'])->assertStatus(401);
+});

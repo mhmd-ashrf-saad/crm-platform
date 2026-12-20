@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'Điều hướng chính',
+                'open-navigation' => 'Mở điều hướng',
+                'close-navigation' => 'Đóng điều hướng',
+                'resize-navigation' => 'Thay đổi kích thước điều hướng',
+                'theme-light' => 'Chuyển sang chế độ sáng',
+                'theme-dark' => 'Chuyển sang chế độ tối',
+                'profile-menu' => 'Menu tài khoản',
+            ],
             'powered-by' => [
                 'description' => 'Được hỗ trợ bởi Sijilna, một dự án mã nguồn mở.',
             ],

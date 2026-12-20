@@ -388,10 +388,9 @@ function rebrandLogoConfigBranchPattern(): string
  * web-form preview render the same config-backed `<img>` with no toggle anywhere
  * near them, and requiring `id="logo-image"` there would be a false positive.
  *
- * A blade qualifies for either half deliberately: the mobile sidebar RENDERS the
- * swapped image but contains no lookup itself (the two lookups live in the
- * header's toggle script), so a writer-only rule would leave the very branch this
- * pass had to fix outside the guard.
+ * The header renders the swapped image and the theme toggle swaps it; the mobile
+ * sidebar is only the navigation toggle after the slice-1 shell rebuild, so it no
+ * longer owns a logo branch.
  *
  * @return list<string>
  */
@@ -869,7 +868,6 @@ it('keeps the logo-image toggle wired to an element that carries the id', functi
      */
     expect(rebrandLogoImageToggleFiles())->toBe([
         'packages/Sijilna/Brand/resources/views/admin/components/layouts/header/index.blade.php',
-        'packages/Sijilna/Brand/resources/views/admin/components/layouts/sidebar/mobile/index.blade.php',
     ]);
 });
 

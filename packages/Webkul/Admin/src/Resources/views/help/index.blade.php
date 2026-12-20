@@ -18,106 +18,105 @@
 
     {!! view_render_event('admin.help.index.before') !!}
 
-    <div class="flex flex-col gap-8 min-h-[calc(100vh-62px)] max-w-full bg-gray-100 pt-3 transition-all duration-300 dark:bg-gray-950">
-        <!-- Hero -->
+    <div class="t-help">
         {!! view_render_event('admin.help.index.hero.before') !!}
 
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="grid max-w-3xl gap-2">
-                <p class="text-2xl font-bold text-gray-800 dark:text-white">
-                    @lang('admin::app.help.index.title')
-                </p>
+        <section class="t-help__hero">
+            <div class="t-help__copy">
+                <h1 class="t-help__title">@lang('admin::app.help.index.title')</h1>
 
-                <p class="text-gray-600 dark:text-gray-300">
-                    @lang('admin::app.help.index.description')
-                </p>
+                <p class="t-help__description">@lang('admin::app.help.index.description')</p>
             </div>
 
-            <a
-                href="{{ $support['contact_url'] }}"
-                target="_blank"
-                class="primary-button"
-            >
+            <a href="{{ $support['contact_url'] }}" target="_blank" class="t-btn t-btn--primary">
                 @lang('admin::app.help.index.contact-us')
             </a>
-        </div>
+        </section>
 
         {!! view_render_event('admin.help.index.hero.after') !!}
 
-        <!-- Services -->
         {!! view_render_event('admin.help.index.services.before') !!}
 
-        <div class="flex flex-col gap-4">
-            <p class="text-sm font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-400">
-                @lang('admin::app.help.index.services.title')
-            </p>
+        <section>
+            <h2 class="t-help__section-label">@lang('admin::app.help.index.services.title')</h2>
 
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="t-help__grid">
                 @foreach ($support['services'] as $card)
-                    @include('admin::help.card', ['card' => $card, 'icons' => $icons])
+                    <a href="{{ $card['url'] }}" target="_blank" class="t-help__card">
+                        <span class="t-help__card-icon" aria-hidden="true">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                {!! $icons[$card['icon']] ?? '' !!}
+                            </svg>
+                        </span>
+
+                        <h3 class="t-help__card-title">@lang($card['title'])</h3>
+
+                        <p class="t-help__card-description">@lang($card['description'])</p>
+
+                        <span class="t-help__card-link">@lang($card['url_label'])</span>
+                    </a>
                 @endforeach
             </div>
-        </div>
+        </section>
 
         {!! view_render_event('admin.help.index.services.after') !!}
 
-        <!-- Resources -->
         {!! view_render_event('admin.help.index.resources.before') !!}
 
-        <div class="flex flex-col gap-4">
-            <p class="text-sm font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-400">
-                @lang('admin::app.help.index.resources.title')
-            </p>
+        <section>
+            <h2 class="t-help__section-label">@lang('admin::app.help.index.resources.title')</h2>
 
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="t-help__grid">
                 @foreach ($support['resources'] as $card)
-                    @include('admin::help.card', ['card' => $card, 'icons' => $icons])
+                    <a href="{{ $card['url'] }}" target="_blank" class="t-help__card">
+                        <span class="t-help__card-icon" aria-hidden="true">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                {!! $icons[$card['icon']] ?? '' !!}
+                            </svg>
+                        </span>
+
+                        <h3 class="t-help__card-title">@lang($card['title'])</h3>
+
+                        <p class="t-help__card-description">@lang($card['description'])</p>
+
+                        <span class="t-help__card-link">@lang($card['url_label'])</span>
+                    </a>
                 @endforeach
             </div>
-        </div>
+        </section>
 
         {!! view_render_event('admin.help.index.resources.after') !!}
 
-        <!-- Still need a hand CTA -->
-        <div class="flex flex-col items-center justify-between gap-6 rounded-2xl bg-brandColor p-8 md:flex-row">
-            <div class="flex items-center gap-6">
-                <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
-                    <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"/>
-                    </svg>
-                </span>
-
-                <div class="text-white">
-                    <p class="text-xl font-bold">@lang('admin::app.help.index.still-need-help-title')</p>
-                    <p class="opacity-90">@lang('admin::app.help.index.still-need-help-description')</p>
-                </div>
+        <section class="t-help__cta">
+            <div class="t-help__cta-copy">
+                <h2 class="t-help__title">@lang('admin::app.help.index.still-need-help-title')</h2>
+                <p class="t-help__description">@lang('admin::app.help.index.still-need-help-description')</p>
             </div>
 
-            <a href="{{ $support['contact_url'] }}" target="_blank" class="shrink-0 rounded-lg bg-white px-6 py-3 font-semibold text-brandColor transition-opacity hover:opacity-90">
+            <a href="{{ $support['contact_url'] }}" target="_blank" class="t-btn t-btn--secondary">
                 @lang('admin::app.help.index.contact-us')
             </a>
-        </div>
+        </section>
 
-        <!-- Community & Tutorials -->
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <section class="t-help__grid">
             @foreach ($support['community'] as $card)
-                <div class="flex items-start gap-5 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-brandColor dark:bg-gray-800">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            {!! $icons[$card['icon']] !!}
+                <div class="t-help__card">
+                    <span class="t-help__card-icon" aria-hidden="true">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            {!! $icons[$card['icon']] ?? '' !!}
                         </svg>
                     </span>
 
-                    <div>
-                        <p class="mb-2 text-lg font-semibold text-gray-800 dark:text-white">@lang($card['title'])</p>
-                        <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">@lang($card['description'])</p>
-                        <a href="{{ $card['url'] }}" target="_blank" class="text-sm font-semibold text-brandColor hover:underline">
-                            @lang($card['link_label'])
-                        </a>
-                    </div>
+                    <h3 class="t-help__card-title">@lang($card['title'])</h3>
+
+                    <p class="t-help__card-description">@lang($card['description'])</p>
+
+                    <a href="{{ $card['url'] }}" target="_blank" class="t-help__card-link">
+                        @lang($card['link_label'])
+                    </a>
                 </div>
             @endforeach
-        </div>
+        </section>
     </div>
 
     {!! view_render_event('admin.help.index.after') !!}

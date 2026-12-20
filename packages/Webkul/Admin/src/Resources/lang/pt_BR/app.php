@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'Navegação principal',
+                'open-navigation' => 'Abrir navegação',
+                'close-navigation' => 'Fechar navegação',
+                'resize-navigation' => 'Redimensionar navegação',
+                'theme-light' => 'Mudar para modo claro',
+                'theme-dark' => 'Mudar para modo escuro',
+                'profile-menu' => 'Menu da conta',
+            ],
             'powered-by' => [
                 'description' => 'Desenvolvido por Sijilna, um projeto de código aberto.',
             ],

@@ -1,111 +1,115 @@
 <x-admin::layouts.anonymous>
-    <!-- Page Title -->
     <x-slot:title>
         @lang('admin::app.users.login.title')
     </x-slot>
 
-    <div class="flex h-[100vh] flex-col items-center justify-center gap-10">
-        <div class="flex flex-col items-center gap-5">
-            <!-- Logo -->
-            @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
-                <img
-                    class="h-10 w-[110px]"
-                    src="{{ Storage::url($logo) }}"
-                    alt="{{ config('app.name') }}"
-                />
-            @else
-                <img
-                    class="w-max"
-                    src="{{ vite()->asset(request()->cookie('dark_mode') ? 'images/dark-logo.svg' : 'images/logo.svg') }}"
-                    alt="{{ config('app.name') }}"
-                />
-            @endif
+    <div class="t-auth">
+        <div class="t-auth__panel">
+            <div class="t-auth__stack">
+                <div class="t-auth__brand">
+                    @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
+                        <img
+                            class="t-auth__logo"
+                            src="{{ Storage::url($logo) }}"
+                            alt="{{ config('app.name') }}"
+                        />
+                    @else
+                        <img
+                            class="t-auth__logo"
+                            src="{{ vite()->asset(request()->cookie('dark_mode') ? 'images/dark-logo.svg' : 'images/logo.svg') }}"
+                            alt="{{ config('app.name') }}"
+                        />
+                    @endif
+                </div>
 
-            <div class="box-shadow flex min-w-[300px] flex-col rounded-md bg-white dark:bg-gray-900">
-                {!! view_render_event('admin.sessions.login.form_controls.before') !!}
+                <div class="t-auth__card">
+                    {!! view_render_event('admin.sessions.login.form_controls.before') !!}
 
-                <!-- Login Form -->
-                <x-admin::form :action="route('admin.session.store')">
-                    <p class="p-4 text-xl font-bold text-gray-800 dark:text-white">
-                        @lang('admin::app.users.login.title')
-                    </p>
+                    <x-admin::form :action="route('admin.session.store')">
+                        <h1 class="t-auth__title">
+                            @lang('admin::app.users.login.title')
+                        </h1>
 
-                    <div class="border-y p-4 dark:border-gray-800">
-                        <!-- Email -->
-                        <x-admin::form.control-group>
-                            <x-admin::form.control-group.label class="required">
-                                @lang('admin::app.users.login.email')
-                            </x-admin::form.control-group.label>
+                        <div class="t-auth__fields">
+                            <!-- Email -->
+                            <x-admin::form.control-group class="t-auth__field">
+                                <x-admin::form.control-group.label class="required t-auth__label">
+                                    @lang('admin::app.users.login.email')
+                                </x-admin::form.control-group.label>
 
-                            <x-admin::form.control-group.control
-                                type="email"
-                                class="w-[254px] max-w-full"
-                                id="email"
-                                name="email"
-                                rules="required|email"
-                                :label="trans('admin::app.users.login.email')"
-                                :placeholder="trans('admin::app.users.login.email')"
-                            />
+                                <x-admin::form.control-group.control
+                                    type="email"
+                                    class="t-auth__input"
+                                    id="email"
+                                    name="email"
+                                    rules="required|email"
+                                    :label="trans('admin::app.users.login.email')"
+                                    :placeholder="trans('admin::app.users.login.email')"
+                                />
 
-                            <x-admin::form.control-group.error control-name="email" />
-                        </x-admin::form.control-group>
+                                <x-admin::form.control-group.error control-name="email" />
+                            </x-admin::form.control-group>
 
-                        <!-- Password -->
-                        <x-admin::form.control-group class="relative w-full">
-                            <x-admin::form.control-group.label class="required">
-                                @lang('admin::app.users.login.password')
-                            </x-admin::form.control-group.label>
+                            <!-- Password -->
+                            <x-admin::form.control-group class="t-auth__password">
+                                <x-admin::form.control-group.label class="required t-auth__label">
+                                    @lang('admin::app.users.login.password')
+                                </x-admin::form.control-group.label>
 
-                            <x-admin::form.control-group.control
-                                type="password"
-                                class="w-[254px] max-w-full ltr:pr-10 rtl:pl-10"
-                                id="password"
-                                name="password"
-                                rules="required|min:6"
-                                :label="trans('admin::app.users.login.password')"
-                                :placeholder="trans('admin::app.users.login.password')"
-                            />
+                                <x-admin::form.control-group.control
+                                    type="password"
+                                    class="t-auth__input"
+                                    id="password"
+                                    name="password"
+                                    rules="required|min:6"
+                                    :label="trans('admin::app.users.login.password')"
+                                    :placeholder="trans('admin::app.users.login.password')"
+                                />
 
-                            <span
-                                class="icon-eye-hide absolute top-11 -translate-y-2/4 cursor-pointer text-2xl ltr:right-3 rtl:left-3"
-                                onclick="switchVisibility()"
-                                id="visibilityIcon"
-                                role="presentation"
-                                tabindex="0"
+                                <span
+                                    class="icon-eye-hide t-auth__eye"
+                                    onclick="switchVisibility()"
+                                    id="visibilityIcon"
+                                    role="presentation"
+                                    tabindex="0"
+                                >
+                                </span>
+
+                                <x-admin::form.control-group.error control-name="password" />
+                            </x-admin::form.control-group>
+                        </div>
+
+                        <div class="t-auth__footer-row">
+                            <a
+                                class="t-auth__link"
+                                href="{{ route('admin.forgot_password.create') }}"
                             >
-                            </span>
+                                @lang('admin::app.users.login.forget-password-link')
+                            </a>
 
-                            <x-admin::form.control-group.error control-name="password" />
-                        </x-admin::form.control-group>
-                    </div>
+                            <button
+                                class="primary-button t-auth__submit"
+                                aria-label="{{ trans('admin::app.users.login.submit-btn') }}"
+                            >
+                                @lang('admin::app.users.login.submit-btn')
+                            </button>
+                        </div>
+                    </x-admin::form>
 
-                    <div class="flex items-center justify-between p-4">
-                        <!-- Forgot Password Link -->
-                        <a
-                            class="cursor-pointer text-xs font-semibold leading-6 text-brandColor dark:text-gray-300"
-                            href="{{ route('admin.forgot_password.create') }}"
-                        >
-                            @lang('admin::app.users.login.forget-password-link')
-                        </a>
+                    {!! view_render_event('admin.sessions.login.form_controls.after') !!}
+                </div>
 
-                        <!-- Submit Button -->
-                        <button
-                            class="primary-button"
-                            aria-label="{{ trans('admin::app.users.login.submit-btn')}}"
-                        >
-                            @lang('admin::app.users.login.submit-btn')
-                        </button>
-                    </div>
-                </x-admin::form>
-
-                {!! view_render_event('admin.sessions.login.form_controls.after') !!}
+                <p class="t-auth__powered">
+                    @lang('admin::app.components.layouts.powered-by.description')
+                </p>
             </div>
         </div>
 
-        <!-- Powered By -->
-        <div class="text-sm font-normal dark:text-gray-300">
-            @lang('admin::app.components.layouts.powered-by.description')
-        </div>
+        <aside class="t-auth__aside" aria-hidden="true">
+            <div class="t-auth__aside-inner">
+                <span class="t-auth__aside-copy">{{ config('app.name') }}</span>
+            </div>
+        </aside>
     </div>
 
     @push('scripts')

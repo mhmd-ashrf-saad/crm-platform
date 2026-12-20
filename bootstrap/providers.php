@@ -6,6 +6,7 @@ use App\Providers\MailDeliveryServiceProvider;
 use Barryvdh\DomPDF\ServiceProvider;
 use Konekt\Concord\ConcordServiceProvider;
 use Prettus\Repository\Providers\RepositoryServiceProvider;
+use Sijilna\Ui\UiServiceProvider;
 use Webkul\Activity\Providers\ActivityServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
@@ -73,4 +74,5 @@ return [
      * app/Providers/MailDeliveryServiceProvider.php for why a failed send must be loud.
      */
     MailDeliveryServiceProvider::class,
+    UiServiceProvider::class,
 ];

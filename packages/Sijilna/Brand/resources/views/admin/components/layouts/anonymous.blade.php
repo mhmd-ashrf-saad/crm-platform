@@ -79,6 +79,8 @@
 
     @stack('styles')
 
+    <x-sijilna-ui::assets />
+
     <style>
         :root {
             --brand-color: {{ $brandColor }};
@@ -95,13 +97,31 @@
         :lang(ar) .sijilna-type-body{font-size:var(--sijilna-text-body-ar-size);line-height:var(--sijilna-text-body-ar-line-height);font-weight:var(--sijilna-text-body-ar-weight)}
         :lang(ar) .sijilna-type-small{font-size:var(--sijilna-text-small-ar-size);line-height:var(--sijilna-text-small-ar-line-height);font-weight:var(--sijilna-text-small-ar-weight)}
 
-        @php echo core()->getConfigData('general.content.custom_scripts.custom_css'); @endphp
+
     </style>
+
+    @if (filled($customCss = core()->getConfigData('general.content.custom_scripts.custom_css')))
+        <template id="sijilna-custom-css">{!! json_encode($customCss, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</template>
+
+        <script type="text/javascript">
+            (function () {
+                var template = document.getElementById('sijilna-custom-css');
+
+                if (! template) {
+                    return;
+                }
+
+                var style = document.createElement('style');
+                style.textContent = JSON.parse(template.innerHTML);
+                document.head.appendChild(style);
+            })();
+        </script>
+    @endif
 
     {!! view_render_event('admin.layout.head') !!}
 </head>
 
-<body class="bg-[var(--sijilna-surface-canvas)] dark:bg-gray-950">
+<body class="t-ui bg-[var(--sijilna-surface-canvas)] dark:bg-gray-950">
     {!! view_render_event('admin.layout.body.before') !!}
 
     <div id="app">
@@ -123,34 +143,46 @@
     {!! view_render_event('admin.layout.vue-app-mount.before') !!}
 
     <script>
-        /**
-         * Mounted on `DOMContentLoaded` rather than on `load`, for the same reason as the admin
-         * layout (`index.blade.php` in this directory): `load` waits for the Google Fonts
-         * stylesheet and every image, while the server-rendered fields are already interactive and
-         * bound with `v-bind`, so anything typed before the mount is discarded when Vue re-renders
-         * the node. On this page that is the login form's own email and password fields.
-         *
-         * Deferred module scripts -- the `app.js` bundle that creates `window.app`, and every
-         * component block a page pushes below -- have all run by the time `DOMContentLoaded`
-         * fires, so mounting there is as late as it needs to be and earlier than `load`. See bead
-         * crm-b73.
-         */
         (function () {
             const mountApp = () => window.app.mount("#app");
+            const announceLayout = () => {
+                document.dispatchEvent(new CustomEvent("sijilna:layout-mounted"));
+            };
 
             if (document.readyState === "loading") {
                 document.addEventListener("DOMContentLoaded", mountApp, { once: true });
+                document.addEventListener("DOMContentLoaded", announceLayout, { once: true });
             } else {
                 mountApp();
+                announceLayout();
             }
         })();
     </script>
 
     {!! view_render_event('admin.layout.vue-app-mount.after') !!}
 
-    <script type="text/javascript">
-        @php echo core()->getConfigData('general.content.custom_scripts.custom_javascript'); @endphp
-    </script>
+    @php
+        $customJavascript = core()->getConfigData('general.content.custom_scripts.custom_javascript');
+    @endphp
+
+    @if (filled($customJavascript))
+        <template id="sijilna-custom-javascript">{!! json_encode($customJavascript, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</template>
+
+        <script type="text/javascript">
+            (function () {
+                var template = document.getElementById('sijilna-custom-javascript');
+
+                if (! template) {
+                    return;
+                }
+
+                var source = JSON.parse(template.innerHTML);
+                var script = document.createElement('script');
+                script.textContent = source;
+                document.body.appendChild(script);
+            })();
+        </script>
+    @endif
 </body>
 
 </html>

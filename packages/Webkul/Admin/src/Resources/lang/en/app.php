@@ -338,6 +338,15 @@ return [
             ],
         ],
         'layouts' => [
+            'ui' => [
+                'navigation' => 'Primary navigation',
+                'open-navigation' => 'Open navigation',
+                'close-navigation' => 'Close navigation',
+                'resize-navigation' => 'Resize navigation',
+                'theme-light' => 'Switch to light mode',
+                'theme-dark' => 'Switch to dark mode',
+                'profile-menu' => 'Account menu',
+            ],
             'powered-by' => [
                 'description' => 'Powered by Sijilna.',
             ],
