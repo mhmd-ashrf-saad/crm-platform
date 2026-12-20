@@ -119,6 +119,11 @@ the mechanism, not the PDF itself. Two deliberate non-changes:
 falls back to the package's crisp SVG), and `Admin/src/Config/core_config.php`
 stays unedited.
 
+`SIJILNA_BRAND_PRIMARY_COLOR` derives the full primary ramp in OKLCH through
+`PrimaryScale`, appends the override after the shipped token stylesheet and
+refuses the whole derivation on a contrast failure. See
+[../guides/white-label-palette.md](../guides/white-label-palette.md).
+
 ## Reproducing the assets and the proof
 
 Exports use the logo-design skill's dependency-free renderer (Inkscape 1.4.3;

@@ -17,7 +17,9 @@
 | keeps the house brand, and a present-but-invalid value (unparseable or
 | low-contrast colour, missing logo file, unsafe path or name) falls back
 | to the house value for that field and logs a warning. One primary
-| colour is the whole palette surface — there is no derivation.
+| colour is the palette anchor: `PrimaryScale` derives the full primary
+| ramp from it in OKLCH, and an anchor or derived role below its
+| contrast floor is refused whole, keeping the house palette.
 |
 | Keys without a `SIJILNA_BRAND_*` variable are null here and null in the
 | resolved brand; the provider's own `sijilna.*` defaults (set at boot

@@ -565,6 +565,35 @@
     <div class="shell">
         <h1 class="page-title">Sijilna design tokens - direction A, "Register"</h1>
 
+        @if (! empty($clientPalette['valid']))
+            <div class="panel" style="margin-bottom: 16px;">
+                <p class="mode-label">Per-client palette override</p>
+
+                <p class="section-note">
+                    This instance configures <code>SIJILNA_BRAND_PRIMARY_COLOR={{ $clientPalette['anchor'] }}</code>.
+                    The served stylesheet appends the primary scale below after the shipped Direction A tokens,
+                    derived in OKLCH from that anchor; every swatch and printed value reads it.
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Primary step</th>
+                            <th>Derived hex</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($clientPalette['steps'] as $step => $hex)
+                            <tr>
+                                <td><code>--sijilna-primary-{{ $step }}-rgb</code></td>
+                                <td><code>{{ $hex }}</code></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
         <p class="lede">
             Every token the admin carries, rendered from
             <code>packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css</code>.
