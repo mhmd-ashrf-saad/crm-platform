@@ -1,4 +1,4 @@
-<!-- Context: guides/palette-token-map.md | Priority: high | Version: 1.0 | Updated: 2026-11-08 -->
+<!-- Context: guides/palette-token-map.md | Priority: high | Version: 1.1 | Updated: 2026-12-20 -->
 
 # Palette token map
 
@@ -150,6 +150,75 @@ release. Keep the variable mapping on top of upstream's new defaults; when
 upstream adds a palette family or a step, map it too - add the variable to the
 token stylesheet and the row here - rather than leaving a literal Tailwind colour
 in the build.
+
+## Gap groups filled on crm-7qu.12
+
+Direction A is silent for these groups; the recorded references fill them under
+the one rule - where a reference collides with a Direction A value, Direction A stays.
+Every token below is declared in `sijilna-tokens.css` and printed on
+`/sijilna/design/tokens` in both light and dark.
+
+### Token tiers (IBM Carbon)
+
+The token file is declared in three tiers, marked at each block:
+
+| Tier | What it holds | Naming |
+| ---- | ------------- | ------ |
+| global | raw scales and measures with no usage role: primary/neutral ramps, type scale, radii, spacing, motion, icon sizes/strokes, blur, z-index, line-height ratios | `--sijilna-<group>-<step>-<role>` |
+| alias | roles and states read by meaning: semantic triples, action, link, focus, surfaces, borders, text, table head/row states, header, elevation | `--sijilna-<role>` |
+| component | values only one component consumes: modal size steps, table geometry, the tag palette, density modes | `--sijilna-<component>-<part>` |
+
+### Added groups (source value -> token -> value)
+
+| Group | Tier | Source value | Our token | Value | Count |
+| ----- | ---- | ------------ | --------- | ----- | ----- |
+| Spacing scale | global | Twenty `--t-spacing-multiplicator: 4`; `--t-spacing-0..26` (4 px steps) | `--sijilna-spacing-multiplicator`; `--sijilna-spacing-0..26` | `4`; `0px`, `4px`, ... `104px` (`step x 4 px`) | 28 |
+| Motion | global | Twenty `--t-animation-duration-instant/fast/normal/slow: 0.075 / 0.15 / 0.3 / 1.5` | `--sijilna-animation-duration-{instant,fast,normal,slow}` | `75ms` / `150ms` / `300ms` / `1500ms` | 4 |
+| Icon sizes and strokes | global | Twenty `--t-icon-size-sm/md/lg/xl: 14 / 16 / 20 / 24`; `--t-icon-stroke-sm/md/lg: 1.6 / 2 / 2.5` | `--sijilna-icon-size-{sm,md,lg,xl}`; `--sijilna-icon-stroke-{sm,md,lg}` | `14px` / `16px` / `20px` / `24px`; `1.6` / `2` / `2.5` | 7 |
+| Blur tiers | global | Twenty blur radii 6 / 12 / 20 px | `--sijilna-blur-{light,medium,strong}` | `blur(6px)` / `blur(12px)` / `blur(20px)` | 3 |
+| Z-index ladder | global | Carbon `$z-indexes`: hidden `-1`, footer `5000`, overlay and floating `6000`, header `8000`, modal `9000`, dropdown `9100`; Twenty `--t-last-layer-z-index: 2147483647` | `--sijilna-z-index-{hidden,footer,overlay,header,modal,dropdown,last-layer}` | `-1`, `5000`, `6000`, `8000`, `9000`, `9100`, `2147483647` | 7 |
+| Text line-height ratios | global | Twenty `--t-text-line-height-lg: 1.5`; `--t-text-line-height-md: 1.1` | `--sijilna-text-line-height-{lg,md}` | `1.5`, `1.1` | 2 |
+| Modal size steps | component | Twenty `--t-modal-size-sm/compact/md-width: 300 / 360 / 400px`, `-lg-width: 53%`, `-xl-width/height: 1200 / 800px` | `--sijilna-modal-width-{sm,compact,md,lg,xl}`; `--sijilna-modal-height-xl` | `300px` / `360px` / `400px` / `53%` / `1200px`; `800px` | 6 |
+| Table geometry | component | Twenty `--t-table-horizontal-cell-padding: 8px`, `-margin: 8px`, `--t-table-checkbox-column-width: 32px` | `--sijilna-table-horizontal-cell-padding`, `-cell-margin`, `--sijilna-table-checkbox-column-width` | `8px`, `8px`, `32px` | 3 |
+| Elevation tiers (new) | alias | Twenty `--t-box-shadow-sidebar: -4px 4px 4px 0px rgba(0,0,0,0.005)`, `--t-box-shadow-bottom-panel: 0px 0px 20px 0px 0.1`; dark sidebar `0.03` | `--sijilna-elevation-sidebar`, `--sijilna-elevation-bottom-panel` | light `-4px 4px 4px 0 rgba(0, 0, 0, 0.005)` / `0 0 20px 0 rgba(0, 0, 0, 0.1)`; dark sidebar `0.03` | 2 |
+| Tag tokens | component | Twenty's 60-token tag group (30 names x text/background), mapped onto Direction A roles | `--sijilna-tag-text-<name>`, `--sijilna-tag-bg-<name>` | role pairs below, light and dark hex | 60 |
+| Third density level | component | Carbon compact / default / tall; Direction A's 52 / 38 px rows win | `.sijilna-density-tall` block: 8 density tokens | row 64px, padding 20/20px, control 48px, Latin 15/24, Arabic 17/30 | 8 (class block) |
+
+Tag role mapping (the 30 names each take their role's Direction A light/dark pair):
+
+| Role | Tag names | Light text / bg | Dark text / bg | Direction A source |
+| ---- | --------- | --------------- | -------------- | ------------------ |
+| neutral | gray, mauve, slate, sage, olive, sand | `#5A6472` / `#F1EDE6` | `#D2CAC1` / `#0A1B2C` | `text-secondary` / `surface-sunken` |
+| primary | cyan, turquoise, sky, blue | `#326084` / `#E0ECF5` | `#ACC7DF` / `#0B3C5D` | `link` / `row-selected` |
+| success | jade, green, grass, mint | `#1F6956` / `#EDF7F4` | `#9FD7C6` / `#16352C` | success triple |
+| warning | bronze, gold, brown, orange, amber, yellow | `#85581B` / `#FCF5E9` | `#EDC68C` / `#32260F` | warning triple |
+| danger | tomato, red, ruby, crimson | `#99393B` / `#FDF1F1` | `#F2A6AC` / `#3A1D21` | danger triple |
+| info | pink, plum, purple, violet, iris, lime | `#3B5F7B` / `#EFF5FB` | `#A9C9E4` / `#16293C` | info triple |
+
+Tags keep hex because no Tailwind utility resolves to them; the 60 dark values are
+restated inside `.dark`, since a custom property declared on `:root` resolves its
+`var()` at `:root` and would not flip in a dark subtree.
+
+### Collisions and what was kept
+
+| Reference value | Collides with (Direction A) | Kept |
+| --------------- | --------------------------- | ---- |
+| Twenty `--t-box-shadow-light`, `-strong`, `-super-heavy` (light/dark) | `--sijilna-elevation-1..3`: three navy shadows at 4-10% light, authored dark opacities | Direction A's three elevations; only Twenty's sidebar and bottom-panel tiers were added |
+| Twenty `--t-text-line-height-lg: 1.5`, `-md: 1.1` | A.5 role line-heights (body 14/22, Arabic body floor 16/28 at weight 500) | A.5 line-heights for every role and the 16 px Arabic floor; the ratios are generic tokens for prose and single-line labels |
+| Twenty `--t-table-horizontal-cell-padding: 8px`, `-margin: 8px` | A.8 density cell padding inline `16px` / `12px` | A.8 density padding is the outer cell rhythm; the table token is the inner gutter |
+| Twenty 4 px spacing steps | A.8 density padding and control heights | A.8 density values stay verbatim; spacing is the global measure scale |
+| Twenty/Carbon compact-default-tall density | A.8 comfortable `52px` / compact `38px` rows | A.8's 52 / 38 px rows stay the first two levels; tall is the added third level, authored from A.5 body-lead values (15/24 Latin, 17/30 Arabic) and Carbon's 48 px tall control |
+| Twenty tag colours (display-p3 palette) | Direction A semantic triples and role pairs | Direction A's colours, mapped by role above; no Twenty colour value is copied |
+| Twenty blur filters include `contrast(50%)` light / `contrast(100%)` dark | Direction A has no blur decision | Radius only (`blur(6/12/20px)`); the contrast chain is glass styling and is not a tier |
+
+Source values were read from the cached reference files
+`/var/tmp/pi-scratch/twenty-light.css` and `/var/tmp/pi-scratch/twenty-dark.css`, and
+Carbon's layering map from `@carbon/styles` `scss/utilities/_z-index.scss` (Carbon
+tiers: hidden, footer, overlay/floating, header, modal, dropdown; overlay and
+floating share `6000` and carry one token). Twenty's `--t-spacing-0_5`/`1_5` half
+steps and steps `27..32` exist in the cached file but the recorded gap row names
+`--t-spacing-0..26`, so only that range is mapped; Twenty's underline shadow and
+fullscreen modal calc are likewise outside the gap table and not added.
 
 ## Related
 

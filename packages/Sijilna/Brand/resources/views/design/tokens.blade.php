@@ -79,6 +79,113 @@
     ];
 
     $radii = ['sm' => 'checkbox, tag, small chip', 'md' => 'every control - button, input, select', 'lg' => 'card, panel, dropdown', 'xl' => 'drawer, modal, sheet', 'pill' => 'avatar, status badge'];
+
+    /*
+     * Gap groups filled on crm-7qu.12 from the recorded references: Twenty
+     * values, Carbon tiering for z-index. Each row is read back from its own
+     * variable inside the mode panel, so both light and dark print the value
+     * the browser actually resolved.
+     */
+    $measureGroups = [
+        'Spacing scale (global)' => [
+            'note' => 'Twenty: --t-spacing-multiplicator 4, steps 0-26 at 4 px each (0-104 px).',
+            'tokens' => array_merge(
+                ['--sijilna-spacing-multiplicator'],
+                array_map(fn ($step) => "--sijilna-spacing-{$step}", range(0, 26)),
+            ),
+        ],
+        'Motion (global)' => [
+            'note' => 'Twenty durations 0.075 / 0.15 / 0.3 / 1.5 s carried in ms.',
+            'tokens' => [
+                '--sijilna-animation-duration-instant',
+                '--sijilna-animation-duration-fast',
+                '--sijilna-animation-duration-normal',
+                '--sijilna-animation-duration-slow',
+            ],
+        ],
+        'Icon sizes and strokes (global)' => [
+            'note' => 'Twenty sizes 14 / 16 / 20 / 24 px and strokes 1.6 / 2 / 2.5.',
+            'tokens' => [
+                '--sijilna-icon-size-sm',
+                '--sijilna-icon-size-md',
+                '--sijilna-icon-size-lg',
+                '--sijilna-icon-size-xl',
+                '--sijilna-icon-stroke-sm',
+                '--sijilna-icon-stroke-md',
+                '--sijilna-icon-stroke-lg',
+            ],
+        ],
+        'Blur tiers (global)' => [
+            'note' => 'Twenty blur radii 6 / 12 / 20 px; radius only.',
+            'tokens' => [
+                '--sijilna-blur-light',
+                '--sijilna-blur-medium',
+                '--sijilna-blur-strong',
+            ],
+        ],
+        'Z-index ladder (global)' => [
+            'note' => 'IBM Carbon layering tiers plus Twenty last-layer guard.',
+            'tokens' => [
+                '--sijilna-z-index-hidden',
+                '--sijilna-z-index-footer',
+                '--sijilna-z-index-overlay',
+                '--sijilna-z-index-header',
+                '--sijilna-z-index-modal',
+                '--sijilna-z-index-dropdown',
+                '--sijilna-z-index-last-layer',
+            ],
+        ],
+        'Text line-height ratios (global)' => [
+            'note' => 'Twenty 1.5 / 1.1; Direction A role line-heights and the 16 px Arabic body floor still govern role text.',
+            'tokens' => [
+                '--sijilna-text-line-height-lg',
+                '--sijilna-text-line-height-md',
+            ],
+        ],
+        'Modal size steps (component)' => [
+            'note' => 'Twenty sm 300, compact 360, md 400 px, lg 53%, xl 1200 x 800 px.',
+            'tokens' => [
+                '--sijilna-modal-width-sm',
+                '--sijilna-modal-width-compact',
+                '--sijilna-modal-width-md',
+                '--sijilna-modal-width-lg',
+                '--sijilna-modal-width-xl',
+                '--sijilna-modal-height-xl',
+            ],
+        ],
+        'Table geometry (component)' => [
+            'note' => 'Twenty cell gutter 8 px, row margin 8 px, checkbox column 32 px.',
+            'tokens' => [
+                '--sijilna-table-horizontal-cell-padding',
+                '--sijilna-table-horizontal-cell-margin',
+                '--sijilna-table-checkbox-column-width',
+            ],
+        ],
+    ];
+
+    $tagRoles = [
+        'gray' => 'neutral', 'mauve' => 'neutral', 'slate' => 'neutral',
+        'sage' => 'neutral', 'olive' => 'neutral', 'sand' => 'neutral',
+        'tomato' => 'danger', 'red' => 'danger', 'ruby' => 'danger', 'crimson' => 'danger',
+        'pink' => 'info', 'plum' => 'info', 'purple' => 'info', 'violet' => 'info',
+        'iris' => 'info', 'cyan' => 'primary', 'turquoise' => 'primary',
+        'sky' => 'primary', 'blue' => 'primary',
+        'jade' => 'success', 'green' => 'success', 'grass' => 'success',
+        'mint' => 'success', 'lime' => 'info',
+        'bronze' => 'warning', 'gold' => 'warning', 'brown' => 'warning',
+        'orange' => 'warning', 'amber' => 'warning', 'yellow' => 'warning',
+    ];
+
+    $densityTokens = [
+        '--sijilna-density-row-height',
+        '--sijilna-density-cell-padding-block',
+        '--sijilna-density-cell-padding-inline',
+        '--sijilna-density-control-height',
+        '--sijilna-density-latin-size',
+        '--sijilna-density-latin-line-height',
+        '--sijilna-density-arabic-size',
+        '--sijilna-density-arabic-line-height',
+    ];
 @endphp
 <!DOCTYPE html>
 
@@ -424,8 +531,11 @@
             Values are the ones published in <code>docs/design/rebrand-palette-directions.md</code>,
             section A; the family-by-family map from today's Tailwind utility names to
             these tokens, including every exception, is
-            <code>.agents/context/guides/palette-token-map.md</code>. Dark values are
-            authored by bead crm-7qu.3 and audited for parity by crm-7qu.6.
+            <code>.agents/context/guides/palette-token-map.md</code>. The gap groups filled on
+            crm-7qu.12 (spacing, motion, icons, blur, z-index, line-height ratios, modal steps,
+            table geometry, tag roles, sidebar and bottom-panel elevation, and tall density) carry
+            the recorded reference values and collisions there. Dark values are authored by bead
+            crm-7qu.3 and audited for parity by crm-7qu.6.
         </p>
 
         <h2 class="section-title">The mechanism: channels, not hex</h2>
@@ -551,7 +661,7 @@
                                 <div
                                     class="swatch-chip"
                                     data-token="--sijilna-{{ $scale }}-{{ $step }}-rgb"
-                                    style="background: rgb(var(--sijilna-{{ $scale }}-{{ $step }}-rgb));"
+                                    @style(['background: rgb(var(--sijilna-'.$scale.'-'.$step.'-rgb))'])
                                 ></div>
 
                                 <div class="swatch-meta">
@@ -588,7 +698,7 @@
                             <div
                                 class="swatch-chip"
                                 data-token="--sijilna-{{ $state }}-text-rgb"
-                                style="background: rgb(var(--sijilna-{{ $state }}-text-rgb));"
+                                @style(['background: rgb(var(--sijilna-'.$state.'-text-rgb))'])
                             ></div>
 
                             <div class="swatch-meta">
@@ -604,7 +714,7 @@
                             <div
                                 class="swatch-chip"
                                 data-token="--sijilna-{{ $state }}-bg-rgb"
-                                style="background: rgb(var(--sijilna-{{ $state }}-bg-rgb));"
+                                @style(['background: rgb(var(--sijilna-'.$state.'-bg-rgb))'])
                             ></div>
 
                             <div class="swatch-meta">
@@ -618,7 +728,7 @@
                             <div
                                 class="swatch-chip"
                                 data-token="--sijilna-{{ $state }}-border-rgb"
-                                style="background: rgb(var(--sijilna-{{ $state }}-border-rgb));"
+                                @style(['background: rgb(var(--sijilna-'.$state.'-border-rgb))'])
                             ></div>
 
                             <div class="swatch-meta">
@@ -630,11 +740,11 @@
 
                         <div
                             class="swatch"
-                            style="background: rgb(var(--sijilna-{{ $state }}-bg-rgb)); border-color: rgb(var(--sijilna-{{ $state }}-border-rgb));"
+                            @style(['background: rgb(var(--sijilna-'.$state.'-bg-rgb))', 'border-color: rgb(var(--sijilna-'.$state.'-border-rgb))'])
                         >
                             <div
                                 class="swatch-chip"
-                                style="height: auto; padding: 10px; background: transparent; color: rgb(var(--sijilna-{{ $state }}-text-rgb));"
+                                @style(['height: auto', 'padding: 10px', 'background: transparent', 'color: rgb(var(--sijilna-'.$state.'-text-rgb))'])
                             >
                                 {{ ucfirst($state) }} pill - text on background
                             </div>
@@ -665,7 +775,7 @@
                                 <td>
                                     <span
                                         data-token="--sijilna-{{ $token }}"
-                                        style="display: inline-block; width: 12px; height: 12px; vertical-align: middle; border-radius: var(--sijilna-radius-sm); border: 1px solid var(--sijilna-border-subtle); background: var(--sijilna-{{ $token }});"
+                                        @style(['display: inline-block', 'width: 12px', 'height: 12px', 'vertical-align: middle', 'border-radius: var(--sijilna-radius-sm)', 'border: 1px solid var(--sijilna-border-subtle)', 'background: var(--sijilna-'.$token.')'])
                                     ></span>
                                     <code>--sijilna-{{ $token }}</code>
                                 </td>
@@ -679,6 +789,111 @@
                         @endforeach
                     </tbody>
                 </table>
+
+                <h3 class="section-title" style="font-size: var(--sijilna-text-h3-size); line-height: var(--sijilna-text-h3-line-height);">
+                    Gap groups filled on crm-7qu.12
+                </h3>
+
+                @foreach ($measureGroups as $group => $meta)
+                    <h4 class="section-title" style="font-size: var(--sijilna-text-small-size); line-height: var(--sijilna-text-body-line-height); margin-top: 16px;">
+                        {{ $group }}
+                    </h4>
+
+                    <p class="section-note">{{ $meta['note'] }}</p>
+
+                    <table style="margin-bottom: 12px;">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($meta['tokens'] as $token)
+                                <tr>
+                                    <td><code>{{ $token }}</code></td>
+                                    <td><code data-value="{{ $token }}">...</code></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endforeach
+
+                <h4 class="section-title" style="font-size: var(--sijilna-text-small-size); line-height: var(--sijilna-text-body-line-height); margin-top: 16px;">
+                    Tag tokens (component) - 60 tokens, mapped onto Direction A semantic triples
+                </h4>
+
+                <p class="section-note">
+                    Twenty's tag names and two tokens per name (text and background), but each maps to
+                    a Direction A role pair rather than a Twenty colour: neutral, brand/primary, success,
+                    warning, danger or info.
+                </p>
+
+                <table style="margin-bottom: 12px;">
+                    <thead>
+                        <tr>
+                            <th>Tag name</th>
+                            <th>Role</th>
+                            <th>Preview</th>
+                            <th>Text token</th>
+                            <th>Background token</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($tagRoles as $tag => $role)
+                            <tr>
+                                <td><code>{{ $tag }}</code></td>
+                                <td>{{ $role }}</td>
+                                <td>
+                                    <span
+                                        @style([
+                                            'display: inline-block',
+                                            'padding: 2px 8px',
+                                            'border-radius: var(--sijilna-radius-sm)',
+                                            'border: 1px solid var(--sijilna-border-subtle)',
+                                            'background: var(--sijilna-tag-bg-'.$tag.')',
+                                            'color: var(--sijilna-tag-text-'.$tag.')',
+                                            'font-size: var(--sijilna-text-caption-size)',
+                                        ])
+                                    >{{ ucfirst($tag) }}</span>
+                                </td>
+                                <td><code>--sijilna-tag-text-{{ $tag }}</code> = <span data-value="--sijilna-tag-text-{{ $tag }}">...</span></td>
+                                <td><code>--sijilna-tag-bg-{{ $tag }}</code> = <span data-value="--sijilna-tag-bg-{{ $tag }}">...</span></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+                <h4 class="section-title" style="font-size: var(--sijilna-text-small-size); line-height: var(--sijilna-text-body-line-height); margin-top: 16px;">
+                    Tall density (component) - third Carbon level
+                </h4>
+
+                <p class="section-note">
+                    Compact 38 px and comfortable 52 px stay the recorded Direction A rows; tall is
+                    the third level authored from the body-lead step and Carbon's tall control height.
+                </p>
+
+                <div class="sijilna-density-tall">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($densityTokens as $token)
+                                <tr>
+                                    <td><code>{{ $token }}</code></td>
+                                    <td><code data-value="{{ $token }}">...</code></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endforeach
 
@@ -736,7 +951,7 @@
                         <div
                             class="radius-demo"
                             data-token="--sijilna-radius-{{ $radius }}"
-                            style="border-radius: var(--sijilna-radius-{{ $radius }});"
+                            @style(['border-radius: var(--sijilna-radius-'.$radius.')'])
                         ></div>
 
                         <div class="swatch-meta">
@@ -755,18 +970,26 @@
 
         <p class="section-note">
             Three shadows at 4-10% navy in light mode, and stronger black in dark. A card still carries
-            its 1px border: elevation is a hint, never the only signal.
+            its 1px border: elevation is a hint, never the only signal. Twenty's sidebar and
+            bottom-panel tiers fill the two levels Direction A does not define; where Twenty's light,
+            strong and super-heavy collide with elevation 1-3, Direction A's values win.
         </p>
 
         <div class="panel">
             <div class="grid">
-                @foreach ([1, 2, 3] as $level)
+                @foreach ([1, 2, 3, 'sidebar', 'bottom-panel'] as $level)
                     <div>
                         <div
                             class="elevation-demo"
-                            style="box-shadow: var(--sijilna-elevation-{{ $level }});"
+                            @style(['box-shadow: var(--sijilna-elevation-'.$level.')'])
                         >
                             <span style="font-family: var(--sijilna-font-mono); font-size: var(--sijilna-text-caption-size);">elevation-{{ $level }}</span>
+                        </div>
+
+                        <div class="swatch-meta">
+                            <code>--sijilna-elevation-{{ $level }}</code>
+                            <br>
+                            <span data-value="--sijilna-elevation-{{ $level }}">...</span>
                         </div>
                     </div>
                 @endforeach
@@ -776,13 +999,19 @@
                 <p class="mode-label">Dark mode elevation</p>
 
                 <div class="grid">
-                    @foreach ([1, 2, 3] as $level)
+                    @foreach ([1, 2, 3, 'sidebar', 'bottom-panel'] as $level)
                         <div>
                             <div
                                 class="elevation-demo"
-                                style="border-color: var(--sijilna-border-default); background: var(--sijilna-surface-card); box-shadow: var(--sijilna-elevation-{{ $level }});"
+                                @style(['border-color: var(--sijilna-border-default)', 'background: var(--sijilna-surface-card)', 'box-shadow: var(--sijilna-elevation-'.$level.')'])
                             >
                                 <span style="font-family: var(--sijilna-font-mono); font-size: var(--sijilna-text-caption-size); color: var(--sijilna-text-secondary);">elevation-{{ $level }}</span>
+                            </div>
+
+                            <div class="swatch-meta">
+                                <code>--sijilna-elevation-{{ $level }}</code>
+                                <br>
+                                <span data-value="--sijilna-elevation-{{ $level }}">...</span>
                             </div>
                         </div>
                     @endforeach
@@ -793,8 +1022,10 @@
         <h2 class="section-title">Density</h2>
 
         <p class="section-note">
-            Comfortable is the default. <code>.sijilna-density-compact</code> switches a subtree; compact
-            pays in padding, never in Arabic size - Arabic stays 16/28 in both.
+            Comfortable (52 px) is the default; <code>.sijilna-density-compact</code> (38 px) and
+            <code>.sijilna-density-tall</code> (64 px) switch a subtree. Compact pays in padding,
+            never in Arabic size - Arabic stays 16/28 in both; tall is Carbon's third level, authored
+            from Direction A's body-lead step.
         </p>
 
         <div class="panel">
@@ -804,6 +1035,7 @@
                         <th>Metric</th>
                         <th>comfortable</th>
                         <th>compact</th>
+                        <th>tall</th>
                     </tr>
                 </thead>
 
@@ -812,30 +1044,35 @@
                         <td>Row height</td>
                         <td><code>var(--sijilna-density-row-height)</code> = 52px</td>
                         <td><code class="sijilna-density-compact">var(--sijilna-density-row-height)</code> = 38px</td>
+                        <td><code class="sijilna-density-tall">var(--sijilna-density-row-height)</code> = 64px</td>
                     </tr>
 
                     <tr>
                         <td>Cell padding (block / inline)</td>
                         <td>14px / 16px</td>
                         <td>7px / 12px</td>
+                        <td>20px / 20px</td>
                     </tr>
 
                     <tr>
                         <td>Control height</td>
                         <td>38px</td>
                         <td>32px</td>
+                        <td>48px</td>
                     </tr>
 
                     <tr>
                         <td>Latin size / line-height</td>
                         <td>14 / 22</td>
                         <td>13 / 20</td>
+                        <td>15 / 24</td>
                     </tr>
 
                     <tr>
                         <td>Arabic size / line-height</td>
                         <td>16 / 28</td>
                         <td>16 / 28</td>
+                        <td>17 / 30</td>
                     </tr>
                 </tbody>
             </table>
@@ -852,6 +1089,13 @@
                     style="display: flex; align-items: center; height: var(--sijilna-density-row-height); padding: 0 var(--sijilna-density-cell-padding-inline); border: 1px solid var(--sijilna-border-subtle); border-radius: var(--sijilna-radius-sm); background: var(--sijilna-surface-card); margin-top: 8px;"
                 >
                     <span style="font-size: var(--sijilna-density-latin-size); line-height: var(--sijilna-density-latin-line-height);">Compact row - 38px</span>
+                </div>
+
+                <div
+                    class="sijilna-density-tall"
+                    style="display: flex; align-items: center; height: var(--sijilna-density-row-height); padding: 0 var(--sijilna-density-cell-padding-inline); border: 1px solid var(--sijilna-border-subtle); border-radius: var(--sijilna-radius-sm); background: var(--sijilna-surface-card); margin-top: 8px;"
+                >
+                    <span style="font-size: var(--sijilna-density-latin-size); line-height: var(--sijilna-density-latin-line-height);">Tall row - 64px</span>
                 </div>
             </div>
         </div>
