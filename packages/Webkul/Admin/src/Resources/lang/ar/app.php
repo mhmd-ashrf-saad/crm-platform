@@ -261,6 +261,8 @@ return [
                     'custom-filters' => 'فلاتر مخصصة',
                     'delete-error' => 'حدث خطأ أثناء حذف الفلتر، يرجى المحاولة مرة أخرى.',
                     'delete-success' => 'تم حذف الفلتر بنجاح.',
+                    'delete-filter' => 'حذف الفلتر',
+                    'name-required' => 'اسم الفلتر مطلوب.',
                     'empty-description' => 'لا توجد فلاتر محددة للحفظ. يرجى اختيار الفلاتر للحفظ.',
                     'empty-title' => 'أضف فلاتر للحفظ',
                     'name' => 'الاسم',
@@ -283,6 +285,9 @@ return [
             ],
             'filters' => [
                 'select' => 'اختر',
+                'from' => 'من',
+                'to' => 'إلى',
+                'remove-filter' => 'إزالة الفلتر',
                 'title' => 'فلاتر',
                 'dropdown' => [
                     'searchable' => [
@@ -311,7 +316,12 @@ return [
             ],
             'table' => [
                 'actions' => 'الإجراءات',
+                'label' => 'السجلات',
+                'loading' => 'جارٍ التحميل...',
+                'no-records-description' => 'جرّب تعديل البحث أو الفلاتر.',
                 'no-records-available' => 'لا توجد سجلات متاحة.',
+                'select-record' => 'تحديد السجل',
+                'clear-selection' => 'إلغاء التحديد',
             ],
         ],
         'modal' => [
@@ -2651,6 +2661,7 @@ return [
         'csv' => 'CSV',
         'download' => 'تحميل',
         'export' => 'تصدير',
+        'format' => 'الصيغة',
         'google-contacts' => 'جهات اتصال Google',
         'google-contacts-in-progress' => 'جارٍ تصدير جهات الاتصال إلى Google... قد يستغرق هذا بعض الوقت.',
         'google-contacts-total' => 'إجمالي جهات الاتصال:',

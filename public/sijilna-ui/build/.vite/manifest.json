@@ -1,9 +1,17 @@
 {
-  "_UiIcon-DIrmntkx.js": {
-    "file": "chunks/UiIcon-DIrmntkx.js",
+  "_UiIcon-CAPT5b9P.js": {
+    "file": "chunks/UiIcon-CAPT5b9P.js",
     "name": "UiIcon",
     "imports": [
       "resources/js/ui.js"
+    ]
+  },
+  "_UiModal-CCpWuGtC.js": {
+    "file": "chunks/UiModal-CCpWuGtC.js",
+    "name": "UiModal",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-CAPT5b9P.js"
     ]
   },
   "_drawer-BzH7tzcd.js": {
@@ -13,55 +21,77 @@
       "resources/js/ui.js"
     ]
   },
+  "resources/js/components/SijilnaRecordTable.vue": {
+    "file": "chunks/SijilnaRecordTable-ChVbMvhA.js",
+    "name": "SijilnaRecordTable",
+    "src": "resources/js/components/SijilnaRecordTable.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiIcon-CAPT5b9P.js",
+      "resources/js/ui.js",
+      "_UiModal-CCpWuGtC.js"
+    ]
+  },
   "resources/js/islands/NavigationDrawer.vue": {
-    "file": "chunks/NavigationDrawer-D2f0PFYs.js",
+    "file": "chunks/NavigationDrawer-nzhFn_BE.js",
     "name": "NavigationDrawer",
     "src": "resources/js/islands/NavigationDrawer.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js",
+      "_UiIcon-CAPT5b9P.js",
       "_drawer-BzH7tzcd.js"
     ]
   },
   "resources/js/islands/NavigationToggle.vue": {
-    "file": "chunks/NavigationToggle-H2QbA13c.js",
+    "file": "chunks/NavigationToggle-CBrxc6JN.js",
     "name": "NavigationToggle",
     "src": "resources/js/islands/NavigationToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-DIrmntkx.js",
+      "_UiIcon-CAPT5b9P.js",
       "_drawer-BzH7tzcd.js",
       "resources/js/ui.js"
     ]
   },
   "resources/js/islands/ProfileMenu.vue": {
-    "file": "chunks/ProfileMenu-CqB8mqqp.js",
+    "file": "chunks/ProfileMenu-CY_OXhOC.js",
     "name": "ProfileMenu",
     "src": "resources/js/islands/ProfileMenu.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js"
+      "_UiIcon-CAPT5b9P.js"
+    ]
+  },
+  "resources/js/islands/RecordTableExport.vue": {
+    "file": "chunks/RecordTableExport-irFtipoB.js",
+    "name": "RecordTableExport",
+    "src": "resources/js/islands/RecordTableExport.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-CAPT5b9P.js",
+      "_UiModal-CCpWuGtC.js"
     ]
   },
   "resources/js/islands/SnackBar.vue": {
-    "file": "chunks/SnackBar-B-L0DOOd.js",
+    "file": "chunks/SnackBar-Dg3P8ZSn.js",
     "name": "SnackBar",
     "src": "resources/js/islands/SnackBar.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-DIrmntkx.js"
+      "_UiIcon-CAPT5b9P.js"
     ]
   },
   "resources/js/islands/ThemeToggle.vue": {
-    "file": "chunks/ThemeToggle-CAAh6uNe.js",
+    "file": "chunks/ThemeToggle-CcLNV8lv.js",
     "name": "ThemeToggle",
     "src": "resources/js/islands/ThemeToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-DIrmntkx.js",
+      "_UiIcon-CAPT5b9P.js",
       "resources/js/ui.js"
     ]
   },
@@ -75,7 +105,9 @@
       "resources/js/islands/NavigationToggle.vue",
       "resources/js/islands/ThemeToggle.vue",
       "resources/js/islands/ProfileMenu.vue",
-      "resources/js/islands/SnackBar.vue"
+      "resources/js/islands/SnackBar.vue",
+      "resources/js/components/SijilnaRecordTable.vue",
+      "resources/js/islands/RecordTableExport.vue"
     ]
   },
   "style.css": {

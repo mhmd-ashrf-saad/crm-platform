@@ -18,6 +18,8 @@ const DESIGN_TOKEN_GUARD_VIEW_ROOTS = [
     'packages/Webkul/Admin/src/Resources/views',
     'packages/Sijilna/Brand/resources/views',
     'packages/Webkul/WebForm/src/Resources/views',
+    'packages/Sijilna/Ui/resources/views',
+    'packages/Sijilna/Ui/resources/js',
 ];
 
 const DESIGN_TOKEN_GUARD_STYLESHEET = 'packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css';
@@ -227,7 +229,7 @@ function designTokenGuardScanStylesheetContent(string $content, array $mappedFam
     return $counts;
 }
 
-/** @return list<string> Repo-relative `.blade.php` / `.php` files under the three view roots. */
+/** @return list<string> Repo-relative `.blade.php` / `.php` / `.vue` / `.js` files under the view roots. */
 function designTokenGuardViewFiles(string $root, array $viewRoots = DESIGN_TOKEN_GUARD_VIEW_ROOTS): array
 {
     $root = rtrim($root, '/');
@@ -245,7 +247,7 @@ function designTokenGuardViewFiles(string $root, array $viewRoots = DESIGN_TOKEN
         );
 
         foreach ($iterator as $file) {
-            if ($file->isFile() && preg_match('/\.(?:blade\.php|php)$/', $file->getFilename())) {
+            if ($file->isFile() && preg_match('/\.(?:blade\.php|php|vue|js)$/', $file->getFilename())) {
                 $files[] = ltrim(substr($file->getPathname(), strlen($root)), '/');
             }
         }

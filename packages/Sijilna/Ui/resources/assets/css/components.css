@@ -1519,3 +1519,1075 @@
 body {
     font-family: var(--t-font-family);
 }
+
+/* ============================================================ record table
+ * Twenty's record-table geometry (blueprint §A.8 / §C.4): row 32, header 32,
+ * checkbox column 32 via --t-table-checkbox-column-width, cell padding 8,
+ * toolbar 39, sticky header, chips, per-column actions, mobile sticky identity.
+ * Logical properties only; colours and radii exclusively from --t-* tokens. */
+
+.t-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 1px solid var(--t-border-color-strong);
+    border-radius: var(--t-border-radius-xs);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-on-accent);
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: var(--si-motion-instant);
+}
+
+.t-checkbox:hover {
+    border-color: var(--t-accent-accent9);
+}
+
+.t-checkbox--checked {
+    border-color: var(--t-accent-accent9);
+    background: var(--t-accent-accent9);
+}
+
+.t-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.t-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    padding-inline: var(--t-spacing-2);
+    min-block-size: 24px;
+    border-radius: var(--t-border-radius-pill);
+    background: var(--si-tag-bg, var(--t-tag-background-gray));
+    color: var(--si-tag-text, var(--t-tag-text-gray));
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-medium);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.t-chip {
+    max-inline-size: 100%;
+}
+
+.t-chip__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t-chip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 16px;
+    block-size: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--t-border-radius-rounded);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.t-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    padding-block: var(--t-spacing-6);
+    padding-inline: var(--t-spacing-4);
+    text-align: center;
+    font-family: var(--t-font-family);
+    color: var(--t-font-color-primary);
+}
+
+.t-empty-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--t-border-radius-rounded);
+    background: var(--t-background-tertiary);
+    color: var(--t-font-color-tertiary);
+}
+
+.t-empty-state__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    align-items: center;
+}
+
+.t-empty-state__title {
+    margin: 0;
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-semi-bold);
+    color: var(--t-font-color-primary);
+}
+
+.t-empty-state__description {
+    margin: 0;
+    inline-size: min(100%, max(50%, 48ch));
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-regular);
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-empty-state__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    margin-block-start: var(--t-spacing-2);
+}
+
+/* ------------------------------------------------------------- modal ---- */
+
+.t-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--t-last-layer-z-index);
+    display: grid;
+    place-items: center;
+    padding: var(--t-spacing-4);
+    background: var(--t-background-overlay-primary);
+}
+
+.t-modal {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(calc(100dvw - 32px), 400px);
+    max-block-size: calc(100dvh - 64px);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-lg);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    box-shadow: var(--t-box-shadow-strong);
+    font-family: var(--t-font-family);
+    overflow: hidden;
+}
+
+.t-modal--sm { inline-size: min(calc(100dvw - 32px), 300px); }
+.t-modal--md { inline-size: min(calc(100dvw - 32px), 360px); }
+.t-modal--lg { inline-size: min(calc(100dvw - 32px), 440px); }
+.t-modal--xl { inline-size: min(calc(100dvw - 32px), 1200px); block-size: min(calc(100dvh - 64px), 800px); }
+
+.t-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    border-block-end: 1px solid var(--t-border-color-light);
+}
+
+.t-modal__title {
+    margin: 0;
+    font-size: var(--t-font-size-md);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    padding: var(--t-spacing-4);
+    overflow-y: auto;
+}
+
+.t-modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    border-block-start: 1px solid var(--t-border-color-light);
+    background: var(--t-background-primary);
+}
+
+/* ------------------------------------------------------ datagrid shell -- */
+
+.t-datagrid {
+    --t-grid-template: var(--t-table-checkbox-column-width) minmax(var(--sijilna-ui-col-min), 1fr) 32px;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-regular);
+    line-height: 1.5;
+    letter-spacing: normal;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.t-datagrid *,
+.t-datagrid *::before,
+.t-datagrid *::after {
+    box-sizing: border-box;
+}
+
+.t-datagrid__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    block-size: var(--sijilna-ui-toolbar-height);
+    min-block-size: var(--sijilna-ui-toolbar-height);
+    padding-inline: var(--t-table-horizontal-cell-padding);
+    border-block-end: 1px solid var(--t-border-color-light);
+    background: var(--t-background-primary);
+    flex-shrink: 0;
+}
+
+.t-datagrid__toolbar-left,
+.t-datagrid__toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+}
+
+.t-datagrid__slot {
+    display: contents;
+}
+
+.t-datagrid__search {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+    color: var(--t-font-color-tertiary);
+}
+
+.t-datagrid__search-input {
+    block-size: 28px;
+    inline-size: 240px;
+    min-inline-size: 0;
+    padding-inline: var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: 1.5;
+    outline: none;
+}
+
+.t-datagrid__search-input::placeholder {
+    color: var(--t-font-color-tertiary);
+}
+
+.t-datagrid__search-input:focus {
+    border-color: var(--t-accent-accent9);
+}
+
+.t-datagrid__filter-btn {
+    gap: 4px;
+}
+
+.t-datagrid__filter-btn--active {
+    border-color: var(--t-accent-accent9);
+    color: var(--t-accent-accent9);
+}
+
+.t-datagrid__filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 16px;
+    block-size: 16px;
+    padding-inline: 4px;
+    border-radius: var(--t-border-radius-pill);
+    background: var(--t-accent-accent9);
+    color: var(--t-font-color-on-accent);
+    font-size: var(--t-font-size-xxs);
+    line-height: 1;
+}
+
+.t-datagrid__chips-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    padding-block: var(--t-spacing-1);
+    padding-inline: var(--t-table-horizontal-cell-padding);
+    border-block-end: 1px solid var(--t-border-color-light);
+    background: var(--t-background-primary);
+}
+
+.t-datagrid__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+}
+
+.t-chip-clear {
+    border: 0;
+    background: transparent;
+    padding: 0 var(--t-spacing-1);
+    color: var(--t-accent-accent9);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: var(--t-font-weight-medium);
+    cursor: pointer;
+}
+
+.t-datagrid__error {
+    padding: var(--t-spacing-2) var(--t-table-horizontal-cell-padding);
+    color: var(--t-font-color-danger);
+    border-block-end: 1px solid var(--t-border-color-light);
+}
+
+.t-datagrid__scroll {
+    inline-size: 100%;
+    min-inline-size: 0;
+    position: relative;
+    overflow: auto;
+    max-block-size: calc(100dvh - 230px);
+    overscroll-behavior: contain;
+    background: var(--t-background-primary);
+}
+
+.t-datagrid__table {
+    min-inline-size: 100%;
+}
+
+.t-datagrid__row {
+    display: grid;
+    grid-template-columns: var(--t-grid-template);
+    align-items: stretch;
+    min-block-size: var(--sijilna-ui-row-height);
+    border-block-end: 1px solid var(--t-border-color-light);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    transition: background-color var(--si-motion-instant);
+}
+
+.t-datagrid__row:last-child {
+    border-block-end: 0;
+}
+
+.t-datagrid__row:hover {
+    background: var(--t-background-secondary);
+}
+
+.t-datagrid__row--selected,
+.t-datagrid__row--selected:hover {
+    background: var(--t-background-transparent-blue);
+}
+
+.t-datagrid__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    block-size: var(--sijilna-ui-header-height);
+    min-block-size: var(--sijilna-ui-header-height);
+    border-block-end: 1px solid var(--t-border-color-medium);
+    background: var(--t-background-primary);
+}
+
+.t-datagrid__head:hover {
+    background: var(--t-background-primary);
+}
+
+.t-datagrid__cell,
+.t-datagrid__head-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+    padding-inline: var(--t-table-horizontal-cell-padding);
+}
+
+.t-datagrid__head-cell {
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-medium);
+    line-height: 1.5;
+}
+
+:lang(ar) .t-datagrid__head-cell {
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-datagrid__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-align: start;
+}
+
+.t-datagrid__head-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t-datagrid__sort-hint {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.t-datagrid__checkbox-cell,
+.t-datagrid__checkbox-head {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+.t-datagrid__cell-value {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t-datagrid__cell-value a {
+    color: var(--t-accent-accent9);
+    text-decoration: none;
+}
+
+.t-datagrid__cell-value a:hover {
+    text-decoration: underline;
+}
+
+.t-datagrid__cell-value bdi,
+.t-datagrid__cell-value .whitespace-nowrap {
+    white-space: nowrap;
+}
+
+.t-cell-user {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+}
+
+.t-cell-user__avatar {
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: var(--t-border-radius-rounded);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.t-datagrid__actions-cell,
+.t-datagrid__actions-head {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+.t-datagrid__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 26px;
+    block-size: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--t-border-radius-sm);
+    background: transparent;
+    color: var(--t-font-color-secondary);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: var(--si-motion-instant);
+}
+
+.t-datagrid__action:hover {
+    background: var(--t-background-tertiary);
+    color: var(--t-font-color-primary);
+}
+
+.t-datagrid__action--labelled {
+    inline-size: auto;
+    padding-inline: var(--t-spacing-1);
+    font-size: var(--t-font-size-xs);
+    white-space: nowrap;
+}
+
+.t-datagrid__action::before {
+    content: none;
+}
+
+.t-datagrid__state {
+    min-block-size: 160px;
+}
+
+.t-datagrid__empty {
+    display: grid;
+    place-items: center;
+}
+
+.t-datagrid__skeleton {
+    display: flex;
+    flex-direction: column;
+}
+
+.t-datagrid__skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-3);
+    block-size: var(--sijilna-ui-row-height);
+    padding-inline: var(--t-table-horizontal-cell-padding);
+    border-block-end: 1px solid var(--t-border-color-light);
+}
+
+.t-datagrid__skeleton-box {
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: var(--t-border-radius-xs);
+}
+
+.t-datagrid__skeleton-bar {
+    inline-size: 120px;
+    block-size: 10px;
+    border-radius: var(--t-border-radius-pill);
+}
+
+.t-datagrid__skeleton-bar--short {
+    inline-size: 64px;
+}
+
+.t-shimmer {
+    display: inline-block;
+    background: var(--t-background-tertiary);
+    animation: t-shimmer-pulse var(--si-motion-slow) ease-in-out infinite;
+}
+
+@keyframes t-shimmer-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.t-datagrid__selection-bar {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--t-spacing-2);
+    border-block-start: 1px solid var(--t-border-color-light);
+    background: var(--t-background-secondary);
+}
+
+.t-datagrid__mass-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-1) var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary);
+    box-shadow: var(--t-box-shadow-light);
+}
+
+.t-datagrid__mass-count {
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-medium);
+    white-space: nowrap;
+}
+
+.t-datagrid__mass-menu {
+    inset-block-end: calc(100% + 4px);
+    inset-block-start: auto;
+}
+
+/* -------------------------------------------------------- pagination ---- */
+
+.t-datagrid__pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+    white-space: nowrap;
+}
+
+.t-pagination__per-page {
+    position: relative;
+    display: inline-flex;
+}
+
+.t-pagination__menu {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: 0;
+    z-index: 10020;
+    min-inline-size: 72px;
+    margin: 0;
+    padding-block: var(--t-spacing-1);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary);
+    box-shadow: var(--t-box-shadow-strong);
+    list-style: none;
+}
+
+.t-pagination__menu-item--active {
+    color: var(--t-accent-accent9);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-pagination__range {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.t-pagination__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* --------------------------------------------------- column settings ---- */
+
+.t-datagrid__column-settings {
+    position: relative;
+    display: inline-flex;
+}
+
+.t-datagrid__column-settings-panel {
+    inset-inline-start: 0;
+    inline-size: 260px;
+    max-block-size: 350px;
+    overflow-y: auto;
+    padding: var(--t-spacing-3);
+}
+
+.t-datagrid__panel-title {
+    margin: 0 0 var(--t-spacing-2);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-semi-bold);
+    color: var(--t-font-color-primary);
+}
+
+.t-datagrid__column-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.t-datagrid__column-item {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    cursor: pointer;
+}
+
+.t-datagrid__column-label {
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t-datagrid__panel-title,
+.t-datagrid__column-item {
+    text-align: start;
+}
+
+/* ------------------------------------------------------ filter panel ---- */
+
+.t-filter__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+}
+
+.t-filter__section-title {
+    margin: 0;
+    color: var(--t-font-color-tertiary);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-filter__saved {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.t-filter__saved-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    padding-block: var(--t-spacing-1);
+    padding-inline: var(--t-spacing-2);
+    border-radius: var(--t-border-radius-sm);
+}
+
+.t-filter__saved-row:hover {
+    background: var(--t-background-secondary);
+}
+
+.t-filter__saved-row--active {
+    background: var(--t-background-transparent-blue);
+}
+
+.t-filter__saved-name {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--t-font-color-primary);
+    font-family: inherit;
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+}
+
+.t-filter__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+    padding-block: var(--t-spacing-2);
+    border-block-end: 1px solid var(--t-border-color-light);
+}
+
+.t-filter__group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+}
+
+.t-filter__label {
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+}
+
+.t-filter__clear {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--t-accent-accent9);
+    font-family: inherit;
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-medium);
+    cursor: pointer;
+}
+
+.t-filter__quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t-spacing-1);
+}
+
+.t-filter__quick {
+    min-block-size: 28px;
+    padding-inline: var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-secondary);
+    font-family: inherit;
+    font-size: var(--t-font-size-xs);
+    cursor: pointer;
+}
+
+.t-filter__quick--active,
+.t-filter__quick:hover {
+    border-color: var(--t-accent-accent9);
+    color: var(--t-accent-accent9);
+}
+
+.t-filter__range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--t-spacing-1);
+}
+
+.t-filter__input,
+.t-export__select {
+    inline-size: 100%;
+    min-block-size: 32px;
+    padding-inline: var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    line-height: 1.5;
+    outline: none;
+}
+
+.t-filter__input:focus,
+.t-export__select:focus {
+    border-color: var(--t-accent-accent9);
+}
+
+.t-filter__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t-spacing-1);
+}
+
+.t-filter__option {
+    min-block-size: 28px;
+    padding-inline: var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-pill);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-secondary);
+    font-family: inherit;
+    font-size: var(--t-font-size-xs);
+    cursor: pointer;
+}
+
+.t-filter__option--active {
+    border-color: var(--t-accent-accent9);
+    background: var(--t-background-transparent-blue);
+    color: var(--t-accent-accent9);
+}
+
+.t-filter__results {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    max-block-size: 140px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.t-filter__result,
+.t-filter__result-empty {
+    display: block;
+    inline-size: 100%;
+    padding: var(--t-spacing-1) var(--t-spacing-2);
+    border: 0;
+    border-radius: var(--t-border-radius-sm);
+    background: transparent;
+    color: var(--t-font-color-primary);
+    font-family: inherit;
+    font-size: var(--t-font-size-xs);
+    text-align: start;
+}
+
+.t-filter__result {
+    cursor: pointer;
+}
+
+.t-filter__result:hover {
+    background: var(--t-background-secondary);
+}
+
+.t-filter__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t-spacing-1);
+}
+
+.t-filter__save {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+}
+
+.t-filter__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+}
+
+.t-filter__error {
+    margin: 0;
+    color: var(--t-font-color-danger);
+    font-size: var(--t-font-size-xs);
+}
+
+/* ---------------------------------------------------- export dialog ----- */
+
+.t-export-trigger {
+    gap: 6px;
+}
+
+.t-export__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+}
+
+.t-export__label {
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-medium);
+}
+
+.t-export__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+}
+
+.t-export__progress-track {
+    block-size: 8px;
+    overflow: hidden;
+    border-radius: var(--t-border-radius-pill);
+    background: var(--t-background-transparent-success);
+}
+
+.t-export__progress-bar {
+    inline-size: 33%;
+    block-size: 100%;
+    border-radius: var(--t-border-radius-pill);
+    background: var(--t-accent-accent9);
+    animation: t-export-slide 1500ms ease-in-out infinite;
+}
+
+@keyframes t-export-slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+}
+
+.t-export__progress-text {
+    margin: 0;
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-sm);
+}
+
+.t-export__stats {
+    display: grid;
+    gap: var(--t-spacing-1);
+    margin: 0;
+}
+
+.t-export__stats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+}
+
+.t-export__stats dt {
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+}
+
+.t-export__stats dd {
+    margin: 0;
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-xs);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+/* -------------------------------------------- phone: sticky identity ---- */
+/* Blueprint §C.4: below 768px the checkbox column and the record's identity
+ * column pin to the inline-start edge and the rest of the grid scrolls. */
+
+@media (max-width: 767px) {
+    .t-datagrid__scroll {
+        max-block-size: none;
+    }
+
+    .t-datagrid__toolbar {
+        flex-wrap: wrap;
+        block-size: auto;
+        min-block-size: var(--sijilna-ui-toolbar-height);
+        padding-block: var(--t-spacing-1);
+        gap: var(--t-spacing-1);
+    }
+
+    .t-datagrid__toolbar-left,
+    .t-datagrid__toolbar-right {
+        flex-wrap: wrap;
+    }
+
+    .t-datagrid__search-input {
+        inline-size: 120px;
+    }
+
+    .t-datagrid__checkbox-cell,
+    .t-datagrid__head .t-datagrid__checkbox-cell {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 3;
+        background: var(--t-background-primary);
+        border-inline-end: 1px solid var(--t-border-color-light);
+    }
+
+    .t-datagrid__identity-cell,
+    .t-datagrid__identity-head {
+        position: sticky;
+        inset-inline-start: var(--t-table-checkbox-column-width);
+        z-index: 3;
+        background: var(--t-background-primary);
+        min-inline-size: 160px;
+        max-inline-size: 200px;
+        border-inline-end: 1px solid var(--t-border-color-light);
+    }
+
+    .t-datagrid__head {
+        z-index: 4;
+    }
+
+    .t-datagrid__head .t-datagrid__identity-head,
+    .t-datagrid__head .t-datagrid__checkbox-cell {
+        z-index: 5;
+    }
+
+    .t-datagrid__row:hover .t-datagrid__identity-cell,
+    .t-datagrid__row:hover .t-datagrid__checkbox-cell {
+        background: var(--t-background-secondary);
+    }
+
+    .t-datagrid__row--selected .t-datagrid__identity-cell,
+    .t-datagrid__row--selected .t-datagrid__checkbox-cell {
+        background: var(--t-background-transparent-blue);
+    }
+}
+
+.sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.t-datagrid .icon-setting::before {
+    content: none;
+}

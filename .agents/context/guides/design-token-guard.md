@@ -32,14 +32,15 @@ baseline is `tests/Fixtures/design-token-baseline.json`. The human design-system
 | `arbitrary-color-utility` | three view roots + committed stylesheets | any colour utility with a literal in brackets: `text-[#123456]`, `bg-[#...]`, `border-[rgb(...)]`, `fill-[...]`, `ring-[...]`, `shadow-[... rgba(...)]`, `@apply bg-[#...]` | 14 / 22 |
 | `unmapped-palette-utility` | three view roots + committed stylesheets | stock Tailwind palette families the map does not define (`amber`, `emerald`, `teal`, `indigo`, `fuchsia`, `stone`, `zinc`), any shade, variant or opacity | 1 / 2 |
 | `inline-style-color` | three view roots | hex or non-token `rgb()`/`hsl()`/`oklch()` inside a `style="..."` or `:style="..."` attribute; `rgb(var(--...))` token channels are not flagged | 7 / 16 |
-| `view-color-literal` | three view roots | any remaining colour literal in a view: PHP/JS strings, `<style>` blocks, chart arrays, SVG attributes | 27 / 194 |
-| `stylesheet-color-literal` | committed stylesheets | any hex (3-8 digits) or non-token `rgb()` literal in a stylesheet outside the token layer | 4 / 55 |
+| `view-color-literal` | three view roots | any remaining colour literal in a view: PHP/JS strings, `<style>` blocks, chart arrays, SVG attributes | 26 / 193 |
+| `stylesheet-color-literal` | committed stylesheets | any hex (3-8 digits) or non-token `rgb()` literal in a stylesheet outside the token layer | 5 / 783 |
 
-Scanned scope: `packages/Webkul/Admin/src/Resources/views`, `packages/Sijilna/Brand/resources/views`
-and `packages/Webkul/WebForm/src/Resources/views` (`*.blade.php` and `*.php` — 304 files at landing),
-and every committed `*.css` from `git ls-files` except the token stylesheet
-`packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` and generated bundles under
-`public/*/build/` (6 stylesheets at landing).
+Scanned scope: `packages/Webkul/Admin/src/Resources/views`, `packages/Sijilna/Brand/resources/views`,
+`packages/Webkul/WebForm/src/Resources/views`, `packages/Sijilna/Ui/resources/views` and
+`packages/Sijilna/Ui/resources/js` (`.blade.php`, `.php`, `.vue`, `.js` — 337 files at landing), plus
+every committed `*.css` from `git ls-files` except the two token sheets
+(`sijilna-tokens.css`, `twenty-tokens.css`) and generated bundles under `public/*/build/`
+(10 stylesheets at landing).
 
 **Not scanned** (honest scope limits): JS asset files under `Resources/assets/js/**`, PHP classes
 under `app/` or `packages/*/src`, built bundles, CSS named colours (`color: red`), and colours
@@ -80,12 +81,19 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 ./vendor/bin/pest tests/Feature/DesignTokenGuardTest.php --compact
 ```
 
-## Current baseline: 43 files, 289 occurrences
+## Current baseline: 43 files, 1,016 occurrences (documented below)
+
+The 1,016 occurrences are 22 arbitrary utilities + 2 unmapped-palette utilities + 16
+inline-style colours + 193 view-colour literals + 783 stylesheet literals. Of the
+stylesheet literals, 728 sit in the verbatim Twenty token sheet (`twenty-tokens.css`) and
+55 in the five legacy stylesheets; the rebuilt Ui kit stylesheets (`sijilna-arabic.css`,
+`components.css`) carry 0 colour literals and read `--t-*` / `--si-*` tokens only.
 
 | File | Counts by pattern | Why it stays |
 | --- | --- | --- |
 | `docs/sales/html/print.css` | stylesheet-color-literal x15 | Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/anonymous.blade.php` | view-color-literal x1 | Brand shell $brandColor fallback #0B3C5D when no brand colour is configured. |
+| `packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css` | stylesheet-color-literal x728 | Twenty theme token source copied verbatim from twenty-ui `generateThemeTokens.ts` (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own `sijilna-arabic.css` and `components.css` read `--t-*` and carry 0 literals. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/index.blade.php` | view-color-literal x5 | Brand shell $brandColor fallback #0B3C5D plus the skip-link/focus #fff rules in the shell inline style block. |
 | `packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php` | inline-style-color x2 | Brand transactional email inline hex colours (#5A6472, #202B3C) for mail-client compatibility. |
 | `packages/Sijilna/Brand/resources/views/design/tokens.blade.php` | view-color-literal x1 | Prose on the token reference page quoting #12263A as an example of the channel mechanism. |

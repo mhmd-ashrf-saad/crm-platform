@@ -1,0 +1,73 @@
+<script setup>
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import UiIcon from './UiIcon.vue';
+
+const props = defineProps({
+    modelValue: { type: Boolean, default: false },
+    size: { type: String, default: 'md' },
+    title: { type: String, default: '' },
+    labels: { type: Object, default: () => ({}) },
+});
+
+const emit = defineEmits(['update:modelValue']);
+
+const panel = ref(null);
+let lastActive = null;
+
+function close() {
+    emit('update:modelValue', false);
+}
+
+function onKeydown(event) {
+    if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+    }
+}
+
+watch(() => props.modelValue, async (open) => {
+    if (open) {
+        lastActive = document.activeElement;
+        document.addEventListener('keydown', onKeydown, true);
+        await nextTick();
+        const focusable = panel.value?.querySelector('input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])');
+        (focusable || panel.value)?.focus();
+    } else {
+        document.removeEventListener('keydown', onKeydown, true);
+        if (lastActive && typeof lastActive.focus === 'function') {
+            lastActive.focus();
+        }
+    }
+});
+
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true));
+</script>
+
+<template>
+    <Teleport to="body">
+        <div v-if="modelValue" class="t-modal-backdrop" @click.self="close">
+            <div
+                ref="panel"
+                class="t-modal"
+                :class="`t-modal--${size}`"
+                role="dialog"
+                aria-modal="true"
+                :aria-label="title || undefined"
+                tabindex="-1"
+            >
+                <header class="t-modal__header">
+                    <h2 class="t-modal__title">{{ title }}</h2>
+                    <button type="button" class="t-icon-btn t-icon-btn--sm" :aria-label="labels.close || 'Close'" @click="close">
+                        <UiIcon name="close" :size="16" />
+                    </button>
+                </header>
+                <div class="t-modal__body">
+                    <slot />
+                </div>
+                <footer v-if="$slots.footer" class="t-modal__footer">
+                    <slot name="footer" />
+                </footer>
+            </div>
+        </div>
+    </Teleport>
+</template>

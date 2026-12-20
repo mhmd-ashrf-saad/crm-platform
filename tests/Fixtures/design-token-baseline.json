@@ -47,7 +47,6 @@
             "packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/dashboard/index/total-leads.blade.php": 3,
             "packages/Webkul/Admin/src/Resources/views/dashboard/pdf.blade.php": 11,
-            "packages/Webkul/Admin/src/Resources/views/errors/index.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": 12,
             "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": 12,
@@ -60,6 +59,7 @@
         },
         "stylesheet-color-literal": {
             "docs/sales/html/print.css": 15,
+            "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": 728,
             "packages/Webkul/Admin/src/Resources/assets/css/app.css": 19,
             "packages/Webkul/Installer/src/Resources/assets/css/app.css": 11,
             "packages/Webkul/WebForm/src/Resources/assets/css/app.css": 10
@@ -69,8 +69,8 @@
         "arbitrary-color-utility": 22,
         "unmapped-palette-utility": 2,
         "inline-style-color": 16,
-        "view-color-literal": 194,
-        "stylesheet-color-literal": 55
+        "view-color-literal": 193,
+        "stylesheet-color-literal": 783
     },
     "reasons": {
         "docs/sales/html/print.css": "Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline.",
@@ -80,6 +80,7 @@
         "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": "Prose on the token reference page quoting #12263A as an example of the channel mechanism.",
         "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": "Installer flash message colours (#fde68a, #1F2937) in the Brand installer page.",
         "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": "Marketing landing page inline style block brand custom properties and static document colours.",
+        "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Twenty theme token source, copied verbatim from twenty-ui generateThemeTokens.ts (display-p3 values); it is the token file for rebuilt surfaces, not a consumer.",
         "packages/Webkul/Admin/src/Resources/assets/css/app.css": "Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI.",
         "packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php": "Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision.",
         "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": "FullCalendar event colours, the 12-colour activity picker palette, and calendar chrome rgba/box-shadow literals inside the page style block.",
@@ -104,7 +105,6 @@
         "packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php": "Transactional email inline hex colour for mail-client compatibility.",
         "packages/Webkul/Admin/src/Resources/views/emails/users/create.blade.php": "Transactional account email inline hex colours for mail-client compatibility.",
         "packages/Webkul/Admin/src/Resources/views/emails/users/forget-password.blade.php": "Transactional password-reset email inline hex colours and button fill for mail-client compatibility.",
-        "packages/Webkul/Admin/src/Resources/views/errors/index.blade.php": "Error illustration SVG fill (#9CA3AF) baked into the inline vector.",
         "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": "Kanban avatar and tag colour palette arrays for the pipeline board.",
         "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": "Lead status colour map (#FEE2E2) for the record header badge.",
         "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": "Mail list tag and avatar colour palette arrays.",
