@@ -466,14 +466,14 @@
 
     .dark\:bg-gray-400:is(.dark *) {
        --tw-bg-opacity: 1 !important;
-        background-color: #1f2937 !important;
-        border: #111827 solid !important;
-        color: #e5e7eb !important;
+        background-color: rgb(var(--sijilna-neutral-800-rgb)) !important;
+        border: rgb(var(--sijilna-neutral-900-rgb)) solid !important;
+        color: rgb(var(--sijilna-neutral-200-rgb)) !important;
     }
 
     .dark\:bg-gray-800:is(.dark *) {
         --tw-bg-opacity: 1;
-        background-color: rgb(16 24 39);
+        background-color: rgb(var(--sijilna-neutral-900-rgb));
     }
 
     .shimmer {
@@ -484,9 +484,9 @@
         animation-timing-function: linear;
         background: linear-gradient(
             to right,
-            #f6f6f6 8%,
-            #f0f0f0 18%,
-            #f6f6f6 33%
+            var(--sijilna-surface-sunken) 8%,
+            var(--sijilna-border-subtle) 18%,
+            var(--sijilna-surface-sunken) 33%
         );
         background-size: 1250px 100%;
     }
@@ -494,9 +494,9 @@
     .light-shimmer-bg {
         background: linear-gradient(
             to right,
-            #fafafa 8%,
-            #f5f5f5 18%,
-            #fafafa 33%
+            var(--sijilna-surface-card) 8%,
+            var(--sijilna-surface-sunken) 18%,
+            var(--sijilna-surface-card) 33%
         );
         background-size: 1250px 100%;
     }
@@ -504,9 +504,9 @@
     .dark .shimmer {
         background: linear-gradient(
             to right,
-            #1f2937 8%,
-            #1a2232 18%,
-            #1f2937 33%
+            var(--sijilna-surface-sunken) 8%,
+            var(--sijilna-surface-card) 18%,
+            var(--sijilna-surface-sunken) 33%
         );
     }
 
@@ -527,22 +527,22 @@
     }
 
     ::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: var(--sijilna-surface-sunken);
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #888;
-        border-radius: 6px;
+        background: var(--sijilna-border-strong);
+        border-radius: var(--sijilna-radius-md);
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background: #555;
+        background: var(--sijilna-border-input);
     }
 
     /* Firefox */
     * {
         scrollbar-width: thin;
-        scrollbar-color: #888 #f1f1f1;
+        scrollbar-color: var(--sijilna-border-strong) var(--sijilna-surface-sunken);
     }
 
     ::selection {
@@ -566,13 +566,24 @@
         background: #e0e7ff;
     }
 
+    /* Icons follow the ink of whatever they sit in. The neutral grey this
+       used to force outranked a utility on the icon itself, which turned the
+       cream glyphs on the navy header into dark-mode grey (crm-7qu.14). */
     html.dark [class^="icon-"],
     html.dark [class*=" icon-"]{
-        color: #d1d5db;
+        color: inherit;
     }
 
+    /* A.5 body role. The `!leading-[17px]` this used to force beat every role
+       line-height, including the 16/28 Arabic body floor (crm-7qu.14). */
     p {
-        @apply text-[14px] !leading-[17px];
+        font-size: var(--sijilna-text-body-size);
+        line-height: var(--sijilna-text-body-line-height);
+    }
+
+    :lang(ar) p {
+        font-size: var(--sijilna-text-body-ar-size);
+        line-height: var(--sijilna-text-body-ar-line-height);
     }
 
     input,
@@ -588,15 +599,15 @@
     }
 
     .journal-scroll::-webkit-scrollbar-track {
-        background-color: #fff;
+        background-color: var(--sijilna-surface-card);
         cursor: pointer;
         border-radius: 12px;
-        border: 1px solid #e9e9e9;
+        border: 1px solid var(--sijilna-border-subtle);
     }
 
     .journal-scroll::-webkit-scrollbar-thumb {
         cursor: pointer;
-        background-color: #e9e9e9;
+        background-color: var(--sijilna-border-subtle);
         border-radius: 12px;
         border: 3px solid transparent;
         background-clip: content-box;

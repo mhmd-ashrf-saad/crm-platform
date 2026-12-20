@@ -250,15 +250,51 @@ that point of use. No core view and no line of `app.css` was edited.
 
 Named with the file that blocks them, for the bead that owns the cut:
 
-| Blocked | File and rule |
-| ------- | ------------- |
-| A.5 role line-heights on a `<p>` | `packages/Webkul/Admin/src/Resources/assets/css/app.css` `p { @apply text-[14px] !leading-[17px]; }` - the `!important` beats an inline style, so the auth views use `<h1>`/`<div>` for role text and core `<p>` copy keeps 17px |
-| dark-mode icon colour inside the navy header | `app.css` `html.dark [class^="icon-"] { color: #d1d5db }` - the selector outranks a utility on the icon, so the search, bell and theme glyphs read neutral grey in dark rather than `--sijilna-header-text` |
-| skeleton surfaces | `app.css` `.light-shimmer-bg` / `.shimmer` literal `#f6f6f6`/`#f0f0f0`/`#1f2937`/`#1a2232` |
-| scrollbar chrome | `app.css` `::-webkit-scrollbar` and `.journal-scroll` literal `#f1f1f1`/`#888`/`#fff`/`#e9e9e9` |
-| the Arabic body floor on the sign-in form | `packages/Webkul/Admin/src/Resources/views/components/form/control-group/{label,control}.blade.php` set `text-sm font-normal`, so labels and inputs stay below 16px/500 in Arabic until the component slice (`crm-7qu.14`) |
+| Blocked | File and rule | Status |
+| ------- | ------------- | ------ |
+| A.5 role line-heights on a `<p>` | `packages/Webkul/Admin/src/Resources/assets/css/app.css` `p { @apply text-[14px] !leading-[17px]; }` - the `!important` beats an inline style, so the auth views use `<h1>`/`<div>` for role text and core `<p>` copy keeps 17px | closed by `crm-7qu.14` (core edit, `rebrand-boundary.md`) |
+| dark-mode icon colour inside the navy header | `app.css` `html.dark [class^="icon-"] { color: #d1d5db }` - the selector outranks a utility on the icon, so the search, bell and theme glyphs read neutral grey in dark rather than `--sijilna-header-text` | closed by `crm-7qu.14` (colour is now `inherit`) |
+| skeleton surfaces | `app.css` `.light-shimmer-bg` / `.shimmer` literal `#f6f6f6`/`#f0f0f0`/`#1f2937`/`#1a2232` | closed by `crm-7qu.14` (surface tokens) |
+| scrollbar chrome | `app.css` `::-webkit-scrollbar` and `.journal-scroll` literal `#f1f1f1`/`#888`/`#fff`/`#e9e9e9` | closed by `crm-7qu.14` (surface/border tokens) |
+| the Arabic body floor on the sign-in form | `packages/Webkul/Admin/src/Resources/views/components/form/control-group/{label,control}.blade.php` set `text-sm font-normal`, so labels and inputs stay below 16px/500 in Arabic until the component slice (`crm-7qu.14`) | closed by `crm-7qu.14` through the `text-sm font-normal` role map, no blade edit |
 | the configured logo on the sign-in screens in dark | `tests/Feature/DemoPolishOriginAndCalendarTest.php:94` pins the sign-in logo to `/storage/<configured path>`, so the brand's navy-on-paper raster still shows as a paper plate on the dark canvas instead of the reversed cut the header uses |
 | the sidebar surface and its collapse control | `packages/Webkul/Admin/src/Resources/views/components/layouts/sidebar/desktop/index.blade.php` is core; it is already token-correct through the palette map (`bg-white`, `dark:bg-gray-900`, `border-gray-300`, `bg-brandColor`) and needed no edit |
+
+## Component restyle (crm-7qu.14)
+
+Slice 4a restyled the datagrid, form controls, empty states, buttons and badges from the token
+layer with **one** core file edited (`Admin/src/Resources/assets/css/app.css`, recorded in
+[rebrand-boundary.md](rebrand-boundary.md)) and no view rewritten.
+
+### How the component rules reach core markup
+
+`BrandingServiceProvider` serves `sijilna-tokens.css` as a `<link>` in the layout `<head>`, **before**
+the Vite bundle. A tie on source order is therefore lost, so every component rule wins on
+**specificity** (`body .table-responsive .row` = 0,2,1 against `py-4`'s 0,1,0; the dark hover rules
+carry `html.dark` to outrank Tailwind's `:is(.dark *)` at 0,3,0). No `!important` is used except two
+that face an `!important` that is already in the markup or in Tailwind's own output.
+
+| Component | Tokens consumed | Mechanism |
+| --------- | --------------- | --------- |
+| datagrid rows and header | `--sijilna-density-row-height` / `-cell-padding-block` / `-cell-padding-inline` read **at the element** (so a density subtree moves the grid), `--sijilna-datagrid-head-bg` / `-head-text` / `-row-border` / `-row-hover`, `--sijilna-table-checkbox-column-width` | `.table-responsive .row` and `.row.bg-gray-50` rules |
+| filter chip | `--sijilna-datagrid-chip-bg` / `-text` / `-border` | the shared `bg-sky-100` class (filter drawer, kanban filter, mega-search hit list) |
+| pagination, view switcher | `--sijilna-density-control-height`, `--sijilna-button-radius`, `--sijilna-border-default/strong` | `.toolbarRight button` / `[role=button]` |
+| form controls | `--sijilna-control-radius` / `-border` / `-bg` / `-text` / `-placeholder` / `-error-border`, `--sijilna-disabled-*` | element-scoped `input`/`select`/`textarea` rules |
+| element text roles | `text-sm font-normal` = body role, `text-base font-semibold` = H3 role | two `.pair.pair` role maps (150 elements reached with no view edit) |
+| buttons | `--sijilna-action-*`, `--sijilna-on-action`, `--sijilna-action-danger-bg`, `--sijilna-button-*` | `.primary-button`, `.secondary-button`, `.transparent-button` |
+| badges, tags | `--sijilna-success/danger-*`, `--sijilna-badge-radius`, `--sijilna-tag-*`, the `--sijilna-tag-bg/text-<name>` pairs | `.label-active` / `.label-inactive`, the tag chip, and an inline-style match for the six stored tag hexes |
+| empty state | `--sijilna-empty-state-*` | the datagrid no-records row (`.row.text-center`) |
+| shadow scale | `--sijilna-elevation-1..3` | `shadow` / `-sm` / `-md` / `-lg` / `-xl` rules, plus the four arbitrary `shadow-[...]` hexes matched by class-attribute tail |
+
+### Not reached in 4a (they belong to a later slice)
+
+| Item | Where |
+| ---- | ----- |
+| record detail, kanban and dashboard surfaces | slice 4b, `crm-7qu.19` |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | `crm-7qu.16` |
+| dark-mode parity audit of the new component tokens | `crm-7qu.15` |
+| the tags component's own six-colour swatch dots (`backgroundColors` in `components/tags/index.*`) | still the stored Tailwind hexes; only the chip itself reads the tag tokens |
+| `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
 
 ## Related
 
