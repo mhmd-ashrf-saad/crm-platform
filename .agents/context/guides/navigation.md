@@ -1,4 +1,4 @@
-<!-- Context: guides/navigation.md | Priority: high | Version: 1.4 | Updated: 2026-12-03 -->
+<!-- Context: guides/navigation.md | Priority: high | Version: 1.5 | Updated: 2026-12-20 -->
 
 # Guides
 
@@ -19,6 +19,7 @@ Rules an agent must follow while working in this checkout.
 | [arabic-terminology.md](arabic-terminology.md) | The one Arabic glossary: operator decisions, the 26-row approved review table, register and numeral rules, seeded-data Arabic, resolved and open questions |
 | [palette-token-map.md](palette-token-map.md) | Every literal Tailwind palette family in the admin views and the design token it resolves to, with the exception list, the arithmetic and the measured contrast consequences |
 | [white-label-palette.md](white-label-palette.md) | Per-client primary palette override: OKLCH derivation from `SIJILNA_BRAND_PRIMARY_COLOR`, appended stylesheet, contrast gate and refusals |
+| [design-token-guard.md](design-token-guard.md) | The hardcoded-colour guard: five patterns, the ceiling baseline and its per-file exception table, how to react when it fires, how to justify a new exception, the regeneration command |
 | [arabic-naming-inventory.md](arabic-naming-inventory.md) | Every Arabic name the product ships for one concept: 2,204-key corpus, 55 concepts and their conflict classes, suspect literals, homographs, Latin-only strings, client-guide audit, synonym map, machine-readable appendix |
 
 ## Related

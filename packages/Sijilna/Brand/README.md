@@ -107,6 +107,22 @@ is contrast-gated at the anchor and across the derived roles; any failure
 keeps the complete house palette and warns. See
 [../../../.agents/context/guides/white-label-palette.md](../../../.agents/context/guides/white-label-palette.md).
 
+## Design system and colour guard
+
+The design system a new engineer reads in one sitting is
+[`docs/design/design-system.md`](../../../docs/design/design-system.md): token tiers, colour roles
+and contrast rules, type roles, spacing/radius/elevation/density/size models, how the palette map
+reaches the untouched core views, adding a token, the per-client override and the known residuals.
+The token stylesheet is served as its own asset (`sijilna.tokens`), linked before the Vite bundle,
+and rendered in both colour modes at `/sijilna/design/tokens`.
+
+A new hardcoded colour outside `resources/assets/css/sijilna-tokens.css` fails
+`tests/Feature/DesignTokenGuardTest.php` against the ceiling baseline at
+`tests/Fixtures/design-token-baseline.json`; the patterns, the per-file exception table and the
+justification steps are in
+[`design-token-guard.md`](../../../.agents/context/guides/design-token-guard.md), and the baseline
+is regenerated with `php scripts/design-token-guard.php --write-baseline`.
+
 ## Verification
 
 ```bash
