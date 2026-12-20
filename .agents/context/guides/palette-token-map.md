@@ -257,8 +257,8 @@ Named with the file that blocks them, for the bead that owns the cut:
 | skeleton surfaces | `app.css` `.light-shimmer-bg` / `.shimmer` literal `#f6f6f6`/`#f0f0f0`/`#1f2937`/`#1a2232` | closed by `crm-7qu.14` (surface tokens) |
 | scrollbar chrome | `app.css` `::-webkit-scrollbar` and `.journal-scroll` literal `#f1f1f1`/`#888`/`#fff`/`#e9e9e9` | closed by `crm-7qu.14` (surface/border tokens) |
 | the Arabic body floor on the sign-in form | `packages/Webkul/Admin/src/Resources/views/components/form/control-group/{label,control}.blade.php` set `text-sm font-normal`, so labels and inputs stay below 16px/500 in Arabic until the component slice (`crm-7qu.14`) | closed by `crm-7qu.14` through the `text-sm font-normal` role map, no blade edit |
-| the configured logo on the sign-in screens in dark | `tests/Feature/DemoPolishOriginAndCalendarTest.php:94` pins the sign-in logo to `/storage/<configured path>`, so the brand's navy-on-paper raster still shows as a paper plate on the dark canvas instead of the reversed cut the header uses |
-| the sidebar surface and its collapse control | `packages/Webkul/Admin/src/Resources/views/components/layouts/sidebar/desktop/index.blade.php` is core; it is already token-correct through the palette map (`bg-white`, `dark:bg-gray-900`, `border-gray-300`, `bg-brandColor`) and needed no edit |
+| the configured logo on the sign-in screens in dark | `tests/Feature/DemoPolishOriginAndCalendarTest.php:94` pins the sign-in logo to `/storage/<configured path>`, so the brand's navy-on-paper raster still shows as a paper plate on the dark canvas instead of the reversed cut the header uses | pinned by that test, not a token gap |
+| the sidebar surface and its collapse control | `packages/Webkul/Admin/src/Resources/views/components/layouts/sidebar/desktop/index.blade.php` is core; it is already token-correct through the palette map (`bg-white`, `dark:bg-gray-900`, `border-gray-300`, `bg-brandColor`) and needed no edit | closed - already token-correct through the palette map |
 
 ## Component restyle (crm-7qu.14)
 
@@ -290,10 +290,59 @@ that face an `!important` that is already in the markup or in Tailwind's own out
 
 | Item | Where |
 | ---- | ----- |
-| record detail, kanban and dashboard surfaces | slice 4b, `crm-7qu.19` |
+| record detail, kanban and dashboard surfaces | closed by `crm-7qu.19` (slice 4b, below) |
 | full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | `crm-7qu.16` |
 | dark-mode parity audit of the new component tokens | `crm-7qu.15` |
 | the tags component's own six-colour swatch dots (`backgroundColors` in `components/tags/index.*`) | still the stored Tailwind hexes; only the chip itself reads the tag tokens |
+| `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
+
+## Component restyle, slice 4b (crm-7qu.19)
+
+Slice 4b restyled the remaining three CRM archetypes - record detail, kanban and dashboard - from
+the same token layer with **no** core view and **no** core stylesheet edited. It adds a second
+component-token group and a component-rules block to
+`packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css`; the mechanism is slice 4a's
+(specificity wins because the token stylesheet is linked before the Vite bundle), with one addition:
+the new rules select on attribute tokens (`[class~="…"]`), which match one whitespace-separated
+class token whole, so a rule reaches a core element written as `h-[74px]` or `lg:sticky` without
+escaping Tailwind's arbitrary-value syntax and without depending on class order.
+
+| Component | Tokens consumed | Mechanism |
+| --------- | --------------- | --------- |
+| record side panel | `--sijilna-panel-radius` / `-bg` / `-border` / `-divider` | the `lg:sticky` + `lg:top-[73px]` panel and its direct section divs |
+| identity block and panel headings | A.5 H1 (record name) and H3 (panel `h4`) roles | the panel's `h1`/`h3.font-bold` and `h4` |
+| action row (note / file / mail / activity) | `--sijilna-activity-action-width` `-height` `-radius` `-gap` `-icon-size`, A.5 body role | `button[class~="h-[74px]"][class~="w-[84px]"]` and its icon `span` |
+| field groups | `--sijilna-field-row-gap`, `--sijilna-field-value-height`; caption label / body value roles | `[class~="grid-cols-[1fr_2fr]"]` label + value, `[class~="h-[34px]"]` row height |
+| relationship tables | `--sijilna-datagrid-head-bg` / `-head-text` / `-row-border`, A.5 caption and body roles | `[data-e2e-shared-table]` thead/th/tbody tr/td |
+| activity timeline | `--sijilna-timeline-icon-size` `-icon-glyph` `-entry-radius` `-entry-padding` `-entry-gap` `-rail-width` `-rail`, caption timestamps | the `animate-[on-fade…]` list chain `> .flex.flex-col.gap-4 > .flex.gap-2` |
+| kanban column | `--sijilna-kanban-column-width` `-bg` `-border` `-radius` `-gap`, `--sijilna-kanban-gutter`, `-header-padding-*`, `-body-gap` `-body-padding` | scoped under the board `[class~="max-h-[calc(100vh-300px)]"]` |
+| kanban stage header | A.5 H3 (stage name) and caption (count/total) roles | the column's `py-3` header spans |
+| kanban progress bar | `--sijilna-kanban-progress-height` `-track` `-fill` | the column's `h-1 w-36` bar |
+| kanban column scrollbar | `--sijilna-kanban-scrollbar-width` `-thumb` `-track` | `::-webkit-scrollbar*` on the column body |
+| deal card | `--sijilna-kanban-card-bg` `-border` `-radius` `-padding` `-gap` `-elevation` `-drag-elevation`, H3 title, caption name/company, `--sijilna-tag-*` geometry/pair, `--sijilna-avatar-size` | `a.lead-item` and its `> p`, `span.text-xs`, `span.text-[10px]`, `[class~="rounded-xl"]` chips, `[class~="min-w-9"]` avatar |
+| drag-over / ghost state | `--sijilna-kanban-ghost-bg` `-border` | `body .draggable-ghost` outranks `app.css`'s `.draggable-ghost` (which carries the literal `#e0e7ff`) |
+| empty kanban column | empty-state tokens + H3/small roles | `[class*="!text-base font-semibold"]` / `[class*="!text-sm text-gray-400"]` with `!important` against the markup's own `!important` utilities |
+| dashboard grid gutters | `--sijilna-dashboard-gutter` | `[class~="mt-3.5"][class~="flex"][class~="gap-4"]` and its `gap-4` descendants |
+| KPI / stat cards | `--sijilna-kpi-bg` `-border` `-radius` `-padding-block` `-padding-inline` `-gap` `-elevation` `-delta-up` `-delta-down`; caption label, display value | `[class~="px-4"][class~="py-5"]` cards and their label/value/delta |
+| chart cards | `--sijilna-chart-card-bg` `-border` `-radius` `-padding` `-gap` `-elevation`, primary-ink title | the `grid gap-4 … bg-white rounded-lg` card, the `box-shadow … bg-white rounded-lg p-4` card, and their titles |
+| chart legends | `--sijilna-chart-legend-gap` `-swatch` `-swatch-radius`, caption labels | `[class~="justify-center"][class~="gap-5"]` and its `p.text-xs` / `span.h-3.5` |
+| leads-by-stage widget | `--sijilna-chart-widget-divider`, body role | the `li[class~="pb-[9px]"]` rows |
+| top persons / products rows | `--sijilna-datagrid-row-hover` | `a[class~="last:border-b-0"]:hover` inside a chart card |
+| empty states with an action | `--sijilna-empty-state-radius` `-padding-inline` `-title-size/-line-height/-weight` (+ `-ar-*`), the 4a `--sijilna-empty-state-*` tokens | `[class~="justify-items-center"][class~="gap-3.5"]` placeholder blocks (dashboard cards, products/quotes panels, empty kanban column, empty activities) |
+| brand-colour ink in dark | `--sijilna-link` | `html.dark body .text-brandColor` and `!text-brandColor` (the configured brand navy is mode-invariant and fails contrast on the dark surface) |
+| kanban card in dark | `--sijilna-kanban-card-*`, `--sijilna-text-primary` | out-ranks `app.css`'s `!important` `.dark\:bg-gray-400` neutral-800 fill with `html.dark body … a.lead-item` (0,3,3 against 0,2,0) |
+
+### Not reached in 4b (recorded for the bead that owns the cut)
+
+| Item | Where |
+| ---- | ----- |
+| a collapse/expand control on a kanban stage | there is none in the core kanban markup (`leads/index/kanban.blade.php` has only the stage header, the add button and the total/progress row), so there is nothing to restyle |
+| a dedicated column drag-over class | vuedraggable (SortableJS) exposes only `draggable-ghost` (styled here) and the default `sortable-chosen`/`sortable-drag`/`sortable-placeholder` on the item; no class lands on the target column, so the ghost is the drop affordance this slice styles |
+| a dashboard chart empty state's action | the five dashboard empty states carry no action button in the core markup; the action-carrying empty states (`secondary-button`, restyled in 4a) are the products and quotes relationship panels and an empty kanban column |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | `crm-7qu.16` |
+| dark-mode parity audit of every new component token | `crm-7qu.15` (this slice restated every alias whose meaning changes in `.dark` and verified the three archetypes in Chromium) |
+| `.text-brandColor` outside the three archetypes (mail, settings, products, etc.) | the dark brand-ink rule is global because the brand colour is mode-invariant; any surface it moves in dark is an intended contrast fix |
+| the tags component's own six-colour swatch dots | still the stored Tailwind hexes (as in 4a) |
 | `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
 
 ## Related
