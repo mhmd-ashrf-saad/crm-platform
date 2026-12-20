@@ -1996,7 +1996,7 @@ html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
 }
 
 /* =====================================================================
- * RTL MIRROR (bead crm-7qu.16, slice 6).
+ * RTL MIRROR (bead crm-7qu.16, slice 6; corrected in crm-7qu.16.2).
  *
  * WHAT THIS IS. The admin's 207 core views write Tailwind's PHYSICAL direction utilities
  * (`ml-4`, `pl-2.5`, `text-right`, `right-0`, `rounded-l-none`, ...). They are not rewritten:
@@ -2006,12 +2006,22 @@ html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
  * (`[class~="pl-2.5"]` matches `pl-2.5` whole and never `rtl:pl-8` or `ltr:pl-2.5`, so a
  * view that already pairs `ltr:`/`rtl:` variants keeps its own answer).
  *
+ * SPACING PAIRS. Tailwind emits a one-sided spacing utility as a physical property
+ * (`.pl-10 { padding-left: 2.5rem }`), so a mirror that moves the value to the inline-start
+ * side has to state the other side too: the inline-end padding is the LTR base the element
+ * inherits from `p-*`/`px-*` (0 where it carries none). The pair rules name the exact class
+ * combination the markup carries; the guard test resolves every view occurrence against
+ * them, so a new `pl-*` beside a different base padding fails the suite until its pair is
+ * recorded.
+ *
  * WHAT IS DELIBERATELY NOT MIRRORED. `left-1/2 -translate-x-1/2` centres an element;
  * `left-0 right-0` and `left-[6px] right-[6px]` pin both edges; `translate-x-0` is a
  * transition endpoint. `pr-10` is the drawer and modal header's PHYSICAL right reserve for a
  * close control that those two components pin to the physical right in both directions
- * (`components/drawer/index.blade.php`, `components/modal/index.blade.php`), and the rule
- * after `right-2` keeps that control there.
+ * (`components/drawer/index.blade.php`, `components/modal/index.blade.php`): the header keeps
+ * the compiled physical `padding-right` and the header rule below restates that reserve as
+ * inline-start, while the two mail search inputs (`px-2.5 ... pr-10`) take the pair rule that
+ * mirrors the reserve to their inline-end.
  *
  * VALUES. Each mirror restates the value Tailwind emits for the physical utility it mirrors,
  * so a mirrored element is the exact horizontal reflection of its LTR self.
@@ -2020,13 +2030,14 @@ html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
 /* --- inline padding and margin: pl/pr and ml/mr move to the other side -------------- */
 html[dir="rtl"] [class~="pl-2"] { padding-inline: 0.5rem 0; }
 html[dir="rtl"] [class~="pl-2.5"] { padding-inline: 0.625rem 0; }
-html[dir="rtl"] [class~="pl-4"] { padding-inline: 1rem 0; }
-html[dir="rtl"] [class~="pl-8"] { padding-inline: 2rem 0; }
-html[dir="rtl"] [class~="pl-10"] { padding-inline: 2.5rem 0; }
+html[dir="rtl"] [class~="pl-4"][class~="px-3"] { padding-inline: 1rem 0.75rem; }
+html[dir="rtl"] [class~="pl-8"][class~="p-2"] { padding-inline: 2rem 0.5rem; }
+html[dir="rtl"] [class~="pl-10"][class~="p-2"] { padding-inline: 2.5rem 0.5rem; }
 html[dir="rtl"] [class~="pl-[2px]"] { padding-inline: 2px 0; }
 html[dir="rtl"] [class~="pl-7"][class~="pr-4"] { padding-inline: 1.75rem 1rem; }
 html[dir="rtl"] [class~="pr-3"] { padding-inline: 0 0.75rem; }
 html[dir="rtl"] [class~="pr-6"] { padding-inline: 0 1.5rem; }
+html[dir="rtl"] [class~="pr-10"][class~="px-2.5"] { padding-inline: 0.625rem 2.5rem; }
 html[dir="rtl"] [class~="ml-1"] { margin-inline: 0.25rem 0; }
 html[dir="rtl"] [class~="ml-4"] { margin-inline: 1rem 0; }
 html[dir="rtl"] [class~="mr-1"] { margin-inline: 0 0.25rem; }
@@ -2063,22 +2074,32 @@ html[dir="rtl"] [class~="left-0"][class~="right-3"] { inset-inline-start: 0; ins
 /* The drawer and modal close controls stay on the physical right in both directions; the
    generic `right-2` rule above would move them, so this puts them back. */
 html[dir="rtl"] [class~="pr-10"] > [class~="right-2"] { inset-inline-start: 0.5rem; inset-inline-end: auto; }
+/* The drawer and modal headers keep their physical right reserve for the close control: the
+   compiled `pr-10` already sets `padding-right` in both directions, and these selectors match
+   the two real header elements (each contains the close control) to restate that reserve as
+   inline-start so the mirror block accounts for the unmirrored physical padding. */
+html[dir="rtl"] [class~="pr-10"][class~="p-3"]:has(> [class~="right-2"]),
+html[dir="rtl"] [class~="pr-10"][class~="px-4"]:has(> [class~="right-2"]) { padding-inline-start: 2.5rem; }
 
-/* --- corner radii: the squared side moves across and the paired outer radius is
-       restored to the value the element carried on that side in LTR. A form control with no
-       `rounded` utility reads the A.7 control radius; one that also names `rounded` keeps
-       0.25rem, which is what Tailwind's `rounded` emits. --------------------------------- */
+/* --- corner radii: the squared side moves across and the other side keeps the value it had
+       in LTR. On `input`/`select`/`textarea` the token layer's A.7 control radius rule
+       (specificity 0,4,2, `border-radius: var(--sijilna-control-radius)` = 6px) wins in both
+       directions, so a control renders that radius on all four corners in LTR and RTL alike
+       and these mirrors are dead on it; off controls the restored side is 0, or 0.25rem when
+       the element also names `rounded`. The `!`-important pair is the inline email/phone
+       control group, where the token layer is out-ranked and the restored side is the A.7
+       control radius, matching LTR. --------------------------------------------------- */
 html[dir="rtl"] [class~="rounded-l-none"] {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
-    border-start-end-radius: var(--sijilna-control-radius);
-    border-end-end-radius: var(--sijilna-control-radius);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
 }
 html[dir="rtl"] [class~="rounded-r-none"] {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
-    border-start-start-radius: var(--sijilna-control-radius);
-    border-end-start-radius: var(--sijilna-control-radius);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
 }
 html[dir="rtl"] [class~="rounded"][class~="rounded-l-none"] {
     border-start-start-radius: 0;
@@ -2116,8 +2137,10 @@ html[dir="rtl"] [class~="first:rounded-l-lg"]:first-child {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
 }
-/* The mobile sidebar drawer's panel carries `rounded-lg` and is squared on its viewport edge. */
-html[dir="rtl"] [class~="[&>:nth-child(3)]:!rounded-l-none"] {
+/* The mobile sidebar drawer's panel carries `rounded-lg` and is squared on its viewport edge.
+   Tailwind compiles `[&>:nth-child(3)]:!rounded-l-none` onto the third child of the class
+   carrier, so the mirror selects that child, not the carrier. */
+html[dir="rtl"] [class~="[&>:nth-child(3)]:!rounded-l-none"] > :nth-child(3) {
     border-start-start-radius: 0 !important;
     border-end-start-radius: 0 !important;
     border-start-end-radius: 0.5rem !important;
@@ -2127,13 +2150,23 @@ html[dir="rtl"] [class~="[&>:nth-child(3)]:!rounded-l-none"] {
     html[dir="rtl"] [class~="sm:rounded-l-none"] {
         border-start-start-radius: 0;
         border-end-start-radius: 0;
-        border-start-end-radius: var(--sijilna-control-radius);
-        border-end-end-radius: var(--sijilna-control-radius);
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
     }
     html[dir="rtl"] [class~="sm:rounded-r-none"] {
         border-start-end-radius: 0;
         border-end-end-radius: 0;
-        border-start-start-radius: var(--sijilna-control-radius);
-        border-end-start-radius: var(--sijilna-control-radius);
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
     }
 }
+
+/* --- directional glyphs: the icon font has one orientation per glyph, so the purely
+       directional ones are reflected in RTL. Elements already pairing an `rtl:`/`ltr:` glyph
+       variant are excluded, otherwise the swap and the reflection would cancel. ------- */
+html[dir="rtl"] [class~="icon-reply"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-reply-all"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-forward"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-right-arrow"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+/* The tree toggle's <i> is an inline box (no flex parent), where a transform would not apply. */
+html[dir="rtl"] .v-tree-item [class~="icon-right-arrow"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { display: inline-block; }

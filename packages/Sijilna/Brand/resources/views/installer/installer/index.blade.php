@@ -29,6 +29,12 @@
             sizes="16x16"
         />
 
+        <style>
+            /* The installer page does not link the admin token stylesheet, so the directional
+               step arrows are reflected here; this page uses no rtl:-paired or rotated glyph. */
+            html[dir="rtl"] .icon-right-arrow { transform: scaleX(-1); }
+        </style>
+
         @stack('styles')
     </head>
 

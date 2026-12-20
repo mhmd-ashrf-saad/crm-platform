@@ -463,7 +463,7 @@
         border-block-start: 4px solid #f3f4f6;
     }
 
-    .dark [dir="rtl"] .stage::before {
+    .dark[dir="rtl"] .stage::before {
         border-inline-start-color: #030712;
         border-block-start-color: #030712;
     }

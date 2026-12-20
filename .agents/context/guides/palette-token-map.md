@@ -354,8 +354,8 @@ the 207 core views carry are mirrored from outside, not edited away.
 | File | Change |
 | ---- | ------ |
 | `packages/Webkul/Admin/src/Resources/assets/css/app.css` | **core edit**, recorded in [rebrand-boundary.md](rebrand-boundary.md): the sidebar corner clip, the stage chevron and the select arrow. 7 physical direction declarations → 0, 5 logical → 15 |
-| `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` | appended **RTL MIRROR** block (143 lines, 82 logical declarations, 0 physical): every bare physical utility class the core views carry, mirrored under `html[dir="rtl"]` by exact class token |
-| `@@TESTPATH@@` | 4-case guard: no physical direction declaration in either stylesheet, every mirror rule scoped to `html[dir="rtl"]`, every bare physical utility in a core view mirrored or on the recorded skip list |
+| `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` | appended **RTL MIRROR** block (175 lines, 84 logical declarations, 0 physical): every bare physical utility class the core views carry, mirrored under `html[dir="rtl"]` by exact class token; the block also carries pair rules for the spacing combinations, the `> :nth-child(3)` drawer panel mirror, and the directional-icon reflections |
+| `tests/Feature/RtlMirrorStylesheetTest.php` | guard (4 cases): no physical direction declaration in either stylesheet; every mirror rule scoped to `html[dir="rtl"]` with declarations; every bare physical utility occurrence in the Admin, Brand and WebForm views (static double/single quoted classes, `:class` string literals, `$attributes->merge` bags and `@class` arrays) resolved against an exact mirror rule for its class combination or the recorded skip list; and the built admin stylesheet serving `.dark[dir=rtl] .stage:before` and `[dir=rtl] .custom-select` |
 
 ### Measured before / after
 
@@ -363,7 +363,7 @@ the 207 core views carry are mirrored from outside, not edited away.
 | ------- | ------ | ----- |
 | `app.css` physical direction declarations | 7 (`right` 2, `border-right` 3, `left` 1, `margin-left` 1) | 0 |
 | `app.css` logical declarations | 5 | 15 |
-| `sijilna-tokens.css` physical / logical declarations | 0 / 8 | 0 / 90 |
+| `sijilna-tokens.css` physical / logical declarations | 0 / 8 | 0 / 92 |
 | core-view physical direction utilities | 513 in 14 families | 513, unchanged (no view edited) |
 
 ### Physical utilities in the core views
@@ -391,18 +391,26 @@ the selector trick slice 4a/4b used. `[class~="…"]` matches one whitespace-sep
 whole and never the `rtl:pl-8` / `ltr:pl-2.5` token of a view that already pairs its own variants,
 so 337 already-direction-aware utilities (in 53 files) keep their own answer and only the 168 bare
 ones are mirrored. Specificity (0,2,1) beats the compiled utility's (0,1,0); the token stylesheet
-is linked before the Vite bundle and wins on specificity rather than order. Every declaration is
-logical (`padding-inline`, `margin-inline`, `inset-inline-*`, `border-inline-*`,
-`border-{start,end}-{start,end}-radius`, `text-align: start|end`, `float: inline-end`).
+is linked before the Vite bundle and wins on specificity rather than order. One-sided Tailwind
+spacing utilities compile to physical declarations, so the mirrors state the base side explicitly
+with pair rules (`pl-4` with `px-3`, `pl-8`/`pl-10` with `p-2`, `pr-10` with `px-2.5`, `pl-7` with
+`pr-4`) and the guard test resolves every view occurrence against them; the drawer/modal headers
+(real markup `p-3 pr-10` and `px-4 py-3 pr-10`, each containing a `right-2` close control) keep
+their physical right reserve and are matched by
+`html[dir="rtl"] [class~="pr-10"][class~="p-3"]:has(> [class~="right-2"])` / the `px-4`
+counterpart. Every direction declaration is logical (`padding-inline`, `margin-inline`,
+`inset-inline-*`, `border-inline-*`, `border-{start,end}-{start,end}-radius`, `text-align:
+start|end`, `float: inline-end`), and the icon reflections add `transform: scaleX(-1)` / `display:
+inline-block`.
 
 **Deliberately not mirrored**, with the reason at the rule:
 
 | Utility | Why |
 | ------- | --- |
 | `left-1/2 -translate-x-1/2` | centres the element; `translate-x-0` is a transition endpoint |
-| `left-0 right-0`, `left-[6px] right-[6px]` | pin both edges; the mirror is the same box |
-| `pr-10` (2 occurrences) | the drawer and modal header's **physical right** reserve for a close control those two components pin to the physical right in both directions (`components/drawer/index.blade.php`, `components/modal/index.blade.php`); `html[dir="rtl"] [class~="pr-10"] > [class~="right-2"]` keeps that control on the right |
-| `rounded-l/r-*` with no paired outer radius | every occurrence pairs with another radius or reads `var(--sijilna-control-radius)`; the rule squares the mirrored side and restores the outer radius to that same value |
+| `left-0 right-0`, `left-[6px] right-[6px]` | identity pins — they pin both edges, so the mirror is the same box; `left-0 right-3` has its own pair rule (`inset-inline-start: 0; inset-inline-end: 0.75rem`) |
+| `pr-10` (2 header occurrences) | the drawer and modal header's **physical right** reserve for a close control those two components pin to the physical right in both directions (`components/drawer/index.blade.php`, `components/modal/index.blade.php`): the header rule `html[dir="rtl"] [class~="pr-10"][class~="p-3"]:has(> [class~="right-2"])` (and its `px-4` counterpart) restates that reserve as inline-start, and `html[dir="rtl"] [class~="pr-10"] > [class~="right-2"]` keeps the close control pinned on the right. The two mail search inputs (`px-2.5 ... pr-10`) are not headers and take the pair rule `padding-inline: 0.625rem 2.5rem` |
+| `rounded-l/r-*` with no paired outer radius | off controls the rule squares the mirrored side and restores the other side to `0` (or `0.25rem` when the element also names `rounded`). On `input`/`select`/`textarea` the token layer's A.7 control-radius rule (`border-radius: var(--sijilna-control-radius)` = 6px, specificity 0,4,2) wins in both directions, so these mirrors are dead on controls; the `!`-important pair is the inline email/phone control group, where the restored side is that 6px control radius. The `[&>:nth-child(3)]:!rounded-l-none` mirror selects the drawer's third child panel |
 
 The `.stage` chevron keeps two pseudo-elements (`.stage::after` LTR, `[dir="rtl"] .stage::before`)
 because the stage Vue classes paint the reached-stage fill by name (`ltr:after:bg-*`,
@@ -450,7 +458,7 @@ What the admin does, and where it deliberately differs:
 | Letter-spacing | Forbidden on Arabic: `--sijilna-text-caption-ar-tracking` is `normal` and `:lang(ar) .sijilna-type-numeric` forces `letter-spacing: normal` because tracking breaks the joining script. |
 | Truncation | `truncate` stays; Arabic words are shorter (Carbon/Twenty), so the recorded column widths truncate less in Arabic than in Latin. |
 | Mixed Arabic + Latin in one cell | No `dir="ltr"` spans are added: the bidi algorithm keeps a Latin run or number LTR inside an RTL paragraph, cells right-align (`text-align: start`), and the email/phone/date fields that must read LTR carry their own `dir="ltr"` in the views. |
-| Icons | Directional icon pairs already exist as `rtl:`/`ltr:` variants (e.g. `rtl:icon-left-arrow`, the stage chevrons, drawer slide); logos, the clock, media controls and charts are not mirrored (Carbon). |
+| Icons | Purely directional glyphs are reflected in RTL (`transform: scaleX(-1)`): `icon-reply`, `icon-reply-all`, `icon-forward` and `icon-right-arrow` from the brand token stylesheet (the tree toggle's inline `<i>` also gets `display: inline-block`; glyphs already paired with `rtl:`/`ltr:` variants are excluded), and the Brand installer override carries the same mirror for its `icon-right-arrow` arrows because that installer page does not link the token stylesheet. Glyphs already shipped as `rtl:`/`ltr:` pairs (pagination arrows, sidebar chevrons) keep their own swap; logos, the clock, media controls and charts are not mirrored (Carbon). |
 
 ## Related
 
