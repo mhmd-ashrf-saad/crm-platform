@@ -17,6 +17,7 @@ const registry = {
     'snack-bar': () => import('./islands/SnackBar.vue'),
     'record-table': () => import('./components/SijilnaRecordTable.vue'),
     'record-table-export': () => import('./islands/RecordTableExport.vue'),
+    'configuration-search': () => import('./islands/ConfigurationSearch.vue'),
 };
 
 const configs = new Map();

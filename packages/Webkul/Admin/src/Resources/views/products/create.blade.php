@@ -1,69 +1,50 @@
-
 <x-admin::layouts>
-    <!-- Page Title -->
     <x-slot:title>
         @lang('admin::app.products.create.title')
     </x-slot>
 
     {!! view_render_event('admin.products.create.form.before') !!}
 
-    <x-admin::form
-        :action="route('admin.products.store')"
-        method="POST"
-    >
-        <div class="flex flex-col gap-4">
-            <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                <div class="flex flex-col gap-2">
-                    {!! view_render_event('admin.products.create.breadcrumbs.before') !!}
+    <div class="t-settings-page">
+        <x-admin::form
+            :action="route('admin.products.store')"
+            method="POST"
+        >
+            <x-admin::breadcrumbs name="products.create" />
 
-                    <!-- Breadcrumbs -->
-                    <x-admin::breadcrumbs name="products.create" />
-
-                    {!! view_render_event('admin.products.create.breadcrumbs.after') !!}
-                    
-                    <div class="text-xl font-bold dark:text-white">
-                        @lang('admin::app.products.create.title')
-                    </div>
+            <div class="t-save-bar">
+                <div class="t-save-bar__leading">
+                    <h1 class="t-page-header__title">@lang('admin::app.products.create.title')</h1>
                 </div>
 
-                <div class="flex items-center gap-x-2.5">
-                    <!--
-                        Back button. Same control, key and placement as the one on the configuration
-                        form page (configuration/edit.blade.php): a transparent anchor ahead of the
-                        primary button, so a create form opened by mistake can be left without saving.
-                    -->
-                    <a
-                        href="{{ route('admin.products.index') }}"
-                        class="transparent-button hover:bg-gray-200 dark:text-white dark:hover:bg-gray-800"
-                    >
+                <div class="t-save-bar__actions">
+                    {!! view_render_event('admin.products.create.breadcrumbs.before') !!}
+                    {!! view_render_event('admin.products.create.breadcrumbs.after') !!}
+
+                    <a href="{{ route('admin.products.index') }}" class="t-btn t-btn--tertiary">
                         @lang('admin::app.configuration.index.back')
                     </a>
 
-                    <div class="flex items-center gap-x-2.5">
-                        {!! view_render_event('admin.products.create.save_button.before') !!}
+                    {!! view_render_event('admin.products.create.save_button.before') !!}
 
-                        <!-- Create button for Product -->
-                        @if (bouncer()->hasPermission('settings.user.groups.create'))
-                            <button
-                                type="submit"
-                                class="primary-button"
-                            >
-                                @lang('admin::app.products.create.save-btn')
-                            </button>
-                        @endif
+                    @if (bouncer()->hasPermission('settings.user.groups.create'))
+                        <button type="submit" class="t-btn t-btn--primary">
+                            @lang('admin::app.products.create.save-btn')
+                        </button>
+                    @endif
 
-                        {!! view_render_event('admin.products.create.save_button.after') !!}
-                    </div>
+                    {!! view_render_event('admin.products.create.save_button.after') !!}
                 </div>
             </div>
 
-            <div class="flex gap-2.5 max-xl:flex-wrap">
-                <!-- Left sub-component -->
-                <div class="flex flex-1 flex-col gap-2 max-xl:flex-auto">
-                    <div class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                        <p class="mb-4 text-base font-semibold text-gray-800 dark:text-white">
-                            @lang('admin::app.products.create.general')
-                        </p>
+            <div class="t-settings-columns" style="margin-block-start: var(--t-spacing-4)">
+                <div class="t-settings-columns__main">
+                    <section class="t-section">
+                        <header class="t-section__header">
+                            <div class="t-section__copy">
+                                <h2 class="t-section__title">@lang('admin::app.products.create.general')</h2>
+                            </div>
+                        </header>
 
                         {!! view_render_event('admin.products.create.attributes.before') !!}
 
@@ -75,45 +56,40 @@
                         />
 
                         {!! view_render_event('admin.products.create.attributes.after') !!}
-                    </div>
+                    </section>
                 </div>
 
-                <!-- Right sub-component -->
-                <div class="flex w-[360px] max-w-full flex-col gap-2 max-sm:w-full">
+                <aside class="t-settings-columns__aside">
                     {!! view_render_event('admin.products.create.accordion.before') !!}
 
-                    <x-admin::accordion>
-                        <x-slot:header>
-                            {!! view_render_event('admin.products.create.accordion.header.before') !!}
+                    <section class="t-section">
+                        {!! view_render_event('admin.products.create.accordion.header.before') !!}
 
-                            <div class="flex items-center justify-between">
-                                <p class="p-2.5 text-base font-semibold text-gray-800 dark:text-white">
-                                    @lang('admin::app.products.create.price')
-                                </p>
+                        <header class="t-section__header">
+                            <div class="t-section__copy">
+                                <h2 class="t-section__title">@lang('admin::app.products.create.price')</h2>
                             </div>
+                        </header>
 
-                            {!! view_render_event('admin.products.create.accordion.header.after') !!}
-                        </x-slot>
+                        {!! view_render_event('admin.products.create.accordion.header.after') !!}
 
-                        <x-slot:content>
-                            {!! view_render_event('admin.products.create.accordion.content.attributes.before') !!}
+                        {!! view_render_event('admin.products.create.accordion.content.attributes.before') !!}
 
-                            <x-admin::attributes
-                                :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                    'entity_type' => 'products',
-                                    ['code', 'IN', ['price', 'quantity']],
-                                ])"
-                            />
+                        <x-admin::attributes
+                            :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
+                                'entity_type' => 'products',
+                                ['code', 'IN', ['price', 'quantity']],
+                            ])"
+                        />
 
-                            {!! view_render_event('admin.products.create.accordion.content.attributes.after') !!}
-                        </x-slot>
-                    </x-admin::accordion>
+                        {!! view_render_event('admin.products.create.accordion.content.attributes.after') !!}
+                    </section>
 
                     {!! view_render_event('admin.products.create.accordion.before') !!}
-                </div>
+                </aside>
             </div>
-        </div>
-    </x-admin::form>
+        </x-admin::form>
+    </div>
 
     {!! view_render_event('admin.products.create.form.after') !!}
 </x-admin::layouts>

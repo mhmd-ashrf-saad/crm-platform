@@ -40,6 +40,11 @@ class BrandingServiceProvider extends ServiceProvider
     protected const TOKENS_URI = 'sijilna/assets/sijilna-tokens.css';
 
     /**
+     * The URI the per-client Twenty accent stylesheet is served on (blueprint §G.4).
+     */
+    protected const ACCENT_URI = 'sijilna/assets/sijilna-accent.css';
+
+    /**
      * The URI of the token reference page (admin session required).
      */
     protected const TOKENS_REFERENCE_URI = 'sijilna/design/tokens';
@@ -62,6 +67,7 @@ class BrandingServiceProvider extends ServiceProvider
         $this->prependBrandViewNamespaces($brandPath);
         $this->registerBrandAssetRoute($brandPath);
         $this->registerTokenStylesheet($brandPath);
+        $this->registerAccentStylesheet();
         $this->registerTokenReferencePage($brandPath);
         $this->replaceVendorLogoRoute($brandPath);
         $this->forceHttpsScheme();
@@ -600,6 +606,43 @@ class BrandingServiceProvider extends ServiceProvider
 
             return response((string) file_get_contents($stylesheet)."\n".$override, 200, $headers);
         })->name('sijilna.tokens');
+    }
+
+    /**
+     * Serve the per-client Twenty accent family as its own stylesheet (blueprint §G.4).
+     *
+     * The admin layout links this after ui.css so the shipped Twenty accent ramp stays the
+     * default and a client with no override (or a refused anchor) receives an empty
+     * stylesheet and therefore exactly the clone. Only the accent family is emitted; the
+     * neutral ramps and tag tones are never touched.
+     */
+    protected function registerAccentStylesheet(): void
+    {
+        $override = $this->accentOverrideStylesheet();
+
+        config([
+            'sijilna.accent_version' => $override !== '' ? substr(md5($override), 0, 8) : '0',
+        ]);
+
+        $this->app->make('router')->get(self::ACCENT_URI, function () {
+            $headers = [
+                'Content-Type' => 'text/css; charset=UTF-8',
+                'Cache-Control' => 'max-age=604800, public',
+            ];
+
+            $override = $this->accentOverrideStylesheet();
+
+            if ($override === '') {
+                return response("/* no per-client accent override */\n", 200, $headers);
+            }
+
+            return response($override, 200, $headers);
+        })->name('sijilna.accent');
+    }
+
+    protected function accentOverrideStylesheet(): string
+    {
+        return $this->clientPrimaryScale()['accent_css'] ?? '';
     }
 
     protected function clientPrimaryScale(): ?array

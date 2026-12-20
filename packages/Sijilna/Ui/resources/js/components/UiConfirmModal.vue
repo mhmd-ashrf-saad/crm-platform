@@ -1,0 +1,49 @@
+<script setup>
+import UiModal from './UiModal.vue';
+
+defineProps({
+    modelValue: { type: Boolean, default: false },
+    title: { type: String, default: '' },
+    message: { type: String, default: '' },
+    confirmLabel: { type: String, default: '' },
+    cancelLabel: { type: String, default: '' },
+    danger: { type: Boolean, default: false },
+    loading: { type: Boolean, default: false },
+});
+
+const emit = defineEmits(['update:modelValue', 'confirm', 'cancel']);
+
+function cancel() {
+    emit('update:modelValue', false);
+    emit('cancel');
+}
+
+function confirm() {
+    emit('confirm');
+}
+</script>
+
+<template>
+    <UiModal
+        :model-value="modelValue"
+        size="sm"
+        :title="title"
+        @update:model-value="emit('update:modelValue', $event)"
+    >
+        <p class="t-confirm__message">{{ message }}</p>
+        <template #footer>
+            <button type="button" class="t-btn t-btn--secondary" @click="cancel">
+                {{ cancelLabel }}
+            </button>
+            <button
+                type="button"
+                class="t-btn"
+                :class="danger ? 't-btn--danger' : 't-btn--primary'"
+                :disabled="loading"
+                @click="confirm"
+            >
+                {{ confirmLabel }}
+            </button>
+        </template>
+    </UiModal>
+</template>

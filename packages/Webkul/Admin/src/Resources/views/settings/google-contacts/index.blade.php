@@ -3,48 +3,39 @@
         @lang('admin::app.settings.google-contacts.index.title')
     </x-slot>
 
-    <div class="flex flex-col gap-4">
-        <div class="flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-            <div class="flex flex-col gap-2">
-                <x-admin::breadcrumbs name="settings.google_contacts" />
+    <div class="t-settings-page">
+        <x-admin::breadcrumbs name="settings.google_contacts" />
 
-                <div class="text-xl font-bold dark:text-white">
-                    @lang('admin::app.settings.google-contacts.index.title')
-                </div>
+        <header class="t-page-header">
+            <div class="t-page-header__copy">
+                <h1 class="t-page-header__title">@lang('admin::app.settings.google-contacts.index.title')</h1>
             </div>
-        </div>
+        </header>
 
-        <div class="rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+        <section class="t-section">
             @if ($account)
-                <p class="mb-4 text-gray-600 dark:text-gray-300">
+                <p class="t-section__description">
                     {{ trans('admin::app.settings.google-contacts.index.connected-info', ['email' => $account->google_email]) }}
                 </p>
 
-                <form
-                    method="POST"
-                    action="{{ route('admin.settings.google_contacts.disconnect') }}"
-                >
+                <form method="POST" action="{{ route('admin.settings.google_contacts.disconnect') }}">
                     @csrf
 
-                    <button
-                        type="submit"
-                        class="secondary-button"
-                    >
+                    <button type="submit" class="t-btn t-btn--secondary">
                         @lang('admin::app.settings.google-contacts.index.disconnect-btn')
                     </button>
                 </form>
             @else
-                <p class="mb-4 text-gray-600 dark:text-gray-300">
+                <p class="t-section__description">
                     @lang('admin::app.settings.google-contacts.index.not-connected-info')
                 </p>
 
-                <a
-                    href="{{ route('admin.settings.google_contacts.connect') }}"
-                    class="primary-button"
-                >
-                    @lang('admin::app.settings.google-contacts.index.connect-btn')
-                </a>
+                <div class="t-form-actions" style="justify-content: flex-start">
+                    <a href="{{ route('admin.settings.google_contacts.connect') }}" class="t-btn t-btn--primary">
+                        @lang('admin::app.settings.google-contacts.index.connect-btn')
+                    </a>
+                </div>
             @endif
-        </div>
+        </section>
     </div>
 </x-admin::layouts>

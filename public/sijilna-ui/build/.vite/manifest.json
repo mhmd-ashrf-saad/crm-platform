@@ -42,6 +42,16 @@
       "_UiIcon-BjbLyPE-.js"
     ]
   },
+  "resources/js/islands/ConfigurationSearch.vue": {
+    "file": "chunks/ConfigurationSearch-BkAMmyzG.js",
+    "name": "ConfigurationSearch",
+    "src": "resources/js/islands/ConfigurationSearch.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BjbLyPE-.js"
+    ]
+  },
   "resources/js/islands/NavigationDrawer.vue": {
     "file": "chunks/NavigationDrawer-COMPbThI.js",
     "name": "NavigationDrawer",
@@ -118,7 +128,8 @@
       "resources/js/islands/ProfileMenu.vue",
       "resources/js/islands/SnackBar.vue",
       "resources/js/components/SijilnaRecordTable.vue",
-      "resources/js/islands/RecordTableExport.vue"
+      "resources/js/islands/RecordTableExport.vue",
+      "resources/js/islands/ConfigurationSearch.vue"
     ]
   },
   "style.css": {

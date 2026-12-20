@@ -1,52 +1,37 @@
 <x-admin::layouts>
-    <!-- Page Title -->
     <x-slot:title>
         @lang('admin::app.settings.pipelines.index.title')
     </x-slot>
 
-    <div class="flex flex-col gap-4">
-        <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-            <div class="flex flex-col gap-2">
-                {!! view_render_event('admin.settings.pipelines.index.breadcrumbs.before') !!}
+    <div class="t-settings-page">
+        {!! view_render_event('admin.settings.pipelines.index.before') !!}
+        <x-admin::breadcrumbs name="settings.pipelines" />
+        {!! view_render_event('admin.settings.pipelines.index.after') !!}
 
-                <!-- Breadcrumbs -->
-                <x-admin::breadcrumbs name="settings.pipelines" />
-
-                {!! view_render_event('admin.settings.pipelines.index.breadcrumbs.after') !!}
-
-                <div class="text-xl font-bold dark:text-white">
-                    <!-- Title -->
+        <header class="t-page-header">
+            <div class="t-page-header__copy">
+                <h1 class="t-page-header__title">
                     @lang('admin::app.settings.pipelines.index.title')
-                </div>
+                </h1>
             </div>
 
-            <div class="flex items-center gap-x-2.5">
-                <div class="flex items-center gap-x-2.5">
-                    {!! view_render_event('admin.settings.pipelines.index.create_button.before') !!}
-                    
+            <div class="t-page-header__actions">
+                {!! view_render_event('admin.settings.pipelines.index.before') !!}
+
                     @if (bouncer()->hasPermission('settings.lead.pipelines.create'))
-                        <!-- Create button Pipelines -->
-                        <a
-                            href="{{ route('admin.settings.pipelines.create') }}"
-                            class="primary-button"
-                        >
-                            @lang('admin::app.settings.pipelines.index.create-btn')
-                        </a>
+                    <a href="{{ route('admin.settings.pipelines.create') }}" class="t-btn t-btn--primary">
+                        @lang('admin::app.settings.pipelines.index.create-btn')
+                    </a>
                     @endif
 
-                    {!! view_render_event('admin.settings.pipelines.index.create_button.after') !!}
-                </div>
+                {!! view_render_event('admin.settings.pipelines.index.after') !!}
             </div>
-        </div>
-
+        </header>
         {!! view_render_event('admin.settings.pipelines.index.datagrid.before') !!}
 
-        <!-- DataGrid -->
         <x-admin::datagrid :src="route('admin.settings.pipelines.index')">
-            <!-- DataGrid Shimmer -->
             <x-admin::shimmer.datagrid />
         </x-admin::datagrid>
-        
         {!! view_render_event('admin.settings.pipelines.index.datagrid.after') !!}
     </div>
 </x-admin::layouts>

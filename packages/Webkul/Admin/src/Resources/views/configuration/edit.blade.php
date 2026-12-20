@@ -11,75 +11,78 @@
 
     {!! view_render_event('admin.configuration.edit.form_controls.before') !!}
 
-    <!-- Configuration form fields -->
-    <x-admin::form
-        action=""
-        enctype="multipart/form-data"
-    >
-        <!-- Save Inventory -->
-        <div class="mt-3.5 flex items-center justify-between gap-4 max-sm:flex-wrap">
-            <p class="text-xl font-bold text-gray-800 dark:text-white">
-                {{ $name }}
-            </p>
+    <div class="t-settings-page">
+        <x-admin::form
+            action=""
+            enctype="multipart/form-data"
+        >
+            <x-admin::breadcrumbs name="configuration" />
 
-            <!-- Save Inventory -->
-            <div class="flex items-center gap-x-2.5">
-                {!! view_render_event('admin.configuration.edit.back_button.before') !!}
+            <div class="t-save-bar">
+                <div class="t-save-bar__leading">
+                    <h1 class="t-page-header__title">{{ $name }}</h1>
+                </div>
 
-                <!-- Back Button -->
-                <a
-                    href="{{ route('admin.configuration.index') }}"
-                    class="transparent-button hover:bg-gray-200 dark:text-white dark:hover:bg-gray-800"
-                >
-                    @lang('admin::app.configuration.index.back')
-                </a>
+                <div class="t-save-bar__actions">
+                    {!! view_render_event('admin.configuration.edit.back_button.before') !!}
 
-                {!! view_render_event('admin.configuration.edit.back_button.after') !!}
+                    <a href="{{ route('admin.configuration.index') }}" class="t-btn t-btn--tertiary">
+                        @lang('admin::app.configuration.index.back')
+                    </a>
 
-                {!! view_render_event('admin.configuration.edit.save_button.before') !!}
+                    {!! view_render_event('admin.configuration.edit.back_button.after') !!}
 
-                <button
-                    type="submit"
-                    class="primary-button"
-                >
-                    @lang('admin::app.configuration.index.save-btn')
-                </button>
+                    {!! view_render_event('admin.configuration.edit.save_button.before') !!}
 
-                {!! view_render_event('admin.configuration.edit.save_button.after') !!}
+                    <button type="submit" class="t-btn t-btn--primary">
+                        @lang('admin::app.configuration.index.save-btn')
+                    </button>
+
+                    {!! view_render_event('admin.configuration.edit.save_button.after') !!}
+                </div>
             </div>
-        </div>
 
-        <div class="grid grid-cols-[1fr_2fr] gap-10 max-lg:grid-cols-1 max-lg:gap-4 lg:mt-6">
-            @foreach ($activeConfiguration->getChildren() as $child)
-                <div class="grid content-start gap-2.5 max-lg:mt-6">
-                    <p class="text-base font-semibold text-gray-600 dark:text-gray-300">
-                        {{ $child->getName() }}
-                    </p>
-
-                    <p class="leading-[140%] text-gray-600 dark:text-gray-300">
-                        {!! $child->getInfo() !!}
-                    </p>
-                </div>
-
-                <div class="box-shadow rounded bg-white p-4 dark:bg-gray-900">
-                    {!! view_render_event('admin.configuration.edit.form_controls.before') !!}
-
-                    @foreach ($child->getFields() as $field)
-                        @if (
-                            $field->getType() == 'blade'
-                            && view()->exists($path = $field->getPath())
-                        )
-                            {!! view($path, compact('field', 'child'))->render() !!}
-                        @else 
-                            @include ('admin::configuration.field-type')
-                        @endif
+            <div class="t-settings-layout" style="margin-block-start: var(--t-spacing-4)">
+                <nav class="t-tabs t-tabs--vertical" aria-label="{{ strip_tags($name) }}">
+                    @foreach ($activeConfiguration->getChildren() as $index => $child)
+                        <a class="t-tabs__tab" href="#configuration-section-{{ $index }}">
+                            <span class="t-tabs__label">{{ $child->getName() }}</span>
+                        </a>
                     @endforeach
+                </nav>
 
-                    {!! view_render_event('admin.configuration.edit.form_controls.after') !!}
+                <div class="t-settings-page">
+                    @foreach ($activeConfiguration->getChildren() as $index => $child)
+                        <section class="t-section" id="configuration-section-{{ $index }}">
+                            <header class="t-section__header">
+                                <div class="t-section__copy">
+                                    <h2 class="t-section__title">{{ $child->getName() }}</h2>
+                                    <p class="t-section__description">{!! $child->getInfo() !!}</p>
+                                </div>
+                            </header>
+
+                            <div class="t-section__body">
+                                {!! view_render_event('admin.configuration.edit.form_controls.before') !!}
+
+                                @foreach ($child->getFields() as $field)
+                                    @if (
+                                        $field->getType() == 'blade'
+                                        && view()->exists($path = $field->getPath())
+                                    )
+                                        {!! view($path, compact('field', 'child'))->render() !!}
+                                    @else
+                                        @include ('admin::configuration.field-type')
+                                    @endif
+                                @endforeach
+
+                                {!! view_render_event('admin.configuration.edit.form_controls.after') !!}
+                            </div>
+                        </section>
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
-    </x-admin::form>
+            </div>
+        </x-admin::form>
+    </div>
 
     {!! view_render_event('admin.configuration.edit.form_controls.after') !!}
 </x-admin::layouts>

@@ -109,6 +109,24 @@
 
                         <x-admin::form.control-group.error control-name="email" />
                     </x-admin::form.control-group>
+
+                    <!-- Table row height (blueprint §G.3) -->
+                    <x-admin::form.control-group class="!mb-0">
+                        <x-admin::form.control-group.label>
+                            @lang('admin::app.account.edit.row-height')
+                        </x-admin::form.control-group.label>
+
+                        <select name="ui_row_height" class="t-select__control">
+                            <option value="32" @selected((int) old('ui_row_height', $user->ui_row_height ?? 32) === 32)>
+                                @lang('admin::app.account.edit.row-height-default')
+                            </option>
+                            <option value="44" @selected((int) old('ui_row_height', $user->ui_row_height ?? 32) === 44)>
+                                @lang('admin::app.account.edit.row-height-comfortable')
+                            </option>
+                        </select>
+
+                        <p class="t-field__hint">@lang('admin::app.account.edit.row-height-info')</p>
+                    </x-admin::form.control-group>
                 </div>
             </div>
 

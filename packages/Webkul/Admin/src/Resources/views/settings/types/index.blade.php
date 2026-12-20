@@ -3,14 +3,14 @@
         @lang('admin::app.settings.types.index.title')
     </x-slot>
 
-    <div class="flex flex-col gap-4">
+    <div class="t-settings-page">
         <!-- Header Section -->
-        <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+        <div class="t-page-header">
             <div class="flex flex-col gap-2">
                 <!-- Breadcrumbs -->
                 <x-admin::breadcrumbs name="settings.types" />
 
-                <div class="text-xl font-bold dark:text-gray-300">
+                <div class="t-page-header__title">
                     @lang('admin::app.settings.types.index.title')
                 </div>
             </div>
@@ -23,7 +23,7 @@
                     @if (bouncer()->hasPermission('settings.lead.types.create'))
                         <button
                             type="button"
-                            class="primary-button"
+                            class="t-btn t-btn--primary"
                             @click="$refs.typeSettings.openModal()"
                         >
                             @lang('admin::app.settings.types.index.create-btn')
