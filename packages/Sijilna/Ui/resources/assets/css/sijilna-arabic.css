@@ -187,3 +187,35 @@
     font-weight: 500;
     line-height: 1.5;
 }
+
+/*
+ * Dashboard / widget geometry (slice 5). Twenty's measured constants (bead crm-2v0t.6):
+ * page grid 12 columns / 8px margin / 55px row, widget card padding and title padding
+ * declared as card-level variables so bodies never declare their own padding, header
+ * height calc(spacing[6] 24px + title-padding-top), title at font.size.md.
+ * Chart palette: chart.js reads tokens from computed style (canvas cannot read var()),
+ * so each series maps to a theme colour here and the island resolves the value at runtime.
+ */
+:root {
+    --sijilna-ui-page-grid-step: calc(var(--sijilna-ui-page-grid-row) + var(--sijilna-ui-page-grid-margin));
+
+    --sijilna-ui-widget-card-padding-inline: var(--t-spacing-3);
+    --sijilna-ui-widget-card-title-padding-top: var(--t-spacing-2);
+    --sijilna-ui-widget-card-header-height: calc(var(--t-spacing-6) + var(--sijilna-ui-widget-card-title-padding-top));
+    --sijilna-ui-widget-card-content-padding-block: var(--t-spacing-2);
+    --sijilna-ui-widget-card-gap: var(--t-spacing-1);
+
+    --sijilna-ui-empty-state-gap: var(--t-spacing-6);
+    --sijilna-ui-empty-state-content-gap: var(--t-spacing-2);
+
+    --sijilna-ui-chart-1: var(--t-color-iris);
+    --sijilna-ui-chart-2: var(--t-color-sky);
+    --sijilna-ui-chart-3: var(--t-color-red7);
+    --sijilna-ui-chart-4: var(--t-color-green9);
+    --sijilna-ui-chart-5: var(--t-color-yellow9);
+    --sijilna-ui-chart-6: var(--t-color-purple);
+    --sijilna-ui-chart-7: var(--t-color-cyan);
+    --sijilna-ui-chart-8: var(--t-color-orange);
+    --sijilna-ui-chart-won: var(--t-color-green9);
+    --sijilna-ui-chart-lost: var(--t-color-red9);
+}

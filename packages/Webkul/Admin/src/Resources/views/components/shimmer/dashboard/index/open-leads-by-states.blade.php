@@ -1,16 +1,18 @@
-<div class="grid gap-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-    <div class="flex items-center justify-between">
-        <div class="shimmer h-[17px] w-28"></div>
+<div class="t-widget-card">
+    <div class="t-widget-card__header">
+        <span class="t-skeleton t-shimmer t-skeleton--title"></span>
     </div>
 
-    <div class="flex w-full max-w-full flex-col gap-4">
-        <div class="flex w-full flex-col">
-            @for ($i = 0; $i < 4; $i++)
-                <div class="flex w-full flex-col gap-1 border-b border-gray-300 pb-[9px] pt-2.5 last:border-none dark:border-gray-800">
-                    <div class="shimmer h-[18px] w-[76px] rounded-sm"></div>
-                    <div class="shimmer h-[18px] w-[76px] rounded-sm"></div>
-                </div>
-            @endfor
+    <div class="t-widget-card__content">
+        <div class="t-chart-card">
+            <div class="t-chart-card__canvas">
+                <span class="t-skeleton t-shimmer t-skeleton--chart"></span>
+            </div>
+
+            <div class="t-skeleton-legend-row">
+                <span class="t-skeleton t-shimmer t-skeleton--legend"></span>
+                <span class="t-skeleton t-shimmer t-skeleton--legend"></span>
+            </div>
         </div>
     </div>
 </div>

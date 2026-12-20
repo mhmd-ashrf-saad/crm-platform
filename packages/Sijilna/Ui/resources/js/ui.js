@@ -15,6 +15,14 @@ const registry = {
     'theme-toggle': () => import('./islands/ThemeToggle.vue'),
     'profile-menu': () => import('./islands/ProfileMenu.vue'),
     'snack-bar': () => import('./islands/SnackBar.vue'),
+    'dashboard-over-all': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-stats': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-total-leads': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-top-persons': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-top-selling-products': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-by-sources': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-by-types': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-open-leads-by-states': () => import('./islands/DashboardWidget.vue'),
 };
 
 const configs = new Map();

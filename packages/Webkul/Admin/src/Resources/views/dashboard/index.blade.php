@@ -6,13 +6,15 @@
     <!-- Head Details Section -->
     {!! view_render_event('admin.dashboard.index.header.before') !!}
 
-    <div class="mb-5 flex items-center justify-between gap-4 max-sm:flex-wrap">
+    <header class="t-dashboard-header">
         {!! view_render_event('admin.dashboard.index.header.left.before') !!}
 
-        <div class="grid gap-1.5">
-            <p class="text-2xl font-semibold dark:text-white">
-                {{ menu()->getLabel('dashboard', 'admin::app.dashboard.index.title') }}
-            </p>
+        <div class="t-page-header">
+            <div class="t-page-header__copy">
+                <h1 class="t-page-header__title">
+                    {{ menu()->getLabel('dashboard', 'admin::app.dashboard.index.title') }}
+                </h1>
+            </div>
         </div>
 
         {!! view_render_event('admin.dashboard.index.header.left.after') !!}
@@ -20,68 +22,58 @@
         <!-- Actions -->
         {!! view_render_event('admin.dashboard.index.header.right.before') !!}
 
-        <v-dashboard-filters>
-            <!-- Shimmer -->
-            <div class="flex flex-wrap gap-1.5">
-                @if ($pipelines->count() > 1)
-                    <div class="light-shimmer-bg dark:shimmer h-[39px] w-[160px] rounded-md"></div>
-                @endif
+        <div class="t-dashboard-toolbar">
+            <v-dashboard-filters>
+                <!-- Shimmer -->
+                <div class="t-dashboard-filters--loading">
+                    @if ($pipelines->count() > 1)
+                        <span class="t-skeleton t-shimmer t-skeleton--toolbar"></span>
+                    @endif
 
-                <div class="light-shimmer-bg dark:shimmer h-[39px] w-[140px] rounded-md"></div>
-                <div class="light-shimmer-bg dark:shimmer h-[39px] w-[140px] rounded-md"></div>
-                <div class="light-shimmer-bg dark:shimmer h-[39px] w-[110px] rounded-md"></div>
-            </div>
-        </v-dashboard-filters>
+                    <span class="t-skeleton t-shimmer t-skeleton--toolbar"></span>
+                    <span class="t-skeleton t-shimmer t-skeleton--toolbar"></span>
+                    <span class="t-skeleton t-shimmer t-skeleton--toolbar t-skeleton--short"></span>
+                </div>
+            </v-dashboard-filters>
+        </div>
 
         {!! view_render_event('admin.dashboard.index.header.right.after') !!}
-    </div>
+    </header>
 
     {!! view_render_event('admin.dashboard.index.header.after') !!}
 
     <!-- Body Component -->
     {!! view_render_event('admin.dashboard.index.content.before') !!}
 
-    <div class="mt-3.5 flex gap-4 max-xl:flex-wrap">
+    <x-sijilna-ui::page-layout>
         <!-- Left Section -->
         {!! view_render_event('admin.dashboard.index.content.left.before') !!}
 
-        <div class="flex flex-1 flex-col gap-4 max-xl:flex-auto">
-            <!-- Revenue Stats -->
-            @include('admin::dashboard.index.revenue')
+        @include('admin::dashboard.index.over-all')
 
-            <!-- Over All Stats -->
-            @include('admin::dashboard.index.over-all')
+        @include('admin::dashboard.index.revenue')
 
-            <!-- Total Leads Stats -->
-            @include('admin::dashboard.index.total-leads')
+        @include('admin::dashboard.index.total-leads')
 
-            <div class="flex gap-4 max-lg:flex-wrap">
-                <!-- Total Products -->
-                @include('admin::dashboard.index.top-selling-products')
+        @include('admin::dashboard.index.top-selling-products')
 
-                <!-- Total Persons -->
-                @include('admin::dashboard.index.top-persons')
-            </div>
-        </div>
+        @include('admin::dashboard.index.top-persons')
 
         {!! view_render_event('admin.dashboard.index.content.left.after') !!}
 
         <!-- Right Section -->
         {!! view_render_event('admin.dashboard.index.content.right.before') !!}
 
-        <div class="flex w-[378px] max-w-full flex-col gap-4 max-sm:w-full">
-            <!-- Revenue by Types -->
-            @include('admin::dashboard.index.open-leads-by-states')
+        @include('admin::dashboard.index.open-leads-by-states')
 
-            <!-- Revenue by Sources -->
-            @include('admin::dashboard.index.revenue-by-sources')
+        @include('admin::dashboard.index.revenue-by-sources')
 
-            <!-- Revenue by Types -->
-            @include('admin::dashboard.index.revenue-by-types')
-        </div>
+        @include('admin::dashboard.index.revenue-by-types')
 
         {!! view_render_event('admin.dashboard.index.content.left.after') !!}
-    </div>
+
+        {!! view_render_event('admin.dashboard.index.content.right.after') !!}
+    </x-sijilna-ui::page-layout>
 
     {!! view_render_event('admin.dashboard.index.content.after') !!}
 
@@ -89,7 +81,7 @@
 
         <script
             type="module"
-            src="{{ vite()->asset('js/chart.js') }}"
+            src="__VITE_CHART_ASSET__"
         >
         </script>
 
@@ -107,11 +99,12 @@
         >
             {!! view_render_event('admin.dashboard.index.date_filters.before') !!}
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="t-dashboard-filters">
                 @if ($pipelines->count() > 1)
                     <!-- Pipeline Selector -->
                     <select
-                        class="custom-select flex min-h-[39px] w-[160px] rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400"
+                        class="t-select"
+                        aria-label="@lang('admin::app.dashboard.index.pipeline')"
                         v-model="filters.pipeline_id"
                     >
                         @foreach ($pipelines as $pipeline)
@@ -135,7 +128,7 @@
                 <a
                     :href="exportUrl"
                     target="_blank"
-                    class="secondary-button !min-h-[39px]"
+                    class="t-btn t-btn--secondary t-dashboard-export"
                 >
                     @lang('admin::app.dashboard.index.export-pdf')
                 </a>
