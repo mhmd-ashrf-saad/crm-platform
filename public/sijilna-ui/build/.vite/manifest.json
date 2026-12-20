@@ -1,4 +1,18 @@
 {
+  "_UiFormLayout-9YD4Kdqr.js": {
+    "file": "chunks/UiFormLayout-9YD4Kdqr.js",
+    "name": "UiFormLayout",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
+  "_UiGlyph-C8cscEw_.js": {
+    "file": "chunks/UiGlyph-C8cscEw_.js",
+    "name": "UiGlyph",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
   "_UiIcon-TTs7pMGg.js": {
     "file": "chunks/UiIcon-TTs7pMGg.js",
     "name": "UiIcon",
@@ -13,6 +27,17 @@
       "resources/js/ui.js"
     ]
   },
+  "resources/js/islands/ActivityActionIsland.vue": {
+    "file": "chunks/ActivityActionIsland-ZErgPiJm.js",
+    "name": "ActivityActionIsland",
+    "src": "resources/js/islands/ActivityActionIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-9YD4Kdqr.js"
+    ]
+  },
   "resources/js/islands/CommandMenuIsland.vue": {
     "file": "chunks/CommandMenuIsland-DL5hET4g.js",
     "name": "CommandMenuIsland",
@@ -21,6 +46,48 @@
     "imports": [
       "resources/js/ui.js",
       "_UiIcon-TTs7pMGg.js"
+    ]
+  },
+  "resources/js/islands/LeadAttachPersonIsland.vue": {
+    "file": "chunks/LeadAttachPersonIsland-CtyoJdcR.js",
+    "name": "LeadAttachPersonIsland",
+    "src": "resources/js/islands/LeadAttachPersonIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/islands/LeadStagesIsland.vue": {
+    "file": "chunks/LeadStagesIsland-CvYwIERp.js",
+    "name": "LeadStagesIsland",
+    "src": "resources/js/islands/LeadStagesIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-9YD4Kdqr.js"
+    ]
+  },
+  "resources/js/islands/LeadTagsIsland.vue": {
+    "file": "chunks/LeadTagsIsland-BfOq5iOI.js",
+    "name": "LeadTagsIsland",
+    "src": "resources/js/islands/LeadTagsIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/islands/LeadsKanbanIsland.vue": {
+    "file": "chunks/LeadsKanbanIsland-DTibDCW9.js",
+    "name": "LeadsKanbanIsland",
+    "src": "resources/js/islands/LeadsKanbanIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-9YD4Kdqr.js"
     ]
   },
   "resources/js/islands/NavigationDrawer.vue": {
@@ -55,6 +122,16 @@
       "_UiIcon-TTs7pMGg.js"
     ]
   },
+  "resources/js/islands/RecordTimelineIsland.vue": {
+    "file": "chunks/RecordTimelineIsland-DXboPXcx.js",
+    "name": "RecordTimelineIsland",
+    "src": "resources/js/islands/RecordTimelineIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
+    ]
+  },
   "resources/js/islands/SnackBar.vue": {
     "file": "chunks/SnackBar-BLvfZauI.js",
     "name": "SnackBar",
@@ -86,7 +163,13 @@
       "resources/js/islands/NavigationToggle.vue",
       "resources/js/islands/ThemeToggle.vue",
       "resources/js/islands/ProfileMenu.vue",
-      "resources/js/islands/SnackBar.vue"
+      "resources/js/islands/SnackBar.vue",
+      "resources/js/islands/LeadsKanbanIsland.vue",
+      "resources/js/islands/RecordTimelineIsland.vue",
+      "resources/js/islands/LeadStagesIsland.vue",
+      "resources/js/islands/LeadAttachPersonIsland.vue",
+      "resources/js/islands/LeadTagsIsland.vue",
+      "resources/js/islands/ActivityActionIsland.vue"
     ]
   },
   "style.css": {

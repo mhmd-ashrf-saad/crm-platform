@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'Correo',
                     'title' => 'Redactar correo',
@@ -151,7 +152,9 @@ return [
                 ],
             ],
             'index' => [
-                'all' => 'Todo',
+'loading' => 'Loading...',
+                'load-more' => 'Load more',
+                                'all' => 'Todo',
                 'bcc' => 'CCO',
                 'by-user' => 'Por :user',
                 'calls' => 'Llamadas',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => 'Creado En',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'Buscar por título',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'Aplicar Filtros',
                         'clear-all' => 'Limpiar Todo',
                         'filter' => 'Filtrar',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => 'Etiquetas',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => 'Ganado',
                     'lost' => 'Perdido',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => 'Guardar',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'Etiqueta creada con éxito.',
                 'destroy-success' => 'Etiqueta eliminada con éxito.',
             ],

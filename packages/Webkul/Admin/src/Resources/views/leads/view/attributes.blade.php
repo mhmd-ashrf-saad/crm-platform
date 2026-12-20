@@ -1,49 +1,47 @@
 {!! view_render_event('admin.leads.view.attributes.before', ['lead' => $lead]) !!}
 
-<div class="flex w-full flex-col gap-4 border-b border-gray-300 p-4 dark:border-gray-800">
-    <x-admin::accordion class="select-none !border-none">
-        <x-slot:header class="!p-0">
-            <div class="flex w-full items-center justify-between gap-4 font-semibold dark:text-white">
-                <h4>@lang('admin::app.leads.view.attributes.title')</h4>
-                
-                @if (bouncer()->hasPermission('leads.edit'))
-                    <a
-                        href="{{ route('admin.leads.edit', $lead->id) }}"
-                        class="icon-edit rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
-                        target="_blank"
-                    ></a>
-                @endif
-            </div>
-        </x-slot>
+<section class="t-record-panel t-record-attributes">
+    <div class="t-record-panel__header">
+        <h4 class="t-record-panel__title">@lang('admin::app.leads.view.attributes.title')</h4>
 
-        <x-slot:content class="mt-4 !px-0 !pb-0">
-            {!! view_render_event('admin.leads.view.attributes.form_controls.before', ['lead' => $lead]) !!}
-
-            <x-admin::form
-                v-slot="{ meta, errors, handleSubmit }"
-                as="div"
-                ref="modalForm"
+        @if (bouncer()->hasPermission('leads.edit'))
+            <a
+                href="{{ route('admin.leads.edit', $lead->id) }}"
+                class="t-icon-btn t-icon-btn--sm"
+                target="_blank"
+                aria-label="@lang('admin::app.common.edit')"
+                title="@lang('admin::app.common.edit')"
             >
-                <form @submit="handleSubmit($event, () => {})">
-                    {!! view_render_event('admin.leads.view.attributes.form_controls.attributes.view.before', ['lead' => $lead]) !!}
-        
-                    <x-admin::attributes.view
-                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                            'entity_type' => 'leads',
-                            ['code', 'NOTIN', ['title', 'description', 'lead_pipeline_id', 'lead_pipeline_stage_id']]
-                        ])"
-                        :entity="$lead"
-                        :url="route('admin.leads.attributes.update', $lead->id)"
-                        :allow-edit="true"
-                    />
-        
-                    {!! view_render_event('admin.leads.view.attributes.form_controls.attributes.view.after', ['lead' => $lead]) !!}
-                </form>
-            </x-admin::form>
-        
-            {!! view_render_event('admin.leads.view.attributes.form_controls.after', ['lead' => $lead]) !!}
-        </x-slot>
-    </x-admin::accordion>
-</div>
+                <svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+            </a>
+        @endif
+    </div>
 
-{!! view_render_event('admin.leads.view.attributes.before', ['lead' => $lead]) !!}
+    {!! view_render_event('admin.leads.view.attributes.form_controls.before', ['lead' => $lead]) !!}
+
+    <x-admin::form
+        v-slot="{ meta, errors, handleSubmit }"
+        as="div"
+        ref="modalForm"
+    >
+        <form @submit="handleSubmit($event, () => {})">
+            {!! view_render_event('admin.leads.view.attributes.form_controls.attributes.view.before', ['lead' => $lead]) !!}
+
+            <x-admin::attributes.view
+                :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
+                    'entity_type' => 'leads',
+                    ['code', 'NOTIN', ['title', 'description', 'lead_pipeline_id', 'lead_pipeline_stage_id']]
+                ])"
+                :entity="$lead"
+                :url="route('admin.leads.attributes.update', $lead->id)"
+                :allow-edit="true"
+            />
+
+            {!! view_render_event('admin.leads.view.attributes.form_controls.attributes.view.after', ['lead' => $lead]) !!}
+        </form>
+    </x-admin::form>
+
+    {!! view_render_event('admin.leads.view.attributes.form_controls.after', ['lead' => $lead]) !!}
+</section>
+
+{!! view_render_event('admin.leads.view.attributes.after', ['lead' => $lead]) !!}

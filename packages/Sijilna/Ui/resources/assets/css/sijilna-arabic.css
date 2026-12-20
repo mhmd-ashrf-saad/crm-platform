@@ -187,3 +187,95 @@
     font-weight: 500;
     line-height: 1.5;
 }
+
+/* Slice 3 geometry tokens (record board / record show / timeline), appended
+ * so a concurrent slice's edits to the file above never conflict. */
+:root {
+    --sijilna-ui-kanban-column-min: 150px;
+    --sijilna-ui-kanban-column-max: 400px;
+    --sijilna-ui-kanban-header-height: 28px;
+    --sijilna-ui-record-panel-width: 360px;
+    --sijilna-ui-record-field-label: 140px;
+    --sijilna-ui-timeline-rail: 36px;
+    --sijilna-ui-activity-tile-width: 84px;
+    --sijilna-ui-activity-tile-height: 74px;
+}
+
+/* Arabic floor for the rebuilt record surfaces (blueprint §C.2): 16px /
+ * weight 500 / line-height 1.5 on every role below the floor. */
+:lang(ar) .t-record-board__title,
+:lang(ar) .t-record-board__person-name,
+:lang(ar) .t-record-board__card-title,
+:lang(ar) .t-record-board__chip,
+:lang(ar) .t-record-board__count,
+:lang(ar) .t-record-board__meta,
+:lang(ar) .t-record-board__empty-title,
+:lang(ar) .t-record-board__empty-text,
+:lang(ar) .t-board-toolbar .t-toolbar-button,
+:lang(ar) .t-toolbar-popover__label,
+:lang(ar) .t-toolbar-popover__title,
+:lang(ar) .t-toolbar-popover__link,
+:lang(ar) .t-filter-option,
+:lang(ar) .t-filter-chip,
+:lang(ar) .t-segmented__item,
+:lang(ar) .t-pipeline-select,
+:lang(ar) .t-pipeline-menu__item,
+:lang(ar) .t-dialog__title,
+:lang(ar) .t-record-show__title,
+:lang(ar) .t-record-panel__title,
+:lang(ar) .t-field-label,
+:lang(ar) .t-field-value,
+:lang(ar) .t-field-tag,
+:lang(ar) .t-record-person__line,
+:lang(ar) .t-tag-chip,
+:lang(ar) .t-stages__item,
+:lang(ar) .t-timeline__tab,
+:lang(ar) .t-timeline__title,
+:lang(ar) .t-timeline__meta,
+:lang(ar) .t-timeline__text,
+:lang(ar) .t-timeline__empty-title,
+:lang(ar) .t-timeline__empty-text,
+:lang(ar) .t-side-panel__title,
+:lang(ar) .t-form-card__tab,
+:lang(ar) .t-form-section__title,
+:lang(ar) .t-form-section__description,
+:lang(ar) .t-form-field__label,
+:lang(ar) .t-form-field__hint,
+:lang(ar) .t-form-field__error,
+:lang(ar) .t-check-option,
+:lang(ar) .t-lookup__option,
+:lang(ar) .t-lookup__empty,
+:lang(ar) .t-add-row,
+:lang(ar) .t-input,
+:lang(ar) .t-select,
+:lang(ar) .t-textarea,
+:lang(ar) .t-lookup__control {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+
+:lang(ar) .t-record-board__title,
+:lang(ar) .t-record-panel__title,
+:lang(ar) .t-form-section__title,
+:lang(ar) .t-timeline__empty-title,
+:lang(ar) .t-toolbar-popover__title {
+    font-weight: 600;
+}
+
+:lang(ar) .t-record-board__chip,
+:lang(ar) .t-field-tag,
+:lang(ar) .t-tag-chip {
+    min-block-size: 24px;
+    padding-inline: var(--t-spacing-2);
+}
+
+/* 360px gate: a 200px board column at 16px text keeps one full card plus a
+ * peek of the next column, which the 78dvw fallback above supplies. */
+@media (max-width: 767px) {
+    :lang(ar) .t-form-field__label,
+    :lang(ar) .t-field-label {
+        white-space: normal;
+    }
+}

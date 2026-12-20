@@ -15,6 +15,12 @@ const registry = {
     'theme-toggle': () => import('./islands/ThemeToggle.vue'),
     'profile-menu': () => import('./islands/ProfileMenu.vue'),
     'snack-bar': () => import('./islands/SnackBar.vue'),
+    'record-board': () => import('./islands/LeadsKanbanIsland.vue'),
+    'record-timeline': () => import('./islands/RecordTimelineIsland.vue'),
+    'record-stages': () => import('./islands/LeadStagesIsland.vue'),
+    'record-attach-person': () => import('./islands/LeadAttachPersonIsland.vue'),
+    'record-tags': () => import('./islands/LeadTagsIsland.vue'),
+    'activity-action': () => import('./islands/ActivityActionIsland.vue'),
 };
 
 const configs = new Map();
@@ -70,7 +76,7 @@ function mount(host) {
 
     host.__siIsland = true;
 
-    const config = readConfig(name);
+    const config = host.dataset.islandConfig ? parseConfig(host.dataset.islandConfig, name) : readConfig(name);
 
     loader()
         .then((module) => {
