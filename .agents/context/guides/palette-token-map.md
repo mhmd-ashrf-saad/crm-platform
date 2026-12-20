@@ -291,7 +291,7 @@ that face an `!important` that is already in the markup or in Tailwind's own out
 | Item | Where |
 | ---- | ----- |
 | record detail, kanban and dashboard surfaces | closed by `crm-7qu.19` (slice 4b, below) |
-| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | `crm-7qu.16` |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6, below) |
 | dark-mode parity audit of the new component tokens | `crm-7qu.15` |
 | the tags component's own six-colour swatch dots (`backgroundColors` in `components/tags/index.*`) | still the stored Tailwind hexes; only the chip itself reads the tag tokens |
 | `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
@@ -339,11 +339,118 @@ escaping Tailwind's arbitrary-value syntax and without depending on class order.
 | a collapse/expand control on a kanban stage | there is none in the core kanban markup (`leads/index/kanban.blade.php` has only the stage header, the add button and the total/progress row), so there is nothing to restyle |
 | a dedicated column drag-over class | vuedraggable (SortableJS) exposes only `draggable-ghost` (styled here) and the default `sortable-chosen`/`sortable-drag`/`sortable-placeholder` on the item; no class lands on the target column, so the ghost is the drop affordance this slice styles |
 | a dashboard chart empty state's action | the five dashboard empty states carry no action button in the core markup; the action-carrying empty states (`secondary-button`, restyled in 4a) are the products and quotes relationship panels and an empty kanban column |
-| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | `crm-7qu.16` |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6, below) |
 | dark-mode parity audit of every new component token | `crm-7qu.15` (this slice restated every alias whose meaning changes in `.dark` and verified the three archetypes in Chromium) |
 | `.text-brandColor` outside the three archetypes (mail, settings, products, etc.) | the dark brand-ink rule is global because the brand colour is mode-invariant; any surface it moves in dark is an intended contrast fix |
 | the tags component's own six-colour swatch dots | still the stored Tailwind hexes (as in 4a) |
 | `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
+
+## Arabic RTL pass, slice 6 (crm-7qu.16)
+
+Branch `feat/rtl-pass` (base `4ab1fd4a4`), 2026-12-20. One pass over the stylesheets we own plus a
+brand-served mirror block; **no core view was rewritten**, so the 513 physical direction utilities
+the 207 core views carry are mirrored from outside, not edited away.
+
+| File | Change |
+| ---- | ------ |
+| `packages/Webkul/Admin/src/Resources/assets/css/app.css` | **core edit**, recorded in [rebrand-boundary.md](rebrand-boundary.md): the sidebar corner clip, the stage chevron and the select arrow. 7 physical direction declarations → 0, 5 logical → 15 |
+| `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` | appended **RTL MIRROR** block (143 lines, 82 logical declarations, 0 physical): every bare physical utility class the core views carry, mirrored under `html[dir="rtl"]` by exact class token |
+| `@@TESTPATH@@` | 4-case guard: no physical direction declaration in either stylesheet, every mirror rule scoped to `html[dir="rtl"]`, every bare physical utility in a core view mirrored or on the recorded skip list |
+
+### Measured before / after
+
+| Measure | Before | After |
+| ------- | ------ | ----- |
+| `app.css` physical direction declarations | 7 (`right` 2, `border-right` 3, `left` 1, `margin-left` 1) | 0 |
+| `app.css` logical declarations | 5 | 15 |
+| `sijilna-tokens.css` physical / logical declarations | 0 / 8 | 0 / 90 |
+| core-view physical direction utilities | 513 in 14 families | 513, unchanged (no view edited) |
+
+### Physical utilities in the core views
+
+| Family | Total | Bare (no variant) | `ltr:`/`rtl:` paired | Other variant | Bare tokens |
+| ------ | ----- | ----------------- | -------------------- | ------------- | ----------- |
+| `ml-*` | 58 | 18 | 40 | 0 | `ml-1`, `ml-4` |
+| `mr-*` | 43 | 2 | 41 | 0 | `mr-1` |
+| `pl-*` | 70 | 35 | 35 | 0 | `pl-10`, `pl-2`, `pl-2.5`, `pl-4`, `pl-7`, `pl-8`, `pl-[2px]` |
+| `pr-*` | 48 | 13 | 35 | 0 | `pr-10`, `pr-3`, `pr-4`, `pr-6` |
+| `text-left` | 41 | 13 | 28 | 0 | `text-left` |
+| `text-right` | 48 | 19 | 28 | 1 | `text-right` |
+| `left-*` | 47 | 5 | 42 | 0 | `left-0`, `left-1/2`, `left-[6px]` |
+| `right-*` | 67 | 25 | 42 | 0 | `right-0`, `right-1`, `right-1.5`, `right-2`, `right-3`, `right-7`, `right-8`, `right-[6px]` |
+| `float-*` | 1 | 1 | 0 | 0 | `float-right` |
+| `rounded-l/r-*` | 70 | 25 | 38 | 7 | `!rounded-l-none`, `!rounded-r-none`, `rounded-l-none`, `rounded-r-lg`, `rounded-r-none` |
+| `border-l/r-*` | 8 | 3 | 5 | 0 | `border-l`, `border-l-2`, `border-l-brandColor` |
+| `space-x-*` | 5 | 5 | 0 | 0 | `space-x-1` |
+| `translate-x-*` | 6 | 3 | 3 | 0 | `translate-x-0` |
+| `bg-gradient-to-*` | 1 | 1 | 0 | 0 | `bg-gradient-to-r` |
+| **total** | **513** | **168** | **337** | **8** | |
+
+**The mechanism:** a brand-served rule per exact class token (`html[dir="rtl"] [class~="pl-2.5"]`),
+the selector trick slice 4a/4b used. `[class~="…"]` matches one whitespace-separated class token
+whole and never the `rtl:pl-8` / `ltr:pl-2.5` token of a view that already pairs its own variants,
+so 337 already-direction-aware utilities (in 53 files) keep their own answer and only the 168 bare
+ones are mirrored. Specificity (0,2,1) beats the compiled utility's (0,1,0); the token stylesheet
+is linked before the Vite bundle and wins on specificity rather than order. Every declaration is
+logical (`padding-inline`, `margin-inline`, `inset-inline-*`, `border-inline-*`,
+`border-{start,end}-{start,end}-radius`, `text-align: start|end`, `float: inline-end`).
+
+**Deliberately not mirrored**, with the reason at the rule:
+
+| Utility | Why |
+| ------- | --- |
+| `left-1/2 -translate-x-1/2` | centres the element; `translate-x-0` is a transition endpoint |
+| `left-0 right-0`, `left-[6px] right-[6px]` | pin both edges; the mirror is the same box |
+| `pr-10` (2 occurrences) | the drawer and modal header's **physical right** reserve for a close control those two components pin to the physical right in both directions (`components/drawer/index.blade.php`, `components/modal/index.blade.php`); `html[dir="rtl"] [class~="pr-10"] > [class~="right-2"]` keeps that control on the right |
+| `rounded-l/r-*` with no paired outer radius | every occurrence pairs with another radius or reads `var(--sijilna-control-radius)`; the rule squares the mirrored side and restores the outer radius to that same value |
+
+The `.stage` chevron keeps two pseudo-elements (`.stage::after` LTR, `[dir="rtl"] .stage::before`)
+because the stage Vue classes paint the reached-stage fill by name (`ltr:after:bg-*`,
+`rtl:before:bg-*`); only the geometry became logical. The dark rule that the RTL chevron never had
+was added, so a reached stage in dark Arabic no longer draws a light cut-out. `.custom-select` keeps
+`background-position-x` (CSS has no logical background-position) with the RTL override reading `10px`.
+
+**How LTR was proved untouched:** no committed baseline is LTR (all 72 baselines under
+`tests/e2e-pw/visual/baselines` are `ar-*`), so the proof is a 43-element static fixture rendered
+`dir="ltr"` in Chromium against the HEAD bundle + HEAD token stylesheet and then against the rebuilt
+ones: **0 computed-style differences** across every longhand property of every element and its
+`::before`/`::after`, and a byte-identical screenshot. On the dashboard, routing the token stylesheet
+back to HEAD and the whole bundle back to HEAD produced byte-identical captures too. The mirror
+block is additionally provably inert in LTR: every one of its rules starts with `html[dir="rtl"]`
+(pinned by the guard test), and the admin layouts render `dir="ltr"` for every locale but `ar`/`fa`.
+
+**RTL verified in Chromium** (`ar`, `:8010`, light and dark, 360/768/1440): 23 geometry checks pass -
+`dir="rtl"`, the sidebar at the right edge, the datagrid's columns descending right-to-left with the
+checkbox column rightmost, the record side panel at the RTL inline-start, kanban stages in RTL order,
+the mobile sidebar and filter drawer pinned to the right, the modal and toast horizontally centred,
+RTL inputs with labels and validation text at inline-start, and the date-range panel opening inside
+the viewport. The only RTL pixels that moved between before and after are the intended mirrors
+(record-detail stage chevrons and field-row padding, the drawer's submenu strap, the form's control
+padding); the dashboard's 212 differing pixels were 1-px canvas anti-aliasing and vanish when the
+change is reverted in the browser.
+
+### Arabic typography check (what the references render today)
+
+Fetched 2026-12-20. Only what was actually retrieved is cited; the two commercial pages serve their
+type scale from external bundles we did not execute, so their pixel sizes are **not** verified.
+
+| Reference | URL | Verified |
+| --------- | --- | -------- |
+| IBM Carbon, RTL | <https://www.ibm.com/standards/carbon/guidelines/right-to-left> | Mirror directional icons (back/forward arrows, text-alignment, movement); **never** mirror logos, clock icons, right-handed object icons, icons with words, slashed icons, media-player controls, data visualisation, or numerical digits (phone numbers, addresses, dial codes). Tables mirror their columns, calendars mirror (Sunday on the far left), form fields and RTL text right-align, timelines/progress mirror. "Avoid bold typefaces" for Arabic. |
+| Wafeq | <https://www.wafeq.com/ar-eg> | `<html lang="ar" dir="rtl">`, a `font-feature-settings: 'ss01'` root class, Arabic copy with **Western (Latin) digits** - "14 يوماً", "18,000+ شركة", "4.8" - and short unvocalized headlines. Pixel sizes not verified. |
+| Zid | <https://zid.sa/ar/> | Arabic copy with Western digits ("40 ضعف", "30%", "20 ألف", "25 منتج", "24 ساعة"); the served document declares `lang="en"` and **no `dir` attribute at all** - we deliberately differ: every layout we own renders `lang` and `dir` server-side from the locale. Pixel sizes not verified. |
+
+What the admin does, and where it deliberately differs:
+
+| Rule | Ours |
+| ---- | ---- |
+| Size / weight floor | **16 px at weight 500** for Arabic body text (Direction A, `brand.md`, the `.sijilna-type-*` `:lang(ar)` column). Carbon's "avoid bold typefaces" is a display-copy caution; 500 is a medium floor and beats 400 at Arabic glyph detail. |
+| Line-height | A.5 role line-heights, Arabic column 28/30/etc. over Latin 22 - Arabic needs the leading for its ascenders/descenders; the generic 1.5/1.1 ratios never override a role. |
+| Numerals | **Western digits** in tables, money and dates (0 Arabic-Indic digits in the rendered datagrid payload) - matches Wafeq and Zid; phone numbers / addresses / dial codes stay LTR (Carbon's "do not mirror numerical digits"). |
+| Letter-spacing | Forbidden on Arabic: `--sijilna-text-caption-ar-tracking` is `normal` and `:lang(ar) .sijilna-type-numeric` forces `letter-spacing: normal` because tracking breaks the joining script. |
+| Truncation | `truncate` stays; Arabic words are shorter (Carbon/Twenty), so the recorded column widths truncate less in Arabic than in Latin. |
+| Mixed Arabic + Latin in one cell | No `dir="ltr"` spans are added: the bidi algorithm keeps a Latin run or number LTR inside an RTL paragraph, cells right-align (`text-align: start`), and the email/phone/date fields that must read LTR carry their own `dir="ltr"` in the views. |
+| Icons | Directional icon pairs already exist as `rtl:`/`ltr:` variants (e.g. `rtl:icon-left-arrow`, the stage chevrons, drawer slide); logos, the clock, media controls and charts are not mirrored (Carbon). |
 
 ## Related
 

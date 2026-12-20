@@ -398,12 +398,19 @@
         @apply max-w-max rounded-md bg-red-200 px-3 py-1.5 text-xs font-medium text-red-800;
     }
 
+    /*
+     * The corner clip hangs off the sidebar's inline-end edge - physical right in LTR, left in
+     * RTL. The RTL clip is a second pseudo-element because the SVG has to be turned a quarter
+     * turn there.
+     */
     [dir="ltr"] .sidebar-rounded::after {
-        @apply content-[''] w-[30px] h-[30px] top-0 right-[-30px] absolute bg-no-repeat pointer-events-none bg-[url("../images/corner-clip.svg")] transition-all;
+        inset-inline-end: -30px;
+        @apply content-[''] w-[30px] h-[30px] top-0 absolute bg-no-repeat pointer-events-none bg-[url("../images/corner-clip.svg")] transition-all;
     }
 
     [dir="rtl"] .sidebar-rounded::before {
-        @apply content-[''] w-[30px] h-[30px] top-0 left-[-30px] absolute bg-no-repeat pointer-events-none bg-[url("../images/corner-clip.svg")] transition-all rotate-90;
+        inset-inline-end: -30px;
+        @apply content-[''] w-[30px] h-[30px] top-0 absolute bg-no-repeat pointer-events-none bg-[url("../images/corner-clip.svg")] transition-all rotate-90;
     }
 
     .dark .sidebar-rounded::after {
@@ -418,46 +425,47 @@
         z-index: 99999;
     }
 
+    /*
+     * The stage chevron. `.stage::after` is the LTR cut-out and `.stage::before` the RTL one, and
+     * they stay separate because the Vue stage classes paint the reached-stage fill onto them by
+     * name (`ltr:after:bg-*` / `rtl:before:bg-*`); only their geometry is logical.
+     */
     .stage::after {
         content: '';
         position: absolute;
         top: 50%;
-        right: -10px;
+        inset-inline-end: -10px;
         width: 24px;
         height: 24px;
         z-index: 1;
-        border-radius: 0 0 0 25px;
+        border-end-start-radius: 25px;
         transform: translateY(-50%) rotate(45deg);
-        border-right: 4px solid #f3f4f6;
-        border-top: 4px solid #f3f4f6;
+        border-inline-end: 4px solid #f3f4f6;
+        border-block-start: 4px solid #f3f4f6;
     }
 
     .dark .stage::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        right: -10px;
-        width: 24px;
-        height: 24px;
-        z-index: 1;
-        border-radius: 0 0 0 25px;
-        transform: translateY(-50%) rotate(45deg);
-        border-right: 4px solid #030712;
-        border-top: 4px solid #030712;
+        border-block-start-color: #030712;
+        border-inline-end-color: #030712;
     }
 
     [dir="rtl"] .stage::before {
         content: '';
         position: absolute;
         top: 50%;
-        left: -10px;
+        inset-inline-end: -10px;
         width: 24px;
         height: 24px;
         z-index: 1;
-        border-radius: 0 0 0 25px;
+        border-end-end-radius: 25px;
         transform: translateY(-50%) rotate(225deg);
-        border-right: 4px solid #f3f4f6;
-        border-top: 4px solid #f3f4f6;
+        border-inline-start: 4px solid #f3f4f6;
+        border-block-start: 4px solid #f3f4f6;
+    }
+
+    .dark [dir="rtl"] .stage::before {
+        border-inline-start-color: #030712;
+        border-block-start-color: #030712;
     }
 
     [dir="rtl"] .stage::after {
@@ -627,8 +635,10 @@
         background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
     }
 
+    /* CSS has no logical background-position, so the select arrow is placed physically and the
+     * RTL rule mirrors it: 10px off the inline-end edge in both directions. */
     [dir="rtl"] .custom-select {
-        background-position-x: calc(100% - (100% - 10px));
+        background-position-x: 10px;
     }
 
     .draggable-ghost {

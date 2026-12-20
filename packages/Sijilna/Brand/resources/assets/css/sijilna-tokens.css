@@ -913,7 +913,8 @@
  * RTL. Everything new is written in logical properties (padding-block,
  * padding-inline, border-inline-*) and every Arabic size reads the A.5 Arabic
  * column through `:lang(ar)`. Full logical-property work on the EXISTING
- * physical utilities belongs to crm-7qu.16; nothing here adds a physical one.
+ * physical utilities landed in the RTL MIRROR section at the end of this
+ * file (crm-7qu.16); nothing above it adds a physical one.
  */
 
 /* ---------------------------------------------------------------------
@@ -1992,4 +1993,147 @@ html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
     background-color: var(--sijilna-kanban-card-bg) !important;
     border-color: var(--sijilna-kanban-card-border) !important;
     color: var(--sijilna-text-primary) !important;
+}
+
+/* =====================================================================
+ * RTL MIRROR (bead crm-7qu.16, slice 6).
+ *
+ * WHAT THIS IS. The admin's 207 core views write Tailwind's PHYSICAL direction utilities
+ * (`ml-4`, `pl-2.5`, `text-right`, `right-0`, `rounded-l-none`, ...). They are not rewritten:
+ * the CSS below is served on the `sijilna.tokens` route (before the Vite bundle) and wins on
+ * specificity, the same mechanism slices 4a and 4b used. Every selector is prefixed
+ * `html[dir="rtl"]` and matches the exact class token the markup already carries
+ * (`[class~="pl-2.5"]` matches `pl-2.5` whole and never `rtl:pl-8` or `ltr:pl-2.5`, so a
+ * view that already pairs `ltr:`/`rtl:` variants keeps its own answer).
+ *
+ * WHAT IS DELIBERATELY NOT MIRRORED. `left-1/2 -translate-x-1/2` centres an element;
+ * `left-0 right-0` and `left-[6px] right-[6px]` pin both edges; `translate-x-0` is a
+ * transition endpoint. `pr-10` is the drawer and modal header's PHYSICAL right reserve for a
+ * close control that those two components pin to the physical right in both directions
+ * (`components/drawer/index.blade.php`, `components/modal/index.blade.php`), and the rule
+ * after `right-2` keeps that control there.
+ *
+ * VALUES. Each mirror restates the value Tailwind emits for the physical utility it mirrors,
+ * so a mirrored element is the exact horizontal reflection of its LTR self.
+ * ================================================================== */
+
+/* --- inline padding and margin: pl/pr and ml/mr move to the other side -------------- */
+html[dir="rtl"] [class~="pl-2"] { padding-inline: 0.5rem 0; }
+html[dir="rtl"] [class~="pl-2.5"] { padding-inline: 0.625rem 0; }
+html[dir="rtl"] [class~="pl-4"] { padding-inline: 1rem 0; }
+html[dir="rtl"] [class~="pl-8"] { padding-inline: 2rem 0; }
+html[dir="rtl"] [class~="pl-10"] { padding-inline: 2.5rem 0; }
+html[dir="rtl"] [class~="pl-[2px]"] { padding-inline: 2px 0; }
+html[dir="rtl"] [class~="pl-7"][class~="pr-4"] { padding-inline: 1.75rem 1rem; }
+html[dir="rtl"] [class~="pr-3"] { padding-inline: 0 0.75rem; }
+html[dir="rtl"] [class~="pr-6"] { padding-inline: 0 1.5rem; }
+html[dir="rtl"] [class~="ml-1"] { margin-inline: 0.25rem 0; }
+html[dir="rtl"] [class~="ml-4"] { margin-inline: 1rem 0; }
+html[dir="rtl"] [class~="mr-1"] { margin-inline: 0 0.25rem; }
+
+/* --- text alignment ------------------------------------------------------------------ */
+html[dir="rtl"] [class~="text-left"] { text-align: start; }
+html[dir="rtl"] [class~="text-right"] { text-align: end; }
+
+/* --- floats and gradients ------------------------------------------------------------- */
+html[dir="rtl"] [class~="float-right"] { float: inline-end; }
+html[dir="rtl"] [class~="bg-gradient-to-r"] { background-image: linear-gradient(to left, var(--tw-gradient-stops)); }
+
+/* --- horizontal spacing between siblings: Tailwind's own reverse flag ---------------- */
+html[dir="rtl"] [class~="space-x-1"] > :not([hidden]) ~ :not([hidden]) { --tw-space-x-reverse: 1; }
+
+/* --- border edges --------------------------------------------------------------------- */
+html[dir="rtl"] [class~="border-l"] { border-inline-start-width: 1px; border-inline-end-width: 0; }
+html[dir="rtl"] [class~="border-l-2"] { border-inline-start-width: 2px; border-inline-end-width: 0; }
+html[dir="rtl"] [class~="border-l-brandColor"] { border-inline-start-color: var(--brand-color); }
+
+/* --- inset: a pinned side becomes the opposite side ---------------------------------- */
+html[dir="rtl"] [class~="right-0"]:not([class~="left-0"]) { inset-inline-start: auto; inset-inline-end: 0; }
+html[dir="rtl"] [class~="right-1"] { inset-inline-start: auto; inset-inline-end: 0.25rem; }
+html[dir="rtl"] [class~="right-1.5"] { inset-inline-start: auto; inset-inline-end: 0.375rem; }
+html[dir="rtl"] [class~="right-2"] { inset-inline-start: auto; inset-inline-end: 0.5rem; }
+html[dir="rtl"] [class~="right-7"] { inset-inline-start: auto; inset-inline-end: 1.75rem; }
+html[dir="rtl"] [class~="right-8"] { inset-inline-start: auto; inset-inline-end: 2rem; }
+/* The modal component's `position` prop returns these as runtime class strings
+   (`'bottom-right': 'bottom-4 right-4'`), not as markup classes, so `right-4`/`left-4` are
+   reachable here only. */
+html[dir="rtl"] [class~="right-4"] { inset-inline-start: auto; inset-inline-end: 1rem; }
+html[dir="rtl"] [class~="left-4"] { inset-inline-end: auto; inset-inline-start: 1rem; }
+html[dir="rtl"] [class~="left-0"][class~="right-3"] { inset-inline-start: 0; inset-inline-end: 0.75rem; }
+/* The drawer and modal close controls stay on the physical right in both directions; the
+   generic `right-2` rule above would move them, so this puts them back. */
+html[dir="rtl"] [class~="pr-10"] > [class~="right-2"] { inset-inline-start: 0.5rem; inset-inline-end: auto; }
+
+/* --- corner radii: the squared side moves across and the paired outer radius is
+       restored to the value the element carried on that side in LTR. A form control with no
+       `rounded` utility reads the A.7 control radius; one that also names `rounded` keeps
+       0.25rem, which is what Tailwind's `rounded` emits. --------------------------------- */
+html[dir="rtl"] [class~="rounded-l-none"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--sijilna-control-radius);
+    border-end-end-radius: var(--sijilna-control-radius);
+}
+html[dir="rtl"] [class~="rounded-r-none"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: var(--sijilna-control-radius);
+    border-end-start-radius: var(--sijilna-control-radius);
+}
+html[dir="rtl"] [class~="rounded"][class~="rounded-l-none"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0.25rem;
+    border-end-end-radius: 0.25rem;
+}
+html[dir="rtl"] [class~="rounded"][class~="rounded-r-none"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: 0.25rem;
+    border-end-start-radius: 0.25rem;
+}
+html[dir="rtl"] [class~="!rounded-l-none"] {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-start-end-radius: var(--sijilna-control-radius) !important;
+    border-end-end-radius: var(--sijilna-control-radius) !important;
+}
+html[dir="rtl"] [class~="!rounded-r-none"] {
+    border-start-end-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+    border-start-start-radius: var(--sijilna-control-radius) !important;
+    border-end-start-radius: var(--sijilna-control-radius) !important;
+}
+html[dir="rtl"] [class~="rounded-r-lg"] {
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+html[dir="rtl"] [class~="first:rounded-l-lg"]:first-child {
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+/* The mobile sidebar drawer's panel carries `rounded-lg` and is squared on its viewport edge. */
+html[dir="rtl"] [class~="[&>:nth-child(3)]:!rounded-l-none"] {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-start-end-radius: 0.5rem !important;
+    border-end-end-radius: 0.5rem !important;
+}
+@media (min-width: 525px) {
+    html[dir="rtl"] [class~="sm:rounded-l-none"] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        border-start-end-radius: var(--sijilna-control-radius);
+        border-end-end-radius: var(--sijilna-control-radius);
+    }
+    html[dir="rtl"] [class~="sm:rounded-r-none"] {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+        border-start-start-radius: var(--sijilna-control-radius);
+        border-end-start-radius: var(--sijilna-control-radius);
+    }
 }
