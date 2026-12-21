@@ -20,6 +20,7 @@
         },
         "inline-style-color": {
             "packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php": 2,
+            "packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue": 1,
             "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/components/layouts/header/notifications.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/components/tags/index.blade.php": 1,
@@ -33,6 +34,8 @@
             "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": 1,
             "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": 2,
             "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": 20,
+            "packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue": 12,
+            "packages/Sijilna/Ui/resources/js/islands/LeadTagsIsland.vue": 9,
             "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": 37,
             "packages/Webkul/Admin/src/Resources/views/components/flash-group/item.blade.php": 13,
             "packages/Webkul/Admin/src/Resources/views/components/layouts/anonymous.blade.php": 1,
@@ -64,8 +67,8 @@
     "totals": {
         "arbitrary-color-utility": 20,
         "unmapped-palette-utility": 2,
-        "inline-style-color": 16,
-        "view-color-literal": 180,
+        "inline-style-color": 17,
+        "view-color-literal": 201,
         "stylesheet-color-literal": 783
     },
     "reasons": {
@@ -76,7 +79,9 @@
         "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": "Prose on the token reference page quoting #12263A as an example of the channel mechanism.",
         "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": "Installer flash message colours (#fde68a, #1F2937) in the Brand installer page.",
         "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": "Marketing landing page inline style block brand custom properties and static document colours.",
-        "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Verbatim copy of Twenty's theme token sheet (PROVENANCE.md); it is the token source every kit component resolves through var(--t-*), so its literal values are the definitions rather than usages.",
+        "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Twenty theme token source copied verbatim from twenty-ui generateThemeTokens.ts (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own sijilna-arabic.css and components.css read --t-* and carry 0 literals.",
+        "packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue": "Stored tag colour swatches (database hex palette) mapped to readable chip text and inline tag background; same stored-tag exception class as tags/index.blade.php.",
+        "packages/Sijilna/Ui/resources/js/islands/LeadTagsIsland.vue": "Stored tag colour swatches (database hex palette plus dark/light contrast ink) for the create/attach tag chips; same stored-tag exception class as tags/index.blade.php.",
         "packages/Webkul/Admin/src/Resources/assets/css/app.css": "Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI.",
         "packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php": "Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision.",
         "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": "FullCalendar event colours, the 12-colour activity picker palette, and calendar chrome rgba/box-shadow literals inside the page style block.",
