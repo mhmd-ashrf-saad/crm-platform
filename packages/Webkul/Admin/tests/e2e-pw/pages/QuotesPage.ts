@@ -58,9 +58,6 @@ export class QuotesPage extends CoreLocators {
     readonly salesOwnerSelect: Locator;
     readonly expiredAtTextbox: Locator;
 
-    // Person search and selection
-    readonly searchTextbox: Locator;
-
     // Billing address fields
     readonly billingAddressTextarea: Locator;
     readonly billingCountrySelect: Locator;
@@ -82,8 +79,6 @@ export class QuotesPage extends CoreLocators {
         this.page = page;
         this.subjectTextbox = page.getByRole("textbox", { name: "Subject *" });
         this.descriptionTextbox = page.getByRole("textbox", { name: "Description" });
-        this.searchTextbox = page.getByRole("textbox", { name: "Search..." });
-
         this.expiredAtTextbox = page.getByRole("textbox", { name: "Expired At *" });
 
         this.billingAddressTextarea = page.locator('textarea[name="billing_address\\[address\\]"]');
@@ -124,16 +119,7 @@ export class QuotesPage extends CoreLocators {
         await this.salesOwnerSelect.selectOption(quoteData.salesOwnerId);
         await this.expiredAtTextbox.fill(quoteData.expiredAt);
 
-        // Link to Person - Click to add and select person by name
-        await this.quoteAddPersonButton.click();
-        await this.searchTextbox.fill(quoteData.person.name);
-        await this.page.waitForTimeout(1000);
-        await this.quoteSelectListPerson.click(); // or select existing if applicable
-
-        // // Link to Lead - Click to add and select lead by name
-        // await this.quoteLinkToLeadButton.click();
-        // await this.searchTextbox.fill(quoteData.leadName);
-        // await this.addAsNewButton.click(); // or select existing
+        await this.selectPerson(quoteData.person.name);
 
         // Fill Billing Address
         await this.billingAddressTextarea.fill(quoteData.address);
@@ -149,16 +135,42 @@ export class QuotesPage extends CoreLocators {
         await this.shippingCityInput.fill(quoteData.city);
         await this.shippingPostcodeInput.fill(quoteData.postcode);
 
-        // Quote item filling (quote-builder island)
+        // The quote-builder island debounces its product search 250ms and then fetches matches over
+        // its own XHR on the same session. Picking from the unfiltered list and submitting while
+        // that request was still in flight let it land after the form's POST and consume the
+        // session flash the redirect carries, so the confirmation never rendered — and which way
+        // it landed depended on whether the product was already in the unfiltered first page.
+        // Answering the search before choosing keeps the submit and the flash undisturbed.
         const productCell = this.page.locator('[data-sijilna-island="quote-builder"] .t-quote-items__cell--product').first();
         await productCell.locator('.t-relation__trigger').click();
+
+        const productSearch = this.page.waitForResponse(
+            (response) => response.url().includes('/admin/products/search?query='),
+        );
+
         await productCell.locator('.t-relation__search').fill(quoteData.product.name);
-        await this.page.waitForTimeout(1000);
-        await productCell.locator('.t-relation__option').first().click();
+        await productSearch;
+
+        await productCell.locator('.t-relation__option').filter({ hasText: quoteData.product.name }).first().click();
 
         // Save the quote
         await this.saveQuoteButton.click();
 
+    }
+
+    /**
+     * Pick the person through the form's lookup attribute.
+     *
+     * The rebuilt quote screens render `person_id` as the kit lookup (`v-lookup-component`): a
+     * trigger combobox, a search box and a result list, all keyed off the hidden `person_id` input
+     * that `CoreLocators.lookup*` scope to. The old page object drove the pre-rebuild popup markup
+     * (`.relative.flex.items-center.justify-between` and a hard-coded `<li>` XPath) and slept on a
+     * fixed timer for a result list that never appeared.
+     */
+    private async selectPerson(name: string) {
+        await this.lookupTrigger("person_id").click();
+        await this.lookupSearch("person_id").fill(name);
+        await this.lookupOption("person_id", name).first().click();
     }
     async updateQuote(quoteData:QuoteData)
     {
@@ -168,16 +180,7 @@ export class QuotesPage extends CoreLocators {
         await this.salesOwnerSelect.selectOption(quoteData.salesOwnerId);
         await this.expiredAtTextbox.fill(quoteData.expiredAt);
 
-        // Link to Person - Click to add and select person by name
-        await this.quoteAddPersonButton.click();
-        await this.searchTextbox.fill(quoteData.person.name);
-        await this.page.waitForTimeout(1000);
-        await this.quoteSelectListPerson.click(); // or select existing if applicable
-
-        // Link to Lead - Click to add and select lead by name
-        // await this.quoteLinkToLeadButton.click();
-        // await this.searchTextbox.fill(quoteData.leadName);
-        // await this.addAsNewButton.click(); // or select existing
+        await this.selectPerson(quoteData.person.name);
 
         // Fill Billing Address
         await this.billingAddressTextarea.fill(quoteData.address);

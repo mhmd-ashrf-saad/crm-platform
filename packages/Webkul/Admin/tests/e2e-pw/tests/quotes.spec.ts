@@ -44,6 +44,8 @@ test.describe("quotes mangement", () => {
     await quote.navigateToQuotesPage();
     await quote.searchByName(quoteData.subject);
     await quote.updateQuote(updateQuoteData);
+
+    await expect(quote.successMessage.first()).toBeVisible({ timeout: 10000 });
   })
   test('verify delete quote', async ({ adminPage }) => {
     const quote = new QuotesPage(adminPage);

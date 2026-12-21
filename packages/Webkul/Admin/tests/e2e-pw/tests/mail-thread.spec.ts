@@ -160,14 +160,14 @@ test.describe.serial("mail thread and reply", () => {
      *
      * Vue consumes the `v-safe-html` directive attribute when it mounts the in-DOM template, so
      * `div[v-safe-html]` matches nothing in the live page even though the sanitized markup is
-     * rendered inside the element. The container's surviving identity is its
-     * `dark:text-gray-300` class from the blade, but that class is shared with the mail view's
-     * header and sender blocks, so `.first()` lands on a header div with no payload in it. The
-     * `has` marker — the safe element each case's payload must survive as — keeps only the
-     * container that actually rendered the body.
+     * rendered inside the element. The rebuilt thread (slice 7) renders that markup in its
+     * `t-mail-thread__body` element — the class the mail view's own header and sender blocks do
+     * not carry, so `.first()` can no longer land on a header div with no payload in it. The `has`
+     * marker — the safe element each case's payload must survive as — keeps only the container
+     * that actually rendered the body.
      */
     function mailBody(adminPage: any, marker: any) {
-        return adminPage.locator("div.dark\\:text-gray-300").filter({ has: marker });
+        return adminPage.locator(".t-mail-thread__body").filter({ has: marker });
     }
 
     /**
