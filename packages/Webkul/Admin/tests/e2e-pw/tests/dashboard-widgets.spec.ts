@@ -1,5 +1,8 @@
 import { expect, test } from "../fixtures/AdminFixtures";
 
+import { runSuffix } from "../utils/acl";
+import { AdminSeeder } from "../utils/seeding";
+
 /**
  * The dashboard's eight report widgets are Vue islands on the Ui kit's widget card + chart card
  * (slice 5). Each one fetches its own report from `admin.dashboard.stats`, so every case waits for
@@ -18,6 +21,37 @@ const widgetHost = (adminPage: any, name: string) =>
     adminPage.locator(`[data-sijilna-island="dashboard-${ name }"]`);
 
 test.describe("dashboard widgets", () => {
+    const suffix = runSuffix();
+    const seededPerson = `E2E ${ suffix } Person`;
+    const seededProduct = `E2E ${ suffix } Product`;
+
+    /**
+     * A fresh install has no leads, products or persons, so five of the eight widgets would show
+     * their empty state. Seeding one open lead and one won lead carrying a person and a product
+     * gives every widget real data; a populated database keeps them non-empty too.
+     */
+    test.beforeAll(async ({ browser, baseURL }) => {
+        test.setTimeout(180 * 1000);
+
+        const seeder = await AdminSeeder.create(browser, baseURL);
+
+        try {
+            const product = await seeder.createProduct({ name: seededProduct, price: 400, quantity: 10 });
+
+            await seeder.createLead({
+                title: `E2E ${ suffix } Won Lead`,
+                stageId: await seeder.stageId("won"),
+                value: 2500,
+                person: { name: seededPerson, email: `e2e.${ suffix }@example.test` },
+                product: { id: product.id, name: product.name, price: 400, quantity: 2 },
+            });
+
+            await seeder.createLead({ title: `E2E ${ suffix } Open Lead`, value: 750 });
+        } finally {
+            await seeder.close();
+        }
+    });
+
     test("all eight widgets render with real data", async ({ adminPage }) => {
         await adminPage.goto("admin/dashboard");
         await allWidgetsReady(adminPage);
@@ -39,9 +73,17 @@ test.describe("dashboard widgets", () => {
         }
 
         await expect(adminPage.locator(".t-dashboard-card")).toHaveCount(8);
-        await expect(adminPage.locator(".t-chart canvas")).toHaveCount(3);
+        await expect(adminPage.locator(".t-chart canvas")).toHaveCount(5);
         await expect(adminPage.locator(".t-data-table")).toHaveCount(2);
-        await expect(adminPage.locator(".t-chart table.t-sr-only")).toHaveCount(3);
+        await expect(adminPage.locator(".t-chart table.t-sr-only")).toHaveCount(5);
+        await expect(adminPage.locator(".t-empty-state")).toHaveCount(0);
+
+        for (const name of ["top-persons", "top-selling-products"]) {
+            await expect(
+                widgetHost(adminPage, name).locator(".t-data-table tbody tr").first(),
+                `the ${ name } widget should render seeded rows`
+            ).toBeVisible();
+        }
 
         const sizes = await adminPage.evaluate(() =>
             [...document.querySelectorAll(".t-chart canvas")].map((canvas: any) => ({

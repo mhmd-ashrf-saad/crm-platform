@@ -1,5 +1,8 @@
 import { expect, test } from "../fixtures/AdminFixtures";
 
+import { runSuffix } from "../utils/acl";
+import { AdminSeeder } from "../utils/seeding";
+
 /**
  * The rebuilt leads record table (slice 2 of the Twenty-clone reboot, bead crm-2v0t.5.1).
  *
@@ -12,6 +15,33 @@ test.describe("leads record table (rebuilt datagrid)", () => {
     const table = (adminPage: any) => adminPage.locator(".t-datagrid").first();
     const rows = (adminPage: any) => adminPage.locator(".t-datagrid__row:not(.t-datagrid__head)");
     const total = (adminPage: any) => adminPage.locator("[data-pagination-total]").first();
+
+    const suffix = runSuffix();
+    const uniqueTitle = `E2E-${ suffix }-uniquetoken`;
+
+    /**
+     * A fresh install holds no leads and the table shows only its empty state, so the spec creates
+     * the rows its assertions exercise through the admin form endpoint. Extra rows from a populated
+     * database leave every assertion below true.
+     */
+    test.beforeAll(async ({ browser, baseURL }) => {
+        test.setTimeout(180 * 1000);
+
+        const seeder = await AdminSeeder.create(browser, baseURL);
+
+        try {
+            for (let index = 1; index <= 20; index++) {
+                await seeder.createLead({
+                    title: `E2E ${ suffix } Lead ${ String(index).padStart(2, "0") }`,
+                    value: index * 100,
+                });
+            }
+
+            await seeder.createLead({ title: uniqueTitle, value: 5000 });
+        } finally {
+            await seeder.close();
+        }
+    });
 
     async function openTable(adminPage: any) {
         await adminPage.goto("admin/leads?view_type=table");
@@ -82,15 +112,13 @@ test.describe("leads record table (rebuilt datagrid)", () => {
         await openTable(adminPage);
 
         const totalBefore = Number(await total(adminPage).textContent());
-        const firstTitle = (await adminPage.locator(".t-datagrid__identity-cell").first().textContent())!.trim();
-        const term = firstTitle.split(/\s+/)[0];
-
         const search = adminPage.locator('input[name="search"]');
 
-        await search.fill(term);
+        await search.fill(uniqueTitle);
         await search.press("Enter");
-        await expect(total(adminPage)).not.toHaveText(String(totalBefore));
-        await expect(rows(adminPage).first()).toBeVisible();
+        await expect(total(adminPage)).toHaveText("1");
+        await expect(rows(adminPage)).toHaveCount(1);
+        await expect(rows(adminPage).first()).toContainText(uniqueTitle);
 
         await search.fill("");
         await search.press("Enter");
