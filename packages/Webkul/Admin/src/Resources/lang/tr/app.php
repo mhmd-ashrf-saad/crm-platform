@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => 'All',
+                'all' => 'All',
                 'bcc' => 'Bcc',
                 'by-user' => 'By :user',
                 'calls' => 'Calls',

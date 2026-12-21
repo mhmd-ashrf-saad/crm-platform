@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue';
 import RecordBoardCard from './RecordBoardCard.vue';
 import UiGlyph from './UiGlyph.vue';
 
@@ -18,16 +19,38 @@ const props = defineProps({
     loadingMore: { type: Boolean, default: false },
 });
 const emit = defineEmits(['dragstart', 'dragend', 'drop', 'move-lead', 'load-more']);
+
+const over = ref(false);
+
+function onDragOver(event) {
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+    }
+
+    over.value = true;
+}
+
+function onDragLeave(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+        over.value = false;
+    }
+}
+
+function onDrop() {
+    over.value = false;
+    emit('drop', props.stage);
+}
 </script>
 
 <template>
     <section
         class="t-record-board__column"
-        :class="{ 't-record-board__column--over': draggingId !== null, 't-record-board__column--pending': pending }"
+        :class="{ 't-record-board__column--over': over, 't-record-board__column--pending': pending }"
         :aria-label="stage.name"
         :data-stage-id="stage.id"
-        @dragover.prevent
-        @drop.prevent="$emit('drop', stage)"
+        @dragover.prevent="onDragOver"
+        @dragleave="onDragLeave"
+        @drop.prevent="onDrop"
     >
         <header class="t-record-board__header">
             <div class="t-record-board__title-row">
@@ -75,6 +98,7 @@ const emit = defineEmits(['dragstart', 'dragend', 'drop', 'move-lead', 'load-mor
                 :can-prev="canMovePrev"
                 :can-next="canMoveNext"
                 :dragging="draggingId === lead.id"
+                :lifted="draggingId === lead.id"
                 @dragstart="$emit('dragstart', { event: $event, lead, stage })"
                 @dragend="$emit('dragend')"
                 @move-prev="$emit('move-lead', { lead, stage, direction: -1 })"

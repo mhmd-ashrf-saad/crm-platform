@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => '全部',
+                'all' => '全部',
                 'bcc' => '密送',
                 'by-user' => '由 :user',
                 'calls' => '通话',

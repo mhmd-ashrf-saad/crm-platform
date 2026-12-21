@@ -1,4 +1,4 @@
-<v-product-list :data="products"></v-product-list>
+<v-product-list :data="{{ $productsBinding ?? 'products' }}"></v-product-list>
 
 @pushOnce('scripts')
     <script

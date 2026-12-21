@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => 'همه',
+                'all' => 'همه',
                 'bcc' => 'کپی مخفی',
                 'by-user' => 'توسط :user',
                 'calls' => 'تماس‌ها',

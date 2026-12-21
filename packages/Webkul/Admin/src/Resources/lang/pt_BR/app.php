@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => 'Todos',
+                'all' => 'Todos',
                 'bcc' => 'Cópia oculta',
                 'by-user' => 'Por :user',
                 'calls' => 'Chamadas',

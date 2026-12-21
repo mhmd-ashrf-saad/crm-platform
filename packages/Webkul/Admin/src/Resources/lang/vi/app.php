@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => 'Tất cả',
+                'all' => 'Tất cả',
                 'bcc' => 'Bcc',
                 'by-user' => 'Bởi :user',
                 'calls' => 'Cuộc gọi',

@@ -3,6 +3,11 @@
         @lang('admin::app.leads.edit.title')
     </x-slot>
 
+    @php
+        $contactBinding = json_encode($lead->person, JSON_UNESCAPED_UNICODE);
+        $productsBinding = json_encode($lead->products->toArray(), JSON_UNESCAPED_UNICODE);
+    @endphp
+
     {!! view_render_event('admin.leads.edit.form_controls.before', ['lead' => $lead]) !!}
 
     <x-admin::form

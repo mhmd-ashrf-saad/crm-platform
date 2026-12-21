@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => 'すべて',
+                'all' => 'すべて',
                 'bcc' => 'BCC',
                 'by-user' => ':user による',
                 'calls' => '電話',

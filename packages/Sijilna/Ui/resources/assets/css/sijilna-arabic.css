@@ -279,3 +279,21 @@
         white-space: normal;
     }
 }
+
+/* Slice 3 completion: Arabic floor on the classes the rebuilt record
+ * views reference (16px / 500 / 1.5, blueprint §C.2). Appended so the
+ * earlier block stays untouched. */
+:lang(ar) .t-record-description,
+:lang(ar) .t-record-show__breadcrumbs,
+:lang(ar) .t-record-person__body,
+:lang(ar) .t-record-person__link,
+:lang(ar) .t-record-person__meta,
+:lang(ar) .t-form-grid--wide .t-input,
+:lang(ar) .t-form-grid--wide .t-select,
+:lang(ar) .t-form-grid--wide .t-textarea,
+:lang(ar) .t-timeline__attachment {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+}

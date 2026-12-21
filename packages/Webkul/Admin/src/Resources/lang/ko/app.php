@@ -152,9 +152,9 @@ return [
                 ],
             ],
             'index' => [
-'loading' => 'Loading...',
+                'loading' => 'Loading...',
                 'load-more' => 'Load more',
-                                'all' => '전체',
+                'all' => '전체',
                 'bcc' => '숨은참조',
                 'by-user' => ':user 님이 작성',
                 'calls' => '통화',

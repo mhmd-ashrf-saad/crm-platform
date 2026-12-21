@@ -3921,3 +3921,316 @@ body {
         grid-template-columns: minmax(0, 110px) minmax(0, 1fr);
     }
 }
+
+/* ========================================== slice 3: completion aliases */
+/*
+ * Classes referenced by the rebuilt record views and islands that the
+ * slice's partial CSS did not define yet. Appended so the concurrent
+ * datagrid slice's edits to the sections above never conflict.
+ */
+
+/* Form control aliases used by the rewritten create/edit forms. */
+.t-form-grid--wide {
+    max-inline-size: none;
+}
+
+.t-form-section__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+}
+
+/* Bare input inside a prefixed field group (price/currency field). */
+.t-input-group {
+    min-block-size: 36px;
+    overflow: hidden;
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-primary);
+}
+
+.t-input-group:focus-within {
+    border-color: var(--t-accent-accent9);
+    box-shadow: 0 0 0 3px var(--t-background-transparent-blue);
+}
+
+.t-input-group > .t-input-affix {
+    min-block-size: 34px;
+    border: 0;
+    border-radius: 0;
+    background: var(--t-background-secondary);
+}
+
+.t-input-group > .t-input--bare {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 34px;
+    margin-inline-start: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.t-input--bare:focus {
+    box-shadow: none;
+}
+
+.t-input--file {
+    padding-block: 6px;
+}
+
+.t-input--file::file-selector-button {
+    margin-inline-end: var(--t-spacing-2);
+    padding-block: var(--t-spacing-1);
+    padding-inline: var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-secondary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    cursor: pointer;
+}
+
+.t-select--multiple {
+    min-block-size: 84px;
+    padding-block: var(--t-spacing-1);
+}
+
+/* Record view pieces present in the rewritten leads record page. */
+.t-record-stages {
+    margin-block-end: var(--t-spacing-2);
+}
+
+.t-record-activities {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-record-description {
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.t-record-show__breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--t-spacing-1);
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+}
+
+.t-record-person__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--t-spacing-1);
+}
+
+.t-record-person__body {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--t-spacing-3);
+    padding: var(--t-spacing-4);
+}
+
+.t-record-person__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+}
+
+.t-record-person__link {
+    color: var(--t-accent-accent9);
+    font-size: var(--t-font-size-sm);
+    text-decoration: none;
+}
+
+.t-record-person__link:hover {
+    text-decoration: underline;
+}
+
+.t-record-person__meta {
+    margin: 0;
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-xs);
+    line-height: 1.5;
+}
+
+.t-record-person__change {
+    position: relative;
+    display: inline-flex;
+}
+
+.t-record-person__attach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    border-block-start: 1px solid var(--t-border-color-light);
+}
+
+.t-record-person__attach .t-lookup {
+    flex: 1;
+    min-inline-size: 140px;
+}
+
+.t-record-person__panel {
+    inset-block-start: calc(100% + 4px);
+    inset-inline-end: 0;
+    z-index: 10030;
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    inline-size: min(320px, 85dvw);
+    padding: var(--t-spacing-3);
+}
+
+.t-tag-chip--rotten {
+    background: var(--t-tag-background-red);
+    color: var(--t-tag-text-red);
+}
+
+.t-tag-manager__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--t-border-radius-sm);
+    background: transparent;
+    color: var(--t-font-color-secondary);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: var(--si-motion-fast);
+}
+
+.t-tag-manager__toggle:hover {
+    background: var(--t-background-secondary);
+    color: var(--t-font-color-primary);
+}
+
+/* Record-view activity action tiles (84x74, Twenty record-timeline tile). */
+.t-activity-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-1);
+}
+
+.t-activity-action__tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 84px;
+    block-size: 74px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--t-border-radius-md);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+    line-height: 1.4;
+    cursor: pointer;
+    transition-property: border-color, filter;
+    transition-duration: var(--si-motion-fast);
+}
+
+.t-activity-action__tile:hover {
+    border-color: var(--t-border-color-strong);
+}
+
+.t-activity-action__tile--note {
+    background: var(--t-tag-background-orange);
+    color: var(--t-tag-text-orange);
+}
+
+.t-activity-action__tile--file {
+    background: var(--t-tag-background-cyan);
+    color: var(--t-tag-text-cyan);
+}
+
+.t-activity-action__tile--activity {
+    background: var(--t-tag-background-blue);
+    color: var(--t-tag-text-blue);
+}
+
+.t-activity-action__tile--mail {
+    background: var(--t-tag-background-green);
+    color: var(--t-tag-text-green);
+}
+
+.t-activity-participants {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--t-spacing-1);
+}
+
+.t-activity-participants > .t-input {
+    flex: 1 1 180px;
+    min-inline-size: 140px;
+}
+
+.t-inline-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--t-spacing-1);
+}
+
+.t-inline-email > .t-input {
+    flex: 1 1 180px;
+    min-inline-size: 140px;
+}
+
+.t-inline-email__toggles {
+    display: inline-flex;
+    gap: var(--t-spacing-2);
+}
+
+.t-board-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+    .t-record-person__body {
+        padding: var(--t-spacing-3);
+    }
+
+    .t-record-person__attach {
+        padding: var(--t-spacing-3);
+    }
+
+    .t-timeline__tile,
+    .t-activity-action__tile {
+        inline-size: 84px;
+        block-size: 74px;
+    }
+}
+
+/* Slice-3 gaps: board root and attribute panel wrapper */
+.t-board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-record-attributes {
+    display: block;
+}
