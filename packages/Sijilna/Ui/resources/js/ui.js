@@ -17,6 +17,11 @@ const registry = {
     'snack-bar': () => import('./islands/SnackBar.vue'),
     'record-table': () => import('./components/SijilnaRecordTable.vue'),
     'record-table-export': () => import('./islands/RecordTableExport.vue'),
+    'activity-calendar': () => import('./components/ActivityCalendar.vue'),
+    'activity-participants': () => import('./components/ActivityParticipants.vue'),
+    'activity-timeline': () => import('./components/ActivityTimeline.vue'),
+    'mail-inbox': () => import('./components/MailInbox.vue'),
+    'mail-thread': () => import('./components/MailThread.vue'),
 };
 
 const configs = new Map();

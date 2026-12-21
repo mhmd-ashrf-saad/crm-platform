@@ -1,0 +1,1 @@
+import{o as a,c as t,v as n}from"../ui.js";const s=["aria-label"],o={__name:"UiSpinner",props:{label:{type:String,default:""},size:{type:[Number,String],default:16}},setup(e){return(l,r)=>(a(),t("span",{class:"t-spinner",role:"status","aria-label":e.label||void 0,style:n({"--si-spinner-size":`${e.size}px`})},null,12,s))}};export{o as _};

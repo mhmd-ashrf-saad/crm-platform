@@ -1,17 +1,65 @@
 {
-  "_UiIcon-BjbLyPE-.js": {
-    "file": "chunks/UiIcon-BjbLyPE-.js",
+  "_MailComposer-eO3HflRL.js": {
+    "file": "chunks/MailComposer-eO3HflRL.js",
+    "name": "MailComposer",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiModal-Bayx3B1U.js",
+      "_UiButton-0eqKBlkO.js",
+      "_UiIcon-BMuCKoz7.js"
+    ]
+  },
+  "_UiButton-0eqKBlkO.js": {
+    "file": "chunks/UiButton-0eqKBlkO.js",
+    "name": "UiButton",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
+  "_UiCheckbox-D2Lp5bld.js": {
+    "file": "chunks/UiCheckbox-D2Lp5bld.js",
+    "name": "UiCheckbox",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BMuCKoz7.js"
+    ]
+  },
+  "_UiDropdown-ByDJ9WaP.js": {
+    "file": "chunks/UiDropdown-ByDJ9WaP.js",
+    "name": "UiDropdown",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BMuCKoz7.js"
+    ]
+  },
+  "_UiEmptyState-C2BY6h90.js": {
+    "file": "chunks/UiEmptyState-C2BY6h90.js",
+    "name": "UiEmptyState",
+    "imports": [
+      "_UiIcon-BMuCKoz7.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "_UiIcon-BMuCKoz7.js": {
+    "file": "chunks/UiIcon-BMuCKoz7.js",
     "name": "UiIcon",
     "imports": [
       "resources/js/ui.js"
     ]
   },
-  "_UiModal-BPDS5AG5.js": {
-    "file": "chunks/UiModal-BPDS5AG5.js",
+  "_UiModal-Bayx3B1U.js": {
+    "file": "chunks/UiModal-Bayx3B1U.js",
     "name": "UiModal",
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-BMuCKoz7.js"
+    ]
+  },
+  "_UiSpinner-DyVJQ9X6.js": {
+    "file": "chunks/UiSpinner-DyVJQ9X6.js",
+    "name": "UiSpinner",
+    "imports": [
+      "resources/js/ui.js"
     ]
   },
   "_drawer-YEsnfPZ6.js": {
@@ -21,87 +69,465 @@
       "resources/js/ui.js"
     ]
   },
+  "node_modules/vue-cal/dist/drag-and-drop.es.js": {
+    "file": "chunks/drag-and-drop.es-JkAdgoaa.js",
+    "name": "drag-and-drop.es",
+    "src": "node_modules/vue-cal/dist/drag-and-drop.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ar.es.js": {
+    "file": "chunks/ar.es-CfdTYgcp.js",
+    "name": "ar.es",
+    "src": "node_modules/vue-cal/dist/i18n/ar.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/bg.es.js": {
+    "file": "chunks/bg.es-Ce0T19Qg.js",
+    "name": "bg.es",
+    "src": "node_modules/vue-cal/dist/i18n/bg.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/bn.es.js": {
+    "file": "chunks/bn.es-iWyup8_3.js",
+    "name": "bn.es",
+    "src": "node_modules/vue-cal/dist/i18n/bn.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/bs.es.js": {
+    "file": "chunks/bs.es-Cz58hpHx.js",
+    "name": "bs.es",
+    "src": "node_modules/vue-cal/dist/i18n/bs.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ca.es.js": {
+    "file": "chunks/ca.es-CujU75Im.js",
+    "name": "ca.es",
+    "src": "node_modules/vue-cal/dist/i18n/ca.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/cs.es.js": {
+    "file": "chunks/cs.es-BHhRbaip.js",
+    "name": "cs.es",
+    "src": "node_modules/vue-cal/dist/i18n/cs.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/da.es.js": {
+    "file": "chunks/da.es-DglD7fV2.js",
+    "name": "da.es",
+    "src": "node_modules/vue-cal/dist/i18n/da.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/de.es.js": {
+    "file": "chunks/de.es-D_4ZyLTN.js",
+    "name": "de.es",
+    "src": "node_modules/vue-cal/dist/i18n/de.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/el.es.js": {
+    "file": "chunks/el.es-BC26X5xm.js",
+    "name": "el.es",
+    "src": "node_modules/vue-cal/dist/i18n/el.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/en.es.js": {
+    "file": "chunks/en.es-DDTuV2po.js",
+    "name": "en.es",
+    "src": "node_modules/vue-cal/dist/i18n/en.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/es.es.js": {
+    "file": "chunks/es.es-BvvfjN-O.js",
+    "name": "es.es",
+    "src": "node_modules/vue-cal/dist/i18n/es.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/et.es.js": {
+    "file": "chunks/et.es-C0rF9HtR.js",
+    "name": "et.es",
+    "src": "node_modules/vue-cal/dist/i18n/et.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/fa.es.js": {
+    "file": "chunks/fa.es-CibKJjgz.js",
+    "name": "fa.es",
+    "src": "node_modules/vue-cal/dist/i18n/fa.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/fi.es.js": {
+    "file": "chunks/fi.es-B0Iy6aas.js",
+    "name": "fi.es",
+    "src": "node_modules/vue-cal/dist/i18n/fi.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/fr.es.js": {
+    "file": "chunks/fr.es-B7WXlprl.js",
+    "name": "fr.es",
+    "src": "node_modules/vue-cal/dist/i18n/fr.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/he.es.js": {
+    "file": "chunks/he.es-K9Fk8xhK.js",
+    "name": "he.es",
+    "src": "node_modules/vue-cal/dist/i18n/he.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/hr.es.js": {
+    "file": "chunks/hr.es-ef5bxYFj.js",
+    "name": "hr.es",
+    "src": "node_modules/vue-cal/dist/i18n/hr.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/hu.es.js": {
+    "file": "chunks/hu.es-nZ65MV0n.js",
+    "name": "hu.es",
+    "src": "node_modules/vue-cal/dist/i18n/hu.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/id.es.js": {
+    "file": "chunks/id.es-CzHAK-XV.js",
+    "name": "id.es",
+    "src": "node_modules/vue-cal/dist/i18n/id.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/is.es.js": {
+    "file": "chunks/is.es-Dz07gBgt.js",
+    "name": "is.es",
+    "src": "node_modules/vue-cal/dist/i18n/is.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/it.es.js": {
+    "file": "chunks/it.es-CquQA5xx.js",
+    "name": "it.es",
+    "src": "node_modules/vue-cal/dist/i18n/it.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ja.es.js": {
+    "file": "chunks/ja.es-D6pL26k_.js",
+    "name": "ja.es",
+    "src": "node_modules/vue-cal/dist/i18n/ja.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ka.es.js": {
+    "file": "chunks/ka.es-Cb9X-eNS.js",
+    "name": "ka.es",
+    "src": "node_modules/vue-cal/dist/i18n/ka.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ko.es.js": {
+    "file": "chunks/ko.es-CTpJlj0A.js",
+    "name": "ko.es",
+    "src": "node_modules/vue-cal/dist/i18n/ko.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/lt.es.js": {
+    "file": "chunks/lt.es-vqgjGyMx.js",
+    "name": "lt.es",
+    "src": "node_modules/vue-cal/dist/i18n/lt.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/mn.es.js": {
+    "file": "chunks/mn.es-YZet1as4.js",
+    "name": "mn.es",
+    "src": "node_modules/vue-cal/dist/i18n/mn.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/nl.es.js": {
+    "file": "chunks/nl.es-COp8PWbT.js",
+    "name": "nl.es",
+    "src": "node_modules/vue-cal/dist/i18n/nl.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/no.es.js": {
+    "file": "chunks/no.es-_2m-F2FS.js",
+    "name": "no.es",
+    "src": "node_modules/vue-cal/dist/i18n/no.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/pl.es.js": {
+    "file": "chunks/pl.es-jjNeJM5X.js",
+    "name": "pl.es",
+    "src": "node_modules/vue-cal/dist/i18n/pl.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/pt-br.es.js": {
+    "file": "chunks/pt-br.es-D8ojES2d.js",
+    "name": "pt-br.es",
+    "src": "node_modules/vue-cal/dist/i18n/pt-br.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/pt-pt.es.js": {
+    "file": "chunks/pt-pt.es-D8ojES2d.js",
+    "name": "pt-pt.es",
+    "src": "node_modules/vue-cal/dist/i18n/pt-pt.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ro.es.js": {
+    "file": "chunks/ro.es-B6_ATXom.js",
+    "name": "ro.es",
+    "src": "node_modules/vue-cal/dist/i18n/ro.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/ru.es.js": {
+    "file": "chunks/ru.es-BGEpmv_x.js",
+    "name": "ru.es",
+    "src": "node_modules/vue-cal/dist/i18n/ru.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/sk.es.js": {
+    "file": "chunks/sk.es-V3h-1af8.js",
+    "name": "sk.es",
+    "src": "node_modules/vue-cal/dist/i18n/sk.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/sl.es.js": {
+    "file": "chunks/sl.es-mZjm0YDT.js",
+    "name": "sl.es",
+    "src": "node_modules/vue-cal/dist/i18n/sl.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/sq.es.js": {
+    "file": "chunks/sq.es-_6B4UQXy.js",
+    "name": "sq.es",
+    "src": "node_modules/vue-cal/dist/i18n/sq.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/sr.es.js": {
+    "file": "chunks/sr.es-BmdOpTOG.js",
+    "name": "sr.es",
+    "src": "node_modules/vue-cal/dist/i18n/sr.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/sv.es.js": {
+    "file": "chunks/sv.es-LwrPWbzy.js",
+    "name": "sv.es",
+    "src": "node_modules/vue-cal/dist/i18n/sv.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/tr.es.js": {
+    "file": "chunks/tr.es-CS80t-Rq.js",
+    "name": "tr.es",
+    "src": "node_modules/vue-cal/dist/i18n/tr.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/uk.es.js": {
+    "file": "chunks/uk.es-BVYlda65.js",
+    "name": "uk.es",
+    "src": "node_modules/vue-cal/dist/i18n/uk.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/vi.es.js": {
+    "file": "chunks/vi.es-B5CIRCK5.js",
+    "name": "vi.es",
+    "src": "node_modules/vue-cal/dist/i18n/vi.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/zh-cn.es.js": {
+    "file": "chunks/zh-cn.es-DKz-yscG.js",
+    "name": "zh-cn.es",
+    "src": "node_modules/vue-cal/dist/i18n/zh-cn.es.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/vue-cal/dist/i18n/zh-hk.es.js": {
+    "file": "chunks/zh-hk.es-CFZP5Cvd.js",
+    "name": "zh-hk.es",
+    "src": "node_modules/vue-cal/dist/i18n/zh-hk.es.js",
+    "isDynamicEntry": true
+  },
+  "resources/js/components/ActivityCalendar.vue": {
+    "file": "chunks/ActivityCalendar-BD0VrSs8.js",
+    "name": "ActivityCalendar",
+    "src": "resources/js/components/ActivityCalendar.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BMuCKoz7.js",
+      "_UiButton-0eqKBlkO.js",
+      "_UiSpinner-DyVJQ9X6.js"
+    ],
+    "dynamicImports": [
+      "node_modules/vue-cal/dist/i18n/ar.es.js",
+      "node_modules/vue-cal/dist/i18n/bg.es.js",
+      "node_modules/vue-cal/dist/i18n/bn.es.js",
+      "node_modules/vue-cal/dist/i18n/bs.es.js",
+      "node_modules/vue-cal/dist/i18n/ca.es.js",
+      "node_modules/vue-cal/dist/i18n/cs.es.js",
+      "node_modules/vue-cal/dist/i18n/da.es.js",
+      "node_modules/vue-cal/dist/i18n/de.es.js",
+      "node_modules/vue-cal/dist/i18n/el.es.js",
+      "node_modules/vue-cal/dist/i18n/en.es.js",
+      "node_modules/vue-cal/dist/i18n/es.es.js",
+      "node_modules/vue-cal/dist/i18n/et.es.js",
+      "node_modules/vue-cal/dist/i18n/fa.es.js",
+      "node_modules/vue-cal/dist/i18n/fi.es.js",
+      "node_modules/vue-cal/dist/i18n/fr.es.js",
+      "node_modules/vue-cal/dist/i18n/he.es.js",
+      "node_modules/vue-cal/dist/i18n/hr.es.js",
+      "node_modules/vue-cal/dist/i18n/hu.es.js",
+      "node_modules/vue-cal/dist/i18n/id.es.js",
+      "node_modules/vue-cal/dist/i18n/is.es.js",
+      "node_modules/vue-cal/dist/i18n/it.es.js",
+      "node_modules/vue-cal/dist/i18n/ja.es.js",
+      "node_modules/vue-cal/dist/i18n/ka.es.js",
+      "node_modules/vue-cal/dist/i18n/ko.es.js",
+      "node_modules/vue-cal/dist/i18n/lt.es.js",
+      "node_modules/vue-cal/dist/i18n/mn.es.js",
+      "node_modules/vue-cal/dist/i18n/nl.es.js",
+      "node_modules/vue-cal/dist/i18n/no.es.js",
+      "node_modules/vue-cal/dist/i18n/pl.es.js",
+      "node_modules/vue-cal/dist/i18n/pt-br.es.js",
+      "node_modules/vue-cal/dist/i18n/pt-pt.es.js",
+      "node_modules/vue-cal/dist/i18n/ro.es.js",
+      "node_modules/vue-cal/dist/i18n/ru.es.js",
+      "node_modules/vue-cal/dist/i18n/sk.es.js",
+      "node_modules/vue-cal/dist/i18n/sl.es.js",
+      "node_modules/vue-cal/dist/i18n/sq.es.js",
+      "node_modules/vue-cal/dist/i18n/sr.es.js",
+      "node_modules/vue-cal/dist/i18n/sv.es.js",
+      "node_modules/vue-cal/dist/i18n/tr.es.js",
+      "node_modules/vue-cal/dist/i18n/uk.es.js",
+      "node_modules/vue-cal/dist/i18n/vi.es.js",
+      "node_modules/vue-cal/dist/i18n/zh-cn.es.js",
+      "node_modules/vue-cal/dist/i18n/zh-hk.es.js",
+      "node_modules/vue-cal/dist/drag-and-drop.es.js"
+    ]
+  },
+  "resources/js/components/ActivityParticipants.vue": {
+    "file": "chunks/ActivityParticipants-Bq7YSo8M.js",
+    "name": "ActivityParticipants",
+    "src": "resources/js/components/ActivityParticipants.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BMuCKoz7.js",
+      "_UiSpinner-DyVJQ9X6.js"
+    ]
+  },
+  "resources/js/components/ActivityTimeline.vue": {
+    "file": "chunks/ActivityTimeline-DUZ92_6C.js",
+    "name": "ActivityTimeline",
+    "src": "resources/js/components/ActivityTimeline.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BMuCKoz7.js",
+      "_UiDropdown-ByDJ9WaP.js",
+      "_UiSpinner-DyVJQ9X6.js",
+      "_UiEmptyState-C2BY6h90.js"
+    ]
+  },
+  "resources/js/components/MailInbox.vue": {
+    "file": "chunks/MailInbox-IcHfewZB.js",
+    "name": "MailInbox",
+    "src": "resources/js/components/MailInbox.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiCheckbox-D2Lp5bld.js",
+      "_UiIcon-BMuCKoz7.js",
+      "_MailComposer-eO3HflRL.js",
+      "_UiButton-0eqKBlkO.js",
+      "_UiSpinner-DyVJQ9X6.js",
+      "_UiEmptyState-C2BY6h90.js",
+      "_UiModal-Bayx3B1U.js"
+    ]
+  },
+  "resources/js/components/MailThread.vue": {
+    "file": "chunks/MailThread-BaOENLx-.js",
+    "name": "MailThread",
+    "src": "resources/js/components/MailThread.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_MailComposer-eO3HflRL.js",
+      "_UiIcon-BMuCKoz7.js",
+      "resources/js/ui.js",
+      "_UiDropdown-ByDJ9WaP.js",
+      "_UiButton-0eqKBlkO.js",
+      "_UiModal-Bayx3B1U.js"
+    ]
+  },
   "resources/js/components/SijilnaRecordTable.vue": {
-    "file": "chunks/SijilnaRecordTable-sbVXCqYO.js",
+    "file": "chunks/SijilnaRecordTable-Bks__Shm.js",
     "name": "SijilnaRecordTable",
     "src": "resources/js/components/SijilnaRecordTable.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-BMuCKoz7.js",
       "resources/js/ui.js",
-      "_UiModal-BPDS5AG5.js"
+      "_UiCheckbox-D2Lp5bld.js",
+      "_UiEmptyState-C2BY6h90.js",
+      "_UiModal-Bayx3B1U.js"
     ]
   },
   "resources/js/islands/CommandMenuIsland.vue": {
-    "file": "chunks/CommandMenuIsland-A8aopXh9.js",
+    "file": "chunks/CommandMenuIsland-CrHHNGt8.js",
     "name": "CommandMenuIsland",
     "src": "resources/js/islands/CommandMenuIsland.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-BMuCKoz7.js"
     ]
   },
   "resources/js/islands/NavigationDrawer.vue": {
-    "file": "chunks/NavigationDrawer-COMPbThI.js",
+    "file": "chunks/NavigationDrawer-D-IjITc-.js",
     "name": "NavigationDrawer",
     "src": "resources/js/islands/NavigationDrawer.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-BMuCKoz7.js",
       "_drawer-YEsnfPZ6.js"
     ]
   },
   "resources/js/islands/NavigationToggle.vue": {
-    "file": "chunks/NavigationToggle-KlxueiAB.js",
+    "file": "chunks/NavigationToggle-CR2zuSJm.js",
     "name": "NavigationToggle",
     "src": "resources/js/islands/NavigationToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-BMuCKoz7.js",
       "_drawer-YEsnfPZ6.js",
       "resources/js/ui.js"
     ]
   },
   "resources/js/islands/ProfileMenu.vue": {
-    "file": "chunks/ProfileMenu-B6JVlFZb.js",
+    "file": "chunks/ProfileMenu-CrmHxTE2.js",
     "name": "ProfileMenu",
     "src": "resources/js/islands/ProfileMenu.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-BMuCKoz7.js"
     ]
   },
   "resources/js/islands/RecordTableExport.vue": {
-    "file": "chunks/RecordTableExport-JygwVhWk.js",
+    "file": "chunks/RecordTableExport-J48Q99px.js",
     "name": "RecordTableExport",
     "src": "resources/js/islands/RecordTableExport.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js",
-      "_UiModal-BPDS5AG5.js"
+      "_UiIcon-BMuCKoz7.js",
+      "_UiModal-Bayx3B1U.js"
     ]
   },
   "resources/js/islands/SnackBar.vue": {
-    "file": "chunks/SnackBar-DejgFiL_.js",
+    "file": "chunks/SnackBar-Dobgh3-d.js",
     "name": "SnackBar",
     "src": "resources/js/islands/SnackBar.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-BMuCKoz7.js"
     ]
   },
   "resources/js/islands/ThemeToggle.vue": {
-    "file": "chunks/ThemeToggle-DdaF6RTU.js",
+    "file": "chunks/ThemeToggle-Bi3Qku9G.js",
     "name": "ThemeToggle",
     "src": "resources/js/islands/ThemeToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-BMuCKoz7.js",
       "resources/js/ui.js"
     ]
   },
@@ -118,7 +544,12 @@
       "resources/js/islands/ProfileMenu.vue",
       "resources/js/islands/SnackBar.vue",
       "resources/js/components/SijilnaRecordTable.vue",
-      "resources/js/islands/RecordTableExport.vue"
+      "resources/js/islands/RecordTableExport.vue",
+      "resources/js/components/ActivityCalendar.vue",
+      "resources/js/components/ActivityParticipants.vue",
+      "resources/js/components/ActivityTimeline.vue",
+      "resources/js/components/MailInbox.vue",
+      "resources/js/components/MailThread.vue"
     ]
   },
   "style.css": {

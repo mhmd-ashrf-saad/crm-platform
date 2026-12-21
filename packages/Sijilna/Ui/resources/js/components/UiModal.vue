@@ -18,10 +18,45 @@ function close() {
     emit('update:modelValue', false);
 }
 
+function focusables() {
+    if (! panel.value) {
+        return [];
+    }
+
+    return Array.from(panel.value.querySelectorAll('input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => ! el.disabled && el.offsetParent !== null);
+}
+
 function onKeydown(event) {
     if (event.key === 'Escape') {
         event.stopPropagation();
         close();
+
+        return;
+    }
+
+    if (event.key !== 'Tab') {
+        return;
+    }
+
+    const items = focusables();
+
+    if (! items.length) {
+        event.preventDefault();
+
+        return;
+    }
+
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || ! panel.value.contains(active))) {
+        event.preventDefault();
+        last.focus();
+    } else if (! event.shiftKey && (active === last || ! panel.value.contains(active))) {
+        event.preventDefault();
+        first.focus();
     }
 }
 

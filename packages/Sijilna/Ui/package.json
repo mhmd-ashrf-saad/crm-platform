@@ -6,6 +6,10 @@
         "build": "vite build",
         "build:watch": "vite build --watch"
     },
+    "dependencies": {
+        "dompurify": "^3.1.7",
+        "vue-cal": "^4.9.0"
+    },
     "devDependencies": {
         "@vitejs/plugin-vue": "^4.2.3",
         "autoprefixer": "^10.4.16",

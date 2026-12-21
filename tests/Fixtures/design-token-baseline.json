@@ -3,7 +3,6 @@
     "patterns": {
         "arbitrary-color-utility": {
             "packages/Webkul/Admin/src/Resources/assets/css/app.css": 3,
-            "packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/components/activities/actions/activity/participants.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/components/datagrid/toolbar/mass-action.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/components/dropdown/index.blade.php": 2,
@@ -20,7 +19,7 @@
         },
         "inline-style-color": {
             "packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php": 2,
-            "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": 2,
+            "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": 2,
             "packages/Webkul/Admin/src/Resources/views/components/layouts/header/notifications.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/components/tags/index.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php": 1,
@@ -33,7 +32,8 @@
             "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": 1,
             "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": 2,
             "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": 20,
-            "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": 37,
+            "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": 7,
+            "packages/Sijilna/Ui/resources/js/components/MailRow.vue": 1,
             "packages/Webkul/Admin/src/Resources/views/components/flash-group/item.blade.php": 13,
             "packages/Webkul/Admin/src/Resources/views/components/layouts/anonymous.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php": 5,
@@ -47,8 +47,6 @@
             "packages/Webkul/Admin/src/Resources/views/dashboard/pdf.blade.php": 11,
             "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": 12,
             "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": 1,
-            "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": 12,
-            "packages/Webkul/Admin/src/Resources/views/mail/view.blade.php": 12,
             "packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php": 7,
             "packages/Webkul/Admin/src/Resources/views/settings/tags/index.blade.php": 6,
             "packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php": 6,
@@ -64,10 +62,10 @@
         }
     },
     "totals": {
-        "arbitrary-color-utility": 20,
+        "arbitrary-color-utility": 19,
         "unmapped-palette-utility": 2,
         "inline-style-color": 16,
-        "view-color-literal": 193,
+        "view-color-literal": 140,
         "stylesheet-color-literal": 783
     },
     "reasons": {
@@ -79,9 +77,9 @@
         "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": "Installer flash message colours (#fde68a, #1F2937) in the Brand installer page.",
         "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": "Marketing landing page inline style block brand custom properties and static document colours.",
         "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Twenty theme token source copied verbatim from twenty-ui generateThemeTokens.ts (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own sijilna-arabic.css and components.css read --t-* and carry 0 literals.",
+        "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": "Calendar event palette (7 hex strings) and the inline --si-event-bg custom property that carries each event color; intentional carry-over of the retired legacy activities calendar palette until a token palette is chosen.",
+        "packages/Sijilna/Ui/resources/js/components/MailRow.vue": "Stored per-tag color from the email tag record (user-managed tag colours), applied inline as the legacy mail list did.",
         "packages/Webkul/Admin/src/Resources/assets/css/app.css": "Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI.",
-        "packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php": "Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision.",
-        "packages/Webkul/Admin/src/Resources/views/activities/index.blade.php": "FullCalendar event colours, the 12-colour activity picker palette, and calendar chrome rgba/box-shadow literals inside the page style block.",
         "packages/Webkul/Admin/src/Resources/views/components/activities/actions/activity/participants.blade.php": "Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision.",
         "packages/Webkul/Admin/src/Resources/views/components/datagrid/toolbar/mass-action.blade.php": "Two black rgba drop-shadow arbitrary utilities on the mass-action toolbar and menu.",
         "packages/Webkul/Admin/src/Resources/views/components/dropdown/index.blade.php": "Two black #0000001F drop-shadow arbitrary utilities on the dropdown panels.",
@@ -103,8 +101,6 @@
         "packages/Webkul/Admin/src/Resources/views/emails/users/forget-password.blade.php": "Transactional password-reset email inline hex colours and button fill for mail-client compatibility.",
         "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": "Kanban avatar and tag colour palette arrays for the pipeline board.",
         "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": "Lead status colour map (#FEE2E2) for the record header badge.",
-        "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": "Mail list tag and avatar colour palette arrays.",
-        "packages/Webkul/Admin/src/Resources/views/mail/view.blade.php": "Mail thread tag and avatar colour palette arrays.",
         "packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php": "Quote PDF print template inline hex styles for mPDF static HTML.",
         "packages/Webkul/Admin/src/Resources/views/settings/tags/index.blade.php": "Tag editor colour palette swatches.",
         "packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php": "Web-form builder colour picker defaults (#F7F8F9, #FFFFFF, #263238, #0E90D9, #546E7A, #ffffff).",
