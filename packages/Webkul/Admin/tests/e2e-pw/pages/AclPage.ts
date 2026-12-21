@@ -79,14 +79,34 @@ export class AclPage extends CoreLocators {
     }
 
     /**
-     * Visit a listing and return the visible row text, so a scope assertion can check which
-     * records the grid actually returned.
+     * Visit a listing and return the rendered table text, so a scope assertion checks which records
+     * the client-rendered grid actually returned.
+     *
+     * The rebuilt record table restores its last search, sort and filters from localStorage on
+     * mount, and the setup step searches the same listing to confirm its record was created.
+     * Clearing that state before the document boots keeps the assertion about the scope, not the
+     * previous search, and waiting for the island to finish loading keeps a slow fetch from being
+     * read as an empty result.
      */
     async visibleRowText(path: string): Promise<string> {
-        await this.page.goto(path);
-        await this.page.waitForLoadState("networkidle");
+        await this.page.addInitScript(() => {
+            try {
+                localStorage.removeItem("datagrids");
+                localStorage.removeItem("datagrid_column_visibility");
+            } catch {
+                // Storage disabled: the table starts unfiltered anyway.
+            }
+        });
 
-        return (await this.page.locator("body").innerText()).toLowerCase();
+        await this.page.goto(path);
+
+        await expect(this.page.locator(".t-datagrid").first()).toBeVisible();
+        await expect(this.page.locator(".t-datagrid__skeleton")).toHaveCount(0);
+        await expect(
+            this.page.locator(".t-datagrid__row:not(.t-datagrid__head), .t-datagrid__empty").first()
+        ).toBeVisible();
+
+        return (await this.page.locator(".t-datagrid").first().innerText()).toLowerCase();
     }
 
     /**
