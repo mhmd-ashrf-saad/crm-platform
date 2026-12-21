@@ -1,6 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test';
 import { SettingsPage } from '../SettingsPage';
-import path from 'path';
 import fs from 'fs';
 import { parse } from 'fast-csv';
 import { format } from '@fast-csv/format';
@@ -26,7 +25,7 @@ export class DataTransferPage extends SettingsPage {
     constructor(page: Page) {
         super(page);
         this.page = page;
-        this.createImportLink = page.locator('a.primary-button');
+        this.createImportLink = page.getByRole('link', { name: 'Create Import' });
         this.fileInput = page.locator('input[name="file"]');
         this.processQueueCheckbox = page.locator('label[for="process_in_queue"]');
         this.processQueueInput = page.locator('input[name="process_in_queue"]');
@@ -35,8 +34,8 @@ export class DataTransferPage extends SettingsPage {
         this.validateButton = page.locator('//button[contains(.,"Validate")]');
         this.runImportButton = page.getByRole('button', { name: 'Import' });
         this.importRecordsText = page.getByRole('paragraph').filter({ hasText: /^leads$/ });
-        this.editIcon = page.locator('.icon-edit').first();
-        this.deleteIcon = page.locator('.icon-delete').first();
+        this.editIcon = page.locator('.t-datagrid__row .t-datagrid__action.icon-edit').first();
+        this.deleteIcon = page.locator('.t-datagrid__row .t-datagrid__action.icon-delete').first();
         this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
                 
     }
@@ -163,20 +162,6 @@ async updateCsvProductId(filePath: string, productId: string): Promise<void> {
         csvStream.end();
       });
   });
-}
-
-/**
- * The id of a product that exists, read from the grid the admin UI itself uses.
- */
-async firstProductId(): Promise<string> {
-  const response = await this.page.request.get(
-    'admin/products?pagination[page]=1&pagination[per_page]=1',
-    { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } }
-  );
-
-  const records = (await response.json()).records ?? [];
-
-  return String(records[0]?.id ?? '');
 }
 
 async updateCsv(filePath: string,column:string, newOrgId: string): Promise<void> {

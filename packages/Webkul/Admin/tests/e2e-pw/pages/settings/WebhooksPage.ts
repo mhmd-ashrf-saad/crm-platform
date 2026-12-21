@@ -85,7 +85,9 @@ export class WebhookPage extends SettingsPage {
     await this.payloadValueInput.fill('updatedPayloadValue');
     await this.saveButton.click();
     await this.searchWebhook(webhookData.name);
-    await expect(this.page.locator('p.break-words', { hasText: webhookData.url }).first()).toBeVisible();
+    await expect(
+        this.page.getByRole('row').filter({ hasText: webhookData.name }).first()
+    ).toContainText(webhookData.url);
   }
 
   async deleteWebhook() {
