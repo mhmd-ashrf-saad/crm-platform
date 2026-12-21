@@ -1,4 +1,3 @@
-
 <x-admin::layouts>
     <!-- Page Title -->
     <x-slot:title>
@@ -11,10 +10,9 @@
         :action="route('admin.contacts.organizations.store')"
         method="POST"
     >
-    
-        <div class="flex flex-col gap-4">
-            <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                <div class="flex flex-col gap-2">
+        <div class="t-form-page">
+            <header class="t-page-header t-page-header--sticky">
+                <div class="t-page-header__copy">
                     {!! view_render_event('admin.organizations.create.breadcrumbs.before') !!}
 
                     <!-- Breadcrumbs -->
@@ -22,12 +20,12 @@
 
                     {!! view_render_event('admin.organizations.create.breadcrumbs.before') !!}
 
-                    <div class="text-xl font-bold dark:text-gray-300">
+                    <h1 class="t-page-header__title">
                         @lang('admin::app.contacts.organizations.create.title')
-                    </div>
+                    </h1>
                 </div>
 
-                <div class="flex items-center gap-x-2.5">
+                <div class="t-page-header__actions">
                     <!--
                         Back button. Same control, key and placement as the one on the configuration
                         form page (configuration/edit.blade.php): a transparent anchor ahead of the
@@ -35,50 +33,49 @@
                     -->
                     <a
                         href="{{ route('admin.contacts.organizations.index') }}"
-                        class="transparent-button hover:bg-gray-200 dark:text-white dark:hover:bg-gray-800"
+                        class="t-btn t-btn--tertiary"
                     >
                         @lang('admin::app.configuration.index.back')
                     </a>
 
-                    <div class="flex items-center gap-x-2.5">
-                        {!! view_render_event('admin.organizations.create.save_buttons.before') !!}
+                    {!! view_render_event('admin.organizations.create.save_buttons.before') !!}
 
-                        <!-- Create button for person -->
-                        <button
-                            type="submit"
-                            class="primary-button"
-                        >
-                            @lang('admin::app.contacts.organizations.create.save-btn')
-                        </button>
+                    <button
+                        type="submit"
+                        class="t-btn t-btn--primary"
+                    >
+                        @lang('admin::app.contacts.organizations.create.save-btn')
+                    </button>
 
-                        {!! view_render_event('admin.organizations.create.save_buttons.before') !!}
-                    </div>
+                    {!! view_render_event('admin.organizations.create.save_buttons.before') !!}
                 </div>
-            </div>
+            </header>
 
-            <div class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <section class="t-form-card t-form-section">
                 {!! view_render_event('admin.contacts.organizations.create.form_controls.before') !!}
 
-                <x-admin::attributes
-                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                        'entity_type' => 'organizations',
-                    ])"
-                    :custom-validations="[
-                        'name' => [
-                            'max:100',
-                        ],
-                        'address' => [
-                            'max:100',
-                        ],
-                        'postcode' => [
-                            'postcode',
-                        ],
-                    ]"
-                    :can-add-new="false"
-                />
+                <div class="t-form-grid t-form-grid--wide">
+                    <x-admin::attributes
+                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
+                            'entity_type' => 'organizations',
+                        ])"
+                        :custom-validations="[
+                            'name' => [
+                                'max:100',
+                            ],
+                            'address' => [
+                                'max:100',
+                            ],
+                            'postcode' => [
+                                'postcode',
+                            ],
+                        ]"
+                        :can-add-new="false"
+                    />
+                </div>
 
-                {!! view_render_event('admin.contacts.organizations.edit.form_controls.after') !!}
-            </div>
+                {!! view_render_event('admin.organizations.edit.form_controls.after') !!}
+            </section>
         </div>
     </x-admin::form>
 
