@@ -1,0 +1,1 @@
+function o(){document.addEventListener("submit",()=>{window.setTimeout(()=>{const e=document.querySelector(".t-field__error, .t-input--error");if(!e)return;const t=e.closest(".t-field")||e.parentElement,r=t?t.querySelector("input, select, textarea"):null;r&&r.focus({preventScroll:!0}),(t||e).scrollIntoView({block:"center",behavior:"smooth"})},150)},!0)}o();

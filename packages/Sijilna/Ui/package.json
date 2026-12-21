@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build && vite build --config build.surfaces.mjs --mode form && vite build --config build.surfaces.mjs --mode installer && vite build --config build.surfaces.mjs --mode marketing",
         "build:watch": "vite build --watch"
     },
     "dependencies": {

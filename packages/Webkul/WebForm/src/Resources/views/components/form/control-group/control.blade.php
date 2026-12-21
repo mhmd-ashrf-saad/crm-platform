@@ -18,8 +18,8 @@
                 type="{{ $type }}"
                 name="{{ $name }}"
                 v-bind="field"
-                :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400']) }}
+                :class="[errors.length ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input']) }}
             />
         </v-field>
 
@@ -32,15 +32,15 @@
             name="{{ $name }}"
         >
             <div
-                class="flex w-full items-center overflow-hidden rounded-md border text-sm text-gray-600 transition-all focus-within:border-gray-400 hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
-                :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
+                class="t-input-group"
+                :class="[errors.length ? 't-field--error' : '']"
             >
                 @if (isset($currency))
-                    <span {{ $currency->attributes->merge(['class' => 'py-2.5 text-gray-500 ltr:pl-4 rtl:pr-4']) }}>
+                    <span {{ $currency->attributes->merge(['class' => 't-input-affix']) }}>
                         {{ $currency }}
                     </span>
                 @else
-                    <span class="py-2.5 text-gray-500 ltr:pl-4 rtl:pr-4">
+                    <span class="t-input-affix">
                         {{ config('app.currency') }}
                     </span>
                 @endif
@@ -49,7 +49,7 @@
                     type="text"
                     name="{{ $name }}"
                     v-bind="field"
-                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full p-2.5 text-sm text-gray-600 dark:bg-gray-900 dark:text-gray-300']) }}
+                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input t-input--bare']) }}
                 />
             </div>
         </v-field>
@@ -65,8 +65,8 @@
             <input
                 type="{{ $type }}"
                 v-bind="{ name: field.name }"
-                :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:file:bg-gray-800 dark:file:dark:text-white dark:hover:border-gray-400 dark:focus:border-gray-400']) }}
+                :class="[errors.length ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input t-input--file']) }}
                 @change="handleChange"
                 @blur="handleBlur"
             />
@@ -82,9 +82,9 @@
         >
             <input
                 type="{{ $type }}"
-                :class="[errors.length ? 'border border-red-500' : '']"
+                :class="[errors.length ? 't-input--error' : '']"
                 v-bind="field"
-                {{ $attributes->except(['value'])->merge(['class' => 'w-full appearance-none rounded-md border text-sm text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300 dark:hover:border-gray-400']) }}
+                {{ $attributes->except(['value'])->merge(['class' => 't-input t-input--color']) }}
             >
         </v-field>
         @break
@@ -99,8 +99,8 @@
                 type="{{ $type }}"
                 name="{{ $name }}"
                 v-bind="field"
-                :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400']) }}
+                :class="[errors.length ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-textarea']) }}
             >
             </textarea>
 
@@ -124,8 +124,8 @@
                 <input
                     name="{{ $name }}"
                     v-bind="field"
-                    :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
-                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400']) }}
+                    :class="[errors.length ? 't-input--error' : '']"
+                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input']) }}
                     autocomplete="off"
                 />
             </x-admin::flat-picker.date>
@@ -143,8 +143,8 @@
                 <input
                     name="{{ $name }}"
                     v-bind="field"
-                    :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
-                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400']) }}
+                    :class="[errors.length ? 't-input--error' : '']"
+                    {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input']) }}
                     autocomplete="off"
                 >
             </x-admin::flat-picker.datetime>
@@ -160,8 +160,8 @@
             <select
                 name="{{ $name }}"
                 v-bind="field"
-                :class="[errors.length ? 'border border-red-500' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'custom-select w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400']) }}
+                :class="[errors.length ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-select']) }}
             >
                 {{ $slot }}
             </select>
@@ -173,8 +173,8 @@
         <v-field
             as="select"
             v-slot="{ value }"
-            :class="[errors && errors['{{ $name }}'] ? 'border !border-red-600 hover:border-red-600' : '']"
-            {{ $attributes->except([])->merge(['class' => 'flex w-full flex-col rounded-md border bg-white px-3 py-2.5 text-sm font-normal text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400']) }}
+            :class="[errors && errors['{{ $name }}'] ? 't-input--error' : '']"
+            {{ $attributes->except([])->merge(['class' => 't-select t-select--multiple']) }}
             name="{{ $name }}"
             multiple
         >
@@ -195,8 +195,7 @@
                 type="checkbox"
                 name="{{ $name }}"
                 v-bind="field"
-                class="peer sr-only"
-                {{ $attributes->except(['rules', 'label', ':label', 'key', ':key']) }}
+                {{ $attributes->except(['rules', 'label', ':label', 'key', ':key'])->merge(['class' => 't-checkbox']) }}
             />
 
             <v-checked-handler
@@ -205,16 +204,6 @@
             >
             </v-checked-handler>
         </v-field>
-
-        <label
-             {{ 
-                $attributes
-                    ->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label', 'key', ':key'])
-                    ->merge(['class' => 'text-gray-500 icon-checkbox-outline peer-checked:icon-checkbox-select text-2xl peer-checked:text-blue-600'])
-                    ->merge(['class' => $attributes->get('disabled') ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'])
-            }}
-        >
-        </label>
 
         @break
 
@@ -230,7 +219,7 @@
                 type="radio"
                 name="{{ $name }}"
                 v-bind="field"
-                {{ $attributes->except(['rules', 'label', ':label', 'key', ':key'])->merge(['class' => 'peer sr-only']) }}
+                {{ $attributes->except(['rules', 'label', ':label', 'key', ':key'])->merge(['class' => 't-checkbox']) }}
             />
                 
             <v-checked-handler
@@ -241,15 +230,10 @@
             </v-checked-handler>
         </v-field>
 
-        <label
-            {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label', 'key', ':key'])->merge(['class' => 'icon-radio-normal peer-checked:icon-radio-selected cursor-pointer text-2xl peer-checked:text-blue-600']) }}
-        >
-        </label>
-
         @break
 
     @case('switch')
-        <label class="relative inline-flex cursor-pointer items-center">
+        <label class="t-switch-field">
             <v-field
                 type="checkbox"
                 class="hidden"
@@ -261,7 +245,7 @@
                     type="checkbox"
                     name="{{ $name }}"
                     id="{{ $name }}"
-                    class="peer sr-only"
+                    class="t-switch__input"
                     v-bind="field"
                     {{ $attributes->except(['v-model', 'rules', ':rules', 'label', ':label', 'key', ':key']) }}
                 />
@@ -274,10 +258,7 @@
                 </v-checked-handler>
             </v-field>
 
-            <label
-                class="peer h-5 w-9 cursor-pointer rounded-full bg-gray-200 after:absolute after:top-0.5 after:h-4 after:w-4 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-600 peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-blue-300 after:ltr:left-0.5 peer-checked:after:ltr:translate-x-full after:rtl:right-0.5 peer-checked:after:rtl:-translate-x-full dark:bg-gray-800 dark:after:border-white dark:after:bg-white dark:peer-checked:bg-gray-950"
-                for="{{ $name }}"
-            ></label>
+            <span class="t-switch__track" aria-hidden="true"></span>
         </label>
 
         @break
@@ -285,7 +266,7 @@
     @case('image')
         <x-admin::media.images
             name="{{ $name }}"
-            ::class="[errors && errors['{{ $name }}'] ? 'border !border-red-600 hover:border-red-600' : '']"
+            ::class="[errors && errors['{{ $name }}'] ? 't-input--error' : '']"
             {{ $attributes }}
         />
 

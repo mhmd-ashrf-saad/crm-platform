@@ -17,9 +17,9 @@
             :class="[buttonClass, '']"
         >
             <!-- Spinner -->
-            <x-admin::spinner class="absolute" />
+            <span class="t-spinner absolute inset-0 m-auto"></span>
 
-            <span class="realative h-full w-full opacity-0">
+            <span class="t-webform__submit-label">
                 @{{ title }}
             </span>
         </button>

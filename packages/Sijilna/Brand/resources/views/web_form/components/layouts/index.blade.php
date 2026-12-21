@@ -32,16 +32,14 @@
 
     @stack('meta')
 
-    {{-- The public form keeps its configured colours in light; the token sheet is linked under the dark cookie so it can take the dark palette. --}}
-    @if (request()->cookie('dark_mode'))
-        <link
-            rel="stylesheet"
-            href="{{ route('sijilna.tokens', ['v' => config('sijilna.tokens_version', '0')]) }}"
-        />
-    @endif
+    {{-- The public form bundle: the Twenty tokens plus the field primitives only (blueprint E.4), no admin shell and no island registry. --}}
+    <link rel="stylesheet" href="{{ asset('sijilna-ui/build/form.css') }}" />
 
+    <script type="module" src="{{ asset('sijilna-ui/build/form.js') }}"></script>
+
+    {{-- The package bundle keeps the Vue form engine, validation and flash group; its stylesheet is not loaded, the form bundle owns the surface. --}}
     {{
-        vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'webform')
+        vite()->set(['src/Resources/assets/js/app.js'], 'webform')
     }}
 
     <link
@@ -74,7 +72,7 @@
     {!! view_render_event('webform.layout.head') !!}
 </head>
 
-<body class="dark:bg-gray-950">
+<body class="t-ui t-webform-body">
     {!! view_render_event('webform.layout.body.before') !!}
 
     <div id="app">
