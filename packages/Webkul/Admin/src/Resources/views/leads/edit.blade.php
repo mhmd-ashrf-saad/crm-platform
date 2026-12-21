@@ -13,6 +13,7 @@
     <x-admin::form
         :action="route('admin.leads.update', $lead->id)"
         method="PUT"
+        enctype="multipart/form-data"
     >
         <div class="t-form-page">
             <header class="t-page-header t-page-header--sticky">

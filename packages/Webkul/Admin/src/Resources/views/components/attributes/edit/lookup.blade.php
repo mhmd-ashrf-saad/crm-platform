@@ -6,22 +6,25 @@
     <v-lookup-component
         :attribute="{{ json_encode($attribute) }}"
         :validations="'{{ $validations }}'"
-        :value="{{ json_encode($lookUpEntityData)}}"
+        :value="{{ json_encode($lookUpEntityData) }}"
         can-add-new="{{ $canAddNew ?? false }}"
         @lookup-added="handleLookupAdded"
         @lookup-removed="handleLookupRemoved"
     >
-        <div class="relative inline-block w-full">
-            <!-- Input Container -->
-            <div class="relative flex items-center justify-between rounded border border-gray-300 p-2 hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:text-gray-300">
-                @lang('admin::app.components.attributes.lookup.click-to-add')
+        <div class="t-lookup">
+            <div class="t-lookup__control">
+                <span class="t-lookup__placeholder">
+                    @lang('admin::app.components.attributes.lookup.click-to-add')
+                </span>
 
-                <!-- Icons Container -->
-                <div class="flex items-center gap-2">
-                    <!-- Arrow Icon -->
-                    <i class="icon-down-arrow text-2xl text-gray-600"></i>
-                </div>
+                <svg class="t-icon t-lookup__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
             </div>
+
+            <input
+                type="hidden"
+                name="{{ $attribute->code }}"
+                value="{{ old($attribute->code) ?? $value }}"
+            />
         </div>
     </v-lookup-component>
 @endif
@@ -31,113 +34,127 @@
         type="text/x-template"
         id="v-lookup-component-template"
     >
-        <div
-            class="relative"
-            ref="lookup"
-        >
+        <div class="t-lookup" ref="lookup">
             <div
-                class="relative inline-block w-full"
+                class="t-lookup__control"
+                :class="{ 't-lookup__control--open': showPopup }"
+                role="combobox"
+                :aria-label="attribute['name']"
+                tabindex="0"
+                aria-haspopup="listbox"
+                :aria-expanded="showPopup ? 'true' : 'false'"
+                :aria-disabled="isDisabled ? 'true' : 'false'"
                 @click="toggle"
+                @keydown.enter.prevent="toggle"
+                @keydown.space.prevent="toggle"
+                @keydown.escape="showPopup = false"
             >
-                <!-- Input Container -->
-                <div
-                    class="relative flex items-center justify-between rounded border border-gray-300 p-2 hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:text-gray-300"
-                    :class="{
-                        'bg-gray-50': isDisabled,
-                    }"
+                <span
+                    class="t-lookup__value"
+                    :class="{ 't-lookup__placeholder': ! selectedItem?.name }"
+                    :title="selectedItem?.name"
                 >
-                    <!-- Selected Item or Placeholder Text -->
-                    <span
-                        class="overflow-hidden text-ellipsis"
-                        :title="selectedItem?.name"
+                    @{{ selectedItem?.name !== "" ? selectedItem?.name : "@lang('admin::app.components.attributes.lookup.click-to-add')" }}
+                </span>
+
+                <span class="t-lookup__actions">
+                    <button
+                        type="button"
+                        v-if="
+                            ! isDisabled
+                            && (
+                                selectedItem?.name
+                                && ! isSearching
+                            )"
+                        class="t-lookup__clear"
+                        aria-label="@lang('admin::app.components.attributes.edit.delete')"
+                        @click.stop="remove"
+                        @keydown.enter.stop
+                        @keydown.space.stop
                     >
-                        @{{ selectedItem?.name !== "" ? selectedItem?.name : "@lang('admin::app.components.attributes.lookup.click-to-add')" }}
-                    </span>
+                        <svg class="t-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
 
-                    <!-- Icons Container -->
-                    <div class="flex items-center gap-2">
-                        <!-- Close Icon -->
-                        <i
-                            v-if="
-                                ! isDisabled
-                                && (
-                                    selectedItem?.name
-                                    && ! isSearching
-                                )"
-                            class="icon-cross-large cursor-pointer text-2xl text-gray-600"
-                            @click="remove"
-                        ></i>
-
-                        <!-- Arrow Icon -->
-                        <i
-                            class="text-2xl text-gray-600"
-                            :class="showPopup ? 'icon-up-arrow' : 'icon-down-arrow'"
-                        ></i>
-                    </div>
-                </div>
+                    <svg
+                        class="t-icon t-lookup__chevron"
+                        :class="{ 't-lookup__chevron--open': showPopup }"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </span>
             </div>
 
-            <!-- Hidden Input Entity Value -->
-            <x-admin::form.control-group.control
-                type="hidden"
-                ::name="attribute['code']"
+            <v-field
+                v-slot="{ field }"
+                :name="attribute['code']"
+                :rules="validations"
                 v-model="selectedItem.id"
-                ::rules="validations"
-                ::label="attribute['name']"
-            />
+            >
+                <input
+                    type="hidden"
+                    v-bind="field"
+                    :name="attribute['code']"
+                />
+            </v-field>
 
-            <!-- Popup Box -->
             <div
                 v-if="showPopup"
-                class="absolute top-full z-10 mt-1 flex w-full origin-top transform flex-col gap-2 rounded-lg border border-gray-300 bg-white p-2 shadow-lg transition-transform dark:border-gray-900 dark:bg-gray-800"
+                class="t-lookup__panel"
             >
-                <!-- Search Bar -->
-                <div class="relative flex items-center">
-                    <!-- Input Box -->
+                <div class="t-lookup__search">
                     <input
                         type="text"
                         v-model.lazy="searchTerm"
                         v-debounce="500"
-                        class="w-full rounded border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
+                        class="t-input"
                         placeholder="@lang('admin::app.components.attributes.lookup.search')"
+                        aria-label="@lang('admin::app.components.attributes.lookup.search')"
                         ref="searchInput"
                     />
 
-                    <!-- Search Icon (absolute positioned) -->
-                    <span class="absolute flex items-center ltr:right-2 rtl:left-2">
-                        <!-- Loader (optional, based on condition) -->
-                        <div
-                            class="relative"
-                            v-if="isSearching"
-                        >
-                            <x-admin::spinner />
-                        </div>
+                    <span
+                        class="t-lookup__spinner"
+                        v-if="isSearching"
+                    >
+                        <x-admin::spinner />
                     </span>
                 </div>
 
-                <!-- Results List -->
-                <ul class="max-h-40 divide-y divide-gray-100 overflow-y-auto">
+                <ul class="t-lookup__list">
                     <li
                         v-for="item in searchedResults"
                         :key="item.id"
-                        class="flex cursor-pointer gap-2 p-2 transition-colors hover:bg-blue-100 dark:text-gray-300 dark:hover:bg-gray-900"
+                        class="t-lookup__option"
+                        tabindex="0"
                         @click="handleResult(item)"
+                        @keydown.enter.prevent="handleResult(item)"
                     >
-                        <!-- Entity Name -->
                         <span>@{{ item.name }}</span>
                     </li>
 
                     <template v-if="! isSearching && searchedResults.length === 0">
-                        <li class="px-4 py-2 text-center text-gray-500">
+                        <li class="t-lookup__empty">
                             @lang('admin::app.components.attributes.lookup.no-result-found')
                         </li>
 
                         <li
                             v-if="searchTerm.length > 2 && canAddNew"
+                            tabindex="0"
                             @click="handleResult({ id: '', name: searchTerm })"
-                            class="cursor-pointer border-t border-gray-800 px-4 py-2 text-gray-500 hover:bg-brandColor hover:text-white dark:border-gray-300 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white"
+                            @keydown.enter.prevent="handleResult({ id: '', name: searchTerm })"
+                            class="t-lookup__option t-lookup__option--add"
                         >
-                            <i class="icon-add text-md"></i>
+                            <svg class="t-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
 
                             @lang('admin::app.components.lookup.add-as-new')
                         </li>
@@ -296,7 +313,7 @@
 
                     if (
                         lookup &&
-                        ! lookup.contains(event.target)
+                        ! lookup.contains(e.target)
                     ) {
                         this.showPopup = false;
                     }

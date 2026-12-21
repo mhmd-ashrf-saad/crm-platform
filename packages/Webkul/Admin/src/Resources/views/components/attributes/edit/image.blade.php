@@ -1,42 +1,54 @@
-<div class="flex items-center gap-2">
+@props([
+    'attribute',
+    'value' => null,
+    'validations' => '',
+])
+
+<div class="t-attribute-file">
     @if ($value)
-        <a 
+        <a
             href="{{ route('admin.settings.attributes.download', ['path' => $value]) }}"
             target="_blank"
+            rel="noopener"
+            class="t-attribute-file__preview"
+            aria-label="{{ $attribute->name }}"
         >
             <img
                 src="{{ Storage::url($value) }}"
-                alt="{{ $attribute->code }}"
-                class="top-15 rounded-3 border-3 relative h-[33px] w-[33px] border-gray-500"
+                alt="{{ $attribute->name }}"
+                class="t-attribute-file__thumb"
             />
         </a>
     @endif
 
-    <x-admin::form.control-group.control
-        type="file"
-        :id="$attribute->code"
-        :name="$attribute->code"
-        class="!w-full"
-        :rules="$validations"
-        :label="$attribute->name"
-    />
+    <v-field
+        v-slot="{ field, errors, handleChange, handleBlur }"
+        name="{{ $attribute->code }}"
+        rules="{{ $validations }}"
+    >
+        <input
+            type="file"
+            id="{{ $attribute->code }}"
+            v-bind="{ name: field.name }"
+            class="t-input t-input--file"
+            :class="[errors.length ? 't-input--error' : '']"
+            :aria-invalid="errors.length ? 'true' : undefined"
+            @change="handleChange"
+            @blur="handleBlur"
+        />
+    </v-field>
 </div>
 
 @if ($value)
-    <div class="flex cursor-pointer items-center gap-2.5">
-        <x-admin::form.control-group.control
+    <label class="t-check-option" for="{{ $attribute->code }}[delete]">
+        <input
             type="checkbox"
-            name="{{ $attribute->code }}[delete]"
+            class="t-checkbox"
             id="{{ $attribute->code }}[delete]"
-            for="{{ $attribute->code }}[delete]"
+            name="{{ $attribute->code }}[delete]"
             value="1"
         />
 
-        <label
-            class="cursor-pointer !text-gray-600 dark:!text-gray-300"
-            for="{{ $attribute->code }}[delete]"
-        >
-            @lang('admin::app.components.attributes.edit.delete')
-        </label>
-    </div>
+        <span>@lang('admin::app.components.attributes.edit.delete')</span>
+    </label>
 @endif
