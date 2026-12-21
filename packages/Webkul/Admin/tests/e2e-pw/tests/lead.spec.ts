@@ -30,6 +30,24 @@ test.describe("lead management", () => {
 
         await leadPage.createLead(leadData);
 
+        const leadCard = adminPage.locator('.t-record-board__card', { hasText: leadData.title }).first();
+        await expect(leadCard).toBeVisible();
+
+        await leadCard.focus();
+        const stageMove = adminPage.waitForResponse(
+            (response) => response.url().includes('/admin/leads/stage/edit/') && response.request().method() === 'PUT'
+        );
+        await adminPage.keyboard.press('Alt+ArrowRight');
+        expect((await stageMove).ok()).toBeTruthy();
+        await expect(leadCard).toBeVisible();
+
+        await leadCard.click();
+        await expect(adminPage.locator('.t-record-show')).toBeVisible();
+        await expect(adminPage.locator('.t-record-show__title')).toHaveText(leadData.title);
+        await expect(adminPage.locator('.t-stages')).toBeVisible();
+        await expect(adminPage.locator('.t-record-attributes')).toBeVisible();
+        await expect(adminPage.locator('.t-timeline__item').first()).toBeVisible();
+
 
 
     });
