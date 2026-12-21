@@ -63,7 +63,9 @@ test.describe('Webhook Management', () => {
     await adminPage.getByRole('button', { name: 'Save Webhook' }).click();
 
     /* Verify that the updated webhook URL is now visible in the list */
-    await expect(adminPage.locator('p.break-words', { hasText: updatedUrl }).first()).toBeVisible();
+    await expect(
+      adminPage.getByRole('row').filter({ hasText: updatedName }).first()
+    ).toContainText(updatedUrl);
   });
 
   test('should delete the webhook', async ({ adminPage }) => {
