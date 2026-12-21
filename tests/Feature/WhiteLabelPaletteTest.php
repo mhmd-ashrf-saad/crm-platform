@@ -231,3 +231,22 @@ it('links the accent stylesheet after the Ui stylesheet on admin pages', functio
         ->and($accent)->not->toBeFalse()
         ->and($accent)->toBeGreaterThan($ui);
 });
+
+it('loads the Ui stylesheet before the accent link and row-height style on island pages', function () {
+    $response = $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.settings.warehouses.index'));
+
+    $response->assertOk();
+
+    $html = $response->getContent();
+
+    $ui = strpos($html, 'sijilna-ui/build/ui.css');
+    $accent = strpos($html, 'sijilna/assets/sijilna-accent.css');
+    $rowHeight = strpos($html, '--sijilna-ui-row-height:');
+
+    expect(substr_count($html, 'sijilna-ui/build/ui.css'))->toBe(1)
+        ->and($ui)->not->toBeFalse()
+        ->and($accent)->not->toBeFalse()
+        ->and($rowHeight)->not->toBeFalse()
+        ->and($ui)->toBeLessThan($accent)
+        ->and($accent)->toBeLessThan($rowHeight);
+});

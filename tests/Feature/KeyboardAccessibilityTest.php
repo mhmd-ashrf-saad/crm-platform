@@ -111,3 +111,20 @@ it('makes the inline edit and delete icons keyboard-operable', function () {
             ->toContain('@keydown.enter.prevent="remove(');
     }
 });
+
+it('resolves the rebuilt shell control labels from the admin translations', function () {
+    $response = $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.dashboard.index'));
+
+    $response->assertOk();
+
+    $html = $response->getContent();
+
+    foreach (['navigation', 'theme-dark', 'profile-menu'] as $key) {
+        expect(trans('admin::app.components.layouts.ui.'.$key))
+            ->not->toStartWith('admin::app.')
+            ->and($html)->toContain(trans('admin::app.components.layouts.ui.'.$key));
+    }
+
+    expect($html)->not->toContain('admin::app.layouts.ui.')
+        ->not->toContain('admin::app.components.layouts.ui.');
+});

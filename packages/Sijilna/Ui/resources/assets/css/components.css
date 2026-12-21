@@ -270,7 +270,7 @@
     padding: var(--t-spacing-3) var(--t-spacing-4);
     border-block-start: 1px solid var(--t-border-color-light);
     background: var(--t-background-primary);
-    color: var(--t-font-color-tertiary);
+    color: var(--t-font-color-secondary);
     font-size: var(--t-font-size-sm);
     text-align: center;
 }
