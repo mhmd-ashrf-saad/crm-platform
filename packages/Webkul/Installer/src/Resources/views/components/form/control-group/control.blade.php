@@ -18,8 +18,8 @@
                 type="{{ $type }}"
                 name="{{ $name }}"
                 v-bind="field"
-                :class="[errors['{{ $name }}'] ? 'border border-red-600 hover:border-red-600' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full appearance-none rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400']) }}
+                :class="[errors['{{ $name }}'] ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-input']) }}
             >
         </v-field>
 
@@ -34,8 +34,8 @@
             <select
                 name="{{ $name }}"
                 v-bind="field"
-                :class="[errors['{{ $name }}'] ? 'border border-red-500' : '']"
-                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'custom-select w-full rounded-md border bg-white px-3 py-2.5 text-sm font-normal text-gray-600 transition-all hover:border-gray-400']) }}
+                :class="[errors['{{ $name }}'] ? 't-input--error' : '']"
+                {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 't-select']) }}
             >
                 {{ $slot }}
             </select>
@@ -55,16 +55,9 @@
                 type="checkbox"
                 name="{{ $name }}"
                 v-bind="field"
-                class="peer sr-only"
-                {{ $attributes->except(['rules', 'label', ':label']) }}
+                {{ $attributes->except(['rules', 'label', ':label'])->merge(['class' => 't-checkbox']) }}
             />
         </v-field>
-
-        <label
-            class="icon-checkbox-normal peer-checked:icon-checkbox-active cursor-pointer text-2xl peer-checked:text-blue-600"
-            {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
-        >
-        </label>
 
         @break
 @endswitch
