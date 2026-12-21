@@ -178,3 +178,75 @@ it('derives the boot-time brand colour and token version from the configured pri
         }
     }
 });
+
+it('emits the per-client palette as the Twenty accent family in its own stylesheet', function () {
+    $palette = PrimaryScale::resolve('#7a1f1f');
+
+    expect($palette['valid'])->toBeTrue()
+        ->and($palette['accent_css'])->toContain('--t-accent-accent9: #7A1F1F;')
+        ->and($palette['accent_css'])->toContain('--t-accent-accent1:')
+        ->and($palette['accent_css'])->toContain('--t-accent-accent12:')
+        ->and($palette['accent_css'])->toContain(':root, .light {')
+        ->and($palette['accent_css'])->toContain('.dark {')
+        ->and($palette['accent_css'])->not->toContain('--t-tag-')
+        ->and($palette['accent_css'])->not->toContain('--t-background-')
+        ->and($palette['accent_css'])->not->toContain('--sijilna-');
+});
+
+it('refuses the accent family on the same contrast failure as the token ramp', function () {
+    $palette = PrimaryScale::resolve('#8A5A1A');
+
+    expect($palette['valid'])->toBeFalse()
+        ->and($palette['accent_css'])->toBeNull();
+});
+
+it('serves the accent stylesheet separately, empty when no override or refused', function () {
+    config(['sijilna.brand_color' => '#7A1F1F', 'sijilna.brand_color_custom' => true]);
+    $accent = $this->get(route('sijilna.accent'));
+    $accent->assertOk();
+    expect($accent->getContent())->toContain('--t-accent-accent9: #7A1F1F;')
+        ->and($accent->getContent())->toContain('.dark {');
+
+    config(['sijilna.brand_color' => '#8A5A1A', 'sijilna.brand_color_custom' => true]);
+    $refused = $this->get(route('sijilna.accent'));
+    $refused->assertOk();
+    expect($refused->getContent())->not->toContain('--t-accent-accent9');
+
+    config(['sijilna.brand_color' => Brand::PRIMARY_COLOR, 'sijilna.brand_color_custom' => false]);
+    $house = $this->get(route('sijilna.accent'));
+    $house->assertOk();
+    expect($house->getContent())->not->toContain('--t-accent-accent9');
+});
+
+it('links the accent stylesheet after the Ui stylesheet on admin pages', function () {
+    $response = $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.dashboard.index'));
+
+    $response->assertOk();
+
+    $html = $response->getContent();
+    $ui = strpos($html, 'sijilna-ui/build/ui.css');
+    $accent = strpos($html, 'sijilna/assets/sijilna-accent.css');
+
+    expect($ui)->not->toBeFalse()
+        ->and($accent)->not->toBeFalse()
+        ->and($accent)->toBeGreaterThan($ui);
+});
+
+it('loads the Ui stylesheet before the accent link and row-height style on island pages', function () {
+    $response = $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.settings.warehouses.index'));
+
+    $response->assertOk();
+
+    $html = $response->getContent();
+
+    $ui = strpos($html, 'sijilna-ui/build/ui.css');
+    $accent = strpos($html, 'sijilna/assets/sijilna-accent.css');
+    $rowHeight = strpos($html, '--sijilna-ui-row-height:');
+
+    expect(substr_count($html, 'sijilna-ui/build/ui.css'))->toBe(1)
+        ->and($ui)->not->toBeFalse()
+        ->and($accent)->not->toBeFalse()
+        ->and($rowHeight)->not->toBeFalse()
+        ->and($ui)->toBeLessThan($accent)
+        ->and($accent)->toBeLessThan($rowHeight);
+});

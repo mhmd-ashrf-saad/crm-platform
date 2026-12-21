@@ -25,6 +25,7 @@ const registry = {
     'dashboard-revenue-by-sources': () => import('./islands/DashboardWidget.vue'),
     'dashboard-revenue-by-types': () => import('./islands/DashboardWidget.vue'),
     'dashboard-open-leads-by-states': () => import('./islands/DashboardWidget.vue'),
+    'configuration-search': () => import('./islands/ConfigurationSearch.vue'),
 };
 
 const configs = new Map();

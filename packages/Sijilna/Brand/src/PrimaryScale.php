@@ -78,7 +78,51 @@ final class PrimaryScale
         'tag-bg-blue' => 900,
     ];
 
-    /** @return array{valid: bool, anchor: ?string, steps: array<int, string>, css: ?string, warnings: list<string>} */
+    /**
+     * Twenty's accent tokens (resources/assets/css/twenty-tokens.css) mapped onto the same
+     * OKLCH ramp, light mode: accent1 lightest to accent12 darkest. accent9 is the primary
+     * action and carries the anchor, accent10 the action hover and accent11 the link role,
+     * the same steps the old alias map used (blueprint §G.4).
+     *
+     * @var array<string, int>
+     */
+    public const ACCENT_LIGHT_STEPS = [
+        'accent1' => 50,
+        'accent2' => 100,
+        'accent3' => 200,
+        'accent4' => 300,
+        'accent5' => 400,
+        'accent6' => 500,
+        'accent7' => 600,
+        'accent8' => 700,
+        'accent9' => 900,
+        'accent10' => 800,
+        'accent11' => 700,
+        'accent12' => 950,
+    ];
+
+    /**
+     * Dark mode: Twenty reverses the ramp (accent1 darkest to accent12 lightest) while
+     * accent9 stays the anchor, so the primary action reads the same brand colour in both modes.
+     *
+     * @var array<string, int>
+     */
+    public const ACCENT_DARK_STEPS = [
+        'accent1' => 950,
+        'accent2' => 900,
+        'accent3' => 800,
+        'accent4' => 700,
+        'accent5' => 600,
+        'accent6' => 500,
+        'accent7' => 400,
+        'accent8' => 300,
+        'accent9' => 900,
+        'accent10' => 800,
+        'accent11' => 300,
+        'accent12' => 200,
+    ];
+
+    /** @return array{valid: bool, anchor: ?string, steps: array<int, string>, css: ?string, accent_css: ?string, warnings: list<string>} */
     public static function resolve(string $anchor): array
     {
         $normalized = Brand::normalizeHexColor($anchor);
@@ -100,6 +144,7 @@ final class PrimaryScale
                 'anchor' => $normalized,
                 'steps' => [],
                 'css' => null,
+                'accent_css' => null,
                 'warnings' => $failures,
             ];
         }
@@ -109,11 +154,12 @@ final class PrimaryScale
             'anchor' => $normalized,
             'steps' => $steps,
             'css' => self::stylesheet($normalized, $steps),
+            'accent_css' => self::accentStylesheet($normalized, $steps),
             'warnings' => [],
         ];
     }
 
-    /** @return array{valid: false, anchor: ?string, steps: array<int, string>, css: null, warnings: list<string>} */
+    /** @return array{valid: false, anchor: ?string, steps: array<int, string>, css: null, accent_css: null, warnings: list<string>} */
     protected static function invalid(?string $anchor, string $warning): array
     {
         return [
@@ -121,6 +167,7 @@ final class PrimaryScale
             'anchor' => $anchor,
             'steps' => [],
             'css' => null,
+            'accent_css' => null,
             'warnings' => [$warning],
         ];
     }
@@ -228,6 +275,50 @@ final class PrimaryScale
         }
 
         $lines[] = '    --sijilna-header-border: #445162;';
+        $lines[] = '}';
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * The Twenty accent family for a per-client palette (blueprint §G.4). Emitted as its
+     * own stylesheet appended after ui.css, so the shipped Twenty values stay the default
+     * and the neutral ramps and tag tones are never touched.
+     *
+     * @param  array<int, string>  $steps
+     */
+    public static function accentStylesheet(string $anchor, array $steps): string
+    {
+        $lines = [
+            '/* Per-client accent override - derived in OKLCH from '.$anchor.'; appended after the Twenty token stylesheet and ui.css (blueprint §G.4). */',
+            ':root, .light {',
+        ];
+
+        foreach (self::ACCENT_LIGHT_STEPS as $token => $step) {
+            $lines[] = sprintf('    --t-accent-%s: %s;', $token, $steps[$step]);
+        }
+
+        $lines[] = sprintf('    --t-accent-primary: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent5']]);
+        $lines[] = sprintf('    --t-accent-secondary: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent5']]);
+        $lines[] = sprintf('    --t-accent-tertiary: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent3']]);
+        $lines[] = sprintf('    --t-accent-quaternary: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent2']]);
+        $lines[] = sprintf('    --t-accent-accent3570: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent8']]);
+        $lines[] = sprintf('    --t-accent-accent4060: %s;', $steps[self::ACCENT_LIGHT_STEPS['accent8']]);
+        $lines[] = sprintf('    --t-accent-transparent: rgba(%s, 0.07);', str_replace(' ', ', ', self::channels($anchor)));
+        $lines[] = '}';
+        $lines[] = '.dark {';
+
+        foreach (self::ACCENT_DARK_STEPS as $token => $step) {
+            $lines[] = sprintf('    --t-accent-%s: %s;', $token, $steps[$step]);
+        }
+
+        $lines[] = sprintf('    --t-accent-primary: %s;', $steps[self::ACCENT_DARK_STEPS['accent5']]);
+        $lines[] = sprintf('    --t-accent-secondary: %s;', $steps[self::ACCENT_DARK_STEPS['accent5']]);
+        $lines[] = sprintf('    --t-accent-tertiary: %s;', $steps[self::ACCENT_DARK_STEPS['accent3']]);
+        $lines[] = sprintf('    --t-accent-quaternary: %s;', $steps[self::ACCENT_DARK_STEPS['accent2']]);
+        $lines[] = sprintf('    --t-accent-accent3570: %s;', $steps[self::ACCENT_DARK_STEPS['accent8']]);
+        $lines[] = sprintf('    --t-accent-accent4060: %s;', $steps[self::ACCENT_DARK_STEPS['accent8']]);
+        $lines[] = sprintf('    --t-accent-transparent: rgba(%s, 0.34);', str_replace(' ', ', ', self::channels($anchor)));
         $lines[] = '}';
 
         return implode("\n", $lines)."\n";

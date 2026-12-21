@@ -11,5 +11,3 @@
 
     {{ $slot ?? '' }}
 </div>
-
-<x-sijilna-ui::assets />

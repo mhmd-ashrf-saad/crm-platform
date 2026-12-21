@@ -1,6 +1,6 @@
 @if ($currentActiveMenu = menu()->getCurrentActiveMenu('admin'))
     @if ($currentActiveMenu->haveChildren() && $currentActiveMenu->getChildren()->isNotEmpty())
-        <nav class="t-top-bar" aria-label="{{ trans('admin::app.layouts.ui.navigation') }}">
+        <nav class="t-top-bar" aria-label="{{ trans('admin::app.components.layouts.ui.navigation') }}">
             @foreach ($currentActiveMenu->getChildren() as $child)
                 <a
                     href="{{ $child->getUrl() }}"

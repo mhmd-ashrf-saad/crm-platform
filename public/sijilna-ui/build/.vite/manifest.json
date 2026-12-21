@@ -51,6 +51,16 @@
       "_UiIcon-BjbLyPE-.js"
     ]
   },
+  "resources/js/islands/ConfigurationSearch.vue": {
+    "file": "chunks/ConfigurationSearch-BkAMmyzG.js",
+    "name": "ConfigurationSearch",
+    "src": "resources/js/islands/ConfigurationSearch.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-BjbLyPE-.js"
+    ]
+  },
   "resources/js/islands/DashboardWidget.vue": {
     "file": "chunks/DashboardWidget-DdHZ_nF4.js",
     "name": "DashboardWidget",
@@ -146,7 +156,8 @@
       "resources/js/islands/DashboardWidget.vue",
       "resources/js/islands/DashboardWidget.vue",
       "resources/js/islands/DashboardWidget.vue",
-      "resources/js/islands/DashboardWidget.vue"
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/ConfigurationSearch.vue"
     ]
   },
   "style.css": {

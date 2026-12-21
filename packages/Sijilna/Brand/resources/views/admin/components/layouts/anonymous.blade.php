@@ -81,6 +81,11 @@
 
     <x-sijilna-ui::assets />
 
+    <link
+        rel="stylesheet"
+        href="{{ route('sijilna.accent', ['v' => config('sijilna.accent_version', '0')]) }}"
+    />
+
     <style>
         :root {
             --brand-color: {{ $brandColor }};

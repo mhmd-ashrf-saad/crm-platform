@@ -38,6 +38,7 @@ class AccountController extends Controller
             'password' => 'nullable|min:6|confirmed',
             'current_password' => 'required|min:6',
             'image.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
+            'ui_row_height' => 'nullable|in:32,44',
         ]);
 
         $data = request()->only([
@@ -47,6 +48,7 @@ class AccountController extends Controller
             'password_confirmation',
             'current_password',
             'image',
+            'ui_row_height',
         ]);
 
         if (! Hash::check($data['current_password'], $user->password)) {
@@ -83,6 +85,10 @@ class AccountController extends Controller
             } else {
                 $data['image'] = $user->image;
             }
+        }
+
+        if (isset($data['ui_row_height'])) {
+            $data['ui_row_height'] = (int) $data['ui_row_height'];
         }
 
         $user->update($data);

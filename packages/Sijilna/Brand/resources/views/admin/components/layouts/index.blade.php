@@ -105,15 +105,27 @@
 
     @php
         $brandColor = core()->getConfigData('general.settings.menu_color.brand_color') ?? config('sijilna.brand_color', '#0B3C5D');
+
+        $uiRowHeight = (int) (auth('user')->user()?->ui_row_height ?? 32);
+
+        if (! in_array($uiRowHeight, [32, 44], true)) {
+            $uiRowHeight = 32;
+        }
     @endphp
 
     @stack('styles')
 
     <x-sijilna-ui::assets />
 
+    <link
+        rel="stylesheet"
+        href="{{ route('sijilna.accent', ['v' => config('sijilna.accent_version', '0')]) }}"
+    />
+
     <style>
         :root {
             --brand-color: {{ $brandColor }};
+            --sijilna-ui-row-height: {{ $uiRowHeight }}px;
         }
 
         /* Keyboard accessibility (crm-uk0): a skip link that only appears on focus, a

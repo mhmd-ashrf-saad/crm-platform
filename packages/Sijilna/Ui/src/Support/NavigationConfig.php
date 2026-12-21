@@ -48,12 +48,12 @@ class NavigationConfig
             'collapsed' => (bool) (request()->cookie('sidebar_collapsed') ?? 0),
             'width' => self::drawerWidth(),
             'labels' => [
-                'navigation' => trans('admin::app.layouts.ui.navigation'),
-                'open' => trans('admin::app.layouts.ui.open-navigation'),
-                'close' => trans('admin::app.layouts.ui.close-navigation'),
+                'navigation' => trans('admin::app.components.layouts.ui.navigation'),
+                'open' => trans('admin::app.components.layouts.ui.open-navigation'),
+                'close' => trans('admin::app.components.layouts.ui.close-navigation'),
                 'collapse' => trans('admin::app.layouts.sidebar.collapse'),
                 'expand' => trans('admin::app.layouts.sidebar.expand'),
-                'resize' => trans('admin::app.layouts.ui.resize-navigation'),
+                'resize' => trans('admin::app.components.layouts.ui.resize-navigation'),
             ],
         ];
     }
@@ -166,8 +166,8 @@ class NavigationConfig
         return [
             'dark' => (bool) (request()->cookie('dark_mode') ?? false),
             'labels' => [
-                'light' => trans('admin::app.layouts.ui.theme-light'),
-                'dark' => trans('admin::app.layouts.ui.theme-dark'),
+                'light' => trans('admin::app.components.layouts.ui.theme-light'),
+                'dark' => trans('admin::app.components.layouts.ui.theme-dark'),
             ],
         ];
     }
@@ -187,7 +187,7 @@ class NavigationConfig
             'logoutUrl' => route('admin.session.destroy'),
             'csrf' => csrf_token(),
             'labels' => [
-                'menu' => trans('admin::app.layouts.ui.profile-menu'),
+                'menu' => trans('admin::app.components.layouts.ui.profile-menu'),
                 'account' => trans('admin::app.layouts.my-account'),
                 'signout' => trans('admin::app.layouts.sign-out'),
             ],

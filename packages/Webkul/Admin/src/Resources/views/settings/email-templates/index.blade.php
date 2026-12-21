@@ -1,51 +1,37 @@
 <x-admin::layouts>
-    <!-- Page Title -->
     <x-slot:title>
         @lang('admin::app.settings.email-template.index.title')
     </x-slot>
 
-    <div class="flex flex-col gap-4"> 
-        <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-            <div class="flex flex-col gap-2">
-                {!! view_render_event('admin.settings.email_template.index.breadcrumbs.before') !!}
+    <div class="t-settings-page">
+        {!! view_render_event('admin.settings.email_template.index.before') !!}
+        <x-admin::breadcrumbs name="settings.email_templates" />
+        {!! view_render_event('admin.settings.email_template.index.after') !!}
 
-                <!-- Breadcrumbs -->
-                <x-admin::breadcrumbs name="settings.email_templates" />
-
-                {!! view_render_event('admin.settings.email_template.index.breadcrumbs.after') !!}
-
-                <div class="text-xl font-bold dark:text-white">
+        <header class="t-page-header">
+            <div class="t-page-header__copy">
+                <h1 class="t-page-header__title">
                     @lang('admin::app.settings.email-template.index.title')
-                </div>
+                </h1>
             </div>
 
-            <div class="flex items-center gap-x-2.5">
-                <!-- Create button for person -->
-                <div class="flex items-center gap-x-2.5">
-                    {!! view_render_event('admin.settings.email_template.index.create_button.before') !!}
+            <div class="t-page-header__actions">
+                {!! view_render_event('admin.settings.email_template.index.before') !!}
 
                     @if (bouncer()->hasPermission('settings.automation.email_templates.create'))
-                        <a
-                            href="{{ route('admin.settings.email_templates.create') }}"
-                            class="primary-button"
-                        >
-                            @lang('admin::app.settings.email-template.index.create-btn')
-                        </a>
+                    <a href="{{ route('admin.settings.email_templates.create') }}" class="t-btn t-btn--primary">
+                        @lang('admin::app.settings.email-template.index.create-btn')
+                    </a>
                     @endif
 
-                    {!! view_render_event('admin.settings.email_template.index.create_button.after') !!}
-                </div>
+                {!! view_render_event('admin.settings.email_template.index.after') !!}
             </div>
-        </div>
-
+        </header>
         {!! view_render_event('admin.settings.email_template.index.datagrid.before') !!}
 
-        <!-- DataGrid -->
         <x-admin::datagrid :src="route('admin.settings.email_templates.index')">
-            <!-- DataGrid Shimmer -->
             <x-admin::shimmer.datagrid />
         </x-admin::datagrid>
-
         {!! view_render_event('admin.settings.email_template.index.datagrid.after') !!}
     </div>
 </x-admin::layouts>

@@ -1,7 +1,7 @@
 // pages/WarehousePage.ts
 import { Page, Locator, expect } from '@playwright/test';
 import { SettingsPage } from '../SettingsPage';
-import { generateDescription, generateEmail, generateLastName, generateLocation, generateName, generatePhoneNumber, generateRandomNumericString } from '../../utils/faker';
+import { generateDescription, generateEmail, generateLastName, generatePhoneNumber } from '../../utils/faker';
 
 export type WarehouseData = {
     name: string;
@@ -102,7 +102,7 @@ export class WarehousePage extends SettingsPage {
         await this.saveButton.click();
         await expect(this.successMessage.first()).toBeVisible();
         await this.searchWarehouse(warehouseData.contactName);
-        await expect(this.page.getByRole('paragraph').filter({ hasText: warehouseData.contactName }).first()).toBeVisible();
+        await expect(this.page.getByRole('gridcell').filter({ hasText: warehouseData.contactName }).first()).toBeVisible();
         
     }
 

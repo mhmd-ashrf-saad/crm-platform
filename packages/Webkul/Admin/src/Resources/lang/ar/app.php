@@ -98,6 +98,10 @@ return [
             'title' => 'حسابي',
             'update-success' => 'تم تحديث الحساب بنجاح',
             'upload-image-info' => 'قم بتحميل صورة الملف الشخصي (110px X 110px) بتنسيق PNG أو JPG',
+            'row-height' => 'ارتفاع صف الجدول',
+            'row-height-default' => 'مضغوط (32 بكسل، الوضع الافتراضي)',
+            'row-height-comfortable' => 'مريح (44 بكسل، مناسب للعربية)',
+            'row-height-info' => 'يُطبَّق على جميع جداول البيانات في لوحة التحكم.',
         ],
     ],
     'components' => [

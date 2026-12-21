@@ -98,6 +98,10 @@ return [
             'title' => 'My Account',
             'update-success' => 'Account updated successfully',
             'upload-image-info' => 'Upload a Profile Image (110px X 110px) in PNG or JPG Format',
+            'row-height' => 'Table row height',
+            'row-height-default' => 'Compact (32px, Twenty default)',
+            'row-height-comfortable' => 'Comfortable (44px, Arabic-friendly)',
+            'row-height-info' => 'Applies to every data table in the admin.',
         ],
     ],
     'components' => [
