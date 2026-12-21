@@ -14,8 +14,12 @@
         @stack('meta')
 
         {{
-            vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'installer')
+            vite()->set(['src/Resources/assets/js/app.js'], 'installer')
         }}
+
+        <link rel="stylesheet" href="{{ asset('sijilna-ui/build/installer.css') }}" />
+
+        <script type="module" src="{{ asset('sijilna-ui/build/installer.js') }}"></script>
 
         <link
             href="{{ asset('fonts/web/fonts.css') }}"
@@ -109,12 +113,9 @@
         ];
     @endphp
 
-    <body class="h-full font-inter dark:bg-gray-950">
-        <div
-            id="app"
-            class="fixed w-full"
-        >
-            <div class="flex [&amp;>*]:w-[50%] gap-12 justify-center items-center">
+    <body class="t-ui">
+        <div id="app" class="t-installer">
+            <div class="t-installer__layout">
                 <!-- Vue Component -->
                 <v-server-requirements></v-server-requirements>
             </div>
@@ -126,75 +127,55 @@
                 id="v-server-requirements-template"
             >
                 <!-- Left Side Welcome to Installation -->
-                <div class="flex flex-col justify-center">
-                    <div class="m-auto grid h-[100vh] max-w-[362px] items-end">
-                        <div class="grid gap-4">
+                <div class="t-installer__aside">
+                    <div class="t-installer__aside-inner">
+                        <div class="t-installer__brand">
                             <img
+                                class="t-installer__logo"
                                 src="{{ \Sijilna\Brand\Brand::assetUrlPath('sijilna-wordmark'.(app()->getLocale() === 'ar' ? '-ar' : '').'.svg') }}"
                                 alt="@lang('installer::app.installer.index.sijilna-logo')"
                             >
 
-                            <div class="grid gap-1.5">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-installer__grid">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.installation-title')
                                 </p>
 
-                                <p class="text-sm text-gray-600">
+                                <p class="t-surface__lead">
                                     @lang('installer::app.installer.index.installation-info')
                                 </p>
                             </div>
 
-                            <div class="[&>*]:flex [&>*]:items-center [&>*]:gap-1 grid gap-3 text-sm text-gray-600">
+                            <div class="t-step">
                                 <!-- Start -->
-                                <div :class="[stepStates.start == 'active' ? 'font-bold' : '']">
-                                    <template v-if="stepStates.start !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.start === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                <div class="t-step__item" :class="{'t-step__item--active': stepStates.start === 'active', 't-step__item--complete': stepStates.start === 'complete'}">
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.start === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>@lang('installer::app.installer.index.start.main')</p>
                                 </div>
 
                                 <!-- Server Environment -->
                                 <div
-                                    class="flex items-center"
-                                    :class="[stepStates.systemRequirements == 'active' ? 'font-bold' : '']"
+                                    class="t-step__item"
+                                    :class="{'t-step__item--active': stepStates.systemRequirements === 'active', 't-step__item--complete': stepStates.systemRequirements === 'complete'}"
                                 >
-                                    <template v-if="stepStates.systemRequirements !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.systemRequirements === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.systemRequirements === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>@lang('installer::app.installer.index.server-requirements.title')</p>
                                 </div>
 
                                 <!-- ENV Database Configuration -->
-                                <div :class="[stepStates.envDatabase == 'active' ? 'font-bold' : '']">
-                                    <template v-if="stepStates.envDatabase !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.envDatabase === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                <div class="t-step__item" :class="{'t-step__item--active': stepStates.envDatabase === 'active', 't-step__item--complete': stepStates.envDatabase === 'complete'}">
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.envDatabase === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>
                                         @lang('installer::app.installer.index.environment-configuration.title')
@@ -202,52 +183,31 @@
                                 </div>
 
                                 <!-- Ready For Installation -->
-                                <div :class="[stepStates.readyForInstallation == 'active' ? 'font-bold' : '']">
-                                    <template v-if="stepStates.readyForInstallation !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.readyForInstallation === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                <div class="t-step__item" :class="{'t-step__item--active': stepStates.readyForInstallation === 'active', 't-step__item--complete': stepStates.readyForInstallation === 'complete'}">
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.readyForInstallation === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>@lang('installer::app.installer.index.ready-for-installation.title')</p>
                                 </div>
 
                                 <!-- Create Admin Configuration -->
-                                <div :class="[stepStates.createAdmin == 'active' ? 'font-bold' : '']">
-                                    <template v-if="stepStates.createAdmin !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.createAdmin === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                <div class="t-step__item" :class="{'t-step__item--active': stepStates.createAdmin === 'active', 't-step__item--complete': stepStates.createAdmin === 'complete'}">
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.createAdmin === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>@lang('installer::app.installer.index.create-administrator.title')</p>
                                 </div>
 
                                 <!-- Installation Completed -->
-                                <div :class="[stepStates.installationCompleted == 'active' ? 'font-bold' : '']">
-                                    <template v-if="stepStates.installationCompleted !== 'complete'">
-                                        <span
-                                            class="text-xl"
-                                            :class="stepStates.installationCompleted === 'pending' ? 'icon-checkbox-outline' : 'icon-right-arrow'"
-                                        >
-                                        </span>
-                                    </template>
-
-                                    <template v-else>
-                                        <span class="icon-tick text-green-500"></span>
-                                    </template>
+                                <div class="t-step__item" :class="{'t-step__item--active': stepStates.installationCompleted === 'active', 't-step__item--complete': stepStates.installationCompleted === 'complete'}">
+                                    <span class="t-step__marker">
+                                        <x-sijilna-ui::icon name="check" size="12" v-if="stepStates.installationCompleted === 'complete'" />
+                                        <x-sijilna-ui::icon name="chevron-right" size="12" :directional="true" v-else />
+                                    </span>
 
                                     <p>@lang('installer::app.installer.index.installation-completed.title')</p>
                                 </div>
@@ -260,7 +220,7 @@
                             are deleted rather than re-pointed, and the caption comes from the
                             brand config so no invented sijilna.com path ships either.
                         -->
-                        <p class="mb-6 w-full place-self-end text-start">
+                        <p class="t-installer__note">
                             {{ app()->getLocale() === 'ar' ? config('sijilna.installer.caption_ar') : config('sijilna.installer.caption_en') }}
                         </p>
                     </div>
@@ -269,7 +229,7 @@
                 <!-- Right Side Components -->
                 <!-- Start -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border-[1px] border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'start'"
                 >
                     <x-installer::form
@@ -282,13 +242,13 @@
                             enctype="multipart/form-data"
                             ref="multiLocaleForm"
                         >
-                            <div class="border-b border-gray-300 px-4 py-3">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-surface__card-head">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.start.welcome-title')
                                 </p>
                             </div>
 
-                            <div class="flex h-[388px] flex-col items-center gap-3 overflow-y-auto px-7 py-4">
+                            <div class="t-surface__card-body t-surface__card-body--scroll">
                                 <div class="container overflow-hidden">
                                     <div class="flex h-[100px] flex-col justify-end gap-3">
                                         <p class="text-center text-sm text-gray-600">
@@ -298,7 +258,7 @@
 
                                     <div class="flex h-72 flex-col justify-center gap-3 overflow-y-auto px-7 py-4">
                                         <!-- Installation Wizard -->
-                                        <x-installer::form.control-group class="mb-2.5">
+                                        <x-installer::form.control-group class="t-field">
                                             <x-installer::form.control-group.label>
                                                 @lang('installer::app.installer.index.installation-wizard')
                                             </x-installer::form.control-group.label>
@@ -331,10 +291,10 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-end px-4 py-3">
+                            <div class="t-surface__card-foot">
                                 <button
                                     type="button"
-                                    class="primary-button"
+                                    class="t-btn t-btn--primary"
                                     tabindex="0"
                                     @click="nextForm"
                                 >
@@ -347,18 +307,18 @@
 
                 <!-- Systme Requirements -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'systemRequirements'"
                 >
-                    <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                        <p class="text-xl font-bold text-gray-800">
+                    <div class="t-surface__card-head">
+                        <p class="t-surface__title">
                             @lang('installer::app.installer.index.server-requirements.title')
                         </p>
                     </div>
 
-                    <div class="flex h-[486px] flex-col gap-4 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                    <div class="t-surface__card-body t-surface__card-body--scroll">
                         <div class="flex items-center gap-1">
-                            <span class="{{ $phpVersion['supported'] ? 'icon-tick text-xl text-green-500' : '' }}"></span>
+                            @if ($phpVersion['supported'])<x-sijilna-ui::icon name="check" size="16" class="t-step__ok" />@endif
 
                             <p class="text-sm font-semibold text-gray-600">
                                 @lang('installer::app.installer.index.server-requirements.php') <span class="font-normal">(@lang('installer::app.installer.index.server-requirements.php-version'))</span>
@@ -368,7 +328,7 @@
                         @foreach ($requirements['requirements'] as $requirement)
                             @foreach ($requirement as $key => $item)
                                 <div class="flex items-center gap-1">
-                                    <span class="{{ $item ? 'icon-tick text-green-500' : 'icon-cross-large text-red-500' }} text-xl"></span>
+                                    @if ($item)<x-sijilna-ui::icon name="check" size="16" class="t-step__ok" />@else<x-sijilna-ui::icon name="close" size="16" class="t-step__fail" />@endif
 
                                     <p class="text-sm font-semibold text-gray-600">
                                         @lang('installer::app.installer.index.server-requirements.' . $key)
@@ -389,9 +349,9 @@
                         }
                     @endphp
 
-                    <div class="flex items-center justify-between px-4 py-2.5">
+                    <div class="t-surface__card-foot">
                         <div
-                            class="cursor-pointer text-base font-semibold text-brandColor"
+                            class="t-surface__link"
                             role="button"
                             aria-label="@lang('installer::app.installer.index.back')"
                             tabindex="0"
@@ -401,7 +361,7 @@
                         </div>
 
                         <div
-                            class="{{ $hasRequirement ? 'opacity-50 cursor-not-allowed' : ''}} px-3 py-1.5 bg-brandColor border border-brandColor rounded-md text-gray-50 font-semibold cursor-pointer {{ $hasRequirement ?: 'hover:opacity-90' }}"
+                            class="t-btn t-btn--primary" @disabled($hasRequirement)
                             @click="nextForm"
                             tabindex="0"
                         >
@@ -412,7 +372,7 @@
 
                 <!-- Environment Configuration Database -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border-[1px] border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'envDatabase'"
                 >
                     <x-installer::form
@@ -424,16 +384,16 @@
                             @submit.prevent="handleSubmit($event, FormSubmit)"
                             enctype="multipart/form-data"
                         >
-                            <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-surface__card-head">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.environment-configuration.title')
                                 </p>
                             </div>
 
-                            <div class="flex h-[484px] flex-col gap-3 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                            <div class="t-surface__card-body t-surface__card-body--scroll">
                                 <!-- Database Connection-->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.database-connection')
                                     </x-installer::form.control-group.label>
 
@@ -461,8 +421,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database Hostname-->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.database-hostname')
                                     </x-installer::form.control-group.label>
 
@@ -479,8 +439,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database Port-->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.database-port')
                                     </x-installer::form.control-group.label>
 
@@ -497,8 +457,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database name-->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.database-name')
                                     </x-installer::form.control-group.label>
 
@@ -515,7 +475,7 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database Prefix-->
-                                <x-installer::form.control-group class="mb-2.5">
+                                <x-installer::form.control-group class="t-field">
                                     <x-installer::form.control-group.label>
                                         @lang('installer::app.installer.index.environment-configuration.database-prefix')
                                     </x-installer::form.control-group.label>
@@ -532,8 +492,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database Username-->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.database-username')
                                     </x-installer::form.control-group.label>
 
@@ -550,7 +510,7 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Database Password-->
-                                <x-installer::form.control-group class="mb-2.5">
+                                <x-installer::form.control-group class="t-field">
                                     <x-installer::form.control-group.label>
                                         @lang('installer::app.installer.index.environment-configuration.database-password')
                                     </x-installer::form.control-group.label>
@@ -567,9 +527,9 @@
                                 </x-installer::form.control-group>
                             </div>
 
-                            <div class="flex items-center justify-between px-4 py-2.5">
+                            <div class="t-surface__card-foot">
                                 <div
-                                    class="cursor-pointer text-base font-semibold text-brandColor"
+                                    class="t-surface__link"
                                     role="button"
                                     :aria-label="@lang('installer::app.installer.index.back')"
                                     tabindex="0"
@@ -580,7 +540,7 @@
 
                                 <button
                                     type="submit"
-                                    class="primary-button"
+                                    class="t-btn t-btn--primary"
                                     tabindex="0"
                                 >
                                     @lang('installer::app.installer.index.continue')
@@ -592,7 +552,7 @@
 
                 <!-- Ready For Installation -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border-[1px] border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'readyForInstallation'"
                 >
                     <x-installer::form
@@ -604,13 +564,13 @@
                             @submit.prevent="handleSubmit($event, FormSubmit)"
                             enctype="multipart/form-data"
                         >
-                            <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-surface__card-head">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.ready-for-installation.install')
                                 </p>
                             </div>
 
-                            <div class="flex h-[484px] flex-col justify-center gap-4 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                            <div class="t-surface__card-body t-surface__card-body--scroll">
                                 <div class="grid gap-1">
                                     <p class="text-lg font-semibold text-gray-800">
                                         @lang('installer::app.installer.index.ready-for-installation.install-info')
@@ -638,9 +598,9 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between px-4 py-2.5">
+                            <div class="t-surface__card-foot">
                                 <div
-                                    class="cursor-pointer text-base font-semibold text-brandColor"
+                                    class="t-surface__link"
                                     role="button"
                                     :aria-label="@lang('installer::app.installer.index.back')"
                                     tabindex="0"
@@ -651,7 +611,7 @@
 
                                 <button
                                     type="submit"
-                                    class="cursor-pointer rounded-md border border-brandColor bg-brandColor px-3 py-1.5 font-semibold text-gray-50 hover:opacity-90"
+                                    class="t-btn t-btn--primary"
                                 >
                                     @lang('installer::app.installer.index.ready-for-installation.start-installation')
                                 </button>
@@ -662,11 +622,11 @@
 
                 <!-- Installation Processing -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border-[1px] border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'installProgress'"
                 >
-                    <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                        <p class="text-xl font-bold text-gray-800">
+                    <div class="t-surface__card-head">
+                        <p class="t-surface__title">
                             @lang('installer::app.installer.index.installation-processing.title')
                         </p>
                     </div>
@@ -695,7 +655,7 @@
 
                 <!-- Environment Configuration .ENV -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border-[1px] border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'envConfiguration'"
                 >
                     <x-installer::form
@@ -707,16 +667,16 @@
                             @submit.prevent="handleSubmit($event, nextForm)"
                             enctype="multipart/form-data"
                         >
-                            <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-surface__card-head">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.environment-configuration.title')
                                 </p>
                             </div>
 
-                            <div class="flex h-[484px] flex-col gap-3 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                            <div class="t-surface__card-body t-surface__card-body--scroll">
                                 <!-- Application Name -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.application-name')
                                     </x-installer::form.control-group.label>
 
@@ -733,8 +693,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Application Default URL -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.default-url')
                                     </x-installer::form.control-group.label>
 
@@ -751,8 +711,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Application Default Timezone -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.environment-configuration.default-timezone')
                                     </x-installer::form.control-group.label>
 
@@ -804,7 +764,7 @@
                                 <div class="grid grid-cols-2 gap-2.5">
                                     <!-- Application Default Locale -->
                                     <x-installer::form.control-group class="w-full">
-                                        <x-installer::form.control-group.label class="required">
+                                        <x-installer::form.control-group.label class="t-field__label required">
                                             @lang('installer::app.installer.index.environment-configuration.default-locale')
                                         </x-installer::form.control-group.label>
 
@@ -828,7 +788,7 @@
 
                                     <!-- Application Default Currency -->
                                     <x-installer::form.control-group class="w-full">
-                                        <x-installer::form.control-group.label class="required">
+                                        <x-installer::form.control-group.label class="t-field__label required">
                                             @lang('installer::app.installer.index.environment-configuration.default-currency')
                                         </x-installer::form.control-group.label>
 
@@ -857,7 +817,7 @@
                             <div class="flex items-center justify-end px-4 py-2.5">
                                 <x-installer::button
                                     button-type="submit"
-                                    class="primary-button"
+                                    class="t-btn t-btn--primary"
                                     :title="trans('installer::app.installer.index.continue')"
                                     tabindex="0"
                                     ::loading="isLoading"
@@ -870,7 +830,7 @@
 
                 <!-- Create Administrator -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'createAdmin'"
                 >
                     <x-installer::form
@@ -882,16 +842,16 @@
                             @submit.prevent="handleSubmit($event, FormSubmit)"
                             enctype="multipart/form-data"
                         >
-                            <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                                <p class="text-xl font-bold text-gray-800">
+                            <div class="t-surface__card-head">
+                                <p class="t-surface__title">
                                     @lang('installer::app.installer.index.create-administrator.title')
                                 </p>
                             </div>
 
-                            <div class="flex h-[484px] flex-col gap-3 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                            <div class="t-surface__card-body t-surface__card-body--scroll">
                                 <!-- Admin -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.create-administrator.admin')
                                     </x-installer::form.control-group.label>
 
@@ -908,8 +868,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Email -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.create-administrator.email')
                                     </x-installer::form.control-group.label>
 
@@ -926,8 +886,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Password -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.create-administrator.password')
                                     </x-installer::form.control-group.label>
 
@@ -943,8 +903,8 @@
                                 </x-installer::form.control-group>
 
                                 <!-- Confirm Password -->
-                                <x-installer::form.control-group class="mb-2.5">
-                                    <x-installer::form.control-group.label class="required">
+                                <x-installer::form.control-group class="t-field">
+                                    <x-installer::form.control-group.label class="t-field__label required">
                                         @lang('installer::app.installer.index.create-administrator.confirm-password')
                                     </x-installer::form.control-group.label>
 
@@ -963,7 +923,7 @@
                             <div class="flex items-center justify-end px-4 py-2.5">
                                 <button
                                     type="submit"
-                                    class="primary-button"
+                                    class="t-btn t-btn--primary"
                                     tabindex="0"
                                 >
                                     @lang('installer::app.installer.index.continue')
@@ -976,16 +936,16 @@
 
                 <!-- Installation Completed -->
                 <div
-                    class="w-full max-w-[568px] rounded-lg border border-gray-300 bg-white"
+                    class="t-surface__card t-surface__card--flush"
                     v-if="currentStep == 'installationCompleted'"
                 >
-                    <div class="flex items-center justify-between gap-2.5 border-b border-gray-300 px-4 py-3">
-                        <p class="text-xl font-bold text-gray-800">
+                    <div class="t-surface__card-head">
+                        <p class="t-surface__title">
                             @lang('installer::app.installer.index.installation-completed.title')
                         </p>
                     </div>
 
-                    <div class="flex h-[484px] flex-col justify-center gap-4 overflow-y-auto border-b border-gray-300 px-7 py-4">
+                    <div class="t-surface__card-body t-surface__card-body--scroll">
                         <div class="flex flex-col gap-4">
                             <div class="flex h-8 w-8 items-center justify-center rounded-full border border-green-500">
                                 <span class="icon-tick text-xl font-semibold text-green-500"></span>

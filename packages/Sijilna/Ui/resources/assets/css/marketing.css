@@ -1,0 +1,236 @@
+/*
+ * Marketing pages (blueprint §E.3, §G.4): the public site keeps the brand
+ * palette — admin is Twenty tokens + client accent, the site is the brand's.
+ * Twenty's tokens still supply type scale, radius and spacing rhythm, and the
+ * buttons and fields are the kit's primitives; the colours below are the one
+ * declared brand palette, referenced through custom properties everywhere else
+ * so the brand values live in exactly one place.
+ */
+:root {
+    --site-paper: #FAF7F1;
+    --site-ink: #12263A;
+    --site-blue: #0B3C5D;
+    --site-green: #1B6E5A;
+    --site-ochre: #B07D2B;
+    --site-secondary: #5A6472;
+    --site-line: #D9D2C4;
+    --site-danger: #B3261E;
+    --site-white: #FFFFFF;
+}
+
+html[lang="ar"] {
+    font-family: var(--t-font-family);
+}
+
+body.t-site {
+    margin: 0;
+    background: var(--site-paper);
+    color: var(--site-ink);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-md);
+    font-weight: var(--t-font-weight-medium);
+    line-height: 1.9;
+}
+
+.t-site .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 var(--t-spacing-5);
+}
+
+.t-site header.site {
+    border-block-end: 3px solid var(--site-ochre);
+    background: var(--site-white);
+}
+
+.t-site header.site .wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-6);
+    flex-wrap: wrap;
+    padding-block: var(--t-spacing-3);
+}
+
+.t-site .brand-name {
+    font-size: var(--t-font-size-lg);
+    font-weight: var(--t-font-weight-semi-bold);
+    color: var(--site-blue);
+    text-decoration: none;
+}
+
+.t-site nav.site {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--t-spacing-4);
+}
+
+.t-site nav.site a {
+    color: var(--site-blue);
+    text-decoration: none;
+    font-weight: var(--t-font-weight-medium);
+}
+
+.t-site nav.site a:hover,
+.t-site nav.site a:focus-visible {
+    text-decoration: underline;
+}
+
+.t-site h1 {
+    color: var(--site-blue);
+    font-size: var(--t-font-size-xxl);
+    line-height: 1.5;
+    margin-block: var(--t-spacing-8) var(--t-spacing-2);
+}
+
+.t-site h2 {
+    color: var(--site-blue);
+    font-size: var(--t-font-size-xl);
+    margin-block: var(--t-spacing-8) var(--t-spacing-2);
+}
+
+.t-site .tagline {
+    font-size: var(--t-font-size-lg);
+    color: var(--site-secondary);
+    margin-block: 0 var(--t-spacing-6);
+}
+
+.t-site .cta {
+    display: flex;
+    gap: var(--t-spacing-3);
+    flex-wrap: wrap;
+    margin-block: var(--t-spacing-5);
+}
+
+.t-site .cta .t-btn {
+    min-block-size: 40px;
+    padding-inline: var(--t-spacing-5);
+    font-weight: var(--t-font-weight-semi-bold);
+    text-decoration: none;
+}
+
+.t-site .cta .primary {
+    background: var(--site-blue);
+    border-color: var(--site-blue);
+    color: var(--site-white);
+}
+
+.t-site .cta .secondary {
+    border: 2px solid var(--site-blue);
+    background: var(--site-white);
+    color: var(--site-blue);
+}
+
+.t-site figure.shot {
+    margin-block: var(--t-spacing-4) var(--t-spacing-7);
+}
+
+.t-site figure.shot img {
+    inline-size: 100%;
+    block-size: auto;
+    display: block;
+    border: 1px solid var(--site-line);
+    border-radius: var(--t-border-radius-md);
+    background: var(--site-white);
+}
+
+.t-site figure.shot figcaption {
+    color: var(--site-secondary);
+    font-size: var(--t-font-size-sm);
+    margin-block-start: var(--t-spacing-2);
+}
+
+.t-site .prices-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.t-site table.prices {
+    border-collapse: collapse;
+    inline-size: 100%;
+    background: var(--site-white);
+}
+
+.t-site table.prices th,
+.t-site table.prices td {
+    border: 1px solid var(--site-line);
+    padding: var(--t-spacing-2) var(--t-spacing-3);
+    text-align: start;
+}
+
+.t-site table.prices th {
+    background: var(--site-blue);
+    color: var(--site-white);
+}
+
+.t-site form.contact {
+    display: grid;
+    gap: var(--t-spacing-3);
+    background: var(--site-white);
+    border: 1px solid var(--site-line);
+    border-radius: var(--t-border-radius-md);
+    padding: var(--t-spacing-5);
+    max-inline-size: 640px;
+}
+
+.t-site form.contact .t-field__label {
+    color: var(--site-blue);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-site form.contact .t-input,
+.t-site form.contact .t-textarea {
+    background: var(--site-paper);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+}
+
+.t-site form.contact .t-field__error,
+.t-site .field-error {
+    color: var(--site-danger);
+    font-size: var(--t-font-size-sm);
+}
+
+.t-site form.contact button[type="submit"] {
+    justify-self: start;
+    background: var(--site-blue);
+    border-color: var(--site-blue);
+    color: var(--site-white);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-site .notice-ok,
+.t-site .notice-err {
+    background: var(--site-white);
+    border-inline-start: 6px solid var(--site-green);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    margin-block: var(--t-spacing-5);
+}
+
+.t-site .notice-err {
+    border-inline-start-color: var(--site-danger);
+}
+
+.t-site .honeypot {
+    position: absolute;
+    inset-inline-start: -9999px;
+    block-size: 1px;
+    inline-size: 1px;
+    overflow: hidden;
+}
+
+.t-site footer.site {
+    border-block-start: 3px solid var(--site-ochre);
+    background: var(--site-white);
+    margin-block-start: var(--t-spacing-9);
+    padding-block: var(--t-spacing-5) var(--t-spacing-7);
+    color: var(--site-secondary);
+    font-size: var(--t-font-size-sm);
+}
+
+.t-site footer.site a {
+    color: var(--site-blue);
+}
+
+.t-site ul.feats li {
+    margin-block: var(--t-spacing-1);
+}

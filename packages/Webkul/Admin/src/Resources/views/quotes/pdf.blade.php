@@ -1,3 +1,4 @@
+{{-- Blueprint E.2: the document keeps its measured mm geometry and print CSS; slice 9 touched ink and type only (brand palette values, no var(--t-*) - mPDF resolves neither custom properties nor display-p3). --}}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html
     lang="{{ $locale = app()->getLocale() }}"
@@ -58,7 +59,7 @@
 
             body {
                 font-size: 10px;
-                color: #091341;
+                color: #12263A;
                 font-family: "{{ $fontFamily['regular'] }}";
             }
 
@@ -71,11 +72,11 @@
             }
 
             .page-header {
-                border-bottom: 1px solid #E9EFFC;
+                border-bottom: 1px solid #E8EEF2;
                 text-align: center;
                 font-size: 24px;
                 text-transform: uppercase;
-                color: #000DBB;
+                color: #0B3C5D;
                 padding: 24px 0;
                 margin: 0;
             }
@@ -142,8 +143,8 @@
             }
             
             table thead th {
-                background-color: #E9EFFC;
-                color: #000DBB;
+                background-color: #E8EEF2;
+                color: #0B3C5D;
                 padding: 6px 18px;
                 text-align: left;
             }
@@ -158,7 +159,7 @@
 
             table tbody td {
                 padding: 9px 18px;
-                border-bottom: 1px solid #E9EFFC;
+                border-bottom: 1px solid #E8EEF2;
                 text-align: left;
                 vertical-align: top;
             }
@@ -226,7 +227,7 @@
                 width: 250px;
                 padding-top: 5px;
                 padding-bottom: 5px;
-                background-color: #E9EFFC;
+                background-color: #E8EEF2;
                 white-space: nowrap;
             }
 

@@ -14,10 +14,10 @@
     </p>
 
     <div class="cta">
-        <a class="primary" href="{{ route('marketing.offer') }}">اطّلع على العرض والباقات</a>
-        <a class="secondary" href="{{ route('marketing.contact') }}">تواصل معنا</a>
+        <a class="t-btn primary" href="{{ route('marketing.offer') }}">اطّلع على العرض والباقات</a>
+        <a class="t-btn secondary" href="{{ route('marketing.contact') }}">تواصل معنا</a>
         @if (! empty($demoUrl))
-            <a class="secondary" href="{{ $demoUrl }}" rel="noopener">جرّب النسخة التجريبية</a>
+            <a class="t-btn secondary" href="{{ $demoUrl }}" rel="noopener">جرّب النسخة التجريبية</a>
         @endif
     </div>
 

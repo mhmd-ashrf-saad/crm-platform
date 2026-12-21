@@ -1,3 +1,3 @@
-<div {{ $attributes->merge(['class' => 'mb-2.5']) }}>
+<div {{ $attributes->merge(['class' => 't-field']) }}>
     {{ $slot }}
 </div>

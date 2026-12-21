@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Installer wizard chrome (blueprint §E.1): a centred flow on the kit's card
+ * and field primitives. Runs before the app is installed — no DB, no session,
+ * no admin shell; served statically from public/sijilna-ui/build. */
+.t-installer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+}
+
+.t-installer__aside {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--t-spacing-4);
+    padding: var(--t-spacing-8);
+    background-image: var(--t-background-radial-gradient);
+    background-color: var(--t-background-tertiary);
+}
+
+.t-installer__aside-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-4);
+    max-inline-size: 362px;
+    margin-inline: auto;
+}
+
+.t-installer__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--t-spacing-4);
+    padding: var(--t-spacing-6) var(--t-spacing-4);
+}
+
+.t-installer__stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-4);
+    inline-size: min(100%, 568px);
+}
+
+.t-installer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+}
+
+.t-installer__logo {
+    inline-size: auto;
+    max-inline-size: 180px;
+    block-size: 36px;
+    object-fit: contain;
+}
+
+.t-installer__note {
+    margin: 0;
+    color: var(--t-font-color-tertiary);
+    font-size: var(--t-font-size-xs);
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-installer__grid {
+    display: grid;
+    gap: var(--t-spacing-3);
+}
+
+@media (min-width: 1024px) {
+    .t-installer {
+        grid-template-columns: minmax(0, 362px) minmax(0, 1fr);
+    }
+
+    .t-installer__aside {
+        display: flex;
+    }
+}
+
+/* The wizard template renders the brand column and the active step card as
+ * sibling fragments; the layout places the column first and stacks the cards
+ * in the second cell so a step swap never shifts the page. */
+.t-installer__layout {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: var(--t-spacing-5);
+    min-block-size: 100dvh;
+    padding: var(--t-spacing-5) var(--t-spacing-4);
+}
+
+.t-installer__layout > * {
+    min-inline-size: 0;
+    inline-size: 100%;
+}
+
+@media (min-width: 1024px) {
+    .t-installer__layout {
+        grid-template-columns: minmax(0, 362px) minmax(0, 1fr);
+        gap: 0;
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .t-installer__layout > :first-child {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: stretch;
+    }
+
+    .t-installer__layout > :not(:first-child) {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        justify-self: center;
+        max-inline-size: 568px;
+        padding: var(--t-spacing-8);
+    }
+}
+
+.t-step__ok {
+    color: var(--t-tag-text-green);
+}
+
+.t-step__fail {
+    color: var(--t-font-color-danger);
+}

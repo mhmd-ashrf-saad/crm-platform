@@ -11,7 +11,7 @@
         <x-web_form::form.control-group.label
             :for="$fieldName"
             class="{{ $validations }}"
-            style="color: @vueSafe($webForm->attribute_label_color) !important;"
+            style="color: {{ \Webkul\WebForm\Providers\WebFormServiceProvider::escapeVueTemplate($webForm->attribute_label_color) }} !important;"
         >
             @vueSafe($attribute->name ?? $parentAttribute->name)
         </x-web_form::form.control-group.label>

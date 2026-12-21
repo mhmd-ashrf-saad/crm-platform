@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Public web form chrome (blueprint §E.4): the page is the form, so the control
+ * geometry is the clone's contribution — no admin shell. */
+.t-webform {
+    display: grid;
+    min-block-size: 100dvh;
+    place-items: center;
+    padding: var(--t-spacing-5) var(--t-spacing-4);
+    font-family: var(--t-font-family);
+}
+
+.t-webform__stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--t-spacing-3);
+    inline-size: min(100%, 560px);
+}
+
+.t-webform__logo {
+    inline-size: auto;
+    max-inline-size: 180px;
+    block-size: 36px;
+    object-fit: contain;
+}
+
+.t-webform__title {
+    margin: 0;
+    text-align: center;
+    font-size: var(--t-font-size-lg);
+    font-weight: var(--t-font-weight-semi-bold);
+    line-height: 1.35;
+}
+
+.t-webform__description {
+    margin: 0;
+    text-align: center;
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-webform__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--t-spacing-4);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    box-shadow: var(--t-box-shadow-light);
+}
+
+.t-webform__fields {
+    display: grid;
+    gap: var(--t-spacing-3);
+}
+
+.t-webform__actions {
+    display: flex;
+    justify-content: center;
+    padding-block-start: var(--t-spacing-1);
+}
+
+.t-webform__submit {
+    position: relative;
+    min-inline-size: 160px;
+}
+
+.t-webform__submit-label {
+    display: block;
+    inline-size: 100%;
+    opacity: 0;
+}

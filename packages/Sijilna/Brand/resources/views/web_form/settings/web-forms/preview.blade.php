@@ -5,9 +5,9 @@
 
     <!-- Web Form -->
     <v-web-form>
-        <div class="flex h-[100vh] items-center justify-center">
-            <div class="flex flex-col items-center gap-5">
-                <x-web_form::spinner />
+        <div class="t-webform">
+            <div class="t-webform__stack">
+                <span class="t-spinner" role="status" aria-hidden="true"></span>
             </div>
         </div>
     </v-web-form>
@@ -18,14 +18,14 @@
             id="v-web-form-template"
         >
             <div
-                class="sijilna-webform-page flex h-[100vh] items-center justify-center"
+                class="t-webform"
                 style="background-color: @vueSafe($webForm->background_color)"
             >
-                <div class="flex flex-col items-center gap-5">
+                <div class="t-webform__stack">
                     <!-- Logo -->
                     @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                         <img
-                            class="w-max"
+                            class="t-webform__logo"
                             src="{{ $logo === \Sijilna\Brand\Brand::PUBLISHED_LOGO_PATH && request()->cookie('dark_mode')
                                 ? \Sijilna\Brand\Brand::assetUrlPath(app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar-reversed.svg' : 'sijilna-wordmark-reversed.svg')
                                 : \Sijilna\Brand\Brand::storedUrlPath($logo) }}"
@@ -33,14 +33,14 @@
                         />
                     @else
                         <img
-                            class="w-max"
+                            class="t-webform__logo"
                             src="{{ \Sijilna\Brand\Brand::assetUrlPath(app()->getLocale() === 'ar' ? 'sijilna-wordmark-ar.svg' : 'sijilna-wordmark.svg') }}"
                             alt="{{ config('app.name') }}"
                         />
                     @endif
 
                     <h1
-                        class="sijilna-webform-title text-2xl font-bold"
+                        class="t-webform__title"
                         @if (! request()->cookie('dark_mode'))
                             style="color: @vueSafe($webForm->form_title_color) !important;"
                         @endif
@@ -48,10 +48,10 @@
                         @vueSafe($webForm->title)
                     </h1>
 
-                    <p class="sijilna-webform-description mt-2 text-base text-gray-600">@vueSafe($webForm->description)</p>
+                    <p class="t-webform__description">@vueSafe($webForm->description)</p>
 
                     <div
-                        class="sijilna-webform-card box-shadow flex min-w-[300px] flex-col rounded-lg border border-gray-300 bg-white p-4 dark:bg-gray-900"
+                        class="t-webform__card"
                         style="background-color: @vueSafe($webForm->form_background_color)"
                     >
                         {!! view_render_event('web_forms.web_forms.form_controls.before', ['webForm' => $webForm]) !!}
@@ -66,17 +66,19 @@
                                 @submit="handleSubmit($event, create)"
                                 ref="webForm"
                             >
-                                @include('web_form::settings.web-forms.controls')
+                                <div class="t-webform__fields">
+                                    @include('web_form::settings.web-forms.controls')
+                                </div>
 
                                 <input type="text" name="honeypot" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
 
-                                <div class="flex justify-center">
+                                <div class="t-webform__actions">
                                     <x-web_form::button
-                                        class="primary-button"
+                                        class="t-btn t-btn--primary t-webform__submit"
                                         :title="$webForm->submit_button_label"
                                         ::loading="isStoring"
                                         ::disabled="isStoring"
-                                        style="background-color: @vueSafe($webForm->form_submit_button_color) !important"
+                                        style="background-color: {{ \Webkul\WebForm\Providers\WebFormServiceProvider::escapeVueTemplate($webForm->form_submit_button_color) }} !important"
                                     />
                                 </div>
                             </form>

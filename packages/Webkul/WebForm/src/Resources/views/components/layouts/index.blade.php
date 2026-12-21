@@ -32,8 +32,12 @@
 
     @stack('meta')
 
+    <link rel="stylesheet" href="{{ asset('sijilna-ui/build/form.css') }}" />
+
+    <script type="module" src="{{ asset('sijilna-ui/build/form.js') }}"></script>
+
     {{
-        vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'webform')
+        vite()->set(['src/Resources/assets/js/app.js'], 'webform')
     }}
 
     <link
@@ -66,7 +70,7 @@
     {!! view_render_event('webform.layout.head') !!}
 </head>
 
-<body class="dark:bg-gray-950">
+<body class="t-ui t-webform-body">
     {!! view_render_event('webform.layout.body.before') !!}
 
     <div id="app">

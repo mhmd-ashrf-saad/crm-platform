@@ -1,0 +1,748 @@
+/*
+ * Surface primitive layer for the non-Twenty surfaces (blueprint §E):
+ * the public web form (form.css), the installer wizard (installer.css) and
+ * the marketing pages (marketing.css).
+ *
+ * Those three bundles carry the tokens plus only the primitives they compose —
+ * never the admin shell, the island registry or the record table (§E.1, §E.3,
+ * §E.4). The rules below mirror the kit's own definitions in components.css so
+ * a control looks the same on a public page as it does inside the admin; they
+ * live in this separate file because the admin bundle cannot be trimmed for a
+ * public surface and components.css is append-only while parallel lanes run.
+ */
+
+/* ------------------------------------------------------------------ focus */
+
+.t-ui:focus-visible,
+.t-ui :focus-visible,
+.t-focus-ring {
+    outline: 2px solid var(--t-background-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--t-accent-accent9);
+}
+
+.t-focus-ring {
+    display: inline-block;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.t-ui,
+body {
+    font-family: var(--t-font-family);
+}
+
+/* -------------------------------------------------------------- typography */
+
+.t-text {
+    margin: 0;
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-weight: var(--t-font-weight-regular);
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-text--xxs { font-size: var(--t-font-size-xxs); }
+.t-text--xs { font-size: var(--t-font-size-xs); }
+.t-text--sm { font-size: var(--t-font-size-sm); }
+.t-text--md { font-size: var(--t-font-size-md); }
+.t-text--lg { font-size: var(--t-font-size-lg); }
+.t-text--regular { font-weight: var(--t-font-weight-regular); }
+.t-text--medium { font-weight: var(--t-font-weight-medium); }
+.t-text--semibold { font-weight: var(--t-font-weight-semi-bold); }
+.t-text--primary { color: var(--t-font-color-primary); }
+.t-text--secondary { color: var(--t-font-color-secondary); }
+.t-text--tertiary { color: var(--t-font-color-tertiary); }
+.t-text--light { color: var(--t-font-color-light); }
+.t-text--inverted { color: var(--t-font-color-inverted); }
+.t-text--danger { color: var(--t-font-color-danger); }
+
+/* ----------------------------------------------------------------- buttons */
+
+.t-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--t-spacing-1);
+    min-block-size: 32px;
+    min-inline-size: 24px;
+    padding-inline: var(--t-spacing-3);
+    border: 1px solid transparent;
+    border-radius: var(--t-border-radius-sm);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: var(--si-motion-instant);
+    transition-timing-function: ease;
+}
+
+.t-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.t-btn--sm { min-block-size: 28px; padding-inline: var(--t-spacing-2); font-size: var(--t-font-size-xs); }
+.t-btn--lg { min-block-size: 40px; padding-inline: var(--t-spacing-4); font-size: var(--t-font-size-md); }
+
+.t-btn--primary {
+    background: var(--t-accent-accent9);
+    color: var(--t-font-color-on-accent);
+}
+
+.t-btn--primary:hover:not(:disabled) {
+    background: var(--t-accent-accent10);
+}
+
+.t-btn--secondary {
+    border-color: var(--t-border-color-medium);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+}
+
+.t-btn--secondary:hover:not(:disabled) {
+    background: var(--t-background-secondary);
+}
+
+.t-btn--tertiary {
+    background: transparent;
+    color: var(--t-font-color-secondary);
+}
+
+.t-btn--tertiary:hover:not(:disabled) {
+    background: var(--t-background-secondary);
+    color: var(--t-font-color-primary);
+}
+
+.t-btn--danger {
+    background: var(--t-font-color-danger);
+    color: var(--t-font-color-inverted);
+}
+
+.t-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+}
+
+.t-icon--directional {
+    transform: scaleX(var(--si-dir, 1));
+}
+
+[dir="rtl"] .t-icon--directional {
+    transform: scaleX(-1);
+}
+
+/* ------------------------------------------------------------------- cards */
+
+.t-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    padding: var(--t-spacing-4);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+}
+
+.t-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.t-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.t-spinner {
+    display: inline-block;
+    inline-size: var(--si-spinner-size, 16px);
+    block-size: var(--si-spinner-size, 16px);
+    border: 2px solid var(--t-border-color-light);
+    border-block-start-color: var(--t-accent-accent9);
+    border-radius: var(--t-border-radius-rounded);
+    animation: t-spinner-rotate var(--si-motion-slow) linear infinite;
+}
+
+@keyframes t-spinner-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .t-spinner {
+        animation-duration: 3s;
+    }
+}
+
+/* ------------------------------------------------------------------ fields */
+
+.t-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+    min-inline-size: 0;
+    font-family: var(--t-font-family);
+    color: var(--t-font-color-primary);
+}
+
+.t-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+    line-height: var(--t-text-line-height-md);
+    color: var(--t-font-color-secondary);
+}
+
+.t-field__required {
+    color: var(--t-font-color-danger);
+}
+
+.t-field__hint {
+    margin: 0;
+    font-size: var(--t-font-size-xs);
+    line-height: var(--t-text-line-height-lg);
+    color: var(--t-font-color-tertiary);
+}
+
+.t-field__error {
+    margin: 0;
+    font-size: var(--t-font-size-xs);
+    line-height: var(--t-text-line-height-lg);
+    color: var(--t-font-color-danger);
+}
+
+.t-input,
+.t-textarea,
+.t-select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 36px;
+    padding-block: 6px;
+    padding-inline: var(--t-spacing-3);
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-regular);
+    line-height: var(--t-text-line-height-md);
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--si-motion-instant);
+}
+
+.t-textarea {
+    display: block;
+    resize: vertical;
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-input::placeholder,
+.t-textarea::placeholder {
+    color: var(--t-font-color-tertiary);
+}
+
+.t-input:hover,
+.t-textarea:hover,
+.t-select:hover {
+    border-color: var(--t-border-color-strong);
+}
+
+.t-input:focus,
+.t-textarea:focus,
+.t-select:focus {
+    outline: none;
+    border-color: var(--t-accent-accent9);
+    box-shadow: 0 0 0 3px var(--t-accent-accent5);
+}
+
+.t-input--number {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.t-field--error .t-input,
+.t-field--error .t-textarea,
+.t-field--error .t-select {
+    border-color: var(--t-border-color-danger);
+}
+
+.t-field--error .t-input:focus,
+.t-field--error .t-textarea:focus,
+.t-field--error .t-select:focus {
+    box-shadow: 0 0 0 3px var(--t-background-danger);
+}
+
+.t-select {
+    appearance: none;
+    padding-inline-end: var(--t-spacing-6);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 14px) center, calc(100% - 9px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+
+[dir="rtl"] .t-select {
+    background-position-x: 14px, 9px;
+}
+
+.t-checkbox {
+    box-sizing: border-box;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 0;
+    accent-color: var(--t-accent-accent9);
+}
+
+.t-check-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-1);
+}
+
+.t-check-option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    min-block-size: 24px;
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-md);
+    cursor: pointer;
+}
+
+.t-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--t-spacing-2);
+    padding-block-start: var(--t-spacing-3);
+}
+
+/* ------------------------------------------------------------------- flash */
+
+.t-flash-stack {
+    position: fixed;
+    inset-block-end: var(--t-spacing-4);
+    inset-inline: 0;
+    z-index: 10040;
+    display: grid;
+    justify-items: center;
+    gap: var(--t-spacing-2);
+    pointer-events: none;
+}
+
+.t-flash-stack > * {
+    pointer-events: auto;
+}
+
+.t-snackbar {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--t-spacing-2);
+    max-inline-size: min(100% - var(--t-spacing-4), 420px);
+    padding: var(--t-spacing-3);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary-inverted);
+    color: var(--t-font-color-inverted);
+    box-shadow: var(--t-box-shadow-strong);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-md);
+}
+
+.t-snackbar--success {
+    border-color: var(--t-tag-background-green);
+}
+
+.t-snackbar--error {
+    border-color: var(--t-border-color-danger);
+}
+
+.t-snackbar__body {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+.t-snackbar__title {
+    margin: 0;
+}
+
+.t-snackbar__close {
+    flex: none;
+    padding: 0 var(--t-spacing-1);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* --------------------------------------------------- surface page chrome */
+
+.t-surface {
+    display: grid;
+    min-block-size: 100dvh;
+    background: var(--t-background-primary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+}
+
+.t-surface__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--t-spacing-4);
+    padding: var(--t-spacing-6) var(--t-spacing-4);
+}
+
+.t-surface__stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--t-spacing-4);
+    inline-size: min(100%, 380px);
+}
+
+.t-surface__stack--wide {
+    inline-size: min(100%, 568px);
+}
+
+.t-surface__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+}
+
+.t-surface__logo {
+    inline-size: auto;
+    max-inline-size: 180px;
+    block-size: 36px;
+    object-fit: contain;
+}
+
+.t-surface__title {
+    margin: 0;
+    color: var(--t-font-color-primary);
+    font-size: var(--t-font-size-lg);
+    font-weight: var(--t-font-weight-semi-bold);
+    line-height: 1.35;
+}
+
+.t-surface__lead {
+    margin: 0;
+    color: var(--t-font-color-secondary);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-lg);
+}
+
+.t-surface__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    padding: var(--t-spacing-5);
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-md);
+    background: var(--t-background-primary);
+    box-shadow: var(--t-box-shadow-light);
+}
+
+.t-surface__card--flush {
+    padding: 0;
+    gap: 0;
+}
+
+.t-surface__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    border-block-end: 1px solid var(--t-border-color-light);
+}
+
+.t-surface__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-3);
+    padding: var(--t-spacing-4);
+    overflow-y: auto;
+}
+
+.t-surface__card-body--scroll {
+    max-block-size: min(486px, 60dvh);
+}
+
+.t-surface__card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    padding: var(--t-spacing-3) var(--t-spacing-4);
+    border-block-start: 1px solid var(--t-border-color-light);
+}
+
+.t-surface__footnote {
+    margin: 0;
+    color: var(--t-font-color-tertiary);
+    font-size: var(--t-font-size-xs);
+    text-align: center;
+}
+
+.t-surface__link {
+    color: var(--t-accent-accent9);
+    font-size: var(--t-font-size-sm);
+    font-weight: var(--t-font-weight-medium);
+    text-decoration: none;
+}
+
+.t-surface__link:hover {
+    text-decoration: underline;
+}
+
+/* -------------------------------------------------------------- stepper */
+
+.t-step {
+    display: grid;
+    gap: var(--t-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--t-font-family);
+}
+
+.t-step__item {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    color: var(--t-font-color-tertiary);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-md);
+}
+
+.t-step__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-rounded);
+    color: var(--t-font-color-tertiary);
+    font-size: var(--t-font-size-xxs);
+    font-variant-numeric: tabular-nums;
+}
+
+.t-step__item--active {
+    color: var(--t-font-color-primary);
+    font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-step__item--active .t-step__marker {
+    border-color: var(--t-accent-accent9);
+    color: var(--t-accent-accent9);
+}
+
+.t-step__item--complete {
+    color: var(--t-font-color-secondary);
+}
+
+.t-step__item--complete .t-step__marker {
+    border-color: var(--t-accent-accent9);
+    background: var(--t-accent-accent9);
+    color: var(--t-font-color-on-accent);
+}
+
+.t-step__item--error .t-step__marker {
+    border-color: var(--t-border-color-danger);
+    color: var(--t-font-color-danger);
+}
+
+/* ------------------------------------------------------------- list rows */
+
+.t-surface__list {
+    display: grid;
+    gap: var(--t-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.t-surface__list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    font-size: var(--t-font-size-sm);
+    line-height: var(--t-text-line-height-md);
+    color: var(--t-font-color-secondary);
+}
+
+.t-surface__list-item--ok .t-icon {
+    color: var(--t-tag-text-green);
+}
+
+.t-surface__list-item--fail .t-icon {
+    color: var(--t-font-color-danger);
+}
+
+.t-surface__muted {
+    color: var(--t-font-color-tertiary);
+    font-weight: var(--t-font-weight-regular);
+}
+
+@media (max-width: 767px) {
+    .t-surface__card-body--scroll {
+        max-block-size: none;
+    }
+}
+
+/* ------------------------------------------------- field state modifiers */
+
+.t-input--error,
+.t-textarea--error,
+.t-select--error {
+    border-color: var(--t-border-color-danger);
+}
+
+.t-input--error:focus,
+.t-textarea--error:focus,
+.t-select--error:focus {
+    box-shadow: 0 0 0 3px var(--t-background-danger);
+}
+
+.t-input--file {
+    padding-block: 3px;
+    line-height: 1.6;
+}
+
+.t-input--file::file-selector-button {
+    margin-inline-end: var(--t-spacing-2);
+    padding: 2px var(--t-spacing-2);
+    border: 1px solid var(--t-border-color-medium);
+    border-radius: var(--t-border-radius-sm);
+    background: var(--t-background-secondary);
+    color: var(--t-font-color-primary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-xs);
+    cursor: pointer;
+}
+
+.t-input--color {
+    padding: 2px;
+    block-size: 36px;
+}
+
+.t-input-group {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-input-affix {
+    flex: none;
+    color: var(--t-font-color-secondary);
+    font-family: var(--t-font-family);
+    font-size: var(--t-font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.t-input-group > .t-input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+.t-input--bare {
+    border-color: transparent;
+    background: transparent;
+}
+
+.t-select--multiple {
+    min-block-size: 72px;
+    padding-block: var(--t-spacing-2);
+    background-image: none;
+}
+
+/* --------------------------------------------------------------- switch */
+
+.t-switch-field {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    cursor: pointer;
+}
+
+.t-switch__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    opacity: 0;
+}
+
+.t-switch__track {
+    position: relative;
+    display: inline-block;
+    inline-size: 36px;
+    block-size: 20px;
+    border-radius: var(--t-border-radius-pill);
+    background: var(--t-background-transparent-strong);
+    transition: background-color var(--si-motion-instant);
+}
+
+.t-switch__track::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: var(--t-border-radius-rounded);
+    background: var(--t-background-primary);
+    transition: inset-inline-start var(--si-motion-fast);
+}
+
+.t-switch__input:checked + .t-switch__track {
+    background: var(--t-accent-accent9);
+}
+
+.t-switch__input:checked + .t-switch__track::after {
+    inset-inline-start: 18px;
+}
+
+.t-switch__input:focus-visible + .t-switch__track {
+    outline: 2px solid var(--t-background-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--t-accent-accent9);
+}
