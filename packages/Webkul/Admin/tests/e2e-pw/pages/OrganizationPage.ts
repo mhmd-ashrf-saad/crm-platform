@@ -44,7 +44,7 @@ export default class OrganizationPage extends CoreLocators{
     {
         super(page)
         this.page=page
-        this.firstOrganization= page.locator(`(//p[@class="break-words"])[1]`);
+        this.firstOrganization = page.locator('.t-datagrid__row').first();
 
     }
     async navigateToOrganization()

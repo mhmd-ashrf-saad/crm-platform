@@ -13195,3 +13195,9 @@ button.t-checkbox:disabled {
     color: var(--t-font-color-tertiary);
     inset-inline-end: var(--t-spacing-2);
 }
+
+/* Legacy inline email/phone labels inside the record panel: secondary token passes 4.5:1 */
+.t-record-attributes .text-gray-500,
+.dark .t-record-attributes .text-gray-500 {
+    color: var(--t-font-color-secondary);
+}

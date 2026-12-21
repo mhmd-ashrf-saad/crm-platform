@@ -346,3 +346,10 @@
     line-height: 1.5;
     letter-spacing: normal;
 }
+
+/* Slice-4 contacts forms host the legacy lookup editor inside the wide form grid */
+:lang(ar) .t-form-grid--wide .overflow-hidden.text-ellipsis {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+}

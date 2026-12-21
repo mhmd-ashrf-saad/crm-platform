@@ -98,7 +98,15 @@ it('renders the rebuilt record-table island for the leads table and keeps the le
         ->get('/admin/contacts/persons');
 
     expect($persons->getStatusCode())->toBe(200);
-    expect($persons->getContent())->toContain('v-datagrid-template');
+    expect($persons->getContent())->toContain('data-sijilna-island="record-table"');
+    expect($persons->getContent())->not->toContain('v-datagrid-template');
+
+    $legacy = test()
+        ->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/settings/tags');
+
+    expect($legacy->getStatusCode())->toBe(200);
+    expect($legacy->getContent())->toContain('v-datagrid-template');
 });
 
 it('serves the unchanged datagrid JSON payload and honours search, sort and pagination', function () {

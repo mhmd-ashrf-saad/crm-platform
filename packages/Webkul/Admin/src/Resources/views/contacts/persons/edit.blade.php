@@ -1,4 +1,3 @@
-
 <x-admin::layouts>
     <!-- Page Title -->
     <x-slot:title>
@@ -12,9 +11,9 @@
         method="PUT"
         enctype="multipart/form-data"
     >
-        <div class="flex flex-col gap-4">
-            <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                <div class="flex flex-col gap-2">
+        <div class="t-form-page">
+            <header class="t-page-header t-page-header--sticky">
+                <div class="t-page-header__copy">
                     {!! view_render_event('admin.persons.edit.breadcrumbs.before') !!}
 
                     <x-admin::breadcrumbs
@@ -24,52 +23,51 @@
 
                     {!! view_render_event('admin.persons.edit.breadcrumbs.after') !!}
 
-                    <div class="text-xl font-bold dark:text-white">
+                    <h1 class="t-page-header__title">
                         @lang('admin::app.contacts.persons.edit.title')
-                    </div>
+                    </h1>
                 </div>
 
-                <div class="flex items-center gap-x-2.5">
-                    <!--  Save button for Person -->
-                    <div class="flex items-center gap-x-2.5">
-                        {!! view_render_event('admin.persons.edit.save_button.before') !!}
+                <div class="t-page-header__actions">
+                    {!! view_render_event('admin.persons.edit.save_button.before') !!}
 
-                        <button
-                            type="submit"
-                            class="primary-button"
-                        >
-                            @lang('admin::app.contacts.persons.edit.save-btn')
-                        </button>
+                    <button
+                        type="submit"
+                        class="t-btn t-btn--primary"
+                    >
+                        @lang('admin::app.contacts.persons.edit.save-btn')
+                    </button>
 
-                        {!! view_render_event('admin.persons.edit.save_button.after') !!}
-                    </div>
+                    {!! view_render_event('admin.persons.edit.save_button.after') !!}
                 </div>
-            </div>
+            </header>
 
-            <div class="box-shadow rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <section class="t-form-card t-form-section">
                 {!! view_render_event('admin.contacts.persons.edit.form_controls.before') !!}
 
-                <x-admin::attributes
-                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                        ['code', 'NOTIN', ['organization_id']],
-                        'entity_type' => 'persons',
-                    ])"
-                    :custom-validations="[
-                        'name' => [
-                            'min:2',
-                            'max:100',
-                        ],
-                        'job_title' => [
-                            'max:100',
-                        ],
-                    ]"
-                    :entity="$person"
-                />
+                <div class="t-form-grid t-form-grid--wide">
+                    <x-admin::attributes
+                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
+                            ['code', 'NOTIN', ['organization_id']],
+                            'entity_type' => 'persons',
+                        ])"
+                        :custom-validations="[
+                            'name' => [
+                                'min:2',
+                                'max:100',
+                            ],
+                            'job_title' => [
+                                'max:100',
+                            ],
+                        ]"
+                        :entity="$person"
+                    />
+                </div>
 
                 <v-organization></v-organization>
 
                 {!! view_render_event('admin.contacts.persons.edit.form_controls.after') !!}
-            </div>
+            </section>
         </div>
     </x-admin::form>
 

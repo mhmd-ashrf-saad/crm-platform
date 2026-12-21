@@ -3,16 +3,42 @@
         @lang('admin::app.contacts.persons.view.title', ['name' => strip_tags($person->name)])
     </x-slot>
 
-    <!-- Content -->
-    <div class="flex gap-4 max-lg:flex-wrap">
+    @php
+        $tagsConfig = [
+            'attachEndpoint' => route('admin.contacts.persons.tags.attach', $person->id),
+            'detachEndpoint' => route('admin.contacts.persons.tags.detach', $person->id),
+            'tags' => $person->tags->map(fn ($tag) => [
+                'id' => $tag->id,
+                'name' => $tag->name,
+                'color' => $tag->color,
+            ])->values()->all(),
+            'permissions' => [
+                'create' => bouncer()->hasPermission('settings.other_settings.tags.create'),
+            ],
+            'labels' => [
+                'settings' => trans('admin::app.contacts.persons.view.tags.settings'),
+                'placeholder' => trans('admin::app.contacts.persons.view.tags.placeholder'),
+                'loading' => trans('admin::app.contacts.persons.view.tags.loading'),
+                'addNew' => trans('admin::app.contacts.persons.view.tags.add-new'),
+                'noResults' => trans('admin::app.contacts.persons.view.tags.no-results'),
+                'attached' => trans('admin::app.contacts.persons.view.tags.attached'),
+                'detached' => trans('admin::app.contacts.persons.view.tags.detached'),
+                'empty' => trans('admin::app.contacts.persons.view.tags.empty'),
+            ],
+            'routes' => [
+                'search' => route('admin.settings.tags.search'),
+                'store' => route('admin.settings.tags.store'),
+            ],
+        ];
+    @endphp
+
+    <div class="t-record-show">
         <!-- Left Panel -->
         {!! view_render_event('admin.contact.persons.view.left.before', ['person' => $person]) !!}
 
-        <div class="max-lg:min-w-full max-lg:max-w-full [&>div:last-child]:border-b-0 lg:sticky lg:top-[73px] flex min-w-[394px] max-w-[394px] flex-col self-start rounded-lg border border-gray-300 bg-white dark:border-gray-800 dark:bg-gray-900">
-            <!-- Person Information -->
-            <div class="flex w-full flex-col gap-2 border-b border-gray-300 p-4 dark:border-gray-800">
-                <!-- Breadcrumbs -->
-                <div class="flex items-center justify-between">
+        <aside class="t-record-show__side">
+            <section class="t-record-panel t-record-show__head">
+                <div class="t-record-show__breadcrumbs">
                     <x-admin::breadcrumbs
                         name="contacts.persons.view"
                         :entity="$person"
@@ -22,32 +48,25 @@
                 {!! view_render_event('admin.contact.persons.view.tags.before', ['person' => $person]) !!}
 
                 <!-- Tags -->
-                <x-admin::tags
-                    :attach-endpoint="route('admin.contacts.persons.tags.attach', $person->id)"
-                    :detach-endpoint="route('admin.contacts.persons.tags.detach', $person->id)"
-                    :added-tags="$person->tags"
-                />
+                <div class="t-record-person__tags">
+                    <x-sijilna-ui::island name="record-tags" :config="$tagsConfig" />
+                </div>
 
                 {!! view_render_event('admin.contact.persons.view.tags.after', ['person' => $person]) !!}
 
-                
+                {!! view_render_event('admin.contact.persons.view.title.before', ['person' => $person]) !!}
+
                 <!-- Title -->
-                <div class="mb-4 flex flex-col gap-0.5">
-                    {!! view_render_event('admin.contact.persons.view.title.before', ['person' => $person]) !!}
+                <h1 class="t-record-show__title">{{ $person->name }}</h1>
 
-                    <h3 class="text-lg font-bold dark:text-white">
-                        {{ $person->name }}
-                    </h3>
+                @if ($person->job_title)
+                    <p class="t-record-person__meta">{{ $person->job_title }}</p>
+                @endif
 
-                    <p class="dark:text-white">
-                        {{ $person->job_title }}
-                    </p>
+                {!! view_render_event('admin.contact.persons.view.title.after', ['person' => $person]) !!}
 
-                    {!! view_render_event('admin.contact.persons.view.title.after', ['person' => $person]) !!}
-                </div>
-                
                 <!-- Activity Actions -->
-                <div class="flex flex-wrap gap-2">
+                <div class="t-record-show__actions">
                     {!! view_render_event('admin.contact.persons.view.actions.before', ['person' => $person]) !!}
 
                     <!-- Mail Activity Action -->
@@ -76,25 +95,25 @@
 
                     {!! view_render_event('admin.contact.persons.view.actions.after', ['person' => $person]) !!}
                 </div>
-            </div>
+            </section>
 
             <!-- Person Attributes -->
             @include ('admin::contacts.persons.view.attributes')
 
             <!-- Contact Organization -->
             @include ('admin::contacts.persons.view.organization')
-        </div>
+        </aside>
 
         {!! view_render_event('admin.contact.persons.view.left.after', ['person' => $person]) !!}
 
         <!-- Right Panel -->
-        <div class="flex w-full min-w-0 flex-col gap-4 rounded-lg">
+        <main class="t-record-show__main">
             {!! view_render_event('admin.contact.persons.view.right.before', ['person' => $person]) !!}
 
-            <!-- Stages Navigation -->
+            <!-- Activities Timeline -->
             <x-admin::activities :endpoint="route('admin.contacts.persons.activities.index', $person->id)" />
 
             {!! view_render_event('admin.contact.persons.view.right.after', ['person' => $person]) !!}
-        </div>
+        </main>
     </div>
 </x-admin::layouts>

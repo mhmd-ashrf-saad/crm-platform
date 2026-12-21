@@ -42,7 +42,7 @@ export default class PersonsPage extends CoreLocators {
     constructor(page: Page) {
         super(page),
             this.page = page
-            this.firstPerson= page.locator(`(//div[@class="flex flex-col gap-1.5 dark:text-gray-300"])[1]`);
+            this.firstPerson = page.locator('.t-datagrid__row').first();
     }
 
     async navigageToPersonsPage() {
