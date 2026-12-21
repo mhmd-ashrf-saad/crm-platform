@@ -1,28 +1,40 @@
+@props([
+    'attribute' => null,
+    'value' => null,
+    'validations' => '',
+])
+
 @if (isset($attribute))
     <v-phone-component
         :attribute="{{ json_encode($attribute) }}"
         :validations="'{{ $validations }}'"
         :value="{{ json_encode(old($attribute->code) ?? $value) }}"
     >
-        <div class="mb-2 flex items-center">
-            <input
-                type="text"
-                class="w-full rounded rounded-r-none border border-gray-300 px-2.5 py-2 text-sm font-normal text-gray-800 hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
-            >
+        <div class="t-phone-rows">
+            <div class="t-contact-row">
+                <input
+                    type="text"
+                    class="t-input"
+                    inputmode="tel"
+                    dir="ltr"
+                    aria-label="{{ $attribute->name }}"
+                />
 
-            <div class="relative">
-                <select class="custom-select w-full rounded rounded-l-none border bg-white px-2.5 py-2 text-sm font-normal text-gray-800 hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 ltr:pr-8 rtl:pl-8">
+                <select
+                    class="t-select"
+                    aria-label="{{ $attribute->name }}"
+                >
                     <option value="work" selected>@lang('admin::app.common.custom-attributes.work')</option>
                     <option value="home">@lang('admin::app.common.custom-attributes.home')</option>
                 </select>
             </div>
+
+            <span class="t-add-row">
+                <svg class="t-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+
+                @lang('admin::app.common.custom-attributes.add-more')
+            </span>
         </div>
-
-        <span class="flex cursor-pointer items-center gap-2 text-brandColor">
-            <i class="icon-add text-md !text-brandColor"></i>
-
-            @lang("admin::app.common.custom-attributes.add-more")
-        </span>
     </v-phone-component>
 @endif
 
@@ -31,56 +43,75 @@
         type="text/x-template"
         id="v-phone-component-template"
     >
-        <template v-for="(contactNumber, index) in contactNumbers">
-            <div class="mb-2 flex items-center">
-                <x-admin::form.control-group.control
-                    type="text"
-                    ::id="attribute.code"
-                    ::name="`${attribute['code']}[${index}][value]`"
-                    class="rounded-r-none"
-                    ::rules="getValidation"
-                    ::label="attribute.name"
-                    v-model="contactNumber['value']"
-                    ::disabled="isDisabled"
-                />
-
-                <div class="relative">
-                    <x-admin::form.control-group.control
-                        type="select"
-                        ::id="attribute.code"
-                        ::name="`${attribute['code']}[${index}][label]`"
-                        class="rounded-l-none ltr:pr-8 rtl:pl-8"
-                        rules="required"
-                        ::label="attribute.name"
-                        v-model="contactNumber['label']"
-                        ::disabled="isDisabled"
+        <div class="t-phone-rows">
+            <template v-for="(contactNumber, index) in contactNumbers" :key="index">
+                <div class="t-contact-row">
+                    <v-field
+                        v-slot="{ field, errors }"
+                        :name="`${attribute['code']}[${index}][value]`"
+                        :rules="getValidation"
+                        v-model="contactNumber['value']"
                     >
-                        <option value="work">@lang('admin::app.common.custom-attributes.work')</option>
-                        <option value="home">@lang('admin::app.common.custom-attributes.home')</option>
-                    </x-admin::form.control-group.control>
+                        <input
+                            type="text"
+                            :id="index === 0 ? attribute['code'] : `${attribute['code']}-${index}`"
+                            :aria-label="index === 0 ? undefined : `${attribute['name']} ${index + 1}`"
+                            v-bind="field"
+                            class="t-input"
+                            :class="[errors.length ? 't-input--error' : '']"
+                            :aria-invalid="errors.length ? 'true' : undefined"
+                            inputmode="tel"
+                            dir="ltr"
+                            :disabled="isDisabled"
+                        />
+                    </v-field>
+
+                    <v-field
+                        v-slot="{ field, errors }"
+                        :name="`${attribute['code']}[${index}][label]`"
+                        rules="required"
+                        v-model="contactNumber['label']"
+                    >
+                        <select
+                            v-bind="field"
+                            class="t-select"
+                            :class="[errors.length ? 't-select--error' : '']"
+                            :aria-label="`${attribute['name']} — ${contactNumber['label']}`"
+                            :disabled="isDisabled"
+                        >
+                            <option value="work">@lang('admin::app.common.custom-attributes.work')</option>
+                            <option value="home">@lang('admin::app.common.custom-attributes.home')</option>
+                        </select>
+                    </v-field>
+
+                    <button
+                        type="button"
+                        v-if="contactNumbers.length > 1"
+                        class="t-icon-btn t-icon-btn--sm"
+                        aria-label="@lang('admin::app.common.delete')"
+                        :disabled="isDisabled"
+                        @click="remove(contactNumber)"
+                    >
+                        <svg class="t-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
                 </div>
 
-                <i
-                    v-if="contactNumbers.length > 1"
-                    class="icon-delete ml-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
-                    @click="remove(contactNumber)"
-                ></i>
-            </div>
+                <x-admin::form.control-group.error ::name="`${attribute['code']}[${index}][value]`"/>
 
-            <x-admin::form.control-group.error ::name="`${attribute['code']}[${index}][value]`"/>
+                <x-admin::form.control-group.error ::name="`${attribute['code']}[${index}].value`"/>
+            </template>
 
-            <x-admin::form.control-group.error ::name="`${attribute['code']}[${index}].value`"/>
-        </template>
+            <button
+                type="button"
+                class="t-add-row"
+                @click="add"
+                v-if="! isDisabled"
+            >
+                <svg class="t-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
 
-        <span
-            class="flex w-fit cursor-pointer items-center gap-2 text-brandColor"
-            @click="add"
-            v-if="! isDisabled"
-        >
-            <i class="icon-add text-md !text-brandColor"></i>
-
-            @lang("admin::app.common.custom-attributes.add-more")
-        </span>
+                @lang('admin::app.common.custom-attributes.add-more')
+            </button>
+        </div>
     </script>
 
     <script type="module">

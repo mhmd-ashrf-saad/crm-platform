@@ -11598,3 +11598,201 @@ button.t-checkbox:disabled {
 .t-record-attributes {
     display: block;
 }
+
+/* Slice 3 attribute editors: contact rows, address layout, file upload, lookup chrome. */
+.t-contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-contact-row > .t-input,
+.t-contact-row > .t-textarea {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.t-contact-row > .t-select {
+    flex: 0 0 auto;
+    inline-size: auto;
+    min-inline-size: 6rem;
+}
+
+.t-contact-row > .t-icon-btn {
+    flex: none;
+    color: var(--t-font-color-secondary);
+}
+
+.t-contact-row > .t-icon-btn:hover {
+    color: var(--t-font-color-danger);
+}
+
+.t-contact-row > .t-icon-btn:focus-visible,
+.t-lookup__control:focus-visible,
+.t-lookup__option:focus-visible,
+.t-lookup__clear:focus-visible {
+    outline: 2px solid var(--t-background-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--t-accent-accent9);
+}
+
+.t-lookup__control:focus-visible {
+    border-color: var(--t-accent-accent9);
+}
+
+.t-lookup__actions {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--t-spacing-1);
+    color: var(--t-font-color-secondary);
+}
+
+.t-lookup__chevron {
+    flex: none;
+    transition: transform 160ms ease;
+}
+
+.t-lookup__chevron--open {
+    transform: rotate(180deg);
+}
+
+.t-lookup__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--t-border-radius-sm);
+    background: transparent;
+    color: var(--t-font-color-secondary);
+    cursor: pointer;
+}
+
+.t-lookup__clear:hover {
+    background: var(--t-background-secondary);
+    color: var(--t-font-color-primary);
+}
+
+.t-lookup__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.t-lookup__search > .t-input {
+    padding-inline-end: 2.25rem;
+}
+
+.t-lookup__spinner {
+    position: absolute;
+    inset-inline-end: var(--t-spacing-2);
+    display: inline-flex;
+    align-items: center;
+    color: var(--t-font-color-secondary);
+}
+
+.t-lookup__option--add {
+    margin-block-start: var(--t-spacing-1);
+    border-block-start: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-sm);
+    color: var(--t-accent-accent9);
+    font-weight: var(--t-font-weight-medium);
+}
+
+.t-lookup__option--add:hover {
+    background: var(--t-background-secondary);
+}
+
+.t-attribute-file {
+    display: flex;
+    align-items: center;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-attribute-file > .t-input {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.t-attribute-file__link {
+    flex: none;
+    color: var(--t-font-color-secondary);
+}
+
+.t-attribute-file__preview {
+    display: inline-flex;
+    flex: none;
+    border-radius: var(--t-border-radius-sm);
+    overflow: hidden;
+}
+
+.t-attribute-file__thumb {
+    display: block;
+    inline-size: 33px;
+    block-size: 33px;
+    border: 1px solid var(--t-border-color-light);
+    border-radius: var(--t-border-radius-sm);
+    object-fit: cover;
+}
+
+.t-attribute-file + .t-check-option {
+    margin-block-start: var(--t-spacing-2);
+}
+
+.t-address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--t-spacing-4);
+    min-inline-size: 0;
+}
+
+.t-address__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--t-spacing-2);
+    min-inline-size: 0;
+}
+
+.t-address .t-form-field {
+    min-inline-size: 0;
+}
+
+.t-address .t-textarea {
+    inline-size: 100%;
+    min-block-size: 148px;
+}
+
+@media (max-width: 767px) {
+    .t-address {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .t-contact-row {
+        flex-wrap: wrap;
+    }
+
+    .t-contact-row > .t-select {
+        flex: 1 1 auto;
+    }
+}
+
+/* Attribute date/datetime editors share the legacy flat-picker wrapper; keep its icon on tokens and the logical inline edge. */
+.t-datepicker {
+    display: inline-block;
+    inline-size: 100%;
+}
+
+.t-datepicker .t-datepicker__input {
+    padding-inline-end: var(--t-spacing-6);
+}
+
+.t-datepicker .icon-calendar {
+    color: var(--t-font-color-tertiary);
+    inset-inline-end: var(--t-spacing-2);
+}

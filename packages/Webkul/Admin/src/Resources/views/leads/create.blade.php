@@ -5,7 +5,10 @@
 
     {!! view_render_event('admin.leads.create.form.before') !!}
 
-    <x-admin::form :action="route('admin.leads.store')">
+    <x-admin::form
+        :action="route('admin.leads.store')"
+        enctype="multipart/form-data"
+    >
         <div class="t-form-page">
             <header class="t-page-header t-page-header--sticky">
                 <div class="t-page-header__copy">
