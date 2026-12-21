@@ -128,22 +128,18 @@ export type VrSurface = {
 const RESET_TOKEN = "c3f1d4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1";
 
 /**
- * The filter drawer's toggle.
- *
- * Structural rather than textual: the button's label is translated, and its `bg-sky-100` in light
- * mode is the design-system colour the rebrand is going to change. Matching the class here is a
- * deliberate exception — this harness photographs the classes, so a locator that survives a palette
- * change is worth more than one that survives a class change. It is scoped to the datagrid toolbar
- * and takes the first match, which is the filter control on every listing rendered by
- * `components/datagrid/toolbar/filter.blade.php`.
+ * The datagrid filter panel toggle: the rebuilt toolbar's filter button (`RecordTableToolbar`).
  */
-const FILTER_DRAWER_TOGGLE = 'div[class*="bg-sky-100"][class*="cursor-pointer"]';
+const FILTER_DRAWER_TOGGLE = "button.t-datagrid__filter-btn";
 
 /** The desktop sidebar, present at `lg` and above only. */
 const DESKTOP_SIDEBAR = "#admin-sidebar";
 
 /** The mobile sidebar's toggle, `lg:hidden`, in the admin header. */
-const MOBILE_SIDEBAR_TOGGLE = "header i.icon-menu";
+const MOBILE_SIDEBAR_TOGGLE = "button.t-menu-toggle";
+
+/** The mobile sidebar drawer, opened by the toggle above (`t-app-drawer--open`). */
+const MOBILE_SIDEBAR_DRAWER = ".t-app-drawer--open";
 
 /**
  * The dashboard's date window, pinned through the query string.
@@ -164,14 +160,10 @@ const DASHBOARD_WINDOW = { start: "2026-10-01", end: "2026-10-31" };
 const DASHBOARD_PATH = `/admin/dashboard?start=${ DASHBOARD_WINDOW.start }&end=${ DASHBOARD_WINDOW.end }`;
 
 /**
- * The drawer's own panel: `z-[10003]` **and** the `m-3` inset that only the panel carries.
- *
- * `z-[10003]` alone is not enough. The dashboard also renders a toast container with that class,
- * first in document order, and it is `hidden` while there is nothing to say. `.first()` therefore
- * matched an invisible element and the drawer's `waitFor(visible)` burned its full timeout on a
- * drawer that had actually opened — measured, four cells, 13-15s each.
+ * The filter panel: the rebuilt datagrid opens filters in the kit modal (`UiModal`, role=dialog),
+ * not the old side drawer.
  */
-const DRAWER_PANEL = 'div[class*="z-[10003]"][class*="m-3"]';
+const DRAWER_PANEL = '[role="dialog"].t-modal';
 
 /**
  * The term filled into the mega-search modal.
@@ -187,13 +179,9 @@ const DRAWER_PANEL = 'div[class*="z-[10003]"][class*="m-3"]';
 const MEGA_SEARCH_TERM = "تجديد";
 
 /**
- * The mega-search modal's own panel: the teleported `max-w-[640px]` card inside the backdrop.
- *
- * The panel, not the page, is the surface — the entry below says why. Only the desktop component
- * renders this modal (the mobile header search has no Ctrl/⌘ K modal), so the selector is unique
- * at every width.
+ * The mega-search modal's own panel: the rebuilt command-menu sheet (`CommandMenuIsland`).
  */
-const MODAL_PANEL = 'div[class*="max-w-[640px]"]';
+const MODAL_PANEL = ".t-command-menu-sheet";
 
 /**
  * Wait for the first *visible* match of a selector.
@@ -295,12 +283,12 @@ export const SURFACES: readonly VrSurface[] = [
         kind: "page",
         path: DASHBOARD_PATH,
         anonymous: false,
-        widths: [360, 768],
+        widths: [360],
         honoursDark: true,
         prepare: async (page: Page) => {
             await page.locator(MOBILE_SIDEBAR_TOGGLE).first().click();
 
-            await waitForVisibleFirst(page, DRAWER_PANEL);
+            await waitForVisibleFirst(page, MOBILE_SIDEBAR_DRAWER);
         },
     },
     {
@@ -391,7 +379,7 @@ export const SURFACES: readonly VrSurface[] = [
         prepare: async (page: Page) => {
             await page.keyboard.press("Control+k");
 
-            await waitForVisibleFirst(page, "div[class*=\"z-[10004]\"]");
+            await waitForVisibleFirst(page, MODAL_PANEL);
 
             /**
              * Filled in one act by locator, scoped to the backdrop so it cannot land in the header
@@ -410,7 +398,7 @@ export const SURFACES: readonly VrSurface[] = [
              * in one run and the filled one in the next — the 1,800-4,200 pixel spread that kept
              * these cells skipped. Waiting for the state the screenshot is of removes the guess.
              */
-            await page.locator('div[class*="z-[10004]"] input[type="text"]').first().fill(MEGA_SEARCH_TERM);
+            await page.locator('.t-command-menu-sheet input[type="text"]').first().fill(MEGA_SEARCH_TERM);
 
             await page.waitForFunction(
                 () =>

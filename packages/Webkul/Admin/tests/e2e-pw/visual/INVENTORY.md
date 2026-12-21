@@ -5,7 +5,7 @@
 Locale: **ar** (asserted on every capture, never pinned — see `visual/surfaces.ts`).
 Widths: 360, 768, 1440 px. Colour modes: light, dark.
 
-**72 baselines** across **13 of 13 surfaces**
+**70 baselines** across **13 of 13 surfaces**
 (78 cells if every surface existed at every width; 0 declared
 cells are skipped — see below).
 
@@ -18,7 +18,7 @@ cells are skipped — see below).
 | `dashboard` | /admin/dashboard — cards and charts, over a pinned 2026-10-01…2026-10-31 window | page | 360 | 768 | 1440 | yes | 6 |
 | `header` | the admin header, cropped | element | 360 | 768 | 1440 | yes | 6 |
 | `sidebar` | the desktop sidebar, cropped | element | — | — | 1440 | yes | 2 |
-| `mobile-sidebar` | the mobile sidebar drawer, open | page | 360 | 768 | — | yes | 4 |
+| `mobile-sidebar` | the mobile sidebar drawer, open | page | 360 | — | — | yes | 2 |
 | `datagrid-listing` | /admin/leads?view_type=table — a datagrid listing | page | 360 | 768 | 1440 | yes | 6 |
 | `record-detail` | the first lead's detail page (reached at /admin/leads/view/{id}) | page | 360 | 768 | 1440 | yes | 6 |
 | `modal` | the mega-search modal (Ctrl/⌘ K), open | element | 360 | 768 | 1440 | yes | 6 |
@@ -28,7 +28,7 @@ cells are skipped — see below).
 ## Surfaces that are not captured at all three widths
 
 - `sidebar` is captured at 1440 px only — the surface does not exist at the other widths on this layout (the desktop sidebar is `max-lg:hidden`).
-- `mobile-sidebar` is captured at 360, 768 px only — the surface does not exist at the other widths on this layout.
+- `mobile-sidebar` is captured at 360 px only — the surface does not exist at the other widths on this layout.
 
 ## Surfaces where the two colour modes are the same document
 
@@ -92,8 +92,6 @@ Both baselines exist and they are different images, but for a reason other than 
 - `baselines/ar-sidebar-1440-dark.png`
 - `baselines/ar-mobile-sidebar-360-light.png`
 - `baselines/ar-mobile-sidebar-360-dark.png`
-- `baselines/ar-mobile-sidebar-768-light.png`
-- `baselines/ar-mobile-sidebar-768-dark.png`
 - `baselines/ar-datagrid-listing-360-light.png`
 - `baselines/ar-datagrid-listing-360-dark.png`
 - `baselines/ar-datagrid-listing-768-light.png`

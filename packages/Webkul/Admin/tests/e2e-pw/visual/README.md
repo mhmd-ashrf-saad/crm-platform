@@ -39,8 +39,9 @@ are never written into the repository.
 ## The matrix
 
 3 widths (360, 768, 1440 px) × 2 colour modes (light, dark) × 13 surfaces, which is 78 cells at the
-full cross-product. **72 baselines exist** — every declared cell is captured; the sidebar and mobile
-sidebar are narrower than the matrix by design (see `surfaces.ts`).
+full cross-product. **70 baselines exist** — every declared cell is captured; the sidebar is 1440
+only and the mobile sidebar 360 only, because the rebuilt shell docks the sidebar from 768 px up
+(see `surfaces.ts`).
 
 | Surface | What it is |
 | ------- | ---------- |
@@ -48,7 +49,7 @@ sidebar are narrower than the matrix by design (see `surfaces.ts`).
 | `error-404` | the framework error page |
 | `dashboard` | cards and charts, over a pinned 2026-10-01…2026-10-31 window |
 | `header`, `sidebar`, `mobile-sidebar` | the chrome: header crop, desktop sidebar crop (1440 only — it is `max-lg:hidden`), mobile sidebar drawer (360/768 only) |
-| `datagrid-listing`, `record-detail`, `drawer` | a listing, a record page, the filter drawer |
+| `datagrid-listing`, `record-detail`, `drawer` | a listing, a record page, the filter panel (kit modal) |
 | `public-web-form` | the public form, at its own `/web-forms/forms/{id}/form.html` URL |
 | `modal` | the mega-search modal (Ctrl/⌘ K), open — the panel cropped, see "Determinism" |
 
@@ -119,7 +120,8 @@ Getting there needed five things, each measured rather than guessed:
    loads and are compared like everything else on the page; the avatar masks are dropped. The
    baselines were regenerated against an instance serving the deterministic component on
    2026-12-19, and two full `vr:compare` runs agreed: 57 of the 72 cells pass and the 15 documented
-   dark anonymous cells (`crm-ei8`, see "Known gaps") stay failing.
+   dark anonymous cells (`crm-ei8`, see "Known gaps") stay failing. The Twenty rebuild recaptured
+   every baseline on 2026-12-21 (70 cells) and `vr:compare` now passes 70/70.
 4. **A pinned dashboard window.** The dashboard's date range defaults to "the last 30 days", so
    without `?start=&end=` every capture is a photograph of today and the baseline would fail the
    next morning. The window is pinned to 2026-10-01…2026-10-31 through the same query parameters the
@@ -179,7 +181,7 @@ command (`--config=tests/e2e-pw/playwright.config.ts`) does not see it at all. T
 reason for the separate config: nothing below requires editing a shard.
 
 1. **Its own job, not a 16th shard.** Screenshot comparison is serial, stateful and slow (about 4-5
-   minutes for 72 cells against one `php artisan serve`); spreading it across shards would multiply
+   minutes for 70 cells against one `php artisan serve`); spreading it across shards would multiply
    the install cost by fifteen and let two shards fight over one single-threaded server.
 2. **Runs on pull requests and nightly, not on every push.** PR-only catches the change before it
    merges; a nightly run catches drift the PR did not have (a dependency, a font, a browser build).
@@ -230,7 +232,8 @@ recorded decision rather than an omission.
   put the `dark` class on `<html>` from the `dark_mode` cookie, exactly as the authenticated admin
   layout does, so `login`, `forget-password`, `reset-password`, `error-404` and `public-web-form`
   render their existing `dark:` utilities instead of capturing the light document twice. Their
-  dark baselines predate the change and differ until the next deliberate `vr:baseline` refresh.
+  dark baselines predated the change and differed until the Twenty rebuild recaptured all 70
+  baselines on 2026-12-21; the gap is closed and those cells are compared like every other cell.
 - **Arabic only.** This set is `ar` (which is also RTL). English baselines do not exist; adding them
   is a `VR_LOCALE=en` run into a second locale prefix once an instance or a pin provides English.
 - **One dataset.** The baselines contain the seeded demo records (27 leads, 19 persons, 2 web

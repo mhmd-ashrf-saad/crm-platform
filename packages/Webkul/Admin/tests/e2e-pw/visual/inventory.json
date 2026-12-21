@@ -10,7 +10,7 @@
         "dark"
     ],
     "surfaceCount": 13,
-    "cellCount": 72,
+    "cellCount": 70,
     "skippedCellCount": 0,
     "surfaces": [
         {
@@ -132,10 +132,9 @@
             "darkNote": null,
             "skip": null,
             "widths": [
-                360,
-                768
+                360
             ],
-            "cells": 4,
+            "cells": 2,
             "skippedCells": 0
         },
         {
@@ -577,24 +576,6 @@
             "width": 360,
             "mode": "dark",
             "file": "baselines/ar-mobile-sidebar-360-dark.png",
-            "skipped": false,
-            "skipReason": null
-        },
-        {
-            "surface": "mobile-sidebar",
-            "label": "the mobile sidebar drawer, open",
-            "width": 768,
-            "mode": "light",
-            "file": "baselines/ar-mobile-sidebar-768-light.png",
-            "skipped": false,
-            "skipReason": null
-        },
-        {
-            "surface": "mobile-sidebar",
-            "label": "the mobile sidebar drawer, open",
-            "width": 768,
-            "mode": "dark",
-            "file": "baselines/ar-mobile-sidebar-768-dark.png",
             "skipped": false,
             "skipReason": null
         },
