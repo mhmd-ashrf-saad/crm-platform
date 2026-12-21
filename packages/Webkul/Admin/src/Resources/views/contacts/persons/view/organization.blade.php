@@ -1,35 +1,48 @@
 {!! view_render_event('admin.contacts.persons.view.organization.before', ['person' => $person]) !!}
 
 @if ($person?->organization)
-    <div class="flex w-full flex-col gap-4 border-b border-gray-300 p-4 dark:border-gray-800">
-        <h4 class="flex items-center justify-between font-semibold dark:text-white">
-            @lang('admin::app.contacts.persons.view.about-organization')
+    <section class="t-record-panel t-record-organization">
+        <div class="t-record-panel__header">
+            <h4 class="t-record-panel__title">
+                @lang('admin::app.contacts.persons.view.about-organization')
+            </h4>
 
             <a
                 href="{{ route('admin.contacts.organizations.edit', $person->organization->id) }}"
-                class="icon-edit rounded-md p-1 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
+                class="t-icon-btn t-icon-btn--sm"
                 target="_blank"
-            ></a>
-        </h4>
+                aria-label="@lang('admin::app.common.edit')"
+                title="@lang('admin::app.common.edit')"
+            >
+                <svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+            </a>
+        </div>
 
-        <div class="flex gap-2">
+        @php
+            $organizationInitials = collect(preg_split('/\s+/u', trim((string) $person->organization->name)))
+                ->filter()
+                ->take(2)
+                ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                ->implode('');
+        @endphp
+
+        <div class="t-record-person__body">
             {!! view_render_event('admin.contacts.persons.view.organization.avatar.before', ['person' => $person]) !!}
 
             <!-- Organization Initials -->
-            <x-admin::avatar :name="$person->organization->name" />
+            <span class="t-avatar" aria-hidden="true">{{ $organizationInitials }}</span>
 
             {!! view_render_event('admin.contacts.persons.view.organization.avatar.after', ['person' => $person]) !!}
 
             <!-- Organization Details -->
-            <div class="flex flex-col gap-1">
+            <div class="t-record-person__details">
                 {!! view_render_event('admin.contacts.persons.view.organization.name.before', ['person' => $person]) !!}
 
-                <span class="font-semibold text-brandColor">
+                <span class="t-record-person__name">
                     {{ $person->organization->name }}
                 </span>
 
                 {!! view_render_event('admin.contacts.persons.view.organization.name.after', ['person' => $person]) !!}
-
 
                 {!! view_render_event('admin.contacts.persons.view.organization.address.before', ['person' => $person]) !!}
 
@@ -48,40 +61,38 @@
                         $country = $person->organization->address['country'] ?? null;
                     @endphp
 
-                    <div class="flex flex-col gap-0.5 dark:text-white">
-                        @isset($person->organization->address['address'])
-                            <span>
-                                {{ $person->organization->address['address'] }}
-                            </span>
-                        @endisset
+                    @isset($person->organization->address['address'])
+                        <span class="t-record-person__meta">
+                            {{ $person->organization->address['address'] }}
+                        </span>
+                    @endisset
 
-                        @if(
-                            isset($person->organization->address['postcode'])
-                            && isset($person->organization->address['city'])
-                        )
-                            <span>
-                                {{ $person->organization->address['postcode'] . '  ' . $person->organization->address['city'] }}
-                            </span>
-                        @endif
+                    @if(
+                        isset($person->organization->address['postcode'])
+                        && isset($person->organization->address['city'])
+                    )
+                        <span class="t-record-person__meta">
+                            {{ $person->organization->address['postcode'] . '  ' . $person->organization->address['city'] }}
+                        </span>
+                    @endif
 
-                        @if ($state !== null && $state !== '')
-                            <span>
-                                {{ core()->state_name((string) $state, $country === null ? null : (string) $country) }}
-                            </span>
-                        @endif
+                    @if ($state !== null && $state !== '')
+                        <span class="t-record-person__meta">
+                            {{ core()->state_name((string) $state, $country === null ? null : (string) $country) }}
+                        </span>
+                    @endif
 
-                        @if ($country !== null && $country !== '')
-                            <span>
-                                {{ core()->country_name((string) $country) }}
-                            </span>
-                        @endif
-                    </div>
+                    @if ($country !== null && $country !== '')
+                        <span class="t-record-person__meta">
+                            {{ core()->country_name((string) $country) }}
+                        </span>
+                    @endif
                 @endif
 
                 {!! view_render_event('admin.contacts.persons.view.organization.address.after', ['person' => $person]) !!}
             </div>
         </div>
-    </div>
+    </section>
 @endif
 
 {!! view_render_event('admin.contacts.persons.view.organization.after', ['person' => $person]) !!}

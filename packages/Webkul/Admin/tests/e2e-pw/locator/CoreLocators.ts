@@ -695,34 +695,50 @@ export default class CoreLocators {
 
         await expect(row, "the record to mass-delete must be in the filtered listing").toBeVisible();
 
-        /**
-         * Matched by class only, on whatever element carries it, because the grids in this checkout
-         * do not agree on the tag. The organizations and events grids render
-         * `<input class="peer hidden"><span class="icon-checkbox-outline">` inside a label, which is
-         * why this line read `span.icon-checkbox-outline`; the persons grid puts the class on the
-         * `<label>` itself (`<input class="peer hidden"><label class="icon-checkbox-outline ...">`),
-         * so the span-scoped locator matched nothing inside the row and the click waited for an
-         * element that never appeared until the test timeout killed it. Clicking the element that
-         * carries the class toggles the input in both shapes: the input is either inside the label or
-         * bound to it by `for=`.
-         */
-        await row.locator(".icon-checkbox-outline").first().click();
+        const kitCheckbox = row.locator(".t-checkbox");
 
-        /**
-         * Exactly one record ticked — the header's select-all would tick every record on the page,
-         * and the mass action posts exactly the records that are ticked. Counted by record id rather
-         * than by checked input, because the grid renders each record twice — a desktop row and a
-         * mobile card, both bound to the same `v-model` — so one selected record is two checked
-         * inputs.
-         */
-        const tickedRecordIds = await this.page
-            .locator('input[name^="mass_action_select_record_"]:checked')
-            .evaluateAll((inputs) => [...new Set(inputs.map((input) => (input as HTMLInputElement).value))]);
+        if (await kitCheckbox.count()) {
+            /**
+             * The rebuilt record table (persons and organizations since slice 4) keeps selection
+             * in its Vue state: the row's checkbox is a role="checkbox" button, the selected row
+             * carries `.t-datagrid__row--selected`, and the selection bar reports the count.
+             */
+            await kitCheckbox.first().click();
 
-        await expect(
-            tickedRecordIds,
-            "the mass action must be scoped to the one record under test"
-        ).toHaveLength(1);
+            const selectedRows = this.page.locator(".t-datagrid__row--selected");
+
+            await expect(
+                selectedRows,
+                "the mass action must be scoped to the one record under test"
+            ).toHaveCount(1);
+            await expect(selectedRows.first()).toContainText(name);
+            await expect(this.page.locator(".t-datagrid__selection-bar")).toContainText("1");
+        } else {
+            /**
+             * Matched by class only, on whatever element carries it, because the legacy grids in
+             * this checkout do not agree on the tag. The events grid renders
+             * `<input class="peer hidden"><span class="icon-checkbox-outline">` inside a label,
+             * while other grids put the class on the `<label>` itself. Clicking the element that
+             * carries the class toggles the input in both shapes.
+             */
+            await row.locator(".icon-checkbox-outline").first().click();
+
+            /**
+             * Exactly one record ticked — the header's select-all would tick every record on the
+             * page, and the mass action posts exactly the records that are ticked. Counted by
+             * record id rather than by checked input, because the legacy grid renders each record
+             * twice — a desktop row and a mobile card, both bound to the same `v-model` — so one
+             * selected record is two checked inputs.
+             */
+            const tickedRecordIds = await this.page
+                .locator('input[name^="mass_action_select_record_"]:checked')
+                .evaluateAll((inputs) => [...new Set(inputs.map((input) => (input as HTMLInputElement).value))]);
+
+            await expect(
+                tickedRecordIds,
+                "the mass action must be scoped to the one record under test"
+            ).toHaveLength(1);
+        }
 
         await this.deleteButton.click();
         await this.agreeButton.click();

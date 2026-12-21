@@ -34,7 +34,7 @@ async function importablePerson(adminPage: Page): Promise<string> {
     await person.navigageToPersonsPage();
     await person.createPerson(buildPersonData());
 
-    return (await person.firstPerson.textContent()) ?? '';
+    return (await person.firstPerson.getAttribute('data-row-id')) ?? '';
 }
 
 /**
@@ -47,7 +47,7 @@ async function importableOrganization(adminPage: Page): Promise<string> {
     await organization.navigateToOrganization();
     await organization.createOrganization(buildOrganizationData());
 
-    return (await organization.firstOrganization.textContent()) ?? '';
+    return (await organization.firstOrganization.getAttribute('data-row-id')) ?? '';
 }
 
 test.describe("data transfer product management", () => {

@@ -11598,3 +11598,9 @@ button.t-checkbox:disabled {
 .t-record-attributes {
     display: block;
 }
+
+/* Legacy inline email/phone labels inside the record panel: secondary token passes 4.5:1 */
+.t-record-attributes .text-gray-500,
+.dark .t-record-attributes .text-gray-500 {
+    color: var(--t-font-color-secondary);
+}
