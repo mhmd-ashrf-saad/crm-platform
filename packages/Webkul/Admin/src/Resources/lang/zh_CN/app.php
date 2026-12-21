@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => '邮件',
                     'title' => '写邮件',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => '全部',
                 'bcc' => '密送',
                 'by-user' => '由 :user',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => '创建时间',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => '按标题搜索',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => '应用筛选',
                         'clear-all' => '全部清除',
                         'filter' => '筛选',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => '标签',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => '赢单',
                     'lost' => '失单',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => '保存',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => '标签创建成功。',
                 'destroy-success' => '标签删除成功。',
             ],

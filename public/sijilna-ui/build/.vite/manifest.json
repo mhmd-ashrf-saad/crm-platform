@@ -7,6 +7,29 @@
       "resources/js/ui.js"
     ]
   },
+  "_UiField-CV8Oqsk8.js": {
+    "file": "chunks/UiField-CV8Oqsk8.js",
+    "name": "UiField",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
+  "_UiFormLayout-pNjiPvHp.js": {
+    "file": "chunks/UiFormLayout-pNjiPvHp.js",
+    "name": "UiFormLayout",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiField-CV8Oqsk8.js",
+      "_UiIcon-CJJYW9CP.js"
+    ]
+  },
+  "_UiGlyph-C8cscEw_.js": {
+    "file": "chunks/UiGlyph-C8cscEw_.js",
+    "name": "UiGlyph",
+    "imports": [
+      "resources/js/ui.js"
+    ]
+  },
   "_UiIcon-CJJYW9CP.js": {
     "file": "chunks/UiIcon-CJJYW9CP.js",
     "name": "UiIcon",
@@ -22,11 +45,12 @@
       "_UiIcon-CJJYW9CP.js"
     ]
   },
-  "_UiRelationField-MZAuCovX.js": {
-    "file": "chunks/UiRelationField-MZAuCovX.js",
+  "_UiRelationField-BfWNx2Y3.js": {
+    "file": "chunks/UiRelationField-BfWNx2Y3.js",
     "name": "UiRelationField",
     "imports": [
       "resources/js/ui.js",
+      "_UiField-CV8Oqsk8.js",
       "_UiIcon-CJJYW9CP.js",
       "_http-DXFN9ghp.js"
     ]
@@ -56,6 +80,19 @@
       "resources/js/ui.js",
       "_UiEmptyState-Dj8Kr3R8.js",
       "_UiModal-D6WHRtdk.js"
+    ]
+  },
+  "resources/js/islands/ActivityActionIsland.vue": {
+    "file": "chunks/ActivityActionIsland-Dn805gO_.js",
+    "name": "ActivityActionIsland",
+    "src": "resources/js/islands/ActivityActionIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-pNjiPvHp.js",
+      "_UiField-CV8Oqsk8.js",
+      "_UiIcon-CJJYW9CP.js"
     ]
   },
   "resources/js/islands/CommandMenuIsland.vue": {
@@ -89,6 +126,16 @@
       "_UiIcon-CJJYW9CP.js"
     ]
   },
+  "resources/js/islands/LeadAttachPersonIsland.vue": {
+    "file": "chunks/LeadAttachPersonIsland-BXLFxBoD.js",
+    "name": "LeadAttachPersonIsland",
+    "src": "resources/js/islands/LeadAttachPersonIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
+    ]
+  },
   "resources/js/islands/LeadQuotesIsland.vue": {
     "file": "chunks/LeadQuotesIsland-Bvb7jeVc.js",
     "name": "LeadQuotesIsland",
@@ -99,6 +146,42 @@
       "resources/js/ui.js",
       "_http-DXFN9ghp.js",
       "_money-cle-SQZZ.js"
+    ]
+  },
+  "resources/js/islands/LeadStagesIsland.vue": {
+    "file": "chunks/LeadStagesIsland-BZ0XFhCl.js",
+    "name": "LeadStagesIsland",
+    "src": "resources/js/islands/LeadStagesIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-pNjiPvHp.js",
+      "_UiField-CV8Oqsk8.js",
+      "_UiIcon-CJJYW9CP.js"
+    ]
+  },
+  "resources/js/islands/LeadTagsIsland.vue": {
+    "file": "chunks/LeadTagsIsland-BfOq5iOI.js",
+    "name": "LeadTagsIsland",
+    "src": "resources/js/islands/LeadTagsIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
+    ]
+  },
+  "resources/js/islands/LeadsKanbanIsland.vue": {
+    "file": "chunks/LeadsKanbanIsland-D6SvcKtt.js",
+    "name": "LeadsKanbanIsland",
+    "src": "resources/js/islands/LeadsKanbanIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiGlyph-C8cscEw_.js",
+      "_UiFormLayout-pNjiPvHp.js",
+      "_UiField-CV8Oqsk8.js",
+      "_UiIcon-CJJYW9CP.js"
     ]
   },
   "resources/js/islands/NavigationDrawer.vue": {
@@ -134,26 +217,28 @@
     ]
   },
   "resources/js/islands/QuoteBuilderIsland.vue": {
-    "file": "chunks/QuoteBuilderIsland--BGtlHdo.js",
+    "file": "chunks/QuoteBuilderIsland-C5To33J6.js",
     "name": "QuoteBuilderIsland",
     "src": "resources/js/islands/QuoteBuilderIsland.vue",
     "isDynamicEntry": true,
     "imports": [
       "_UiIcon-CJJYW9CP.js",
-      "_UiRelationField-MZAuCovX.js",
+      "_UiField-CV8Oqsk8.js",
       "resources/js/ui.js",
+      "_UiRelationField-BfWNx2Y3.js",
       "_money-cle-SQZZ.js",
       "_http-DXFN9ghp.js"
     ]
   },
   "resources/js/islands/QuoteLeadIsland.vue": {
-    "file": "chunks/QuoteLeadIsland-BW9v6P_F.js",
+    "file": "chunks/QuoteLeadIsland-CxVpyyM7.js",
     "name": "QuoteLeadIsland",
     "src": "resources/js/islands/QuoteLeadIsland.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiRelationField-MZAuCovX.js",
+      "_UiRelationField-BfWNx2Y3.js",
       "resources/js/ui.js",
+      "_UiField-CV8Oqsk8.js",
       "_UiIcon-CJJYW9CP.js",
       "_http-DXFN9ghp.js"
     ]
@@ -167,6 +252,16 @@
       "resources/js/ui.js",
       "_UiIcon-CJJYW9CP.js",
       "_UiModal-D6WHRtdk.js"
+    ]
+  },
+  "resources/js/islands/RecordTimelineIsland.vue": {
+    "file": "chunks/RecordTimelineIsland-DXboPXcx.js",
+    "name": "RecordTimelineIsland",
+    "src": "resources/js/islands/RecordTimelineIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiGlyph-C8cscEw_.js",
+      "resources/js/ui.js"
     ]
   },
   "resources/js/islands/SnackBar.vue": {
@@ -214,7 +309,13 @@
       "resources/js/islands/ConfigurationSearch.vue",
       "resources/js/islands/QuoteBuilderIsland.vue",
       "resources/js/islands/QuoteLeadIsland.vue",
-      "resources/js/islands/LeadQuotesIsland.vue"
+      "resources/js/islands/LeadQuotesIsland.vue",
+      "resources/js/islands/LeadsKanbanIsland.vue",
+      "resources/js/islands/RecordTimelineIsland.vue",
+      "resources/js/islands/LeadStagesIsland.vue",
+      "resources/js/islands/LeadAttachPersonIsland.vue",
+      "resources/js/islands/LeadTagsIsland.vue",
+      "resources/js/islands/ActivityActionIsland.vue"
     ]
   },
   "style.css": {

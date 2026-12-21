@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'ایمیل',
                     'title' => 'نگارش ایمیل',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => 'همه',
                 'bcc' => 'کپی مخفی',
                 'by-user' => 'توسط :user',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => 'تاریخ ایجاد',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'جستجو بر اساس عنوان',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'اعمال فیلترها',
                         'clear-all' => 'پاک کردن همه',
                         'filter' => 'فیلتر',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => 'برچسب‌ها',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => 'برد',
                     'lost' => 'باخت',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => 'ذخیره',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'برچسب با موفقیت ایجاد شد.',
                 'destroy-success' => 'برچسب با موفقیت حذف شد.',
             ],

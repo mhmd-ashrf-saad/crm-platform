@@ -27,7 +27,7 @@
         $label = $attribute->name;
     @endphp
 
-    <x-admin::form.control-group class="mb-2.5 w-full">
+    <x-admin::form.control-group class="t-form-field">
         <x-admin::form.control-group.label
             for="{{ $attribute->code }}"
             :class="$attribute->is_required ? 'required' : ''"
@@ -35,7 +35,7 @@
             {{ $label }}
 
             @if ($attribute->type == 'price')
-                <span class="currency-code">({{ core()->currencySymbol(config('app.currency')) }})</span>
+                <span class="t-form-field__hint currency-code">({{ core()->currencySymbol(config('app.currency')) }})</span>
             @endif
         </x-admin::form.control-group.label>
 

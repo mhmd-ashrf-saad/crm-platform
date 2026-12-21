@@ -327,7 +327,7 @@ export default class CoreLocators {
         // role="button" spans named "Delete" since the keyboard-accessibility pass, so a
         // role-based match resolves to the toolbar button plus every row icon.
         this.deleteButton = page.locator('button:text-is("Delete")');
-        this.leadProductSelect = page.locator('.mb-4.\\!mb-0 > div > .relative.inline-block > .relative').first();
+        this.leadProductSelect = page.locator('.line-items-table .t-form-field .relative.inline-block > .relative').first();
         this.leadProductAddMoreButton = page.locator('//button[@class="flex max-w-max items-center gap-2 text-brandColor"]');
         this.leadOrganizationSelect = page.locator("div").filter({ hasText: /^Click to add$/ }).nth(2);
         this.addPersonButton = page.locator("div", { hasText: /^Click to Add$/ }).nth(1);
@@ -502,10 +502,10 @@ export default class CoreLocators {
 
         // General
         this.leadSuccessToast = this.flash('Success', { exact: true });
-        this.editLeadButton = page.getByRole('link', { name: '' }).first();
-        this.listViewButton = page.getByRole('link', { name: '' });
+        this.editLeadButton = page.getByRole('link', { name: 'Edit', exact: true }).first();
+        this.listViewButton = page.getByRole('link', { name: 'Table view', exact: true });
         this.agreeButton = page.getByRole('button', { name: 'Agree', exact: true });
-        this.deleteLeadButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
+        this.deleteLeadButton = page.locator('.t-datagrid__row .t-datagrid__action.icon-delete').first();
         this.searchInputField = page.getByRole("textbox", { name: "Search..." });
         this.searchInputExact = page.getByRole("textbox", { name: "Search", exact: true });
 

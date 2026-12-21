@@ -107,6 +107,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'Mail',
                     'title' => 'Compose Mail',
@@ -155,6 +156,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => 'All',
                 'bcc' => 'BCC',
                 'by-user' => 'By :user',
@@ -2051,10 +2054,16 @@ return [
                     'created-at' => 'Created At',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'Search by Title',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'Apply Filters',
                         'clear-all' => 'Clear All',
                         'filter' => 'Filter',
@@ -2074,6 +2083,12 @@ return [
                         'tags' => 'Tags',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => 'Won',
                     'lost' => 'Lost',
@@ -2201,6 +2216,14 @@ return [
                 'save-btn' => 'Save',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'Tag created successfully.',
                 'destroy-success' => 'Tag deleted successfully.',
             ],

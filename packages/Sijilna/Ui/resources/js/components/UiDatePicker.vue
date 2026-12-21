@@ -14,9 +14,46 @@ const props = defineProps({
     hint: { type: String, default: '' },
     hideLabel: { type: Boolean, default: false },
     labels: { type: Object, default: () => ({}) },
+    mode: { type: String, default: 'date' },
+    invalid: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue']);
+
+const hasField = computed(() => Boolean(props.name || props.label || props.error || props.hint));
+const isInvalid = computed(() => Boolean(props.error) || props.invalid);
+const isNative = computed(() => props.mode === 'datetime' || ! hasField.value);
+
+const inputValue = computed(() => {
+    if (! props.modelValue) {
+        return '';
+    }
+
+    if (props.mode === 'datetime') {
+        return String(props.modelValue).replace(' ', 'T').slice(0, 16);
+    }
+
+    return String(props.modelValue).slice(0, 10);
+});
+
+function onNativeChange(event) {
+    const raw = event.target.value;
+
+    if (! raw) {
+        emit('update:modelValue', '');
+
+        return;
+    }
+
+    if (props.mode === 'datetime') {
+        emit('update:modelValue', raw.replace('T', ' ').slice(0, 16) + ':00');
+
+        return;
+    }
+
+    emit('update:modelValue', raw);
+}
 
 const open = ref(false);
 const root = ref(null);
@@ -252,7 +289,130 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
 </script>
 
 <template>
+    <template v-if="! isNative">
+        <UiField
+                :id="id || name"
+                :name="name"
+                :label="label"
+                :required="required"
+                :error="error"
+                :hint="hint"
+                :hide-label="hideLabel"
+            >
+                <template #default="{ fieldId, describedBy, invalid }">
+                    <div ref="root" class="t-datepicker">
+                        <div class="t-datepicker__control">
+                            <input
+                                ref="input"
+                                :id="fieldId || undefined"
+                                :name="name"
+                                type="text"
+                                dir="ltr"
+                                class="t-input t-datepicker__input"
+                                :class="{ 't-input--error': isInvalid }"
+                                :value="modelValue ?? ''"
+                                :placeholder="placeholder"
+                                :disabled="disabled"
+                                :aria-describedby="describedBy"
+                                :aria-invalid="isInvalid || undefined"
+                                :aria-required="required || undefined"
+                                autocomplete="off"
+                                @input="onInput"
+                            />
+
+                            <button
+                                type="button"
+                                class="t-icon-btn t-icon-btn--sm t-datepicker__toggle"
+                                :aria-label="labels.openCalendar || 'Open calendar'"
+                                aria-haspopup="dialog"
+                                :aria-expanded="open ? 'true' : 'false'"
+                                :disabled="disabled"
+                                @click="toggle"
+                            >
+                                <UiIcon name="calendar" :size="16" />
+                            </button>
+                        </div>
+
+                        <div
+                            v-if="open"
+                            ref="panel"
+                            class="t-datepicker__panel"
+                            role="dialog"
+                            :aria-label="labels.chooseDate || label"
+                            tabindex="-1"
+                            @keydown="onPanelKeydown"
+                        >
+                            <div class="t-datepicker__head">
+                                <button
+                                    type="button"
+                                    class="t-icon-btn t-icon-btn--sm"
+                                    :aria-label="labels.previousMonth || 'Previous month'"
+                                    @click="moveMonth(-1)"
+                                >
+                                    <UiIcon name="chevron-left" :size="16" directional />
+                                </button>
+
+                                <span class="t-datepicker__month" aria-live="polite">{{ monthLabel }}</span>
+
+                                <button
+                                    type="button"
+                                    class="t-icon-btn t-icon-btn--sm"
+                                    :aria-label="labels.nextMonth || 'Next month'"
+                                    @click="moveMonth(1)"
+                                >
+                                    <UiIcon name="chevron-right" :size="16" directional />
+                                </button>
+                            </div>
+
+                            <div class="t-datepicker__grid" role="grid" :aria-label="monthLabel">
+                                <div class="t-datepicker__week" role="row">
+                                    <span
+                                        v-for="(weekday, index) in weekdayLabels"
+                                        :key="index"
+                                        class="t-datepicker__weekday"
+                                        role="columnheader"
+                                    >
+                                        {{ weekday }}
+                                    </span>
+                                </div>
+
+                                <div
+                                    v-for="(week, weekIndex) in weeks"
+                                    :key="weekIndex"
+                                    class="t-datepicker__week"
+                                    role="row"
+                                >
+                                    <template v-for="(cell, cellIndex) in week" :key="cellIndex">
+                                        <span v-if="cell.empty" class="t-datepicker__blank" aria-hidden="true"></span>
+
+                                        <button
+                                            v-else
+                                            type="button"
+                                            role="gridcell"
+                                            class="t-datepicker__day"
+                                            :class="{
+                                                't-datepicker__day--selected': cell.ymd === selectedYmd,
+                                                't-datepicker__day--today': cell.ymd === todayYmd,
+                                            }"
+                                            :aria-selected="cell.ymd === selectedYmd ? 'true' : 'false'"
+                                            :aria-label="dayLabel(cell)"
+                                            :tabindex="cell.ymd === activeYmd ? 0 : -1"
+                                            @click="selectDay(cell.ymd)"
+                                            @focus="activeYmd = cell.ymd"
+                                        >
+                                            {{ cell.day }}
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </UiField>
+    </template>
+
     <UiField
+        v-else-if="hasField"
         :id="id || name"
         :name="name"
         :label="label"
@@ -261,111 +421,33 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
         :hint="hint"
         :hide-label="hideLabel"
     >
-        <template #default="{ fieldId, describedBy, invalid }">
-            <div ref="root" class="t-datepicker">
-                <div class="t-datepicker__control">
-                    <input
-                        ref="input"
-                        :id="fieldId || undefined"
-                        :name="name"
-                        type="text"
-                        dir="ltr"
-                        class="t-input t-datepicker__input"
-                        :value="modelValue ?? ''"
-                        :placeholder="placeholder"
-                        :aria-describedby="describedBy"
-                        :aria-invalid="invalid || undefined"
-                        :aria-required="required || undefined"
-                        autocomplete="off"
-                        @input="onInput"
-                    />
-
-                    <button
-                        type="button"
-                        class="t-icon-btn t-icon-btn--sm t-datepicker__toggle"
-                        :aria-label="labels.openCalendar || 'Open calendar'"
-                        aria-haspopup="dialog"
-                        :aria-expanded="open ? 'true' : 'false'"
-                        @click="toggle"
-                    >
-                        <UiIcon name="calendar" :size="16" />
-                    </button>
-                </div>
-
-                <div
-                    v-if="open"
-                    ref="panel"
-                    class="t-datepicker__panel"
-                    role="dialog"
-                    :aria-label="labels.chooseDate || label"
-                    tabindex="-1"
-                    @keydown="onPanelKeydown"
-                >
-                    <div class="t-datepicker__head">
-                        <button
-                            type="button"
-                            class="t-icon-btn t-icon-btn--sm"
-                            :aria-label="labels.previousMonth || 'Previous month'"
-                            @click="moveMonth(-1)"
-                        >
-                            <UiIcon name="chevron-left" :size="16" directional />
-                        </button>
-
-                        <span class="t-datepicker__month" aria-live="polite">{{ monthLabel }}</span>
-
-                        <button
-                            type="button"
-                            class="t-icon-btn t-icon-btn--sm"
-                            :aria-label="labels.nextMonth || 'Next month'"
-                            @click="moveMonth(1)"
-                        >
-                            <UiIcon name="chevron-right" :size="16" directional />
-                        </button>
-                    </div>
-
-                    <div class="t-datepicker__grid" role="grid" :aria-label="monthLabel">
-                        <div class="t-datepicker__week" role="row">
-                            <span
-                                v-for="(weekday, index) in weekdayLabels"
-                                :key="index"
-                                class="t-datepicker__weekday"
-                                role="columnheader"
-                            >
-                                {{ weekday }}
-                            </span>
-                        </div>
-
-                        <div
-                            v-for="(week, weekIndex) in weeks"
-                            :key="weekIndex"
-                            class="t-datepicker__week"
-                            role="row"
-                        >
-                            <template v-for="(cell, cellIndex) in week" :key="cellIndex">
-                                <span v-if="cell.empty" class="t-datepicker__blank" aria-hidden="true"></span>
-
-                                <button
-                                    v-else
-                                    type="button"
-                                    role="gridcell"
-                                    class="t-datepicker__day"
-                                    :class="{
-                                        't-datepicker__day--selected': cell.ymd === selectedYmd,
-                                        't-datepicker__day--today': cell.ymd === todayYmd,
-                                    }"
-                                    :aria-selected="cell.ymd === selectedYmd ? 'true' : 'false'"
-                                    :aria-label="dayLabel(cell)"
-                                    :tabindex="cell.ymd === activeYmd ? 0 : -1"
-                                    @click="selectDay(cell.ymd)"
-                                    @focus="activeYmd = cell.ymd"
-                                >
-                                    {{ cell.day }}
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <template #default="{ fieldId, describedBy }">
+            <input
+                :id="fieldId || undefined"
+                :name="name || undefined"
+                :type="mode === 'datetime' ? 'datetime-local' : 'date'"
+                :value="inputValue"
+                :disabled="disabled"
+                :placeholder="placeholder || undefined"
+                :aria-describedby="describedBy"
+                :aria-invalid="isInvalid || undefined"
+                :aria-required="required || undefined"
+                class="t-input"
+                :class="{ 't-input--error': isInvalid }"
+                @change="onNativeChange"
+            />
         </template>
     </UiField>
+
+    <input
+        v-else
+        :type="mode === 'datetime' ? 'datetime-local' : 'date'"
+        :value="inputValue"
+        :disabled="disabled"
+        :placeholder="placeholder || undefined"
+        :aria-invalid="isInvalid ? 'true' : null"
+        class="t-input"
+        :class="{ 't-input--error': isInvalid }"
+        @change="onNativeChange"
+    />
 </template>

@@ -1,6 +1,8 @@
 <script setup>
+import { computed } from 'vue';
+
 const props = defineProps({
-    modelValue: { type: Boolean, default: false },
+    modelValue: { type: [Boolean, Number, String], default: false },
     id: { type: String, default: '' },
     name: { type: String, default: '' },
     value: { type: [String, Number, Boolean], default: '1' },
@@ -10,22 +12,27 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
+const checked = computed(() => Boolean(Number(props.modelValue)) || props.modelValue === true);
+
 function onChange(event) {
-    emit('update:modelValue', event.target.checked);
+    const next = event.target.checked;
+    const numeric = typeof props.modelValue === 'number' || props.modelValue === '0' || props.modelValue === '1';
+
+    emit('update:modelValue', numeric ? (next ? 1 : 0) : next);
     emit('change', event);
 }
 </script>
 
 <template>
-    <label class="t-toggle" :class="{ 't-toggle--disabled': disabled }">
+    <label class="t-toggle" :class="{ 't-toggle--disabled': disabled }" :for="id || undefined">
         <input
             :id="id || undefined"
+            :name="name || undefined"
             type="checkbox"
             role="switch"
             class="t-toggle__input"
-            :name="name || undefined"
             :value="value"
-            :checked="modelValue"
+            :checked="checked"
             :disabled="disabled"
             :aria-label="label || undefined"
             @change="onChange"
@@ -33,6 +40,6 @@ function onChange(event) {
         <span class="t-toggle__track" aria-hidden="true">
             <span class="t-toggle__thumb"></span>
         </span>
-        <span v-if="$slots.default" class="t-toggle__label"><slot /></span>
+        <span v-if="label || $slots.default" class="t-toggle__label"><slot>{{ label }}</slot></span>
     </label>
 </template>

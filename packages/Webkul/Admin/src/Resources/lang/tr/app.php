@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'Mail',
                     'title' => 'Compose Mail',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => 'All',
                 'bcc' => 'Bcc',
                 'by-user' => 'By :user',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => 'Oluşturulma Tarihi',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'Başlığa göre ara',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'Filtreleri Uygula',
                         'clear-all' => 'Tümünü Temizle',
                         'filter' => 'Filtre',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => 'Etiketler',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => 'Kazandı',
                     'lost' => 'Kayıp',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => 'Kaydet',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'Etiket başarıyla oluşturuldu.',
                 'destroy-success' => 'Etiket başarıyla silindi.',
             ],

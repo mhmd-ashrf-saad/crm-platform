@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => '메일',
                     'title' => '메일 작성',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => '전체',
                 'bcc' => '숨은참조',
                 'by-user' => ':user 님이 작성',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => '생성일',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => '제목으로 검색',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => '필터 적용',
                         'clear-all' => '전체 지우기',
                         'filter' => '필터',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => '태그',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => '성사',
                     'lost' => '실패',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => '저장',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => '태그가 성공적으로 생성되었습니다.',
                 'destroy-success' => '태그가 성공적으로 삭제되었습니다.',
             ],

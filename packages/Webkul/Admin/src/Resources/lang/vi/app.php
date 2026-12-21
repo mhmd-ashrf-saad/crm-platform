@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'Thư',
                     'title' => 'Soạn thư',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => 'Tất cả',
                 'bcc' => 'Bcc',
                 'by-user' => 'Bởi :user',
@@ -1996,10 +1999,16 @@ return [
                     'created-at' => 'Tạo Vào Lúc',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'Tìm kiếm theo tiêu đề',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'Áp Dụng Bộ Lọc',
                         'clear-all' => 'Xóa Tất Cả',
                         'filter' => 'Bộ Lọc',
@@ -2019,6 +2028,12 @@ return [
                         'tags' => 'Thẻ',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => 'Thắng',
                     'lost' => 'Thua',
@@ -2146,6 +2161,14 @@ return [
                 'save-btn' => 'Lưu',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'Tạo thẻ thành công.',
                 'destroy-success' => 'Xóa thẻ thành công.',
             ],

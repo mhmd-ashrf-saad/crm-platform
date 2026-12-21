@@ -107,6 +107,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'إلغاء',
                 'mail' => [
                     'btn' => 'بريد',
                     'title' => 'كتابة بريد',
@@ -155,6 +156,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'جارٍ التحميل...',
+                'load-more' => 'تحميل المزيد',
                 'all' => 'الكل',
                 'bcc' => 'نسخة مخفية إلى',
                 'by-user' => 'بواسطة :user',
@@ -2049,10 +2052,16 @@ return [
                     'created-at' => 'تم الإنشاء في',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'نقل إلى المرحلة السابقة',
+                    'move-next' => 'نقل إلى المرحلة التالية',
                     'search' => [
+                        'clear' => 'مسح البحث',
                         'title' => 'البحث حسب العنوان',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'بحث...',
+                        'no-results' => 'لا توجد نتائج',
+                        'remove-filter' => 'إزالة الفلتر',
                         'apply-filters' => 'تطبيق الفلاتر',
                         'clear-all' => 'مسح الكل',
                         'filter' => 'فلتر',
@@ -2072,6 +2081,12 @@ return [
                         'tags' => 'الوسوم',
                     ],
                 ],
+
+                'view-switcher' => 'تبديل العرض',
+
+                'kanban-view' => 'عرض كانبان',
+
+                'table-view' => 'عرض الجدول',
                 'stages' => [
                     'won' => 'مكتسب',
                     'lost' => 'مفقود',
@@ -2199,6 +2214,14 @@ return [
                 'save-btn' => 'حفظ',
             ],
             'tags' => [
+                'settings' => 'إدارة الوسوم',
+                'placeholder' => 'بحث عن وسم',
+                'loading' => 'جارٍ التحميل...',
+                'add-new' => 'إضافة وسم جديد',
+                'no-results' => 'لا توجد نتائج',
+                'attached' => 'تم إرفاق الوسم بنجاح.',
+                'detached' => 'تم فصل الوسم بنجاح.',
+                'empty' => 'لا توجد وسوم',
                 'create-success' => 'تم إنشاء الوسم بنجاح.',
                 'destroy-success' => 'تم حذف الوسم بنجاح.',
             ],

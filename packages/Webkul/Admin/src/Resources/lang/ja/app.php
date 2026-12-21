@@ -103,6 +103,7 @@ return [
     'components' => [
         'activities' => [
             'actions' => [
+                'cancel' => 'Cancel',
                 'mail' => [
                     'btn' => 'メール',
                     'title' => 'メールの作成',
@@ -151,6 +152,8 @@ return [
                 ],
             ],
             'index' => [
+                'loading' => 'Loading...',
+                'load-more' => 'Load more',
                 'all' => 'すべて',
                 'bcc' => 'BCC',
                 'by-user' => ':user による',
@@ -1998,10 +2001,16 @@ return [
                     'created-at' => '作成日',
                 ],
                 'toolbar' => [
+                    'move-prev' => 'Move to previous stage',
+                    'move-next' => 'Move to next stage',
                     'search' => [
+                        'clear' => 'Clear search',
                         'title' => 'タイトルで検索',
                     ],
                     'filters' => [
+                        'search-placeholder' => 'Search...',
+                        'no-results' => 'No results',
+                        'remove-filter' => 'Remove filter',
                         'apply-filters' => 'フィルターを適用',
                         'clear-all' => 'すべてクリア',
                         'filter' => 'フィルター',
@@ -2021,6 +2030,12 @@ return [
                         'tags' => 'タグ',
                     ],
                 ],
+
+                'view-switcher' => 'View switcher',
+
+                'kanban-view' => 'Kanban view',
+
+                'table-view' => 'Table view',
                 'stages' => [
                     'won' => '受注',
                     'lost' => '失注',
@@ -2148,6 +2163,14 @@ return [
                 'save-btn' => '保存',
             ],
             'tags' => [
+                'settings' => 'Manage tags',
+                'placeholder' => 'Search tags',
+                'loading' => 'Loading...',
+                'add-new' => 'Add new tag',
+                'no-results' => 'No results',
+                'attached' => 'Tag attached successfully.',
+                'detached' => 'Tag detached successfully.',
+                'empty' => 'No tags',
                 'create-success' => 'タグを作成しました。',
                 'destroy-success' => 'タグを削除しました。',
             ],
