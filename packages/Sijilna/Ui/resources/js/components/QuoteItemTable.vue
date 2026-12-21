@@ -2,7 +2,8 @@
 import UiIcon from './UiIcon.vue';
 import UiNumberInput from './UiNumberInput.vue';
 import UiRelationField from './UiRelationField.vue';
-import { formatDecimal, formatMoney, parseDecimal } from '../lib/money.js';
+import { formatMoney } from '../lib/money.js';
+import { lineAmount, lineTotal } from '../lib/quote-totals.js';
 import { confirmAction } from '../lib/http.js';
 
 const props = defineProps({
@@ -40,18 +41,6 @@ function fieldError(item, index, field) {
 
 function productValue(item) {
     return item.product_id ? { id: item.product_id, name: item.name || '' } : { id: '', name: '' };
-}
-
-function lineAmount(item) {
-    return formatDecimal(parseDecimal(item.price) * parseDecimal(item.quantity));
-}
-
-function lineTotal(item) {
-    return formatDecimal(
-        parseDecimal(item.price) * parseDecimal(item.quantity)
-        + parseDecimal(item.tax_amount)
-        - parseDecimal(item.discount_amount)
-    );
 }
 
 function askRemove(index) {

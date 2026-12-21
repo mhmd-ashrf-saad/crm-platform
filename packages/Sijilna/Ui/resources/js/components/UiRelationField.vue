@@ -17,6 +17,7 @@ const props = defineProps({
     loadingLabel: { type: String, default: 'Loading...' },
     noResultsLabel: { type: String, default: 'No Results Found' },
     clearLabel: { type: String, default: 'Clear' },
+    labelKey: { type: String, default: 'name' },
     required: { type: Boolean, default: false },
     error: { type: String, default: '' },
     hint: { type: String, default: '' },
@@ -97,7 +98,7 @@ async function fetchResults(query) {
 
         const list = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
 
-        results.value = list.map((item) => ({ ...item, id: String(item.id), name: item.name ?? '' }));
+        results.value = list.map((item) => ({ ...item, id: String(item.id), name: item[props.labelKey] ?? item.name ?? '' }));
         activeIndex.value = 0;
     } catch (error) {
         if (seq === requestSeq.value) {
@@ -111,7 +112,7 @@ async function fetchResults(query) {
 }
 
 function select(item) {
-    const picked = { ...item, id: String(item.id ?? ''), name: item.name ?? '' };
+    const picked = { ...item, id: String(item.id ?? ''), name: item[props.labelKey] ?? item.name ?? '' };
 
     emit('update:modelValue', picked);
     emit('select', picked);

@@ -3,86 +3,38 @@
         {{ menu()->getLabel('quotes', 'admin::app.quotes.index.title') }}
     </x-slot>
 
-    <v-qoute>
-        <div class="flex flex-col gap-4">
-            <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                <div class="flex flex-col gap-2">
-                    <!-- Bredcrumbs -->
-                    <x-admin::breadcrumbs name="quotes" />
-        
-                    <div class="text-xl font-bold dark:text-white">
-                        {{ menu()->getLabel('quotes', 'admin::app.quotes.index.title') }}
-                    </div>
-                </div>
-        
-                <div class="flex items-center gap-x-2.5">
-                    <!-- Create button for Quote -->
-                    <div class="flex items-center gap-x-2.5">
-                        @if (bouncer()->hasPermission('quotes.create'))
-                            <a 
-                                href="{{ route('admin.quotes.create') }}"
-                                class="primary-button"
-                            >
-                                @lang('admin::app.quotes.index.create-btn')
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        
-            <!-- DataGrid Shimmer -->
-            <x-admin::shimmer.datagrid />
+    {!! view_render_event('admin.quotes.index.header.before') !!}
+
+    <header class="t-page-header">
+        <div class="t-page-header__copy">
+            <x-admin::breadcrumbs name="quotes" />
+
+            <h1 class="t-page-header__title">
+                {{ menu()->getLabel('quotes', 'admin::app.quotes.index.title') }}
+            </h1>
         </div>
-    </v-qoute>
 
-    @pushOnce('scripts')
-        <script
-            type="text/x-template"
-            id="v-qoute-template"
-        >
-            <div class="flex flex-col gap-4">
-                <div class="scroll-reactive-sticky sticky top-[60px] z-[1000] flex items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-                    <div class="flex flex-col gap-2">
-                        <!-- Bredcrumbs -->
-                        <x-admin::breadcrumbs name="quotes" />
-        
-                        <div class="text-xl font-bold dark:text-white">
-                            {{ menu()->getLabel('quotes', 'admin::app.quotes.index.title') }}
-                        </div>
-                    </div>
+        <div class="t-page-header__actions">
+            {!! view_render_event('admin.quotes.index.create_button.before') !!}
 
-                    <div class="flex items-center gap-x-2.5">
-                        <!-- Create button for person -->
-                        <div class="flex items-center gap-x-2.5">
-                            {!! view_render_event('admin.quotes.index.create_button.before') !!}
-                            
-                            @if (bouncer()->hasPermission('quotes.create'))
-                                <a 
-                                    href="{{ route('admin.quotes.create') }}"
-                                    class="primary-button"
-                                >
-                                    @lang('admin::app.quotes.index.create-btn')
-                                </a>
-                            @endif
-            
-                            {!! view_render_event('admin.quotes.index.create_button.after') !!}
-                        </div>
-                    </div>
-                </div>
-            
-                {!! view_render_event('admin.quotes.index.datagrid.before') !!}
-            
-                <!-- DataGrid -->
-                <x-admin::datagrid :src="route('admin.quotes.index')" />
+            @if (bouncer()->hasPermission('quotes.create'))
+                <a
+                    href="{{ route('admin.quotes.create', request()->query()) }}"
+                    class="t-btn t-btn--primary"
+                >
+                    @lang('admin::app.quotes.index.create-btn')
+                </a>
+            @endif
 
-                {!! view_render_event('admin.quotes.index.datagrid.after') !!}
-            </div>
-        </script>
+            {!! view_render_event('admin.quotes.index.create_button.after') !!}
+        </div>
+    </header>
 
-        <script type="module">
-            app.component('v-qoute', {
-                template: '#v-qoute-template',
-            });
-        </script>
-    @endPushOnce
+    {!! view_render_event('admin.quotes.index.header.after') !!}
+
+    {!! view_render_event('admin.quotes.index.datagrid.before') !!}
+
+    <x-admin::datagrid :src="route('admin.quotes.index')" />
+
+    {!! view_render_event('admin.quotes.index.datagrid.after') !!}
 </x-admin::layouts>
