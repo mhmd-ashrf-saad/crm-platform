@@ -93,14 +93,9 @@ test('no locale falls further behind English', () => {
     // is recorded so that it can only go down: a locale that gains one fails
     // here, and a locale that is caught up is removed from the list.
     //
-    // `Admin/ar` left this list: Arabic carries no untranslated English phrase
-    // today, which is what makes it the reference the key-parity check above
-    // holds exactly.
-    const BACKLOG: Record<string, number> = {
-        'Admin/pt_BR': 45,
-        'Admin/tr': 23,
-        'Admin/vi': 40,
-    };
+    // Every locale has left this list: each one translates every English phrase
+    // the check counts, so any reintroduced English phrase fails here.
+    const BACKLOG: Record<string, number> = {};
 
     const SHARED = new Set([
         'sku', 'json', 'url', 'id', 'api', 'pdf', 'csv', 'xml', 'html', 'email',
