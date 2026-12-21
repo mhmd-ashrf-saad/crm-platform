@@ -45,8 +45,6 @@
             "packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue.blade.php": 2,
             "packages/Webkul/Admin/src/Resources/views/dashboard/index/total-leads.blade.php": 3,
             "packages/Webkul/Admin/src/Resources/views/dashboard/pdf.blade.php": 11,
-            "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": 12,
-            "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": 12,
             "packages/Webkul/Admin/src/Resources/views/mail/view.blade.php": 12,
             "packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php": 7,
@@ -67,7 +65,7 @@
         "arbitrary-color-utility": 20,
         "unmapped-palette-utility": 2,
         "inline-style-color": 16,
-        "view-color-literal": 193,
+        "view-color-literal": 180,
         "stylesheet-color-literal": 783
     },
     "reasons": {
@@ -101,8 +99,6 @@
         "packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php": "Transactional email inline hex colour for mail-client compatibility.",
         "packages/Webkul/Admin/src/Resources/views/emails/users/create.blade.php": "Transactional account email inline hex colours for mail-client compatibility.",
         "packages/Webkul/Admin/src/Resources/views/emails/users/forget-password.blade.php": "Transactional password-reset email inline hex colours and button fill for mail-client compatibility.",
-        "packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php": "Kanban avatar and tag colour palette arrays for the pipeline board.",
-        "packages/Webkul/Admin/src/Resources/views/leads/view.blade.php": "Lead status colour map (#FEE2E2) for the record header badge.",
         "packages/Webkul/Admin/src/Resources/views/mail/index.blade.php": "Mail list tag and avatar colour palette arrays.",
         "packages/Webkul/Admin/src/Resources/views/mail/view.blade.php": "Mail thread tag and avatar colour palette arrays.",
         "packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php": "Quote PDF print template inline hex styles for mPDF static HTML.",
