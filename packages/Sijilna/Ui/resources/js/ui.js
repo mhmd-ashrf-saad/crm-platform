@@ -35,6 +35,11 @@ const registry = {
     'record-attach-person': () => import('./islands/LeadAttachPersonIsland.vue'),
     'record-tags': () => import('./islands/LeadTagsIsland.vue'),
     'activity-action': () => import('./islands/ActivityActionIsland.vue'),
+    'activity-calendar': () => import('./components/ActivityCalendar.vue'),
+    'activity-participants': () => import('./components/ActivityParticipants.vue'),
+    'activity-timeline': () => import('./components/ActivityTimeline.vue'),
+    'mail-inbox': () => import('./components/MailInbox.vue'),
+    'mail-thread': () => import('./components/MailThread.vue'),
 };
 
 const configs = new Map();

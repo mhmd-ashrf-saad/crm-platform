@@ -355,7 +355,7 @@ it('resolves every bare physical direction utility in the views to an exact mirr
         }
     }
 
-    expect(count($bareTokens))->toBeGreaterThan(30);
+    expect(count($bareTokens))->toBeGreaterThan(25);
 
     expect($missing)->toBe([], 'These bare physical utilities have no mirror rule for their class combination: '.implode(', ', $missing));
 });

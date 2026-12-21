@@ -6,8 +6,10 @@
     'extraTypes' => null,
 ])
 
+{!! view_render_event('admin.components.activities.before') !!}
+
 @php
-    $defaultTypes = [
+    $activityTypes = $types ?: [
         ['name' => 'all', 'label' => trans('admin::app.components.activities.index.all')],
         ['name' => 'planned', 'label' => trans('admin::app.components.activities.index.planned')],
         ['name' => 'note', 'label' => trans('admin::app.components.activities.index.notes')],
@@ -19,8 +21,8 @@
         ['name' => 'system', 'label' => trans('admin::app.components.activities.index.change-log')],
     ];
 
-    $resolvedTypes = $types ?: $defaultTypes;
-    $resolvedExtraTypes = $extraTypes ?? [];
+    $activityExtraTypes = $extraTypes ?: [];
+    $activityInitialTab = request()->query('tab') ?? ($activeType ?: 'all');
 
     $emptyKeys = [
         'all' => 'all',
@@ -43,97 +45,115 @@
         ];
     }
 
-    $config = [
+    $activityLabels = [
+        'tabs' => trans('admin::app.activities.index.title'),
+        'loading' => trans('admin::app.activities.index.calendar.loading'),
+        'emptyTitle' => trans('admin::app.components.activities.index.empty-placeholders.all.title'),
+        'emptyDescription' => trans('admin::app.components.activities.index.empty-placeholders.all.description'),
+        'empty' => trans('admin::app.components.activities.index.empty'),
+        'markAsDone' => trans('admin::app.components.activities.index.mark-as-done'),
+        'edit' => trans('admin::app.components.activities.index.edit'),
+        'delete' => trans('admin::app.components.activities.index.delete'),
+        'view' => trans('admin::app.components.activities.index.view'),
+        'unlink' => trans('admin::app.components.activities.index.unlink'),
+        'more' => trans('admin::app.mail.view.more'),
+        'from' => trans('admin::app.components.activities.index.from'),
+        'to' => trans('admin::app.components.activities.index.to'),
+        'cc' => trans('admin::app.components.activities.index.cc'),
+        'bcc' => trans('admin::app.components.activities.index.bcc'),
+        'scheduledOn' => trans('admin::app.components.activities.index.scheduled-on'),
+        'participants' => trans('admin::app.components.activities.index.participants'),
+        'location' => trans('admin::app.components.activities.index.location'),
+        'byUser' => trans('admin::app.components.activities.index.by-user', ['user' => ':user']),
+        'bySystem' => trans('admin::app.components.activities.index.system'),
+        'system' => trans('admin::app.components.activities.index.system'),
+        'confirm' => trans('admin::app.components.modal.confirm.message'),
+        'download' => trans('admin::app.mail.view.download'),
+    ];
+
+    $activityMarkers = [
+        'contentBefore' => (string) view_render_event('admin.components.activities.content.before'),
+        'contentAfter' => (string) view_render_event('admin.components.activities.content.after'),
+        'typesBefore' => (string) view_render_event('admin.components.activities.content.types.before'),
+        'typesAfter' => (string) view_render_event('admin.components.activities.content.types.after'),
+        'listBefore' => (string) view_render_event('admin.components.activities.content.activity.list.before'),
+        'listAfter' => (string) view_render_event('admin.components.activities.content.activity.list.after'),
+        'itemBefore' => (string) view_render_event('admin.components.activities.content.activity.item.before'),
+        'itemAfter' => (string) view_render_event('admin.components.activities.content.activity.item.after'),
+        'iconBefore' => (string) view_render_event('admin.components.activities.content.activity.item.icon.before'),
+        'iconAfter' => (string) view_render_event('admin.components.activities.content.activity.item.icon.after'),
+        'detailsBefore' => (string) view_render_event('admin.components.activities.content.activity.item.details.before'),
+        'detailsAfter' => (string) view_render_event('admin.components.activities.content.activity.item.details.after'),
+        'titleBefore' => (string) view_render_event('admin.components.activities.content.activity.item.title.before'),
+        'titleAfter' => (string) view_render_event('admin.components.activities.content.activity.item.title.after'),
+        'descriptionBefore' => (string) view_render_event('admin.components.activities.content.activity.item.description.before'),
+        'descriptionAfter' => (string) view_render_event('admin.components.activities.content.activity.item.description.after'),
+        'attachmentsBefore' => (string) view_render_event('admin.components.activities.content.activity.item.attachments.before'),
+        'attachmentsAfter' => (string) view_render_event('admin.components.activities.content.activity.item.attachments.after'),
+        'timeBefore' => (string) view_render_event('admin.components.activities.content.activity.item.time_and_user.before'),
+        'timeAfter' => (string) view_render_event('admin.components.activities.content.activity.item.time_and_user.after'),
+        'moreBefore' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.before'),
+        'moreAfter' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.after').(string) view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.after'),
+        'toggleBefore' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.toggle.before'),
+        'toggleAfter' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.toggle.after'),
+        'menuBefore' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.menu_item.before'),
+        'menuAfter' => (string) view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.menu_item.after'),
+    ];
+
+    $activityConfig = [
         'endpoint' => $endpoint,
         'emailDetachEndpoint' => $emailDetachEndpoint,
-        'activeType' => $activeType,
-        'types' => $resolvedTypes,
-        'extraTypes' => $resolvedExtraTypes,
+        'activeType' => $activeType ?: 'all',
+        'initialTab' => $activityInitialTab,
+        'types' => $activityTypes,
+        'extraTypes' => array_map(fn ($type) => ['name' => $type['name'], 'label' => $type['label']], $activityExtraTypes),
         'empty' => $emptyPlaceholders,
-        'labels' => [
-            'tabs' => trans('admin::app.components.activities.index.all'),
-            'loading' => trans('admin::app.components.activities.index.loading'),
-            'loadMore' => trans('admin::app.components.activities.index.load-more'),
-            'timeline' => [
-                'byUser' => trans('admin::app.components.activities.index.by-user'),
-                'system' => trans('admin::app.components.activities.index.system'),
-                'from' => trans('admin::app.components.activities.index.from'),
-                'to' => trans('admin::app.components.activities.index.to'),
-                'cc' => trans('admin::app.components.activities.index.cc'),
-                'bcc' => trans('admin::app.components.activities.index.bcc'),
-                'location' => trans('admin::app.components.activities.index.location'),
-                'participants' => trans('admin::app.components.activities.index.participants'),
-                'scheduledOn' => trans('admin::app.components.activities.index.scheduled-on'),
-                'markAsDone' => trans('admin::app.components.activities.index.mark-as-done'),
-                'edit' => trans('admin::app.components.activities.index.edit'),
-                'delete' => trans('admin::app.components.activities.index.delete'),
-                'view' => trans('admin::app.components.activities.index.view'),
-                'unlink' => trans('admin::app.components.activities.index.unlink'),
-                'empty' => trans('admin::app.components.activities.index.empty'),
-            ],
-        ],
         'permissions' => [
             'edit' => bouncer()->hasPermission('activities.edit'),
             'delete' => bouncer()->hasPermission('activities.delete'),
             'mailView' => bouncer()->hasPermission('mail.view'),
         ],
+        'labels' => $activityLabels,
+        'markers' => $activityMarkers,
+        'locale' => app()->getLocale(),
+        'timezone' => config('app.timezone'),
+        'csrf' => csrf_token(),
         'routes' => [
-            'activityUpdate' => route('admin.activities.update', '__ACTIVITY_ID__'),
-            'activityDelete' => route('admin.activities.delete', '__ACTIVITY_ID__'),
-            'activityEdit' => route('admin.activities.edit', '__ACTIVITY_ID__'),
-            'fileDownload' => route('admin.activities.file_download', '__FILE_ID__'),
-            'mailAttachmentDownload' => route('admin.mail.attachment_download', '__FILE_ID__'),
-            'mailView' => route('admin.mail.view', ['route' => '__FOLDER__', 'id' => '__MAIL_ID__']),
+            'update' => route('admin.activities.update', ['id' => '__ID__']),
+            'delete' => route('admin.activities.delete', ['id' => '__ID__']),
+            'edit' => url('admin/activities/edit'),
+        ],
+        'downloadUrls' => [
+            'mail' => route('admin.mail.attachment_download'),
+            'activity' => rtrim(route('admin.activities.file_download', ['id' => '__ID__']), '__ID__'),
         ],
     ];
 @endphp
 
-{!! view_render_event('admin.components.activities.before') !!}
+<div class="t-record-activities" data-activity-timeline data-timeline-active="{{ $activityInitialTab }}">
+    <x-sijilna-ui::island
+        name="activity-timeline"
+        :config="$activityConfig"
+    />
 
-<div class="t-record-activities" data-timeline-active="{{ $activeType }}">
-    {!! view_render_event('admin.components.activities.content.before') !!}
+    @if (! empty($activityExtraTypes))
+        <div class="t-timeline__extra">
+            {!! view_render_event('admin.components.activities.content.activity.extra_types.before') !!}
 
-    {!! view_render_event('admin.components.activities.content.types.before') !!}
-    {!! view_render_event('admin.components.activities.content.types.after') !!}
+            @foreach ($activityExtraTypes as $activityExtraType)
+                <div
+                    data-activity-panel="{{ $activityExtraType['name'] }}"
+                    @if ($activityInitialTab !== $activityExtraType['name']) hidden @endif
+                >
+                    @if (isset(${$activityExtraType['name']}))
+                        {{ ${$activityExtraType['name']} }}
+                    @endif
+                </div>
+            @endforeach
 
-    {!! view_render_event('admin.components.activities.content.activity.list.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.icon.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.icon.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.details.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.title.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.title.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.description.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.description.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.attachments.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.attachments.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.time_and_user.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.time_and_user.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.toggle.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.toggle.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.menu_item.before') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.menu_item.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.dropdown.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.more_actions.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.details.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.item.after') !!}
-    {!! view_render_event('admin.components.activities.content.activity.list.after') !!}
-
-    <x-sijilna-ui::island name="record-timeline" :config="$config" />
-
-    @foreach ($resolvedExtraTypes as $type)
-        {!! view_render_event('admin.components.activities.content.activity.extra_types.before') !!}
-
-        <div data-timeline-panel="{{ $type['name'] }}" @if ($activeType !== $type['name']) hidden @endif>
-            {{ ${$type['name']} ?? '' }}
+            {!! view_render_event('admin.components.activities.content.activity.extra_types.after') !!}
         </div>
-
-        {!! view_render_event('admin.components.activities.content.activity.extra_types.after') !!}
-    @endforeach
-
-    {!! view_render_event('admin.components.activities.content.after') !!}
+    @endif
 </div>
 
 {!! view_render_event('admin.components.activities.after') !!}

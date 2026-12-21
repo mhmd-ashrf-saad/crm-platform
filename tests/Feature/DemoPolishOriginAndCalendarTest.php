@@ -139,7 +139,11 @@ it('labels sub-30-minute calendar events outside their bar', function () {
      * label is suppressed for them so the bar and its label never duplicate
      * a clipped copy. Longer events keep the previous inside label.
      */
-    expect($body)->toContain('event._isShort =')
+    expect($body)->toContain('data-sijilna-island="activity-calendar"');
+
+    $island = (string) file_get_contents(base_path('packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue'));
+
+    expect($island)->toContain('_isShort:')
         ->toContain('30 * 60 * 1000')
         ->toContain('vuecal__event-label')
         ->toContain('v-if="event._isShort"')
@@ -149,5 +153,5 @@ it('labels sub-30-minute calendar events outside their bar', function () {
      * The outside label always shows the full time range, including on a
      * phone-width column where the inside label only shows the start.
      */
-    expect($body)->toContain('{{ formatTime(event.start) }} - {{ formatTime(event.end) }}');
+    expect($island)->toContain('{{ formatTime(event.start) }} – {{ formatTime(event.end) }}');
 });

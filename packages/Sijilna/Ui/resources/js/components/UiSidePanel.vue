@@ -1,26 +1,63 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import UiGlyph from './UiGlyph.vue';
 
-/* Twenty side-panel container (constraints 320-600, default 400; the
- * --t-side-panel-width token 500px is the content column's max width).
- * Motion uses the 300ms tier. Focus is trapped while open and returned to
- * the trigger on close; Escape closes the top layer. */
+/* Side panel with two contracts: the inline sticky aside (default, used by
+ * the mail link panel) and the teleported drawer when `open` is bound. */
 const props = defineProps({
-    open: { type: Boolean, default: false },
+    open: { type: Boolean, default: null },
+    variant: { type: String, default: null },
     title: { type: String, default: '' },
     labels: { type: Object, default: () => ({}) },
-    width: { type: Number, default: null },
+    width: { type: [Number, String], default: null },
+    sticky: { type: Boolean, default: true },
 });
+
 const emit = defineEmits(['update:open', 'close']);
 
+const mode = computed(() => {
+    if (props.variant === 'inline' || props.variant === 'drawer') {
+        return props.variant;
+    }
+
+    return props.open !== null ? 'drawer' : 'inline';
+});
+
+const isDrawer = computed(() => mode.value === 'drawer');
+
+function initialWidth() {
+    if (typeof props.width === 'number') {
+        return props.width;
+    }
+
+    const parsed = parseFloat(props.width);
+
+    return Number.isFinite(parsed) ? parsed : 400;
+}
+
 const panel = ref(null);
-const widthPx = ref(props.width || 400);
+const widthPx = ref(initialWidth());
 let trigger = null;
+
+const panelStyle = computed(() => {
+    if (isDrawer.value) {
+        return { '--si-panel-width': `${widthPx.value}px` };
+    }
+
+    if (props.width === null || props.width === undefined || props.width === '') {
+        return {};
+    }
+
+    return { '--si-side-panel-width': typeof props.width === 'number' ? `${props.width}px` : props.width };
+});
 
 watch(
     () => props.open,
     (isOpen) => {
+        if (! isDrawer.value) {
+            return;
+        }
+
         if (isOpen) {
             trigger = document.activeElement;
             nextTick(() => {
@@ -39,13 +76,13 @@ function close() {
 }
 
 function focusable() {
-    if (!panel.value) {
+    if (! panel.value) {
         return [];
     }
 
     return Array.from(
         panel.value.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter((el) => !el.disabled && el.offsetParent !== null);
+    ).filter((el) => ! el.disabled && el.offsetParent !== null);
 }
 
 function onKeydown(event) {
@@ -62,7 +99,7 @@ function onKeydown(event) {
 
     const items = focusable();
 
-    if (!items.length) {
+    if (! items.length) {
         event.preventDefault();
 
         return;
@@ -74,7 +111,7 @@ function onKeydown(event) {
     if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+    } else if (! event.shiftKey && document.activeElement === last) {
         event.preventDefault();
         first.focus();
     }
@@ -108,49 +145,75 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Teleport to="body">
-        <div v-if="open" class="t-side-panel-root">
-            <div class="t-side-panel-backdrop" @click="close"></div>
+    <template v-if="isDrawer">
+        <Teleport to="body">
+            <div v-if="open" class="t-side-panel-root">
+                <div class="t-side-panel-backdrop" @click="close"></div>
 
-            <aside
-                ref="panel"
-                class="t-side-panel t-side-panel--open"
-                role="dialog"
-                aria-modal="true"
-                :aria-label="title"
-                :style="{ '--si-panel-width': widthPx + 'px' }"
-                tabindex="-1"
-                @keydown="onKeydown"
-            >
-                <div
-                    class="t-side-panel__resize"
-                    role="separator"
-                    aria-orientation="vertical"
-                    :aria-label="labels.resize || title"
-                    @pointerdown.prevent="startResize"
-                ></div>
+                <aside
+                    ref="panel"
+                    class="t-side-panel t-side-panel--open"
+                    role="dialog"
+                    aria-modal="true"
+                    :aria-label="title"
+                    :style="panelStyle"
+                    tabindex="-1"
+                    @keydown="onKeydown"
+                >
+                    <div
+                        class="t-side-panel__resize"
+                        role="separator"
+                        aria-orientation="vertical"
+                        :aria-label="labels.resize || title"
+                        @pointerdown.prevent="startResize"
+                    ></div>
 
-                <header class="t-side-panel__header">
-                    <h2 class="t-side-panel__title">{{ title }}</h2>
-                    <button
-                        type="button"
-                        class="t-icon-btn t-icon-btn--sm"
-                        :aria-label="labels.close || 'Close'"
-                        :title="labels.close || 'Close'"
-                        @click="close"
-                    >
-                        <UiGlyph name="close" :size="16" />
-                    </button>
-                </header>
+                    <header class="t-side-panel__header">
+                        <slot name="header">
+                            <h2 class="t-side-panel__title">{{ title }}</h2>
+                        </slot>
 
-                <div class="t-side-panel__body">
-                    <slot />
-                </div>
+                        <button
+                            type="button"
+                            class="t-icon-btn t-icon-btn--sm"
+                            :aria-label="labels.close || 'Close'"
+                            :title="labels.close || 'Close'"
+                            @click="close"
+                        >
+                            <UiGlyph name="close" :size="16" />
+                        </button>
+                    </header>
 
-                <footer v-if="$slots.footer" class="t-side-panel__footer">
-                    <slot name="footer" />
-                </footer>
-            </aside>
+                    <div class="t-side-panel__body">
+                        <slot />
+                    </div>
+
+                    <footer v-if="$slots.footer" class="t-side-panel__footer">
+                        <slot name="footer" />
+                    </footer>
+                </aside>
+            </div>
+        </Teleport>
+    </template>
+
+    <aside
+        v-else
+        class="t-side-panel t-side-panel--inline"
+        :class="{ 't-side-panel--sticky': sticky }"
+        :style="panelStyle"
+    >
+        <header v-if="title || $slots.header" class="t-side-panel__head">
+            <slot name="header">
+                <h2 class="t-side-panel__title">{{ title }}</h2>
+            </slot>
+        </header>
+
+        <div class="t-side-panel__body">
+            <slot />
         </div>
-    </Teleport>
+
+        <footer v-if="$slots.footer" class="t-side-panel__foot">
+            <slot name="footer" />
+        </footer>
+    </aside>
 </template>

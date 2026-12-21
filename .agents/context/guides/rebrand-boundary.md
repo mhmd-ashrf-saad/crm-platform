@@ -382,3 +382,16 @@ is the regression gate that fails on it.
 - Core-edit rule, retired 2026-11-01 → `AGENTS.md` (fork-specific project section)
 - Attribution and dependency licences → `THIRD-PARTY-NOTICES.md`
 - Branch model, and the retired upstream remote → [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md)
+
+## Core edits outside the rebrand — Twenty rebuild slice 7 (crm-2v0t.3.1)
+
+Deliberate core view rewrites for the activities, calendar and mail slice, each recorded in
+`CHANGELOG.md`: `activities/index.blade.php` and `activities/edit.blade.php` (page header, view switch,
+edit layout, participants island), `components/activities/index.blade.php` (activity timeline islands
+plus server-rendered extra-type panels), `mail/index.blade.php` (folder nav, compose trigger, mail inbox
+island), `mail/view.blade.php` (mail thread, composer and link side panel islands with the pre-rendered
+`view_render_event` marker positions), `components/tags/index.blade.php` (aria-label on the tag dropdown
+toggle), and `en`/`ar` `app.php` (new calendar chrome, view-switch and mail-view labels). Every key
+route, controller, AJAX payload and `view_render_event` hook stays in place; the legacy
+`components/activities/actions/{activity,note,file,mail}` modals are still the live create forms and are
+used by the rebuilt timeline.

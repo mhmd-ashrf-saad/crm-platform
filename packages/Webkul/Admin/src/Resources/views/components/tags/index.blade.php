@@ -33,7 +33,7 @@
                 position="bottom-{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'right' : 'left' }}"
             >
                 <x-slot:toggle>
-                    <button class="icon-settings-tag rounded-md p-1 text-xl transition-all hover:bg-gray-200 dark:hover:bg-gray-950"></button>
+                    <button class="icon-settings-tag rounded-md p-1 text-xl transition-all hover:bg-gray-200 dark:hover:bg-gray-950" aria-label="@lang('admin::app.components.tags.index.title')"></button>
                 </x-slot>
 
                 <x-slot:content class="!p-0">

@@ -1,25 +1,105 @@
 <script setup>
+import { computed, nextTick, ref } from 'vue';
+
 const props = defineProps({
-    items: { type: Array, default: () => [] },
+    tabs: { type: Array, default: null },
+    items: { type: Array, default: null },
     modelValue: { type: String, default: '' },
     orientation: { type: String, default: 'horizontal' },
+    label: { type: String, default: '' },
     ariaLabel: { type: String, default: '' },
 });
 
-const emit = defineEmits(['update:modelValue', 'select']);
+const emit = defineEmits(['update:modelValue', 'change', 'select']);
 
-function isActive(item) {
-    return item.active !== undefined ? item.active : item.id === props.modelValue;
+const buttons = ref([]);
+
+const tabList = computed(() => props.tabs ?? props.items ?? []);
+
+function idOf(tab) {
+    return tab.id ?? tab.name ?? '';
 }
 
-function activate(item, event) {
-    if (item.href || item.url) {
+function labelOf(tab) {
+    return tab.label ?? tab.name ?? tab.id ?? '';
+}
+
+function isActive(tab) {
+    return tab.active !== undefined ? tab.active : idOf(tab) === props.modelValue;
+}
+
+const activeIndex = computed(() => {
+    const index = tabList.value.findIndex((tab) => isActive(tab));
+
+    return index === -1 ? 0 : index;
+});
+
+function isTabStop(tab, index) {
+    return isActive(tab) || (activeIndex.value === index && ! tabList.value.some((item) => isActive(item)));
+}
+
+function activate(tab, index, event) {
+    if (tab.href || tab.url) {
         return;
     }
 
-    event.preventDefault();
-    emit('update:modelValue', item.id);
-    emit('select', item);
+    event?.preventDefault?.();
+
+    const id = idOf(tab);
+
+    if (id !== props.modelValue) {
+        emit('update:modelValue', id);
+        emit('change', id);
+    }
+
+    emit('select', tab);
+
+    buttons.value[index]?.focus?.();
+}
+
+function move(direction, index) {
+    const list = tabList.value;
+
+    if (! list.length) {
+        return;
+    }
+
+    const next = (index + direction + list.length) % list.length;
+    const tab = list[next];
+
+    if (! tab.href && ! tab.url) {
+        const id = idOf(tab);
+
+        if (id !== props.modelValue) {
+            emit('update:modelValue', id);
+            emit('change', id);
+        }
+
+        emit('select', tab);
+    }
+
+    nextTick(() => buttons.value[next]?.focus?.());
+}
+
+function onKeydown(event, index) {
+    const rtl = (event.currentTarget.closest('[dir]')?.getAttribute('dir') || document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
+    const vertical = props.orientation === 'vertical';
+    const forward = vertical ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight');
+    const backward = vertical ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft');
+
+    if (event.key === forward) {
+        event.preventDefault();
+        move(1, index);
+    } else if (event.key === backward) {
+        event.preventDefault();
+        move(-1, index);
+    } else if (event.key === 'Home') {
+        event.preventDefault();
+        move(-index, index);
+    } else if (event.key === 'End') {
+        event.preventDefault();
+        move(tabList.value.length - 1 - index, index);
+    }
 }
 </script>
 
@@ -27,21 +107,27 @@ function activate(item, event) {
     <nav
         class="t-tabs"
         :class="`t-tabs--${orientation}`"
-        :aria-label="ariaLabel || undefined"
+        role="tablist"
+        :aria-label="label || ariaLabel || undefined"
     >
         <component
-            :is="(item.href || item.url) ? 'a' : 'button'"
-            v-for="item in items"
-            :key="item.id"
-            :href="item.href || item.url || undefined"
-            :type="(item.href || item.url) ? undefined : 'button'"
+            :is="(tab.href || tab.url) ? 'a' : 'button'"
+            v-for="(tab, index) in tabList"
+            :key="idOf(tab) || index"
+            :ref="(el) => { buttons[index] = el; }"
+            :href="tab.href || tab.url || undefined"
+            :type="(tab.href || tab.url) ? undefined : 'button'"
+            role="tab"
             class="t-tabs__tab"
-            :class="{ 't-tabs__tab--active': isActive(item) }"
-            :aria-current="isActive(item) ? 'page' : undefined"
-            @click="activate(item, $event)"
+            :class="{ 't-tabs__tab--active': isActive(tab) }"
+            :aria-selected="isActive(tab) ? 'true' : 'false'"
+            :aria-current="(tab.href || tab.url) && isActive(tab) ? 'page' : undefined"
+            :tabindex="isTabStop(tab, index) ? 0 : -1"
+            @click="activate(tab, index, $event)"
+            @keydown="onKeydown($event, index)"
         >
-            <span class="t-tabs__label">{{ item.label }}</span>
-            <span v-if="item.count !== undefined" class="t-tabs__count">{{ item.count }}</span>
+            <span class="t-tabs__label">{{ labelOf(tab) }}</span>
+            <span v-if="tab.count !== undefined" class="t-tabs__count">{{ tab.count }}</span>
         </component>
     </nav>
 </template>
