@@ -242,9 +242,15 @@ const watchDashboardStats = (adminPage: any) => {
          * different disguise.
          */
         drain: async () => {
-            await adminPage.waitForFunction(() =>
-                Boolean((document.querySelector("#app") as any)?.__vue_app__)
-            );
+            await adminPage.waitForFunction(() => {
+                const appMounted = Boolean((document.querySelector("#app") as any)?.__vue_app__);
+
+                const ready = document.querySelectorAll(
+                    '[data-sijilna-island] .t-widget-root[data-dashboard-ready="true"]'
+                ).length;
+
+                return appMounted && ready === 8;
+            });
 
             await expect
                 .poll(() => inFlight.size, {
@@ -413,7 +419,7 @@ test.describe("dashboard date range filter", () => {
         await expect(
             preset(adminPage, labels.thisMonth),
             "the active period should be distinguishable from the rest"
-        ).toHaveClass(/font-semibold/);
+        ).toHaveClass(/t-date-range__preset--active/);
     });
 
     test("the panel closes when clicking away", async ({ adminPage }) => {

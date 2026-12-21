@@ -81,7 +81,7 @@
 
         <script
             type="module"
-            src="__VITE_CHART_ASSET__"
+            src="{{ vite()->asset('js/chart.js') }}"
         >
         </script>
 

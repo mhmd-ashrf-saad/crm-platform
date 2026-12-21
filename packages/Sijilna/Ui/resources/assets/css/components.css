@@ -2291,6 +2291,7 @@ body {
 }
 
 .t-widget-host {
+    display: block;
     grid-column: span var(--si-widget-cols, 12);
     block-size: calc(var(--si-widget-rows, 4) * var(--sijilna-ui-page-grid-step));
     min-inline-size: 0;
@@ -2312,7 +2313,7 @@ body {
     min-inline-size: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
     .t-page-layout {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -2583,6 +2584,11 @@ body {
     text-decoration: none;
 }
 
+/* The accent-9 blue measures 3.4:1 on the dark card surface; accent-11 is the dark AA step. */
+.dark .t-data-table a {
+    color: var(--t-accent-accent11);
+}
+
 .t-data-table a:hover {
     text-decoration: underline;
 }
@@ -2752,4 +2758,25 @@ body {
     .t-select {
         transition: none;
     }
+}
+
+
+/* Dashboard page header: title on the start side, filters on the end side; wraps on phones. */
+.t-dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--t-spacing-2);
+    margin-block-end: var(--t-spacing-3);
+}
+
+.t-dashboard-header .t-page-header {
+    flex: 1 1 240px;
+    margin-block-end: 0;
+}
+
+.t-dashboard-header .t-dashboard-toolbar {
+    margin-block-end: 0;
+    padding-inline: 0;
 }

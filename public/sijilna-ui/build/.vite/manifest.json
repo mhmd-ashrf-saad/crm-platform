@@ -23,6 +23,16 @@
       "_UiIcon-TTs7pMGg.js"
     ]
   },
+  "resources/js/islands/DashboardWidget.vue": {
+    "file": "chunks/DashboardWidget-B5__uYe9.js",
+    "name": "DashboardWidget",
+    "src": "resources/js/islands/DashboardWidget.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-TTs7pMGg.js"
+    ]
+  },
   "resources/js/islands/NavigationDrawer.vue": {
     "file": "chunks/NavigationDrawer-Drdj6wMY.js",
     "name": "NavigationDrawer",
@@ -86,7 +96,15 @@
       "resources/js/islands/NavigationToggle.vue",
       "resources/js/islands/ThemeToggle.vue",
       "resources/js/islands/ProfileMenu.vue",
-      "resources/js/islands/SnackBar.vue"
+      "resources/js/islands/SnackBar.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue"
     ]
   },
   "style.css": {
