@@ -1,3 +1,4 @@
+{{-- Blueprint E.2: the document keeps its measured mm geometry and print CSS; slice 9 touched ink and type only (brand palette values, no var(--t-*) - mPDF resolves neither custom properties nor display-p3). --}}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html
     lang="{{ $locale = app()->getLocale() }}"
@@ -46,7 +47,7 @@
 
             body {
                 font-size: 11px;
-                color: #1F2937;
+                color: #12263A;
                 font-family: "{{ $fontFamily['regular'] }}";
             }
 
@@ -78,24 +79,24 @@
             .report-title {
                 font-size: 24px;
                 font-weight: 700;
-                color: #0F172A;
+                color: #12263A;
                 margin-bottom: 6px;
             }
 
             .report-subtitle {
                 font-size: 12px;
-                color: #6B7280;
+                color: #5A6472;
             }
 
             .divider {
-                border-bottom: 1px solid #E5E7EB;
+                border-bottom: 1px solid #D9D2C4;
                 margin: 16px 0 24px;
             }
 
             .section-title {
                 font-size: 15px;
                 font-weight: 700;
-                color: #111827;
+                color: #12263A;
                 margin: 0 0 10px;
             }
 
@@ -104,7 +105,7 @@
             }
 
             .table-wrapper {
-                border: 1px solid #E5E7EB;
+                border: 1px solid #D9D2C4;
                 border-radius: 6px;
             }
 
@@ -119,21 +120,21 @@
             }
 
             table thead th {
-                background-color: #F8FAFC;
-                color: #374151;
+                background-color: #FAF7F1;
+                color: #5A6472;
                 font-size: 11px;
                 font-weight: 700;
                 text-align: left !important;
                 padding: 10px 16px;
-                border-bottom: 1px solid #E5E7EB;
+                border-bottom: 1px solid #D9D2C4;
             }
 
             table tbody td {
                 padding: 10px 16px;
                 font-size: 11px;
-                color: #1F2937;
+                color: #12263A;
                 text-align: left !important;
-                border-bottom: 1px solid #F1F5F9;
+                border-bottom: 1px solid #FAF7F1;
             }
 
             table tbody tr:last-child td {

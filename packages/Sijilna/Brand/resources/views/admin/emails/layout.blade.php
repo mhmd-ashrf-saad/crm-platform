@@ -9,6 +9,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     </head>
 
+    {{-- Blueprint E.5: mail clients support no custom properties, display-p3 or grid, so the brand ink is baked as literal hex values here rather than var(--t-*). --}}
     <body style="font-family: -apple-system, 'Segoe UI', Roboto, Arial, 'Noto Sans', 'Noto Naskh Arabic', Tahoma, sans-serif;">
         <div style="max-width: 640px; margin-left: auto; margin-right: auto;">
             <div style="padding: 30px;">
@@ -38,7 +39,7 @@
                 {{ $slot }}
 
                 <!-- Email Footer -->
-                <p style="font-size: 16px;color: #202B3C;line-height: 24px;">
+                <p style="font-size: 16px;color: #12263A;line-height: 24px;">
                     @lang('admin::app.emails.common.cheers', ['app_name' => config('app.name')])
                 </p>
             </div>
