@@ -35,7 +35,11 @@ const initials = computed(() => {
         .toUpperCase();
 });
 
-const rottenLabel = computed(() => (props.labels.rottenDays || '').replace('replaceDays', String(props.lead.rotten_days ?? '')));
+const rottenDays = computed(() => Math.max(0, Math.trunc(Number(props.lead.rotten_days) || 0)));
+
+const rottenLabel = computed(() => (props.labels.rottenDays || '')
+    .replace(':days', String(rottenDays.value))
+    .replace('replaceDays', String(rottenDays.value)));
 
 function isRtl() {
     return document.documentElement.getAttribute('dir') === 'rtl';
@@ -84,12 +88,12 @@ function onKeydown(event) {
                         </span>
                     </div>
                     <span
-                        v-if="fields.rottenDays && lead.rotten_days > 0"
+                        v-if="fields.rottenDays && rottenDays > 0"
                         class="t-record-board__rotten"
                         :title="rottenLabel"
                     >
                         <UiGlyph name="clock" :size="12" />
-                        {{ lead.rotten_days }}
+                        {{ rottenDays }}
                     </span>
                 </div>
 

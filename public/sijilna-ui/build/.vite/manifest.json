@@ -488,7 +488,7 @@
     ]
   },
   "resources/js/components/SijilnaRecordTable.vue": {
-    "file": "chunks/SijilnaRecordTable-lG48rE4r.js",
+    "file": "chunks/SijilnaRecordTable-DTQpgJjH.js",
     "name": "SijilnaRecordTable",
     "src": "resources/js/components/SijilnaRecordTable.vue",
     "isDynamicEntry": true,
@@ -591,7 +591,7 @@
     ]
   },
   "resources/js/islands/LeadsKanbanIsland.vue": {
-    "file": "chunks/LeadsKanbanIsland-CdH0bXhf.js",
+    "file": "chunks/LeadsKanbanIsland-Bb_aNWEX.js",
     "name": "LeadsKanbanIsland",
     "src": "resources/js/islands/LeadsKanbanIsland.vue",
     "isDynamicEntry": true,

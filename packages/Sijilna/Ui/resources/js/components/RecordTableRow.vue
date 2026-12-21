@@ -20,6 +20,7 @@ const ACTION_ICONS = {
     'icon-delete': 'trash',
     'icon-edit': 'edit',
     'icon-eye': 'eye',
+    'icon-mail': 'mail',
 };
 
 const rowId = computed(() => props.record?.id ?? '');

@@ -91,6 +91,7 @@ Every core upstream file this tree changes on purpose is listed here; merge debt
 
 
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/tabs.blade.php` and `packages/Webkul/Admin/src/Resources/views/components/layouts/sidebar/mobile/index.blade.php` | `crm-2v0t.10.2`: the shell aria labels now read `admin::app.components.layouts.ui.*` (the namespace slice 1 added the keys in, across all ten locales) instead of `admin::app.layouts.ui.*`, which resolved to the literal key in the rendered shell (top-bar navigation, mobile open/close navigation, theme and profile buttons) | The keys live under `components.layouts.ui` in the Admin lang files and these core views are the shared shell includes the Brand layout renders; a translation namespace cannot be renamed from a view or config seam. |
+| `packages/Webkul/Lead/src/Models/Lead.php` | `crm-az6.1`: `getRottenDaysAttribute()` now truncates the Carbon 3 float `diffInDays()` result to a whole non-negative day count (`max(0, (int) ...)`, on a `copy()` of `created_at`), so the kanban red chip and the lead-record header show `19` instead of `19.657...` and `85` instead of `85.65... أيام` | The accessor is the model attribute every lead surface reads (the kanban `LeadResource` payload and the record view header), so a view, config or provider seam cannot reach it: an override would mean replacing the Lead model. |
 
 The table lists the rebrand's own core edits. Pre-existing fork work the rebrand
 did not touch — `.agents/context/**`, `Makefile`, `scripts/**`, the Playwright

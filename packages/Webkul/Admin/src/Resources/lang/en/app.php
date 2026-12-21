@@ -455,6 +455,7 @@ return [
                 'edit' => 'Edit',
                 'delete' => 'Delete',
                 'print' => 'Print',
+                'mail' => 'Mail',
             ],
             'pdf' => [
                 'adjustment' => 'Adjustment',

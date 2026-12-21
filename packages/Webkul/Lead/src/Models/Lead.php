@@ -166,8 +166,8 @@ class Lead extends Model implements LeadContract
             return 0;
         }
 
-        $rottenDate = $this->created_at->addDays($this->pipeline->rotten_days);
+        $rottenDate = $this->created_at->copy()->addDays($this->pipeline->rotten_days);
 
-        return $rottenDate->diffInDays(Carbon::now(), false);
+        return max(0, (int) $rottenDate->diffInDays(Carbon::now(), false));
     }
 }

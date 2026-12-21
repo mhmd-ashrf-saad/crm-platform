@@ -22,12 +22,13 @@ remaining operator work. Nothing here is done by the code change itself.
   decision 2026-12-19): the landing footer keeps only the Sijilna description
   and the auth screens keep the plain powered-by line. MIT attribution stays
   in `LICENSE` and `THIRD-PARTY-NOTICES.md` as a legal notice, not branding.
-- The screenshots are the captures the Arabic client guide ships (`crm-52m`):
-  the real interface over the seeded demo data set, not stock imagery. When
-  the interface changes visibly, re-capture per
-  `docs/client-guide/_internal/screenshots.md`, refresh the copies in
-  `packages/Sijilna/Brand/resources/assets/marketing/`, and extend
-  `MarketingController::SCREENSHOTS` plus the captions in
+- The screenshots are captures of the real interface over the seeded demo data
+  set, not stock imagery. They were recaptured on the rebuilt admin UI on
+  2026-12-21 (`crm-az6.1`), so the copies under `docs/client-guide/ar/assets/`
+  still carry the earlier `crm-52m` captures. When the interface changes
+  visibly, re-capture per `docs/client-guide/_internal/screenshots.md`,
+  refresh the copies in `packages/Sijilna/Brand/resources/assets/marketing/`,
+  and extend `MarketingController::SCREENSHOTS` plus the captions in
   `packages/Sijilna/Brand/resources/views/marketing/index.blade.php` together.
 
   The blades live in the brand package, not in the app's `resources/views/`:
