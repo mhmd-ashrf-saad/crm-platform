@@ -65,17 +65,17 @@
         .ref { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 28px; }
         .ref__head { display: grid; gap: 8px; }
         .ref__title { margin: 0; font-size: var(--t-font-size-xl); font-weight: var(--t-font-weight-semi-bold); }
-        .ref__note { margin: 0; color: var(--t-font-color-secondary); font-size: var(--t-font-size-sm); line-height: 1.6; }
+        .ref__note { margin: 0; color: var(--t-font-color-secondary); font-size: var(--t-font-size-sm); line-height: 1.6; overflow-wrap: anywhere; }
         .ref__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
         .ref__row { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--t-border-color-light); border-radius: var(--t-border-radius-md); }
-        .ref__name { font-size: var(--t-font-size-xs); color: var(--t-font-color-secondary); word-break: break-all; direction: ltr; unicode-bidi: isolate; }
-        .ref__value { font-size: var(--t-font-size-sm); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+        .ref__name { font-size: var(--t-font-size-xs); color: var(--t-font-color-secondary); word-break: break-all; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+        .ref__value { font-size: var(--t-font-size-sm); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
         .ref__swatch { block-size: 20px; border-radius: var(--t-border-radius-sm); border: 1px solid var(--t-border-color-light); }
         .ref__panel { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--t-border-color-light); border-radius: var(--t-border-radius-lg); }
         .ref__panel--dark { background: var(--t-background-primary); }
         .ref__list { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: var(--t-font-size-sm); line-height: 1.6; }
         .ref__demo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-        .ref__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--t-font-size-xs); direction: ltr; unicode-bidi: isolate; }
+        .ref__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--t-font-size-xs); direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
     </style>
 </head>
 <body class="t-ui">
@@ -174,7 +174,7 @@
                     @foreach ($clientPalette['steps'] as $step => $hex)
                         <div class="ref__row">
                             <span class="ref__name">--sijilna-primary-{{ $step }}-rgb</span>
-                            <span class="ref__swatch" style="background: {{ $hex }}"></span>
+                            <span class="ref__swatch" data-hex="{{ $hex }}"></span>
                             <span class="ref__value">{{ $hex }}</span>
                         </div>
                     @endforeach

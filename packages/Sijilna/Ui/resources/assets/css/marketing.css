@@ -139,6 +139,11 @@ body.t-site {
     margin-block-start: var(--t-spacing-2);
 }
 
+.t-site .prices-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
 .t-site table.prices {
     border-collapse: collapse;
     inline-size: 100%;

@@ -13,7 +13,8 @@
         يبدأ من هناك ثم ينعكس هنا.
     </p>
 
-    <table class="prices">
+    <div class="prices-scroll">
+        <table class="prices">
         <thead>
             <tr>
                 <th>البند</th>
@@ -61,6 +62,7 @@
             </tr>
         </tbody>
     </table>
+    </div>
 
     <p>
         <strong>أسعار الإضافات:</strong> مستخدم إضافي 3,000 ج.م. مرة واحدة، ولا ترفع
