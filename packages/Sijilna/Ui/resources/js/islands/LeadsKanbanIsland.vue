@@ -607,7 +607,7 @@ function pipelineUrl(id) {
                     <span class="t-search-box__icon"><UiGlyph name="search" :size="16" /></span>
                     <input
                         v-model="searchText"
-                        type="search"
+                        type="text"
                         class="t-input"
                         :placeholder="labels.searchPlaceholder"
                         :aria-label="labels.searchPlaceholder"
@@ -629,14 +629,17 @@ function pipelineUrl(id) {
                 <div class="t-board-popover-anchor">
                     <button
                         type="button"
-                        class="t-toolbar-button"
+                        class="t-btn t-btn--secondary t-btn--sm t-datagrid__filter-btn"
+                        :class="{ 't-datagrid__filter-btn--active': activeFilterChips.length > 0 }"
+                        :aria-label="labels.filter"
+                        :title="labels.filter"
                         :aria-expanded="showFilters ? 'true' : 'false'"
                         aria-haspopup="dialog"
                         @click="showFilters = !showFilters; showCardSettings = false; showPipelines = false"
                     >
-                        <UiGlyph name="filter" :size="16" />
-                        {{ labels.filter }}
-                        <span v-if="activeFilterChips.length" class="t-toolbar-button__dot" aria-hidden="true"></span>
+                        <UiGlyph name="filter" :size="14" :stroke-width="2" />
+                        <span class="sr-only">{{ labels.filter }}</span>
+                        <span v-if="activeFilterChips.length" class="t-datagrid__filter-count">{{ activeFilterChips.length }}</span>
                     </button>
 
                     <div v-if="showFilters" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.filters" @click.stop>
