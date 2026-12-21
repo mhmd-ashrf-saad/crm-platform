@@ -66,7 +66,7 @@ test.describe("mail management", () => {
 
         await mailPage.navigateToMailDraftPage();
         await mailPage.searchEmail(mailData.subject);
-        await mailPage.movedEmailToTrash();
+        await mailPage.movedEmailToTrash(mailData.subject);
         await mailPage.navigateToMailTrashedPage();
         await expect(adminPage.getByRole('paragraph').filter({ hasText: mailData.subject }).first()).toBeVisible();
 
@@ -78,7 +78,7 @@ test.describe("mail management", () => {
 
         await mailPage.navigateToMailDraftPage();
         await mailPage.searchEmail(mailData.subject);
-        await mailPage.movedEmailToTrash();
+        await mailPage.movedEmailToTrash(mailData.subject);
 
         await mailPage.navigateToMailTrashedPage();
         await mailPage.deleteEmailFromTrash(mailData.subject);

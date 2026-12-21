@@ -183,20 +183,46 @@ export class MailPage extends CoreLocators {
         await this.searchEmail(mailData.subject);
         await expect(this.page.getByRole('paragraph').filter({ hasText: mailData.subject }).first()).toBeVisible();
     }
-    async movedEmailToTrash() {
-        /**
-         * The caller has just searched, so wait for the checkbox the reloaded grid renders rather
-         * than for a fixed delay — clicking it mid-reload selects nothing.
-         */
-        await expect(this.multiSelectCheckbox).toBeVisible();
-
-        await this.multiSelectCheckbox.click();
+    async movedEmailToTrash(subject: string) {
+        await this.selectSubjectRows(subject);
 
         await this.moveToTrashButton.click();
 
         await this.agreeButton.click();
 
         await expect(this.flash(/deleted successfully/i).first()).toBeVisible();
+    }
+
+    /**
+     * Tick the checkbox of every listed mail whose subject matches, and no other record.
+     *
+     * The rebuilt inbox island fetches its rows over XHR on mount and again after a search, and its
+     * header checkbox is the island's own select-all over whatever rows it currently holds. Ticking
+     * that raced the search response: before the filtered rows arrived it selected nothing (so no
+     * mass-action bar appeared and the next click waited until the test timed out) or, with a
+     * longer listing, every record then shown. Ticking each matching row's own checkbox makes the
+     * selection depend on the record under test rather than on which response won.
+     */
+    private async selectSubjectRows(subject: string) {
+        const rows = this.page
+            .locator(".t-mail-row")
+            .filter({ has: this.page.getByRole('paragraph').filter({ hasText: subject }) });
+
+        await expect(
+            rows.first(),
+            "the mail to act on must be listed before it is selected"
+        ).toBeVisible();
+
+        const count = await rows.count();
+
+        for (let index = 0; index < count; index++) {
+            await rows.nth(index).getByRole('checkbox').click();
+        }
+
+        await expect(
+            this.page.locator(".t-mail-list__massbar"),
+            "the selection must show the mass-action bar before its action is clicked"
+        ).toBeVisible();
     }
     async searchEmail(subject: string) {
         await this.searchInputExact.fill(subject);
@@ -205,16 +231,7 @@ export class MailPage extends CoreLocators {
     async deleteEmailFromTrash(subject: string) {
         await this.searchEmail(subject);
 
-        /**
-         * Wait for the row itself rather than a fixed delay: the grid reloads over XHR after the
-         * search, and clicking the select-all checkbox before it settles selects nothing, so the
-         * delete then applies to no record and the caller's assertion fails for the wrong reason.
-         */
-        await expect(
-            this.page.getByRole('paragraph').filter({ hasText: subject }).first()
-        ).toBeVisible();
-
-        await this.multiSelectCheckbox.click();
+        await this.selectSubjectRows(subject);
 
         await this.deleteButton.click();
 
