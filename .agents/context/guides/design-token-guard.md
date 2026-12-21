@@ -92,6 +92,7 @@ stylesheet literals, 728 sit in the verbatim Twenty token sheet (`twenty-tokens.
 | File | Counts by pattern | Why it stays |
 | --- | --- | --- |
 | `docs/sales/html/print.css` | stylesheet-color-literal x15 | Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline. |
+| `packages/Sijilna/Ui/resources/assets/css/marketing.css` | stylesheet-color-literal x9 | Marketing site keeps the declared brand palette as custom properties (blueprint E.3, G.4): site = brand palette, admin = Twenty tokens + client accent. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/anonymous.blade.php` | view-color-literal x1 | Brand shell $brandColor fallback #0B3C5D when no brand colour is configured. |
 | `packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css` | stylesheet-color-literal x728 | Twenty theme token source copied verbatim from twenty-ui `generateThemeTokens.ts` (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own `sijilna-arabic.css` and `components.css` read `--t-*` and carry 0 literals. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/index.blade.php` | view-color-literal x5 | Brand shell $brandColor fallback #0B3C5D plus the skip-link/focus #fff rules in the shell inline style block. |

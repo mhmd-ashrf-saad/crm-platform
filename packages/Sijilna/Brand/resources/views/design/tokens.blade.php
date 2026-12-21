@@ -54,7 +54,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sijilna UI kit — tokens and components</title>
+    <title>Sijilna design tokens — Ui kit reference</title>
 
     <link rel="stylesheet" href="{{ asset('sijilna-ui/build/ui.css') }}" />
     <link rel="stylesheet" href="{{ route('sijilna.accent', ['v' => config('sijilna.accent_version', '0')]) }}" />
@@ -81,7 +81,7 @@
 <body class="t-ui">
     <div class="ref">
         <header class="ref__head">
-            <h1 class="ref__title">Sijilna UI kit — Twenty tokens and components</h1>
+            <h1 class="ref__title">Sijilna design tokens — Twenty kit reference</h1>
             <p class="ref__note">
                 The rebuilt admin screens read <span class="ref__code">--t-*</span> from
                 <span class="ref__code">packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css</span>.
@@ -157,31 +157,41 @@
             </ul>
         </section>
 
-        <section class="ref__panel light">
-            <h2 class="ref__title">Per-client accent override (white label)</h2>
-            <p class="ref__note">
-                <span class="ref__code">general.settings.menu_color.brand_color</span> (seeded from
-                <span class="ref__code">SIJILNA_BRAND_PRIMARY_COLOR</span>) is derived into
-                <span class="ref__code">--t-accent-accent1..12</span> and emitted as a separate stylesheet
-                appended after <span class="ref__code">ui.css</span>; the shipped Twenty values stay the
-                default and a contrast failure refuses the whole derivation. Neutral ramps and the
-                <span class="ref__code">--t-tag-*</span> pairs stay Twenty's.
-            </p>
+        @if (! empty($clientPalette['valid']))
+            <section class="ref__panel light">
+                <h2 class="ref__title">Per-client palette override</h2>
+                <p class="ref__note">
+                    This instance configures <code>SIJILNA_BRAND_PRIMARY_COLOR={{ $clientPalette['anchor'] }}</code>.
+                    The derivation is computed in OKLCH from that single anchor, refuses the whole
+                    derivation on a contrast failure, and is emitted as its own stylesheet appended
+                    after <code>ui.css</code>: it writes <code>--t-accent-accent1..12</code> for the
+                    rebuilt screens and appends the <code>--sijilna-primary-*</code> scale for the
+                    screens the clone has not rebuilt yet. Neutral ramps and the
+                    <code>--t-tag-*</code> pairs stay Twenty's.
+                </p>
 
-            @if (! empty($clientPalette) && ! empty($clientPalette['steps']))
                 <div class="ref__grid">
                     @foreach ($clientPalette['steps'] as $step => $hex)
                         <div class="ref__row">
-                            <span class="ref__name">accent {{ $step }}</span>
+                            <span class="ref__name">--sijilna-primary-{{ $step }}-rgb</span>
                             <span class="ref__swatch" style="background: {{ $hex }}"></span>
                             <span class="ref__value">{{ $hex }}</span>
                         </div>
                     @endforeach
                 </div>
-            @else
-                <p class="ref__note">No per-client palette is configured on this instance — the Twenty accent ramp is in force.</p>
-            @endif
-        </section>
+            </section>
+        @else
+            <section class="ref__panel light">
+                <h2 class="ref__title">Per-client accent override (white label)</h2>
+                <p class="ref__note">
+                    No per-client palette is configured on this instance — the shipped Twenty accent
+                    ramp is in force. Setting <code>general.settings.menu_color.brand_color</code>
+                    (seeded from <code>SIJILNA_BRAND_PRIMARY_COLOR</code>) derives
+                    <code>--t-accent-accent1..12</code> from that one anchor and emits it after
+                    <code>ui.css</code>; a contrast failure refuses the derivation.
+                </p>
+            </section>
+        @endif
 
         <section class="ref__panel light">
             <h2 class="ref__title">Row height</h2>

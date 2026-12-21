@@ -9,8 +9,7 @@
             "packages/Webkul/Admin/src/Resources/views/components/flash-group/item.blade.php": 1,
             "packages/Webkul/Admin/src/Resources/views/components/tags/index.blade.php": 1,
             "packages/Webkul/Installer/src/Resources/assets/css/app.css": 2,
-            "packages/Webkul/WebForm/src/Resources/assets/css/app.css": 2,
-            "packages/Webkul/WebForm/src/Resources/views/components/flash-group/item.blade.php": 1
+            "packages/Webkul/WebForm/src/Resources/assets/css/app.css": 2
         },
         "unmapped-palette-utility": {
             "packages/Webkul/Admin/src/Resources/assets/css/app.css": 2
@@ -28,9 +27,7 @@
         "view-color-literal": {
             "packages/Sijilna/Brand/resources/views/admin/components/layouts/anonymous.blade.php": 1,
             "packages/Sijilna/Brand/resources/views/admin/components/layouts/index.blade.php": 5,
-            "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": 1,
             "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": 2,
-            "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": 20,
             "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": 7,
             "packages/Sijilna/Ui/resources/js/components/MailRow.vue": 1,
             "packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue": 12,
@@ -44,11 +41,11 @@
             "packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php": 7,
             "packages/Webkul/Admin/src/Resources/views/settings/tags/index.blade.php": 6,
             "packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php": 6,
-            "packages/Webkul/Admin/src/Resources/views/settings/web-forms/edit.blade.php": 1,
-            "packages/Webkul/WebForm/src/Resources/views/components/flash-group/item.blade.php": 13
+            "packages/Webkul/Admin/src/Resources/views/settings/web-forms/edit.blade.php": 1
         },
         "stylesheet-color-literal": {
             "docs/sales/html/print.css": 15,
+            "packages/Sijilna/Ui/resources/assets/css/marketing.css": 9,
             "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": 728,
             "packages/Webkul/Admin/src/Resources/assets/css/app.css": 19,
             "packages/Webkul/Installer/src/Resources/assets/css/app.css": 11,
@@ -56,20 +53,19 @@
         }
     },
     "totals": {
-        "arbitrary-color-utility": 15,
+        "arbitrary-color-utility": 14,
         "unmapped-palette-utility": 2,
         "inline-style-color": 17,
-        "view-color-literal": 134,
-        "stylesheet-color-literal": 783
+        "view-color-literal": 100,
+        "stylesheet-color-literal": 792
     },
     "reasons": {
         "docs/sales/html/print.css": "Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline.",
         "packages/Sijilna/Brand/resources/views/admin/components/layouts/anonymous.blade.php": "Brand shell $brandColor fallback #0B3C5D when no brand colour is configured.",
         "packages/Sijilna/Brand/resources/views/admin/components/layouts/index.blade.php": "Brand shell $brandColor fallback #0B3C5D plus the skip-link/focus #fff rules in the shell inline style block.",
         "packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php": "Brand transactional email inline hex colours (#5A6472, #202B3C) for mail-client compatibility.",
-        "packages/Sijilna/Brand/resources/views/design/tokens.blade.php": "Prose on the token reference page quoting #12263A as an example of the channel mechanism.",
         "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": "Installer flash message colours (#fde68a, #1F2937) in the Brand installer page.",
-        "packages/Sijilna/Brand/resources/views/marketing/layout.blade.php": "Marketing landing page inline style block brand custom properties and static document colours.",
+        "packages/Sijilna/Ui/resources/assets/css/marketing.css": "Marketing site keeps the declared brand palette (paper/ink/blue/green/ochre/secondary/line/danger/white) as custom properties per blueprint E.3 and G.4: the public site is the brand palette, the admin is Twenty tokens plus the client accent. Eight values are the brand constants, not design-system colours.",
         "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Twenty theme token source copied verbatim from twenty-ui generateThemeTokens.ts (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own sijilna-arabic.css and components.css read --t-* and carry 0 literals.",
         "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": "Calendar event palette (7 hex strings) and the inline --si-event-bg custom property that carries each event color; intentional carry-over of the retired legacy activities calendar palette until a token palette is chosen.",
         "packages/Sijilna/Ui/resources/js/components/MailRow.vue": "Stored per-tag color from the email tag record (user-managed tag colours), applied inline as the legacy mail list did.",
@@ -94,7 +90,6 @@
         "packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php": "Web-form builder colour picker defaults (#F7F8F9, #FFFFFF, #263238, #0E90D9, #546E7A, #ffffff).",
         "packages/Webkul/Admin/src/Resources/views/settings/web-forms/edit.blade.php": "Web-form builder colour picker default value (#ffffff).",
         "packages/Webkul/Installer/src/Resources/assets/css/app.css": "Installer package stylesheet with its own stock Tailwind config (no palette map).",
-        "packages/Webkul/WebForm/src/Resources/assets/css/app.css": "Web-form package stylesheet with its own stock Tailwind config (no palette map).",
-        "packages/Webkul/WebForm/src/Resources/views/components/flash-group/item.blade.php": "WebForm flash-group legacy toast palette and black shadow utility; the WebForm bundle has its own stock Tailwind config."
+        "packages/Webkul/WebForm/src/Resources/assets/css/app.css": "Web-form package stylesheet with its own stock Tailwind config (no palette map)."
     }
 }
