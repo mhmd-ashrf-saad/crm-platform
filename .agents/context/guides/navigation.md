@@ -1,4 +1,4 @@
-<!-- Context: guides/navigation.md | Priority: high | Version: 1.5 | Updated: 2026-12-20 -->
+<!-- Context: guides/navigation.md | Priority: high | Version: 1.6 | Updated: 2026-12-21 -->
 
 # Guides
 
@@ -8,7 +8,7 @@ Rules an agent must follow while working in this checkout.
 
 | File | Topic |
 | ---- | ----- |
-| [testing.md](testing.md) | Pest 3 suite, the `sijilna_test` database, the double-env pin trap, the tracked cache file, and the e2e locator rule (never match a row action by its utility classes) |
+| [testing.md](testing.md) | Pest 3 suite, the `sijilna_test` database, the double-env pin trap, the tracked cache file, the e2e suite's empty-CI-install rule, and the e2e locator rule (never match a row action by its utility classes) |
 | [datagrid-column-seam.md](datagrid-column-seam.md) | How a record becomes a cell: one resolver for screen and file, `export_closure` wherever a closure emits markup or an array, the string-typed value binder, money cells |
 | [datagrid-label-search.md](datagrid-label-search.md) | The toolbar search matching the label a cell shows: the derived label→identifier map, its `[]` opt-out, and why the raw `LIKE` is never removed |
 | [assets-and-bundles.md](assets-and-bundles.md) | Why editing a blade changes nothing: committed Vite bundles, Tailwind `content` globs, `emptyOutDir`, `npm ci` and the lockfiles |

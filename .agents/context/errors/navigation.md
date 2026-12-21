@@ -1,4 +1,4 @@
-<!-- Context: errors/navigation.md | Priority: high | Version: 1.3 | Updated: 2026-12-04 -->
+<!-- Context: errors/navigation.md | Priority: high | Version: 1.4 | Updated: 2026-12-21 -->
 
 # Errors
 
@@ -17,6 +17,7 @@ and the check that catches each one.
 | [nginx-caches-upstream-ip.md](nginx-caches-upstream-ip.md) | A recreated `app` container gets a new IP, nginx keeps proxying to the old one, and `/admin/login` 502s until `nginx -s reload` |
 | [brevo-smtp-unauthorized-ip.md](brevo-smtp-unauthorized-ip.md) | The SMTP key's authorized-IP restriction makes Brevo answer `525 5.7.1 Unauthorized IP address`, which Laravel reports as a failed authentication; nightly `CampaignMail` rows pile into `failed_jobs` |
 | [dashboard-kpi-percentages.md](dashboard-kpi-percentages.md) | `getPercentageChange()` renders a zero baseline as `100%` and a zero current as `−100%`, so window choice alone decides whether every KPI card looks broken |
+| [ci-playwright-red-blocks-deploy-tag.md](ci-playwright-red-blocks-deploy-tag.md) | A red `Admin \| Playwright Tests` run silently blocks the `deploy-<sha>` tag, so `main` never reaches the homelab; the five failure classes the Twenty-clone swap exposed |
 
 ## Related
 

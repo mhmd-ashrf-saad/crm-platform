@@ -1,4 +1,4 @@
-<!-- Context: guides/testing.md | Priority: high | Version: 1.3 | Updated: 2026-12-16 -->
+<!-- Context: guides/testing.md | Priority: high | Version: 1.4 | Updated: 2026-12-21 -->
 
 # Testing
 
@@ -48,9 +48,8 @@ Current result on this machine (2026-11-30): `make test` exits **0**,
 for tests that trigger framework deprecation notices — the old baseline read
 `290 deprecated, 11 passed` because `config/database.php` passed
 `PDO::MYSQL_ATTR_SSL_CA` into the options array, which PHP 8.5 deprecates. That
-is fixed, and `phpunit.xml` still sets no `failOnDeprecation`, so a regression
-would be quiet again. Exit code is what matters; deprecation count is worth
-reading.
+is fixed, and `phpunit.xml` sets no `failOnDeprecation`, so a regression would
+be quiet again.
 
 ## `make test` is not the CI gate
 
@@ -79,12 +78,13 @@ more than once. Three ways that happens:
   `1009` before it, and `symfony/polyfill-php84` defines `Pdo\Mysql` on PHP < 8.4
   by aliasing that same constant. Derive an option key from the constants at
   runtime; never hardcode either number in a test.
-- **Locale parity is a gate.**
-  `packages/Webkul/Admin/tests/e2e-pw/tests/lang/lang.spec.ts` holds every locale
-  to English key-for-key. A new `en` key needs translations for `es, fa, ja, ko,
-  pt_BR, tr, vi, zh_CN`, or a line in the spec's `UNTRANSLATED_KEYS` allowance —
-  `fallback_locale` is `en`, so those locales then render English rather than a
-  raw key.
+- **Locale parity is a gate.** `lang.spec.ts` holds ALL nine locales (`ar, es,
+  fa, ja, ko, pt_BR, tr, vi, zh_CN`) to English key-for-key AND checks
+  untranslated English phrases. As of 2026-12-21 `ar` has 4 added keys and each
+  of the 8 others 94, the spec's `BACKLOG` is empty (`{}`) and no locale carries
+  untranslated English phrases. Any new `en` phrase must be translated for real
+  in all 8 other locales or both `lang.spec` tests fail — `BACKLOG` only shrinks,
+  never grows (it fails if an untranslated count exceeds OR falls below an entry).
 
 Before pushing, run both: `vendor/bin/pest --parallel`, and from
 `packages/Webkul/Admin/tests/e2e-pw`,
@@ -112,6 +112,35 @@ The icon class says what the control does and `cursor-pointer` says it is
 clickable; neither is a spacing decision, so neither moves when the layout does.
 `locator/CoreLocators.ts`, `pages/settings/TagsPage.ts` and the webhook specs
 hold the pattern to copy.
+
+## The e2e suite in CI
+
+CI installs from scratch (`php artisan sijilna:install --skip-env-check
+--skip-admin-creation`), so the Playwright DB is an EMPTY install: only the
+placeholder admin `admin@example.com` / `admin123` and default seeds — no leads,
+persons, quotes, mail or demo data. Specs must create the records they assert on
+through the real admin endpoints (`tests/e2e-pw/utils/seeding.ts`
+`AdminSeeder`) and never depend on demo data.
+
+The rebuilt Twenty-clone admin renders tables/islands client-side: assert the
+rendered DOM after hydration (`.t-datagrid` rows, `[data-sijilna-island=...]`),
+never record text in a raw HTML response body. `SijilnaRecordTable` restores a
+persisted search from localStorage key `datagrids`; tests needing an unfiltered
+table clear `datagrids` and `datagrid_column_visibility` before load. After
+island mutations use rebuilt selectors (e.g. `.t-mail-thread__body`, subject
+rows for mail mass actions, `getByRole('row')`) and wait for debounced XHR (e.g.
+`products/search`) before asserting a success flash.
+
+Local CI-parity e2e run: in a scratch worktree with its OWN copied `.env` (never
+run `sijilna:install` in the main checkout — it calls `key:generate` and rotates
+`APP_KEY`), copy `vendor/` and `packages/Webkul/Admin/node_modules/` (never
+symlink), run `composer dump-autoload`, create a scratch DB, run `DB_DATABASE=<scratch>
+php artisan sijilna:install --skip-env-check --skip-admin-creation
+--target-database=<scratch> --no-interaction`, serve on a free port, then run
+`npx playwright test --config=tests/e2e-pw/playwright.config.ts` from
+`packages/Webkul/Admin` with `BASE_URL`, `APP_URL` and `DB_DATABASE` exported
+(`E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` default to the seeded placeholder
+admin). Remove the worktree, stop the server and drop the scratch DB after.
 
 ## The double-env pin
 
