@@ -1,0 +1,144 @@
+import { expect, test } from "../fixtures/AdminFixtures";
+
+/**
+ * The dashboard's eight report widgets are Vue islands on the Ui kit's widget card + chart card
+ * (slice 5). Each one fetches its own report from `admin.dashboard.stats`, so every case waits for
+ * all eight to report ready before asserting.
+ */
+const allWidgetsReady = (adminPage: any) =>
+    adminPage.waitForFunction(
+        () =>
+            document.querySelectorAll(
+                '[data-sijilna-island] .t-widget-root[data-dashboard-ready="true"]'
+            ).length === 8,
+        { timeout: 20000 }
+    );
+
+const widgetHost = (adminPage: any, name: string) =>
+    adminPage.locator(`[data-sijilna-island="dashboard-${ name }"]`);
+
+test.describe("dashboard widgets", () => {
+    test("all eight widgets render with real data", async ({ adminPage }) => {
+        await adminPage.goto("admin/dashboard");
+        await allWidgetsReady(adminPage);
+
+        const hosts = adminPage.locator('[data-sijilna-island^="dashboard-"]');
+        await expect(hosts).toHaveCount(8);
+
+        for (const name of [
+            "over-all",
+            "revenue-stats",
+            "total-leads",
+            "top-selling-products",
+            "top-persons",
+            "open-leads-by-states",
+            "revenue-by-sources",
+            "revenue-by-types",
+        ]) {
+            await expect(widgetHost(adminPage, name).locator(".t-widget-card").first()).toBeVisible();
+        }
+
+        await expect(adminPage.locator(".t-dashboard-card")).toHaveCount(8);
+        await expect(adminPage.locator(".t-chart canvas")).toHaveCount(3);
+        await expect(adminPage.locator(".t-data-table")).toHaveCount(2);
+        await expect(adminPage.locator(".t-chart table.t-sr-only")).toHaveCount(3);
+
+        const sizes = await adminPage.evaluate(() =>
+            [...document.querySelectorAll(".t-chart canvas")].map((canvas: any) => ({
+                width: canvas.width,
+                height: canvas.height,
+                type: canvas.dataset.chartType,
+            }))
+        );
+
+        for (const size of sizes) {
+            expect(size.width, "chart canvas should be laid out").toBeGreaterThan(100);
+            expect(size.height).toBeGreaterThan(60);
+        }
+    });
+
+    test("an empty report shows the kit empty state with its action", async ({ adminPage }) => {
+        await adminPage.route("**/admin/dashboard/stats**", async (route: any) => {
+            const url = new URL(route.request().url());
+
+            if (url.searchParams.get("type") === "revenue-by-sources") {
+                await route.fulfill({
+                    status: 200,
+                    contentType: "application/json",
+                    body: JSON.stringify({ statistics: [], date_range: "" }),
+                });
+
+                return;
+            }
+
+            await route.continue();
+        });
+
+        await adminPage.goto("admin/dashboard");
+        await allWidgetsReady(adminPage);
+
+        const empty = widgetHost(adminPage, "revenue-by-sources").locator(".t-empty-state");
+        await expect(empty).toBeVisible();
+        await expect(empty.locator(".t-empty-state__title")).toHaveText("No Data Available");
+        await expect(empty.locator(".t-empty-state__description")).toBeVisible();
+        await expect(empty.locator(".t-empty-state__actions a")).toHaveAttribute(
+            "href",
+            /\/admin\/leads/
+        );
+    });
+
+    test("toggling the theme re-themes the charts without a reload", async ({ adminPage }) => {
+        await adminPage.goto("admin/dashboard");
+        await allWidgetsReady(adminPage);
+
+        const chartColors = () =>
+            adminPage.evaluate(() => {
+                const canvas = document.querySelector(".t-chart canvas") as HTMLCanvasElement | null;
+                const chart = canvas ? (window as any).Chart?.getChart(canvas) : null;
+
+                return chart
+                    ? {
+                          color: chart.options.color,
+                          grid: chart.options.scales?.x?.grid?.color,
+                      }
+                    : null;
+            });
+
+        const before = await chartColors();
+        expect(before).not.toBeNull();
+
+        await adminPage.locator(".t-theme-toggle").click();
+
+        await expect(adminPage.locator("html")).toHaveClass(/dark/);
+
+        await expect
+            .poll(async () => (await chartColors())?.color, {
+                message: "the chart should re-resolve its text token for the dark theme",
+            })
+            .not.toBe(before!.color);
+
+        const after = await chartColors();
+        expect(after!.grid).not.toBe(before!.grid);
+    });
+
+    test("collapses to a single column on a phone with no document overflow", async ({ adminPage }) => {
+        await adminPage.setViewportSize({ width: 360, height: 800 });
+        await adminPage.goto("admin/dashboard");
+        await allWidgetsReady(adminPage);
+
+        const layout = await adminPage.evaluate(() => {
+            const el = document.querySelector(".t-page-layout") as HTMLElement;
+            const style = getComputedStyle(el);
+
+            return {
+                columns: style.gridTemplateColumns.split(" ").length,
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                headerHeight: document.querySelector(".t-page-header")?.clientHeight,
+            };
+        });
+
+        expect(layout.columns).toBe(1);
+        expect(layout.overflow).toBeLessThanOrEqual(0);
+        expect(layout.headerHeight).toBeLessThanOrEqual(56);
+    });
+});

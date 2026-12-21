@@ -18,25 +18,25 @@
         type="text/x-template"
         id="v-date-range-picker-template"
     >
-        <div class="relative">
+        <div class="t-date-range">
             <!-- The control, showing the range it currently holds. -->
             <button
                 type="button"
-                class="flex min-h-[39px] w-full items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400"
+                class="t-date-range__control"
                 @click.stop="isOpen = ! isOpen"
             >
-                <i class="icon-calendar text-xl text-gray-400"></i>
+                <i class="icon-calendar t-date-range__icon"></i>
 
                 <span
-                    class="whitespace-nowrap"
+                    class="t-date-range__label"
                     v-text="label"
                 ></span>
 
-                <i class="icon-down-arrow text-xl text-gray-400 ltr:ml-auto rtl:mr-auto"></i>
+                <i class="icon-down-arrow t-date-range__chevron"></i>
             </button>
 
             <div
-                class="absolute top-full z-[1000] mt-1 flex rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900 ltr:right-0 rtl:left-0"
+                class="t-date-range__panel"
                 v-if="isOpen"
                 @click.stop
             >
@@ -44,11 +44,11 @@
                     The presets. Each one resolves against today, so "Last 30 Days" means the last
                     thirty days whenever it is clicked rather than a range frozen at render time.
                 -->
-                <div class="flex w-[160px] flex-col border-gray-200 py-2 dark:border-gray-800 ltr:border-r rtl:border-l">
+                <div class="t-date-range__presets">
                     <button
                         type="button"
-                        class="cursor-pointer px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950 ltr:text-left rtl:text-right"
-                        :class="{ 'bg-gray-100 font-semibold text-gray-800 dark:bg-gray-950 dark:text-white': activePreset === preset.key }"
+                        class="t-date-range__preset"
+                        :class="{ 't-date-range__preset--active': activePreset === preset.key }"
                         v-for="preset in presets"
                         :key="preset.key"
                         @click="applyPreset(preset)"
@@ -56,7 +56,7 @@
                     ></button>
                 </div>
 
-                <div class="flex flex-col">
+                <div class="t-date-range__calendar">
                     <!--
                         Two months at once, so a range spanning a boundary is picked in one go.
 
@@ -72,35 +72,35 @@
                         already reported in the footer below.
                     -->
                     <div
-                        class="p-3"
+                        class="t-date-range__calendar-host"
                         ref="calendarHost"
                     >
                         <input
-                            class="hidden"
+                            class="t-date-range__input"
                             ref="calendarInput"
                         >
                     </div>
 
                     <!-- What is currently selected, in the same format the filters carry. -->
-                    <div class="flex gap-6 border-t border-gray-200 px-4 py-3 dark:border-gray-800">
+                    <div class="t-date-range__footer">
                         <div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                            <p class="t-date-range__footer-label">
                                 @lang('admin::app.dashboard.index.start-date')
                             </p>
 
                             <p
-                                class="text-sm font-semibold text-gray-800 dark:text-white"
+                                class="t-date-range__footer-value"
                                 v-text="displayDate(start)"
                             ></p>
                         </div>
 
                         <div>
-                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                            <p class="t-date-range__footer-label">
                                 @lang('admin::app.dashboard.index.end-date')
                             </p>
 
                             <p
-                                class="text-sm font-semibold text-gray-800 dark:text-white"
+                                class="t-date-range__footer-value"
                                 v-text="displayDate(end)"
                             ></p>
                         </div>

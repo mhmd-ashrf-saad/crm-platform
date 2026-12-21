@@ -1,18 +1,18 @@
-<div class="grid gap-4 rounded-lg border border-gray-300 bg-white px-4 py-2 dark:border-gray-800 dark:bg-gray-900">
-    <div class="shimmer h-[17px] w-40"></div>
-    
-    <!-- Bar Chart -->
-    <x-admin::shimmer.charts.bar />
+<div class="t-widget-card">
+    <div class="t-widget-card__header">
+        <span class="t-skeleton t-shimmer t-skeleton--title"></span>
+    </div>
 
-    <div class="flex justify-center gap-5">
-        <div class="flex items-center gap-2">
-            <div class="shimmer h-3.5 w-3.5 rounded-sm"></div>
-            <div class="shimmer h-[17px] w-[76px] rounded-sm"></div>
-        </div>
-        
-        <div class="flex items-center gap-2">
-            <div class="shimmer h-3.5 w-3.5 rounded-sm"></div>
-            <div class="shimmer h-[17px] w-[76px] rounded-sm"></div>
+    <div class="t-widget-card__content">
+        <div class="t-chart-card">
+            <div class="t-chart-card__canvas">
+                <span class="t-skeleton t-shimmer t-skeleton--chart"></span>
+            </div>
+
+            <div class="t-skeleton-legend-row">
+                <span class="t-skeleton t-shimmer t-skeleton--legend"></span>
+                <span class="t-skeleton t-shimmer t-skeleton--legend"></span>
+            </div>
         </div>
     </div>
 </div>

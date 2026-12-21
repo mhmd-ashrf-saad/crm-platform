@@ -1,25 +1,16 @@
-<div class="w-full rounded-lg border border-gray-300 bg-white dark:bg-gray-900 dark:border-gray-800">
-    <div class="flex items-center justify-between p-4">
-        <div class="shimmer h-[17px] w-28"></div>
+<div class="t-widget-card">
+    <div class="t-widget-card__header">
+        <span class="t-skeleton t-shimmer t-skeleton--title"></span>
     </div>
 
-    <div class="flex flex-col">
-        @for ($i = 1; $i <= 5; $i++)
-            <div class="flex gap-2.5 border-b p-4 last:border-b-0 dark:border-gray-800">
-                <!-- Product Details -->
-                <div class="flex w-full flex-col gap-1.5">
-                    <!-- Product Name -->
-                    <div class="shimmer h-[17px] w-full"></div>
-
-                    <div class="flex justify-between">
-                        <!-- Product Price -->
-                        <div class="shimmer h-[17px] w-[52px]"></div>
-
-                        <!-- Grand Total -->
-                        <div class="shimmer h-[17px] w-[72px]"></div>
-                    </div>
+    <div class="t-widget-card__content">
+        <div class="t-widget-table">
+            @for ($i = 1; $i <= 5; $i++)
+                <div class="t-skeleton-row">
+                    <span class="t-skeleton t-shimmer t-skeleton--row"></span>
+                    <span class="t-skeleton t-shimmer t-skeleton--row t-skeleton--short"></span>
                 </div>
-            </div>
-        @endfor
+            @endfor
+        </div>
     </div>
 </div>

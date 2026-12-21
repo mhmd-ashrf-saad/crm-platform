@@ -17,6 +17,14 @@ const registry = {
     'snack-bar': () => import('./islands/SnackBar.vue'),
     'record-table': () => import('./components/SijilnaRecordTable.vue'),
     'record-table-export': () => import('./islands/RecordTableExport.vue'),
+    'dashboard-over-all': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-stats': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-total-leads': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-top-persons': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-top-selling-products': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-by-sources': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-revenue-by-types': () => import('./islands/DashboardWidget.vue'),
+    'dashboard-open-leads-by-states': () => import('./islands/DashboardWidget.vue'),
 };
 
 const configs = new Map();
@@ -46,7 +54,7 @@ function readConfig(name) {
         return configs.get(name);
     }
 
-    const script = document.querySelector(`script[data-island-config="${CSS.escape(name)}"]`);
+    const script = document.querySelector(`script[data-island-config='${CSS.escape(name)}']`);
 
     if (!script) {
         return {};

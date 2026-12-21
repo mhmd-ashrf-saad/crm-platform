@@ -2341,6 +2341,18 @@ return [
             'start-date' => 'Start Date',
             'end-date' => 'End Date',
             'export-pdf' => 'Export PDF',
+            'trend' => [
+                'up' => 'Up',
+                'down' => 'Down',
+            ],
+            'load-error' => 'Could not load the data',
+            'load-error-info' => 'Check your connection and try again.',
+            'retry' => 'Try again',
+            'actions' => [
+                'view-leads' => 'View leads',
+                'view-persons' => 'View persons',
+                'view-products' => 'View products',
+            ],
 
             /**
              * Shortcuts on the dashboard's date range picker. Each is resolved against today when

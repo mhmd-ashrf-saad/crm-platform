@@ -180,15 +180,21 @@ it('renders the panel from the formatted keys rather than the raw ones', functio
         ->getContent();
 
     /**
-     * The panel's rows are drawn in the browser from the JSON payload, so the template is the one
-     * place a raw aggregate could reach the screen: binding `item.price` or `item.revenue` would
-     * print the column as the database stores it (`17500.0000`). The template is inline in the
-     * page, so the rendered dashboard is where that binding is visible to a server-side test.
+     * The panel's rows are drawn in the browser from the JSON payload by the Ui kit's island, so
+     * the page carries the island host and its config while the binding lives in the SFC: a raw
+     * `item.price` or `item.revenue` binding there would print the column as the database stores
+     * it (`17500.0000`). Both halves are asserted, the page that mounts the panel and the template
+     * that prints the amounts.
      */
-    expect($html)->toContain('item.formatted_price')
-        ->and($html)->toContain('item.formatted_revenue')
-        ->and($html)->not->toContain('item.price')
-        ->and($html)->not->toContain('item.revenue');
+    expect($html)->toContain('data-sijilna-island="dashboard-top-selling-products"')
+        ->and($html)->toContain('"widget":"top-selling-products"');
+
+    $template = file_get_contents(base_path('packages/Sijilna/Ui/resources/js/islands/DashboardWidget.vue'));
+
+    expect($template)->toContain('item.formatted_price')
+        ->and($template)->toContain('item.formatted_revenue')
+        ->and($template)->not->toContain('item.price')
+        ->and($template)->not->toContain('item.revenue');
 });
 
 it('prints the same amounts in the dashboard PDF as in the panel', function () {

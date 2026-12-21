@@ -1,4 +1,12 @@
 {
+  "_UiEmptyState-CBNPr1l7.js": {
+    "file": "chunks/UiEmptyState-CBNPr1l7.js",
+    "name": "UiEmptyState",
+    "imports": [
+      "_UiIcon-BjbLyPE-.js",
+      "resources/js/ui.js"
+    ]
+  },
   "_UiIcon-BjbLyPE-.js": {
     "file": "chunks/UiIcon-BjbLyPE-.js",
     "name": "UiIcon",
@@ -22,13 +30,14 @@
     ]
   },
   "resources/js/components/SijilnaRecordTable.vue": {
-    "file": "chunks/SijilnaRecordTable-sbVXCqYO.js",
+    "file": "chunks/SijilnaRecordTable-BpTBzqLC.js",
     "name": "SijilnaRecordTable",
     "src": "resources/js/components/SijilnaRecordTable.vue",
     "isDynamicEntry": true,
     "imports": [
       "_UiIcon-BjbLyPE-.js",
       "resources/js/ui.js",
+      "_UiEmptyState-CBNPr1l7.js",
       "_UiModal-BPDS5AG5.js"
     ]
   },
@@ -39,6 +48,17 @@
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
+      "_UiIcon-BjbLyPE-.js"
+    ]
+  },
+  "resources/js/islands/DashboardWidget.vue": {
+    "file": "chunks/DashboardWidget-DdHZ_nF4.js",
+    "name": "DashboardWidget",
+    "src": "resources/js/islands/DashboardWidget.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/ui.js",
+      "_UiEmptyState-CBNPr1l7.js",
       "_UiIcon-BjbLyPE-.js"
     ]
   },
@@ -118,7 +138,15 @@
       "resources/js/islands/ProfileMenu.vue",
       "resources/js/islands/SnackBar.vue",
       "resources/js/components/SijilnaRecordTable.vue",
-      "resources/js/islands/RecordTableExport.vue"
+      "resources/js/islands/RecordTableExport.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue",
+      "resources/js/islands/DashboardWidget.vue"
     ]
   },
   "style.css": {
