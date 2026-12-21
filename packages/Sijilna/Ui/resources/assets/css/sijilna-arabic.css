@@ -297,3 +297,20 @@
     line-height: 1.5;
     letter-spacing: normal;
 }
+
+/* The old attribute partial's own labels and values sit inside the rebuilt
+ * record panel still at Twenty's 14px, and its avatar initials at 12px. */
+:lang(ar) .t-record-attributes .label,
+:lang(ar) .t-record-attributes .grid > div {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+
+:lang(ar) .t-record-person__body .t-avatar {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: normal;
+}

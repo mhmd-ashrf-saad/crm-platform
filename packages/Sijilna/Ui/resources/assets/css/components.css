@@ -4047,6 +4047,12 @@ body {
     padding: var(--t-spacing-4);
 }
 
+.t-record-person__body .t-avatar {
+    inline-size: 36px;
+    block-size: 36px;
+    flex: 0 0 36px;
+}
+
 .t-record-person__details {
     display: flex;
     flex-direction: column;

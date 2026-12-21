@@ -58,7 +58,14 @@
         <div class="t-record-person__body">
             {!! view_render_event('admin.leads.view.person.avatar.before', ['lead' => $lead]) !!}
 
-            <x-admin::avatar :name="$lead->person->name" />
+            @php
+                $personInitials = collect(preg_split('/\s+/u', trim((string) $lead->person->name)))
+                    ->filter()
+                    ->take(2)
+                    ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                    ->implode('');
+            @endphp
+            <span class="t-avatar" aria-hidden="true">{{ $personInitials }}</span>
 
             {!! view_render_event('admin.leads.view.person.avatar.after', ['lead' => $lead]) !!}
 
