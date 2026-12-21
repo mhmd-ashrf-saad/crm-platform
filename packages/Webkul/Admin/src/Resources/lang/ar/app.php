@@ -110,6 +110,8 @@ return [
                 'cancel' => 'إلغاء',
                 'mail' => [
                     'btn' => 'بريد',
+                    'refresh' => 'تحديث',
+                    'compose-title' => 'إنشاء رسالة',
                     'title' => 'كتابة بريد',
                     'to' => 'إلى',
                     'enter-emails' => 'اضغط Enter لإضافة عناوين البريد الإلكتروني',
@@ -590,6 +592,8 @@ return [
                     'actions' => [
                         'mail' => [
                             'btn' => 'بريد',
+                            'refresh' => 'تحديث',
+                            'compose-title' => 'إنشاء رسالة',
                             'title' => 'بريد جديد',
                             'to' => 'إلى',
                             'cc' => 'نسخة إلى',
