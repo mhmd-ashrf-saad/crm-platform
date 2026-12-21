@@ -3885,12 +3885,17 @@ body {
 
 @media (max-width: 1023px) {
     .t-record-show {
+        align-items: stretch;
         flex-direction: column;
     }
 
     .t-record-show__side {
         position: static;
         flex: 0 0 auto;
+        inline-size: 100%;
+    }
+
+    .t-record-show__main {
         inline-size: 100%;
     }
 }
