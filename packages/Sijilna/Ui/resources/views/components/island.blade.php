@@ -1,6 +1,7 @@
 @props([
     'name',
     'config' => [],
+    'assets' => false,
 ])
 
 <div
@@ -11,3 +12,7 @@
 
     {{ $slot ?? '' }}
 </div>
+
+@if ($assets)
+    <x-sijilna-ui::assets />
+@endif

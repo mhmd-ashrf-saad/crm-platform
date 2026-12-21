@@ -149,11 +149,12 @@ export class QuotesPage extends CoreLocators {
         await this.shippingCityInput.fill(quoteData.city);
         await this.shippingPostcodeInput.fill(quoteData.postcode);
 
-        // Quote item filling
-        await this.page.getByText('Click to Add', { exact: true }).first().click();
-        await this.page.getByPlaceholder("Search Products").fill(quoteData.product.name);
+        // Quote item filling (quote-builder island)
+        const productCell = this.page.locator('[data-sijilna-island="quote-builder"] .t-quote-items__cell--product').first();
+        await productCell.locator('.t-relation__trigger').click();
+        await productCell.locator('.t-relation__search').fill(quoteData.product.name);
         await this.page.waitForTimeout(1000);
-        await this.page.getByText(quoteData.product.name, { exact: true }).first().click();
+        await productCell.locator('.t-relation__option').first().click();
 
         // Save the quote
         await this.saveQuoteButton.click();

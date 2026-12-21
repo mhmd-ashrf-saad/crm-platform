@@ -1,14 +1,18 @@
 <script setup>
-import UiIcon from './UiIcon.vue';
+import UiField from './UiField.vue';
 
-const props = defineProps({
-    modelValue: { type: [String, Number, null], default: '' },
-    options: { type: Array, default: () => [] },
+defineProps({
     id: { type: String, default: '' },
     name: { type: String, default: '' },
-    placeholder: { type: String, default: '' },
-    disabled: { type: Boolean, default: false },
     label: { type: String, default: '' },
+    modelValue: { type: [String, Number], default: '' },
+    options: { type: Array, default: () => [] },
+    placeholder: { type: String, default: '' },
+    required: { type: Boolean, default: false },
+    error: { type: String, default: '' },
+    hint: { type: String, default: '' },
+    hideLabel: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue', 'change']);
@@ -20,27 +24,36 @@ function onChange(event) {
 </script>
 
 <template>
-    <span class="t-select">
-        <select
-            :id="id || undefined"
-            :name="name || undefined"
-            class="t-select__control"
-            :value="modelValue"
-            :disabled="disabled"
-            :aria-label="label || undefined"
-            @change="onChange"
-        >
-            <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
-            <option
-                v-for="option in options"
-                :key="option.value"
-                :value="option.value"
+    <UiField
+        :id="id"
+        :name="name"
+        :label="label"
+        :required="required"
+        :error="error"
+        :hint="hint"
+        :hide-label="hideLabel"
+    >
+        <template #default="{ fieldId, describedBy, invalid }">
+            <select
+                :id="fieldId || undefined"
+                :name="name || undefined"
+                class="t-select"
+                :aria-describedby="describedBy"
+                :aria-invalid="invalid || undefined"
+                :aria-required="required || undefined"
+                :disabled="disabled"
+                @change="onChange"
             >
-                {{ option.label }}
-            </option>
-        </select>
-        <span class="t-select__chevron" aria-hidden="true">
-            <UiIcon name="chevron-down" :size="14" />
-        </span>
-    </span>
+                <option v-if="placeholder" value="">{{ placeholder }}</option>
+                <option
+                    v-for="option in options"
+                    :key="option.value"
+                    :value="option.value"
+                    :selected="String(option.value) === String(modelValue ?? '')"
+                >
+                    {{ option.label }}
+                </option>
+            </select>
+        </template>
+    </UiField>
 </template>

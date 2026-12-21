@@ -419,6 +419,15 @@ return [
         ],
     ],
     'quotes' => [
+        'common' => [
+            'remove-item' => 'إزالة البند',
+            'loading' => 'جارٍ التحميل...',
+            'clear' => 'مسح',
+            'lead-products-none' => 'لا توجد منتجات للفرصة المحددة.',
+            'lead-products-added' => 'تمت إضافة منتجات الفرصة إلى عرض السعر.',
+            'lead-products-existing' => 'منتجات الفرصة مضافة بالفعل في عرض السعر.',
+            'lead-products-error' => 'تعذر جلب منتجات الفرصة.',
+        ],
         'index' => [
             'title' => 'عروض الأسعار',
             'create-btn' => 'إنشاء عرض سعر',

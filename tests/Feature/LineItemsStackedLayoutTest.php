@@ -13,7 +13,9 @@ uses(DatabaseTransactions::class);
  * Below `xl` the lead/quote line-item editors stack into labelled cards instead of
  * scrolling sideways. The hooks the stylesheet keys on are the `line-items-table`
  * class on the shared table, a `data-label` on every field cell, and the
- * `line-items-action` class on the cell carrying the remove control.
+ * `line-items-action` class on the cell carrying the remove control. The quote
+ * forms now deliver those hooks through the quote-builder island config, so the
+ * quote assertions read the island host, its stacked classes and its labels.
  */
 function lineItemsStackedActor(): User
 {
@@ -53,15 +55,16 @@ it('marks the quote create form line items for the stacked layout', function () 
 
     $response->assertOk();
 
-    $response->assertSee('line-items-table', false)
+    $response->assertSee('data-sijilna-island="quote-builder"', false)
+        ->assertSee('line-items-table', false)
         ->assertSee('line-items-action', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.product-name').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.quantity').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.price').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.amount').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.discount').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.tax').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.total').'"', false);
+        ->assertSee(trans('admin::app.quotes.create.product-name'), false)
+        ->assertSee(trans('admin::app.quotes.create.quantity'), false)
+        ->assertSee(trans('admin::app.quotes.create.price'), false)
+        ->assertSee(trans('admin::app.quotes.create.amount'), false)
+        ->assertSee(trans('admin::app.quotes.create.discount'), false)
+        ->assertSee(trans('admin::app.quotes.create.tax'), false)
+        ->assertSee(trans('admin::app.quotes.create.total'), false);
 });
 
 it('marks the quote edit form line items and keeps submitted totals reconciled', function () {
@@ -117,8 +120,9 @@ it('marks the quote edit form line items and keeps submitted totals reconciled',
 
     $response->assertOk();
 
-    $response->assertSee('line-items-table', false)
+    $response->assertSee('data-sijilna-island="quote-builder"', false)
+        ->assertSee('line-items-table', false)
         ->assertSee('line-items-action', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.product-name').'"', false)
-        ->assertSee('data-label="'.trans('admin::app.quotes.create.total').'"', false);
+        ->assertSee(trans('admin::app.quotes.create.product-name'), false)
+        ->assertSee(trans('admin::app.quotes.create.total'), false);
 });

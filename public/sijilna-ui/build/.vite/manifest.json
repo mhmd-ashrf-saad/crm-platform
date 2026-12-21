@@ -1,25 +1,34 @@
 {
-  "_UiEmptyState-CBNPr1l7.js": {
-    "file": "chunks/UiEmptyState-CBNPr1l7.js",
+  "_UiEmptyState-Dj8Kr3R8.js": {
+    "file": "chunks/UiEmptyState-Dj8Kr3R8.js",
     "name": "UiEmptyState",
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-CJJYW9CP.js",
       "resources/js/ui.js"
     ]
   },
-  "_UiIcon-BjbLyPE-.js": {
-    "file": "chunks/UiIcon-BjbLyPE-.js",
+  "_UiIcon-CJJYW9CP.js": {
+    "file": "chunks/UiIcon-CJJYW9CP.js",
     "name": "UiIcon",
     "imports": [
       "resources/js/ui.js"
     ]
   },
-  "_UiModal-BPDS5AG5.js": {
-    "file": "chunks/UiModal-BPDS5AG5.js",
+  "_UiModal-D6WHRtdk.js": {
+    "file": "chunks/UiModal-D6WHRtdk.js",
     "name": "UiModal",
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-CJJYW9CP.js"
+    ]
+  },
+  "_UiRelationField-MZAuCovX.js": {
+    "file": "chunks/UiRelationField-MZAuCovX.js",
+    "name": "UiRelationField",
+    "imports": [
+      "resources/js/ui.js",
+      "_UiIcon-CJJYW9CP.js",
+      "_http-DXFN9ghp.js"
     ]
   },
   "_drawer-YEsnfPZ6.js": {
@@ -29,109 +38,154 @@
       "resources/js/ui.js"
     ]
   },
+  "_http-DXFN9ghp.js": {
+    "file": "chunks/http-DXFN9ghp.js",
+    "name": "http"
+  },
+  "_money-cle-SQZZ.js": {
+    "file": "chunks/money-cle-SQZZ.js",
+    "name": "money"
+  },
   "resources/js/components/SijilnaRecordTable.vue": {
-    "file": "chunks/SijilnaRecordTable-BpTBzqLC.js",
+    "file": "chunks/SijilnaRecordTable-Br2v2p60.js",
     "name": "SijilnaRecordTable",
     "src": "resources/js/components/SijilnaRecordTable.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-CJJYW9CP.js",
       "resources/js/ui.js",
-      "_UiEmptyState-CBNPr1l7.js",
-      "_UiModal-BPDS5AG5.js"
+      "_UiEmptyState-Dj8Kr3R8.js",
+      "_UiModal-D6WHRtdk.js"
     ]
   },
   "resources/js/islands/CommandMenuIsland.vue": {
-    "file": "chunks/CommandMenuIsland-A8aopXh9.js",
+    "file": "chunks/CommandMenuIsland-DNjHXehT.js",
     "name": "CommandMenuIsland",
     "src": "resources/js/islands/CommandMenuIsland.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-CJJYW9CP.js"
     ]
   },
   "resources/js/islands/ConfigurationSearch.vue": {
-    "file": "chunks/ConfigurationSearch-BkAMmyzG.js",
+    "file": "chunks/ConfigurationSearch-BfO7gFAs.js",
     "name": "ConfigurationSearch",
     "src": "resources/js/islands/ConfigurationSearch.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-CJJYW9CP.js"
     ]
   },
   "resources/js/islands/DashboardWidget.vue": {
-    "file": "chunks/DashboardWidget-DdHZ_nF4.js",
+    "file": "chunks/DashboardWidget-CsrSRmaU.js",
     "name": "DashboardWidget",
     "src": "resources/js/islands/DashboardWidget.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiEmptyState-CBNPr1l7.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiEmptyState-Dj8Kr3R8.js",
+      "_UiIcon-CJJYW9CP.js"
+    ]
+  },
+  "resources/js/islands/LeadQuotesIsland.vue": {
+    "file": "chunks/LeadQuotesIsland-Bvb7jeVc.js",
+    "name": "LeadQuotesIsland",
+    "src": "resources/js/islands/LeadQuotesIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiIcon-CJJYW9CP.js",
+      "resources/js/ui.js",
+      "_http-DXFN9ghp.js",
+      "_money-cle-SQZZ.js"
     ]
   },
   "resources/js/islands/NavigationDrawer.vue": {
-    "file": "chunks/NavigationDrawer-COMPbThI.js",
+    "file": "chunks/NavigationDrawer-BPpqDYpg.js",
     "name": "NavigationDrawer",
     "src": "resources/js/islands/NavigationDrawer.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-CJJYW9CP.js",
       "_drawer-YEsnfPZ6.js"
     ]
   },
   "resources/js/islands/NavigationToggle.vue": {
-    "file": "chunks/NavigationToggle-KlxueiAB.js",
+    "file": "chunks/NavigationToggle-5MUfSli1.js",
     "name": "NavigationToggle",
     "src": "resources/js/islands/NavigationToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-CJJYW9CP.js",
       "_drawer-YEsnfPZ6.js",
       "resources/js/ui.js"
     ]
   },
   "resources/js/islands/ProfileMenu.vue": {
-    "file": "chunks/ProfileMenu-B6JVlFZb.js",
+    "file": "chunks/ProfileMenu-tzvBg4ZD.js",
     "name": "ProfileMenu",
     "src": "resources/js/islands/ProfileMenu.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-CJJYW9CP.js"
+    ]
+  },
+  "resources/js/islands/QuoteBuilderIsland.vue": {
+    "file": "chunks/QuoteBuilderIsland--BGtlHdo.js",
+    "name": "QuoteBuilderIsland",
+    "src": "resources/js/islands/QuoteBuilderIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiIcon-CJJYW9CP.js",
+      "_UiRelationField-MZAuCovX.js",
+      "resources/js/ui.js",
+      "_money-cle-SQZZ.js",
+      "_http-DXFN9ghp.js"
+    ]
+  },
+  "resources/js/islands/QuoteLeadIsland.vue": {
+    "file": "chunks/QuoteLeadIsland-BW9v6P_F.js",
+    "name": "QuoteLeadIsland",
+    "src": "resources/js/islands/QuoteLeadIsland.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_UiRelationField-MZAuCovX.js",
+      "resources/js/ui.js",
+      "_UiIcon-CJJYW9CP.js",
+      "_http-DXFN9ghp.js"
     ]
   },
   "resources/js/islands/RecordTableExport.vue": {
-    "file": "chunks/RecordTableExport-JygwVhWk.js",
+    "file": "chunks/RecordTableExport-CdqH7JUo.js",
     "name": "RecordTableExport",
     "src": "resources/js/islands/RecordTableExport.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js",
-      "_UiModal-BPDS5AG5.js"
+      "_UiIcon-CJJYW9CP.js",
+      "_UiModal-D6WHRtdk.js"
     ]
   },
   "resources/js/islands/SnackBar.vue": {
-    "file": "chunks/SnackBar-DejgFiL_.js",
+    "file": "chunks/SnackBar-DKe_mZst.js",
     "name": "SnackBar",
     "src": "resources/js/islands/SnackBar.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/ui.js",
-      "_UiIcon-BjbLyPE-.js"
+      "_UiIcon-CJJYW9CP.js"
     ]
   },
   "resources/js/islands/ThemeToggle.vue": {
-    "file": "chunks/ThemeToggle-DdaF6RTU.js",
+    "file": "chunks/ThemeToggle-Bwj7scM0.js",
     "name": "ThemeToggle",
     "src": "resources/js/islands/ThemeToggle.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_UiIcon-BjbLyPE-.js",
+      "_UiIcon-CJJYW9CP.js",
       "resources/js/ui.js"
     ]
   },
@@ -157,7 +211,10 @@
       "resources/js/islands/DashboardWidget.vue",
       "resources/js/islands/DashboardWidget.vue",
       "resources/js/islands/DashboardWidget.vue",
-      "resources/js/islands/ConfigurationSearch.vue"
+      "resources/js/islands/ConfigurationSearch.vue",
+      "resources/js/islands/QuoteBuilderIsland.vue",
+      "resources/js/islands/QuoteLeadIsland.vue",
+      "resources/js/islands/LeadQuotesIsland.vue"
     ]
   },
   "style.css": {

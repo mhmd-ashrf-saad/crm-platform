@@ -26,6 +26,9 @@ const registry = {
     'dashboard-revenue-by-types': () => import('./islands/DashboardWidget.vue'),
     'dashboard-open-leads-by-states': () => import('./islands/DashboardWidget.vue'),
     'configuration-search': () => import('./islands/ConfigurationSearch.vue'),
+    'quote-builder': () => import('./islands/QuoteBuilderIsland.vue'),
+    'quote-lead': () => import('./islands/QuoteLeadIsland.vue'),
+    'lead-quotes': () => import('./islands/LeadQuotesIsland.vue'),
 };
 
 const configs = new Map();
@@ -105,8 +108,62 @@ function mountAll(root = document) {
     });
 }
 
+const pendingHosts = new Set();
+
+function flushPendingHosts() {
+    pendingHosts.forEach((host) => {
+        if (host.isConnected && ! host.__siIsland) {
+            mount(host);
+        }
+    });
+
+    pendingHosts.clear();
+}
+
+function scheduleHost(host) {
+    if (! host || host.__siIsland) {
+        return;
+    }
+
+    pendingHosts.add(host);
+
+    if (pendingHosts.size === 1) {
+        requestAnimationFrame(flushPendingHosts);
+    }
+}
+
+let observing = false;
+
+function observeLateHosts() {
+    if (observing || typeof MutationObserver === 'undefined' || ! document.body) {
+        return;
+    }
+
+    observing = true;
+
+    new MutationObserver((records) => {
+        records.forEach((record) => {
+            record.addedNodes.forEach((node) => {
+                if (node.nodeType !== 1) {
+                    return;
+                }
+
+                if (node.matches && node.matches('[data-sijilna-island]')) {
+                    scheduleHost(node);
+                }
+
+                if (node.querySelectorAll) {
+                    node.querySelectorAll('[data-sijilna-island]').forEach(scheduleHost);
+                }
+            });
+        });
+    }).observe(document.body, { childList: true, subtree: true });
+}
+
 function boot() {
     mountAll(document);
+
+    observeLateHosts();
 }
 
 seedConfigs();

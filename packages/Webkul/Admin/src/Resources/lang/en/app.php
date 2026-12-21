@@ -420,6 +420,15 @@ return [
         ],
     ],
     'quotes' => [
+        'common' => [
+            'remove-item' => 'Remove item',
+            'loading' => 'Loading...',
+            'clear' => 'Clear',
+            'lead-products-none' => 'No products found for the selected lead.',
+            'lead-products-added' => 'Lead products added to the quote.',
+            'lead-products-existing' => "The lead's products are already on this quote.",
+            'lead-products-error' => 'Unable to fetch lead products.',
+        ],
         'index' => [
             'title' => 'Quotes',
             'create-btn' => 'Create Quote',
