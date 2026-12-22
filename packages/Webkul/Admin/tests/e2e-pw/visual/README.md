@@ -132,8 +132,10 @@ masks and fixes). Getting there needed:
 5. **The mega-search modal waits for a settled DOM state and is cropped to its panel.** It fills the
    fixed demo term `تجديد`, waits for all six section badges and the active tab's rows, and captures
    the panel at the fixed viewport height instead of a grown full page.
-6. **`record-detail` masks its live rotten-days row** (`maskSelector`), whose wall-clock count
-   changes every capture; the rest of the page is compared.
+6. **`record-detail` masks its live rotten-days chip** (`maskSelector` on
+   `.t-record-person__tags .t-tag-chip--rotten`), whose count advances at day rollover; the rest of
+   the page is compared. The rebuilt markup only renders the chip once the first lead has passed the
+   pipeline's rotten threshold, so on a freshly seeded demo dataset the selector matches nothing.
 
 The whole-page tolerance is `threshold: 0` and `maxDiffPixels: 40` — 0.003% of a 1440px dashboard —
 which absorbs the measured 15–25px chart-height rounding residual. For scale, the deliberate 1px

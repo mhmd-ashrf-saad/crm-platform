@@ -308,7 +308,7 @@ export const SURFACES: readonly VrSurface[] = [
         anonymous: false,
         widths: WIDTHS,
         honoursDark: true,
-        maskSelector: "div.flex.flex-wrap.items-center.gap-1:has(> span > .icon-rotten)",
+        maskSelector: ".t-record-person__tags .t-tag-chip--rotten",
         /**
          * The id is **read from the instance's own datagrid**, not hardcoded and not clicked through.
          *
