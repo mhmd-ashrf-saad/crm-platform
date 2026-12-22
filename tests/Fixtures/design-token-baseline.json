@@ -46,7 +46,6 @@
         "stylesheet-color-literal": {
             "docs/sales/html/print.css": 15,
             "packages/Sijilna/Ui/resources/assets/css/marketing.css": 9,
-            "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": 728,
             "packages/Webkul/Admin/src/Resources/assets/css/app.css": 19,
             "packages/Webkul/Installer/src/Resources/assets/css/app.css": 11,
             "packages/Webkul/WebForm/src/Resources/assets/css/app.css": 10
@@ -57,7 +56,7 @@
         "unmapped-palette-utility": 2,
         "inline-style-color": 17,
         "view-color-literal": 100,
-        "stylesheet-color-literal": 792
+        "stylesheet-color-literal": 64
     },
     "reasons": {
         "docs/sales/html/print.css": "Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline.",
@@ -66,7 +65,6 @@
         "packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php": "Brand transactional email inline hex colours (#5A6472, #202B3C) for mail-client compatibility.",
         "packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php": "Installer flash message colours (#fde68a, #1F2937) in the Brand installer page.",
         "packages/Sijilna/Ui/resources/assets/css/marketing.css": "Marketing site keeps the declared brand palette (paper/ink/blue/green/ochre/secondary/line/danger/white) as custom properties per blueprint E.3 and G.4: the public site is the brand palette, the admin is Twenty tokens plus the client accent. Eight values are the brand constants, not design-system colours.",
-        "packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css": "Twenty theme token source copied verbatim from twenty-ui generateThemeTokens.ts (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own sijilna-arabic.css and components.css read --t-* and carry 0 literals.",
         "packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue": "Calendar event palette (7 hex strings) and the inline --si-event-bg custom property that carries each event color; intentional carry-over of the retired legacy activities calendar palette until a token palette is chosen.",
         "packages/Sijilna/Ui/resources/js/components/MailRow.vue": "Stored per-tag color from the email tag record (user-managed tag colours), applied inline as the legacy mail list did.",
         "packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue": "Stored tag colour swatches (database hex palette) mapped to readable chip text and inline tag background; same stored-tag exception class as tags/index.blade.php.",
@@ -89,7 +87,7 @@
         "packages/Webkul/Admin/src/Resources/views/settings/tags/index.blade.php": "Tag editor colour palette swatches.",
         "packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php": "Web-form builder colour picker defaults (#F7F8F9, #FFFFFF, #263238, #0E90D9, #546E7A, #ffffff).",
         "packages/Webkul/Admin/src/Resources/views/settings/web-forms/edit.blade.php": "Web-form builder colour picker default value (#ffffff).",
-        "packages/Webkul/Installer/src/Resources/assets/css/app.css": "Installer package stylesheet with its own stock Tailwind config (no palette map).",
-        "packages/Webkul/WebForm/src/Resources/assets/css/app.css": "Web-form package stylesheet with its own stock Tailwind config (no palette map)."
+        "packages/Webkul/Installer/src/Resources/assets/css/app.css": "Installer package stylesheet still carries legacy literal colours; its Tailwind palette map is now generated from the token source (crm-e2sj.4/crm-hq70), so these are pending CSS migration.",
+        "packages/Webkul/WebForm/src/Resources/assets/css/app.css": "Web-form package stylesheet still carries legacy literal colours; its Tailwind palette map is now generated from the token source (crm-e2sj.4/crm-hq70), so these are pending CSS migration."
     }
 }

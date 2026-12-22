@@ -1,0 +1,1448 @@
+/*
+ * =====================================================================
+ * COMPONENT RULES - bead crm-7qu.14 (slice 4a).
+ * =====================================================================
+ *
+ * The six CRM archetypes restyled from the token layer above, reached through
+ * the class names the core views already carry rather than by rewriting them:
+ * the palette map taught a class NAME to resolve a token, and this section
+ * teaches the shared component classes the same thing. No core view was edited
+ * to get here; the three core files this slice did touch are recorded in
+ * `.agents/context/guides/rebrand-boundary.md` and their reason is a thing CSS
+ * cannot reach at all (a Blade `:style` binding, a literal string in app.css).
+ *
+ * WHY THE SELECTORS ARE PREFIXED WITH `body`. This file is served as a link in
+ * the admin layout's <head>, BEFORE the Vite bundle, so it cannot win a tie by
+ * source order. It wins by specificity instead: `body .table-responsive .row`
+ * is (0,2,1) against the utility `py-4`'s (0,1,0), which is why a utility class
+ * the markup already writes loses to the token here without an `!important`.
+ * The `html.dark` prefixes on the hover rules are there for the same reason:
+ * Tailwind's `dark:hover:bg-gray-950` compiles to `:is(.dark *)` and scores
+ * (0,3,0), so the dark branch needs to outrank it.
+ *
+ * RTL. Everything new is written in logical properties (padding-block,
+ * padding-inline, border-inline-*) and every Arabic size reads the A.5 Arabic
+ * column through `:lang(ar)`. Full logical-property work on the EXISTING
+ * physical utilities landed in the RTL MIRROR section at the end of this
+ * file (crm-7qu.16); nothing above it adds a physical one.
+ */
+
+/* ---------------------------------------------------------------------
+ * A.5 type roles. Latin column by default, Arabic column under :lang(ar);
+ * the Arabic body floor (16 px / weight 500) is the smallest reading size the
+ * scale allows, so a role class can never drop below it.
+ * ------------------------------------------------------------------ */
+.sijilna-type-display{font-size:var(--sijilna-text-display-size);line-height:var(--sijilna-text-display-line-height);font-weight:var(--sijilna-text-display-weight)}
+.sijilna-type-h1{font-size:var(--sijilna-text-h1-size);line-height:var(--sijilna-text-h1-line-height);font-weight:var(--sijilna-text-h1-weight)}
+.sijilna-type-h2{font-size:var(--sijilna-text-h2-size);line-height:var(--sijilna-text-h2-line-height);font-weight:var(--sijilna-text-h2-weight)}
+.sijilna-type-h3{font-size:var(--sijilna-text-h3-size);line-height:var(--sijilna-text-h3-line-height);font-weight:var(--sijilna-text-h3-weight)}
+.sijilna-type-body{font-size:var(--sijilna-text-body-size);line-height:var(--sijilna-text-body-line-height);font-weight:var(--sijilna-text-body-weight)}
+.sijilna-type-body-lead{font-size:var(--sijilna-text-body-lead-size);line-height:var(--sijilna-text-body-lead-line-height);font-weight:var(--sijilna-text-body-lead-weight)}
+.sijilna-type-small{font-size:var(--sijilna-text-small-size);line-height:var(--sijilna-text-small-line-height);font-weight:var(--sijilna-text-small-weight)}
+.sijilna-type-caption{font-size:var(--sijilna-text-caption-size);line-height:var(--sijilna-text-caption-line-height);font-weight:var(--sijilna-text-caption-weight);letter-spacing:var(--sijilna-text-caption-tracking)}
+.sijilna-type-numeric{font-family:var(--sijilna-text-numeric-family);font-size:var(--sijilna-text-numeric-size);line-height:var(--sijilna-text-numeric-line-height);font-variant-numeric:var(--sijilna-text-numeric-variant)}
+
+:lang(ar) .sijilna-type-display{font-size:var(--sijilna-text-display-ar-size);line-height:var(--sijilna-text-display-ar-line-height);font-weight:var(--sijilna-text-display-ar-weight)}
+:lang(ar) .sijilna-type-h1{font-size:var(--sijilna-text-h1-ar-size);line-height:var(--sijilna-text-h1-ar-line-height);font-weight:var(--sijilna-text-h1-ar-weight)}
+:lang(ar) .sijilna-type-h2{font-size:var(--sijilna-text-h2-ar-size);line-height:var(--sijilna-text-h2-ar-line-height);font-weight:var(--sijilna-text-h2-ar-weight)}
+:lang(ar) .sijilna-type-h3{font-size:var(--sijilna-text-h3-ar-size);line-height:var(--sijilna-text-h3-ar-line-height);font-weight:var(--sijilna-text-h3-ar-weight)}
+:lang(ar) .sijilna-type-body{font-size:var(--sijilna-text-body-ar-size);line-height:var(--sijilna-text-body-ar-line-height);font-weight:var(--sijilna-text-body-ar-weight)}
+:lang(ar) .sijilna-type-body-lead{font-size:var(--sijilna-text-body-lead-ar-size);line-height:var(--sijilna-text-body-lead-ar-line-height);font-weight:var(--sijilna-text-body-lead-ar-weight)}
+:lang(ar) .sijilna-type-small{font-size:var(--sijilna-text-small-ar-size);line-height:var(--sijilna-text-small-ar-line-height);font-weight:var(--sijilna-text-small-ar-weight)}
+:lang(ar) .sijilna-type-caption{font-size:var(--sijilna-text-caption-ar-size);line-height:var(--sijilna-text-caption-ar-line-height);font-weight:var(--sijilna-text-caption-ar-weight);letter-spacing:var(--sijilna-text-caption-ar-tracking)}
+/* Letter-spacing breaks Arabic joining, so the numeric role drops the Latin
+   tracking it would otherwise inherit. */
+:lang(ar) .sijilna-type-numeric{letter-spacing:normal}
+
+/* ---------------------------------------------------------------------
+ * Focus ring. One ring for every interactive component, from the
+ * --sijilna-focus-* tokens; 2 px at 2 px offset clears 3:1 on both surfaces.
+ * ------------------------------------------------------------------ */
+body :is(.primary-button, .secondary-button, .transparent-button):focus-visible,
+body .table-responsive :is(button, [role="button"]):focus-visible,
+body .toolbarRight :is(button, [role="button"]):focus-visible {
+    outline: var(--sijilna-focus-ring-width) solid var(--sijilna-focus-ring);
+    outline-offset: var(--sijilna-focus-ring-offset);
+    box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------
+ * Form controls. A.4's border-input clears 3:1, which A.9 calls the most
+ * visible change in the direction; the radius is A.7's control step.
+ * ------------------------------------------------------------------ */
+body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]), select, textarea) {
+    border-radius: var(--sijilna-control-radius);
+    border-color: var(--sijilna-control-border);
+    background-color: var(--sijilna-control-bg);
+    color: var(--sijilna-control-text);
+    font-size: var(--sijilna-density-latin-size);
+    line-height: var(--sijilna-density-latin-line-height);
+}
+
+:lang(ar) body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]), select, textarea) {
+    font-size: var(--sijilna-density-arabic-size);
+    line-height: var(--sijilna-density-arabic-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+body :is(input, textarea)::placeholder {
+    color: var(--sijilna-control-placeholder);
+}
+
+body :is(input, select, textarea):disabled,
+body :is(input, select, textarea)[readonly] {
+    background-color: var(--sijilna-disabled-bg);
+    border-color: var(--sijilna-disabled-border);
+    color: var(--sijilna-disabled-text);
+    cursor: not-allowed;
+}
+
+/* A.4 has no error border of its own; the danger ink is the recorded role and
+ * already clears the 3:1 a border needs. */
+body :is(input, select, textarea).border-red-600,
+body :is(input, select, textarea).border-red-500,
+body :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--sijilna-control-error-border) !important;
+}
+
+/* ---------------------------------------------------------------------
+ * Buttons. A.4's action / secondary / danger triples, A.7's control radius,
+ * A.8's control height and the icon-size token for a glyph inside a button.
+ * ------------------------------------------------------------------ */
+body .primary-button {
+    min-height: var(--sijilna-density-control-height);
+    padding-inline: var(--sijilna-button-padding-inline);
+    gap: var(--sijilna-button-gap);
+    border-radius: var(--sijilna-button-radius);
+    border-color: var(--sijilna-action-bg);
+    background-color: var(--sijilna-action-bg);
+    color: var(--sijilna-on-action);
+    transition: background-color var(--sijilna-button-transition) ease;
+}
+
+body .primary-button:hover {
+    background-color: var(--sijilna-action-hover);
+    border-color: var(--sijilna-action-hover);
+}
+
+body .primary-button[class*="bg-red-500"] {
+    background-color: var(--sijilna-action-danger-bg);
+    border-color: var(--sijilna-action-danger-bg);
+    color: var(--sijilna-on-danger);
+}
+
+body .primary-button[class*="bg-red-500"]:hover {
+    background-color: var(--sijilna-action-danger-bg);
+    border-color: var(--sijilna-action-danger-bg);
+}
+
+body .secondary-button {
+    min-height: var(--sijilna-density-control-height);
+    padding-inline: var(--sijilna-button-padding-inline);
+    gap: var(--sijilna-button-gap);
+    border-radius: var(--sijilna-button-radius);
+    border-color: var(--sijilna-action-secondary-border);
+    background-color: var(--sijilna-action-secondary-bg);
+    color: var(--sijilna-action-secondary-text);
+    transition: background-color var(--sijilna-button-transition) ease;
+}
+
+body .transparent-button {
+    min-height: var(--sijilna-density-control-height);
+    padding-inline: var(--sijilna-button-padding-inline);
+    gap: var(--sijilna-button-gap);
+    border-radius: var(--sijilna-button-radius);
+    color: var(--sijilna-text-secondary);
+}
+
+body :is(.primary-button, .secondary-button, .transparent-button) > :is([class^="icon-"], [class*=" icon-"]) {
+    font-size: var(--sijilna-button-icon-size);
+}
+
+/* ---------------------------------------------------------------------
+ * Badges and tags. A.7 gives the status badge the pill radius and the tag a
+ * semantic pair rather than Tailwind's emerald, which the palette map never
+ * mapped and so rendered as a literal green.
+ * ------------------------------------------------------------------ */
+body .label-active,
+body .label-inactive {
+    padding: var(--sijilna-tag-padding-block) var(--sijilna-tag-padding-inline);
+    border-radius: var(--sijilna-badge-radius);
+    border: 1px solid currentColor;
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+}
+
+:lang(ar) :is(.label-active, .label-inactive) {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body .label-active {
+    background-color: var(--sijilna-success-bg);
+    border-color: var(--sijilna-success-border);
+    color: var(--sijilna-success-text);
+}
+
+body .label-inactive {
+    background-color: var(--sijilna-danger-bg);
+    border-color: var(--sijilna-danger-border);
+    color: var(--sijilna-danger-text);
+}
+
+/* ---------------------------------------------------------------------
+ * DATAGRID. A.8's density is the row rhythm (52 / 38 / 64 px, padding
+ * 14/16, 7/12, 20/20) and the recorded table geometry is the checkbox
+ * column; A.4's table-head-bg, text-secondary and row-hover are the chrome.
+ * `min-height` and the density tokens are read at the element, so a subtree
+ * carrying `.sijilna-density-compact` moves the whole grid with it.
+ * ------------------------------------------------------------------ */
+body .table-responsive {
+    border-radius: var(--sijilna-datagrid-chrome-radius) var(--sijilna-datagrid-chrome-radius) 0 0;
+    border-color: var(--sijilna-border-default);
+}
+
+body .table-responsive .row {
+    min-height: var(--sijilna-density-row-height);
+    padding-block: var(--sijilna-density-cell-padding-block);
+    padding-inline: var(--sijilna-density-cell-padding-inline);
+    border-bottom-color: var(--sijilna-datagrid-row-border);
+    color: var(--sijilna-text-primary);
+    font-size: var(--sijilna-density-latin-size);
+    line-height: var(--sijilna-density-latin-line-height);
+}
+
+:lang(ar) .table-responsive .row {
+    font-size: var(--sijilna-density-arabic-size);
+    line-height: var(--sijilna-density-arabic-line-height);
+}
+
+/* The header row is the one the core markup paints `bg-gray-50`, which is
+ * paper rather than the recorded table-head-bg. Its labels are A.5 captions. */
+body .table-responsive .row.bg-gray-50 {
+    min-height: var(--sijilna-density-row-height);
+    background-color: var(--sijilna-datagrid-head-bg);
+    color: var(--sijilna-datagrid-head-text);
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+}
+
+:lang(ar) .table-responsive .row.bg-gray-50 {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+/* The column labels are <p>, which app.css sized to the body role; inside the
+ * header they take the header's own role instead. */
+body .table-responsive .row.bg-gray-50 p {
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+}
+
+body .table-responsive .row:not(.bg-gray-50):hover,
+html.dark body .table-responsive .row:not(.bg-gray-50):hover {
+    background-color: var(--sijilna-datagrid-row-hover);
+}
+
+body .table-responsive .row.bg-gray-50 [role="button"] {
+    color: var(--sijilna-datagrid-head-text);
+}
+
+/* Sort and active-column markers: the glyph is the icon-size token and the
+ * column being sorted is the only ink that reads as a link. */
+body .table-responsive .row.bg-gray-50 :is(.icon-stats-up, .icon-stats-down) {
+    color: var(--sijilna-link);
+    font-size: var(--sijilna-icon-size-sm);
+}
+
+body .table-responsive .row.bg-gray-50 [role="button"]:hover {
+    color: var(--sijilna-link-hover);
+}
+
+/* Twenty's 32 px checkbox column, applied where a cell actually holds the
+ * select-one control. */
+body .table-responsive .row > p:has(> label > input[type="checkbox"]) {
+    min-width: var(--sijilna-table-checkbox-column-width);
+    max-width: var(--sijilna-table-checkbox-column-width);
+}
+
+/* The toolbar sits on the card surface with its own hairline. */
+body .toolbarLeft,
+body .toolbarRight {
+    gap: var(--sijilna-datagrid-pagination-gap);
+}
+
+body .toolbarRight > div.items-center {
+    gap: var(--sijilna-datagrid-pagination-gap);
+}
+
+/* Pagination zone: per-page toggle, page arrows and the view switcher are one
+ * control family, so they take one control height and one radius. */
+body .toolbarRight button,
+body .toolbarRight [role="button"] {
+    min-height: var(--sijilna-density-control-height);
+    border-radius: var(--sijilna-button-radius);
+    border-color: var(--sijilna-border-default);
+    font-size: var(--sijilna-density-latin-size);
+    line-height: var(--sijilna-density-latin-line-height);
+}
+
+:lang(ar) .toolbarRight button,
+:lang(ar) .toolbarRight [role="button"] {
+    font-size: var(--sijilna-density-arabic-size);
+    line-height: var(--sijilna-density-arabic-line-height);
+}
+
+body .toolbarRight button:hover,
+body .toolbarRight [role="button"]:hover {
+    border-color: var(--sijilna-border-strong);
+}
+
+/* Filter bar and active-filter chip. The markup carries `bg-sky-100`, which
+ * the map resolves to the brand ramp's 100 step; the recorded role for an
+ * active filter is the selected-row pair with a hairline, so one chip class
+ * serves the datagrid filter, the kanban filter and the mega-search hit list
+ * that all name the same class. The class name stays: the visual harness
+ * locates the filter toggle by it. */
+body .bg-sky-100 {
+    background-color: var(--sijilna-datagrid-chip-bg);
+    color: var(--sijilna-datagrid-chip-text);
+    border: 1px solid var(--sijilna-datagrid-chip-border);
+    border-radius: var(--sijilna-tag-radius);
+}
+
+/* ---------------------------------------------------------------------
+ * EMPTY STATE. The datagrid's no-records row is the shared empty pattern
+ * every listing renders; it takes the sunken surface, the secondary ink and
+ * the display-size spacing rather than the row rhythm.
+ * ------------------------------------------------------------------ */
+body .table-responsive .row.text-center {
+    padding-block: var(--sijilna-empty-state-padding-block);
+    background-color: var(--sijilna-empty-state-bg);
+    color: var(--sijilna-empty-state-text);
+    justify-items: center;
+}
+
+body .table-responsive .row.text-center p {
+    font-size: var(--sijilna-text-small-size);
+    line-height: var(--sijilna-text-small-line-height);
+    color: var(--sijilna-empty-state-text);
+}
+
+:lang(ar) .table-responsive .row.text-center p {
+    font-size: var(--sijilna-text-small-ar-size);
+    line-height: var(--sijilna-text-small-ar-line-height);
+    font-weight: var(--sijilna-text-small-ar-weight);
+}
+
+/* ---------------------------------------------------------------------
+ * ROLE MAPS. Two utility pairings in the core views ARE A.5 roles already -
+ * 50 elements carry `text-sm font-normal` (the form labels and control
+ * values, where slice 3 recorded that the Arabic 16 px / weight 500 floor did
+ * not reach) and 100 carry `text-base font-semibold` (card, panel and form
+ * section headers). The pairing is what names the role, so the role is
+ * resolved from the pairing: `text-sm font-normal` IS the body role and
+ * `text-base font-semibold` IS the H3 role, in both columns of the scale.
+ * That reaches the control-group blade files and the section headers without
+ * editing a core view, and it reaches the 48 other places that spell the same
+ * role the same way.
+ * ------------------------------------------------------------------ */
+body .text-sm.font-normal {
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    font-weight: var(--sijilna-text-body-weight);
+}
+
+:lang(ar) body .text-sm.font-normal {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+body .text-base.font-semibold {
+    font-size: var(--sijilna-text-h3-size);
+    line-height: var(--sijilna-text-h3-line-height);
+    font-weight: var(--sijilna-text-h3-weight);
+}
+
+:lang(ar) body .text-base.font-semibold {
+    font-size: var(--sijilna-text-h3-ar-size);
+    line-height: var(--sijilna-text-h3-ar-line-height);
+    font-weight: var(--sijilna-text-h3-ar-weight);
+}
+
+/* ---------------------------------------------------------------------
+ * TAG CHIPS. The tags component paints its chip from an inline `:style`
+ * binding, using a six-entry palette whose hex is also what each row stores
+ * in the database, so no class name can carry the colour and a stylesheet
+ * rule only reaches it with `!important`. Each stored hex is matched in its
+ * serialized `rgb()` form and re-pointed at the Direction A tag pair for the
+ * name it maps to; a colour outside those six keeps its stored value.
+ * ------------------------------------------------------------------ */
+body .rounded-md.bg-rose-100 {
+    border-radius: var(--sijilna-tag-radius);
+    padding: var(--sijilna-tag-padding-block) var(--sijilna-tag-padding-inline);
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+}
+
+:lang(ar) body .rounded-md.bg-rose-100 {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [style*="254, 226, 226"] { background-color: var(--sijilna-tag-bg-red) !important; color: var(--sijilna-tag-text-red) !important; }
+body [style*="255, 237, 213"] { background-color: var(--sijilna-tag-bg-orange) !important; color: var(--sijilna-tag-text-orange) !important; }
+body [style*="254, 243, 199"] { background-color: var(--sijilna-tag-bg-amber) !important; color: var(--sijilna-tag-text-amber) !important; }
+body [style*="254, 249, 195"] { background-color: var(--sijilna-tag-bg-yellow) !important; color: var(--sijilna-tag-text-yellow) !important; }
+body [style*="236, 252, 203"] { background-color: var(--sijilna-tag-bg-lime) !important; color: var(--sijilna-tag-text-lime) !important; }
+body [style*="220, 252, 231"] { background-color: var(--sijilna-tag-bg-green) !important; color: var(--sijilna-tag-text-green) !important; }
+
+/* ---------------------------------------------------------------------
+ * LEFTOVERS from slice 3: the arbitrary `shadow-[…]` hexes the core views
+ * still carry. They are utility classes generated from the markup, so no
+ * class of our own can rename them; they are matched by the tail of the
+ * class attribute instead and re-pointed at the elevation tiers. One rule per
+ * distinct shadow the views use, all of them black: the recorded tiers are
+ * navy at 4-10%, and each restates itself in `.dark`.
+ * ------------------------------------------------------------------ */
+body [class*="shadow-[0px_0px_0px_0px"],
+body [class*="shadow-[0px_10px_20px"],
+body [class*="shadow-[0px_10px_20px_0px_#"] {
+    box-shadow: var(--sijilna-elevation-3);
+}
+
+body [class*="shadow-[0_5px_20px"] {
+    box-shadow: var(--sijilna-elevation-2);
+}
+
+/* The plain scale: `shadow`, `shadow-sm`, `shadow-md`, `shadow-lg` and
+ * `shadow-xl` still render Tailwind's black 10-25% shadows, because the palette
+ * map re-points colour families and these are not colours. The brand package
+ * owns no Tailwind build config, so the default scale keys cannot be redefined
+ * from here; the utility names are matched instead and re-pointed at the
+ * elevation tiers, which carry their own dark restatements. `shadow-none`
+ * generates `0 0 #0000` and is deliberately not matched. */
+body .shadow,
+body .shadow-sm {
+    box-shadow: var(--sijilna-elevation-1);
+}
+
+body .shadow-md {
+    box-shadow: var(--sijilna-elevation-2);
+}
+
+body .shadow-lg,
+body .shadow-xl,
+body .shadow-2xl,
+body .hover\:shadow-lg:hover {
+    box-shadow: var(--sijilna-elevation-3);
+}
+
+/* =====================================================================
+ * COMPONENT RULES - bead crm-7qu.19 (slice 4b): record detail, kanban and
+ * dashboard.
+ * =====================================================================
+ *
+ * The same delivery as slice 4a above: this stylesheet is linked before the
+ * Vite bundle, so every rule wins on specificity rather than source order.
+ * The selectors use attribute-token matching (`[class~="…"]` matches one
+ * whitespace-separated class token whole) so a rule narrows to the exact
+ * classes the core markup writes without depending on their order or on
+ * escaping Tailwind's arbitrary-value syntax. No core view and no core
+ * stylesheet was edited for this slice.
+ *
+ * RTL. Everything new is logical (padding-block/inline, border-inline-start)
+ * and every Arabic size reads the A.5 Arabic column through `:lang(ar)`.
+ */
+
+/* ---------------------------------------------------------------------
+ * RECORD DETAIL.
+ * The record page is a side panel (identity block, action row, field groups)
+ * beside a main column that carries the stage strip and the activity timeline.
+ * ------------------------------------------------------------------ */
+
+/* Side panel: one radius, one border, the card surface. */
+body [class~="lg:sticky"][class~="lg:top-[73px]"] {
+    border-radius: var(--sijilna-panel-radius);
+    border-color: var(--sijilna-panel-border);
+    background-color: var(--sijilna-panel-bg);
+}
+
+/* Section dividers inside the panel are inner rules, so they take the subtle
+ * row-rule token rather than the outer card border. */
+body [class~="lg:sticky"][class~="lg:top-[73px]"] > div {
+    border-bottom-color: var(--sijilna-panel-divider);
+}
+
+/* Identity block: the record's name is the page's title role. */
+body [class~="lg:sticky"][class~="lg:top-[73px]"] :is(h1, h3)[class~="font-bold"] {
+    font-size: var(--sijilna-text-h1-size);
+    line-height: var(--sijilna-text-h1-line-height);
+    font-weight: var(--sijilna-text-h1-weight);
+}
+
+:lang(ar) body [class~="lg:sticky"][class~="lg:top-[73px]"] :is(h1, h3)[class~="font-bold"] {
+    font-size: var(--sijilna-text-h1-ar-size);
+    line-height: var(--sijilna-text-h1-ar-line-height);
+    font-weight: var(--sijilna-text-h1-ar-weight);
+}
+
+/* Panel section headings carry the H3 card-title role. */
+body [class~="lg:sticky"][class~="lg:top-[73px]"] h4 {
+    font-size: var(--sijilna-text-h3-size);
+    line-height: var(--sijilna-text-h3-line-height);
+    font-weight: var(--sijilna-text-h3-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="lg:sticky"][class~="lg:top-[73px]"] h4 {
+    font-size: var(--sijilna-text-h3-ar-size);
+    line-height: var(--sijilna-text-h3-ar-line-height);
+    font-weight: var(--sijilna-text-h3-ar-weight);
+}
+
+/* Action row: note, file, mail and activity are one control family - one size,
+ * one radius, one gap, one icon size - while each keeps its semantic tint. */
+body button[class~="h-[74px]"][class~="w-[84px]"] {
+    width: var(--sijilna-activity-action-width);
+    height: var(--sijilna-activity-action-height);
+    gap: var(--sijilna-activity-action-gap);
+    border-radius: var(--sijilna-activity-action-radius);
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    font-weight: var(--sijilna-text-body-weight);
+    transition: border-color var(--sijilna-button-transition) ease, background-color var(--sijilna-button-transition) ease;
+}
+
+:lang(ar) body button[class~="h-[74px]"][class~="w-[84px]"] {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+body button[class~="h-[74px]"][class~="w-[84px]"] > span {
+    font-size: var(--sijilna-activity-action-icon-size);
+    line-height: 1;
+}
+
+/* Field groups: the label is a caption and the value is the body role, the
+ * pairing A.5 gives a detail page. The value row is the density control
+ * height so a detail page and its forms share one rhythm. */
+body [class~="grid-cols-[1fr_2fr]"] {
+    gap: var(--sijilna-field-row-gap);
+}
+
+body [class~="grid-cols-[1fr_2fr]"] > .label {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="grid-cols-[1fr_2fr]"] > .label {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    font-weight: var(--sijilna-text-caption-ar-weight);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [class~="grid-cols-[1fr_2fr]"] > div:last-child {
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    font-weight: var(--sijilna-text-body-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="grid-cols-[1fr_2fr]"] > div:last-child {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+body [class~="h-[34px]"] {
+    height: var(--sijilna-field-value-height);
+}
+
+/* The value sits in a fixed-height box inherited from the inline editor; the
+ * body role's line-height is taller than that box in Arabic, so it opens up. */
+body [class~="grid-cols-[1fr_2fr]"] [class~="h-[18px]"] {
+    height: auto;
+}
+
+/* Relationship tables (related products and quotes): the shared table takes
+ * the datagrid chrome, so a table inside a record reads like the grid. */
+body [data-e2e-shared-table] table {
+    border-color: var(--sijilna-datagrid-row-border);
+}
+
+body [data-e2e-shared-table] thead {
+    background-color: var(--sijilna-datagrid-head-bg);
+    color: var(--sijilna-datagrid-head-text);
+}
+
+body [data-e2e-shared-table] thead tr {
+    border-bottom-color: var(--sijilna-datagrid-row-border);
+}
+
+body [data-e2e-shared-table] th {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-datagrid-head-text);
+}
+
+:lang(ar) body [data-e2e-shared-table] th {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [data-e2e-shared-table] tbody tr {
+    border-bottom-color: var(--sijilna-datagrid-row-border);
+}
+
+body [data-e2e-shared-table] td {
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [data-e2e-shared-table] td {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+/* Activity timeline. The list is the only `animate-[on-fade…]` block that
+ * opens on a `flex-col gap-4` list of `flex gap-2` rows, so the chain below
+ * reaches the timeline entry and nothing else. */
+body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 {
+    gap: var(--sijilna-timeline-entry-gap);
+}
+
+body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 > div:first-child {
+    width: var(--sijilna-timeline-icon-size);
+    height: var(--sijilna-timeline-icon-size);
+    min-width: var(--sijilna-timeline-icon-size);
+    min-height: var(--sijilna-timeline-icon-size);
+    border-radius: var(--sijilna-radius-pill);
+    font-size: var(--sijilna-timeline-icon-glyph);
+}
+
+/* The entry card carries the rail on its inline-start edge, so the timeline
+ * reads as one column in both directions. */
+body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 > div:last-child {
+    border-radius: var(--sijilna-timeline-entry-radius);
+    padding: var(--sijilna-timeline-entry-padding);
+    border-inline-start: var(--sijilna-timeline-rail-width) solid var(--sijilna-timeline-rail);
+}
+
+/* Timestamps are metadata: the caption role, secondary ink. */
+body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 .text-gray-500 {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 .text-gray-500 {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+/* Activity tabs: the row sits on a hairline and its labels are the body role.
+ * The active tab's `!text-brandColor` is the one brand-colour ink that must
+ * flip sign in dark, where the configured navy has no contrast against the
+ * card; the recorded brand-ink role there is the link token. */
+body [class~="flex"][class~="flex-wrap"][class~="gap-2"][class~="border-b"] > [class~="cursor-pointer"] {
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    border-bottom-color: var(--sijilna-panel-divider);
+}
+
+:lang(ar) body [class~="flex"][class~="flex-wrap"][class~="gap-2"][class~="border-b"] > [class~="cursor-pointer"] {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+/* Brand-colour ink in dark: brand navy is the configured brand colour and
+ * does not change with the mode, so on the dark canvas it has to take the
+ * dark brand-ink role the token layer already records. */
+html.dark body .text-brandColor {
+    color: var(--sijilna-link);
+}
+
+html.dark body [class~="!text-brandColor"] {
+    color: var(--sijilna-link) !important;
+}
+
+/* ---------------------------------------------------------------------
+ * KANBAN.
+ * The board is scoped to its scroll container so the same column, card and
+ * chip markup in the pipeline settings keeps its own rhythm.
+ * ------------------------------------------------------------------ */
+
+body [class~="max-h-[calc(100vh-300px)]"] {
+    gap: var(--sijilna-kanban-gutter);
+}
+
+/* Column: the stage name and its count are the H3 role, the amount and the
+ * progress bar are captions, and the column itself is the sunken surface with
+ * the gutter token between columns. */
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"][class~="max-w-[275px]"] {
+    min-width: var(--sijilna-kanban-column-width);
+    max-width: var(--sijilna-kanban-column-width);
+    gap: var(--sijilna-kanban-column-gap);
+    border-radius: var(--sijilna-kanban-column-radius);
+    border-color: var(--sijilna-kanban-column-border);
+    background-color: var(--sijilna-kanban-column-bg);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="py-3"] {
+    padding-block: var(--sijilna-kanban-header-padding-block);
+    padding-inline: var(--sijilna-kanban-header-padding-inline);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="py-3"] > div:first-child > span {
+    font-size: var(--sijilna-text-h3-size);
+    line-height: var(--sijilna-text-h3-line-height);
+    font-weight: var(--sijilna-text-h3-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="py-3"] > div:first-child > span {
+    font-size: var(--sijilna-text-h3-ar-size);
+    line-height: var(--sijilna-text-h3-ar-line-height);
+    font-weight: var(--sijilna-text-h3-ar-weight);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="py-3"] > div:last-child > span {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="py-3"] > div:last-child > span {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] [class~="h-1"][class~="w-36"] {
+    height: var(--sijilna-kanban-progress-height);
+    background-color: var(--sijilna-kanban-progress-track);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] [class~="h-1"][class~="w-36"] > div {
+    height: var(--sijilna-kanban-progress-height);
+    background-color: var(--sijilna-kanban-progress-fill);
+}
+
+/* Column body: gutter and padding tokens, and a column-local scrollbar so the
+ * board's scroll chrome does not depend on the page's. */
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="overflow-y-auto"] {
+    gap: var(--sijilna-kanban-body-gap);
+    padding: var(--sijilna-kanban-body-padding);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="overflow-y-auto"]::-webkit-scrollbar {
+    width: var(--sijilna-kanban-scrollbar-width);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="overflow-y-auto"]::-webkit-scrollbar-track {
+    background-color: var(--sijilna-kanban-scrollbar-track);
+    border-radius: var(--sijilna-radius-pill);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-[275px]"] > [class~="overflow-y-auto"]::-webkit-scrollbar-thumb {
+    background-color: var(--sijilna-kanban-scrollbar-thumb);
+    border-radius: var(--sijilna-radius-pill);
+}
+
+/* Deal card: card surface, elevation-1 at rest, elevation-3 while lifted. */
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
+    gap: var(--sijilna-kanban-card-gap);
+    padding: var(--sijilna-kanban-card-padding);
+    border-radius: var(--sijilna-kanban-card-radius);
+    border-color: var(--sijilna-kanban-card-border);
+    background-color: var(--sijilna-kanban-card-bg);
+    box-shadow: var(--sijilna-kanban-card-elevation);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item:is(:hover, :active, .sortable-chosen, .sortable-drag) {
+    box-shadow: var(--sijilna-kanban-card-drag-elevation);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item > p {
+    font-size: var(--sijilna-text-h3-size);
+    line-height: var(--sijilna-text-h3-line-height);
+    font-weight: var(--sijilna-text-h3-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] a.lead-item > p {
+    font-size: var(--sijilna-text-h3-ar-size);
+    line-height: var(--sijilna-text-h3-ar-line-height);
+    font-weight: var(--sijilna-text-h3-ar-weight);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item span[class~="text-xs"] {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] a.lead-item span[class~="text-xs"] {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+/* The company line under the contact is metadata, one step below the name. */
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item span[class~="text-[10px]"] {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] a.lead-item span[class~="text-[10px]"] {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+/* Metadata chips on the card (assignee, value, source, type, tags) are the
+ * neutral tag pair and the tag geometry, not Tailwind rounded-xl. */
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item [class~="rounded-xl"] {
+    border-radius: var(--sijilna-tag-radius);
+    padding: var(--sijilna-tag-padding-block) var(--sijilna-tag-padding-inline);
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] a.lead-item [class~="rounded-xl"] {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] a.lead-item [class~="rounded-xl"][class~="bg-gray-200"] {
+    background-color: var(--sijilna-tag-bg-gray);
+    color: var(--sijilna-tag-text-gray);
+}
+
+/* Avatar: one size token for the circle and the caption role for its initials. */
+body [class~="max-h-[calc(100vh-300px)]"] [class~="min-w-9"][class~="rounded-full"] {
+    width: var(--sijilna-avatar-size);
+    height: var(--sijilna-avatar-size);
+    min-width: var(--sijilna-avatar-size);
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+}
+
+/* Drop target: vuedraggable's ghost is what a dragged card leaves behind in
+ * the column it came from and what marks the column it is over, so it takes
+ * the sunken surface and a dashed input border rather than app.css's literal
+ * #e0e7ff. */
+body [class~="max-h-[calc(100vh-300px)]"] .draggable-ghost {
+    background-color: var(--sijilna-kanban-ghost-bg);
+    border: 1px dashed var(--sijilna-kanban-ghost-border);
+    border-radius: var(--sijilna-kanban-card-radius);
+    opacity: 0.6;
+}
+
+/* Empty column: the illustration block is the shared empty state below, and
+ * its two lines take the H3 and small roles instead of the `!text-base` and
+ * `!text-sm` utilities the markup forces with `!important`. */
+body [class~="max-h-[calc(100vh-300px)]"] [class*="!text-base font-semibold"] {
+    font-size: var(--sijilna-text-h3-size) !important;
+    line-height: var(--sijilna-text-h3-line-height) !important;
+    font-weight: var(--sijilna-text-h3-weight) !important;
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] [class*="!text-base font-semibold"] {
+    font-size: var(--sijilna-text-h3-ar-size) !important;
+    line-height: var(--sijilna-text-h3-ar-line-height) !important;
+    font-weight: var(--sijilna-text-h3-ar-weight) !important;
+}
+
+body [class~="max-h-[calc(100vh-300px)]"] [class*="!text-sm text-gray-400"] {
+    font-size: var(--sijilna-text-small-size) !important;
+    line-height: var(--sijilna-text-small-line-height) !important;
+    color: var(--sijilna-empty-state-text);
+}
+
+:lang(ar) body [class~="max-h-[calc(100vh-300px)]"] [class*="!text-sm text-gray-400"] {
+    font-size: var(--sijilna-text-small-ar-size) !important;
+    line-height: var(--sijilna-text-small-ar-line-height) !important;
+    font-weight: var(--sijilna-text-small-ar-weight) !important;
+}
+
+/* ---------------------------------------------------------------------
+ * DASHBOARD.
+ * KPI cards, chart cards, their legends and the empty states beside them,
+ * plus the two list widgets (leads by stage, top persons / products).
+ * ------------------------------------------------------------------ */
+
+/* Page title. */
+body .text-2xl.font-semibold {
+    font-size: var(--sijilna-text-h1-size);
+    line-height: var(--sijilna-text-h1-line-height);
+    font-weight: var(--sijilna-text-h1-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body .text-2xl.font-semibold {
+    font-size: var(--sijilna-text-h1-ar-size);
+    line-height: var(--sijilna-text-h1-ar-line-height);
+    font-weight: var(--sijilna-text-h1-ar-weight);
+}
+
+/* The board's gutters: the dashboard grid, its two columns and its inner grids
+ * all read one gutter token. */
+body [class~="mt-3.5"][class~="flex"][class~="gap-4"],
+body [class~="mt-3.5"][class~="flex"][class~="gap-4"] [class~="gap-4"] {
+    gap: var(--sijilna-dashboard-gutter);
+}
+
+/* KPI / stat card: the label is a caption, the value is the display role, the
+ * delta keeps its semantic triple (the palette map already sends green-500 and
+ * red-500 to success/danger text; the tokens here name the pair). */
+body [class~="px-4"][class~="py-5"] {
+    gap: var(--sijilna-kpi-gap);
+    padding-block: var(--sijilna-kpi-padding-block);
+    padding-inline: var(--sijilna-kpi-padding-inline);
+    border-radius: var(--sijilna-kpi-radius);
+    border-color: var(--sijilna-kpi-border);
+    background-color: var(--sijilna-kpi-bg);
+    box-shadow: var(--sijilna-kpi-elevation);
+}
+
+body [class~="px-4"][class~="py-5"] > p:first-child {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="px-4"][class~="py-5"] > p:first-child {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [class~="px-4"][class~="py-5"] p[class~="font-bold"] {
+    font-size: var(--sijilna-text-display-size);
+    line-height: var(--sijilna-text-display-line-height);
+    font-weight: var(--sijilna-text-display-weight);
+    font-variant-numeric: var(--sijilna-text-numeric-variant);
+}
+
+:lang(ar) body [class~="px-4"][class~="py-5"] p[class~="font-bold"] {
+    font-size: var(--sijilna-text-display-ar-size);
+    line-height: var(--sijilna-text-display-ar-line-height);
+    font-weight: var(--sijilna-text-display-ar-weight);
+}
+
+body [class~="px-4"][class~="py-5"] p[class~="font-semibold"][class~="text-xs"] {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+}
+
+body [class~="px-4"][class~="py-5"] span[class~="text-base"] {
+    font-size: var(--sijilna-icon-size-md);
+}
+
+/* Chart cards: the card recipe (surface, border, radius, padding, elevation)
+ * for both shapes the dashboard builds a chart into - the `grid gap-4` card
+ * and the `box-shadow` card - plus the single glanceable title. */
+body [class~="grid"][class~="gap-4"][class~="bg-white"][class~="rounded-lg"],
+body [class~="box-shadow"][class~="bg-white"][class~="rounded-lg"][class~="p-4"] {
+    gap: var(--sijilna-chart-card-gap);
+    padding: var(--sijilna-chart-card-padding);
+    border-radius: var(--sijilna-chart-card-radius);
+    border-color: var(--sijilna-chart-card-border);
+    background-color: var(--sijilna-chart-card-bg);
+    box-shadow: var(--sijilna-chart-card-elevation);
+}
+
+body [class~="grid"][class~="gap-4"][class~="bg-white"][class~="rounded-lg"] p[class~="text-base"][class~="font-semibold"],
+body [class~="box-shadow"][class~="bg-white"][class~="rounded-lg"][class~="p-4"] p[class~="text-base"][class~="font-semibold"] {
+    color: var(--sijilna-text-primary);
+}
+
+/* Chart legend: one gap, one swatch size, caption labels. */
+body [class~="justify-center"][class~="gap-5"] {
+    gap: var(--sijilna-chart-legend-gap);
+}
+
+body [class~="justify-center"][class~="gap-5"] p[class~="text-xs"] {
+    font-size: var(--sijilna-text-caption-size);
+    line-height: var(--sijilna-text-caption-line-height);
+    font-weight: var(--sijilna-text-caption-weight);
+    letter-spacing: var(--sijilna-text-caption-tracking);
+    color: var(--sijilna-text-secondary);
+}
+
+:lang(ar) body [class~="justify-center"][class~="gap-5"] p[class~="text-xs"] {
+    font-size: var(--sijilna-text-caption-ar-size);
+    line-height: var(--sijilna-text-caption-ar-line-height);
+    letter-spacing: var(--sijilna-text-caption-ar-tracking);
+}
+
+body [class~="justify-center"][class~="gap-5"] span[class~="h-3.5"] {
+    width: var(--sijilna-chart-legend-swatch);
+    height: var(--sijilna-chart-legend-swatch);
+    border-radius: var(--sijilna-chart-legend-swatch-radius);
+}
+
+/* The leads-by-stage widget: each stage row is a list entry with the subtle
+ * rule and body-role figures. */
+body li[class~="pb-[9px]"][class~="pt-2.5"] {
+    padding-block: var(--sijilna-tag-padding-block);
+    border-bottom-color: var(--sijilna-chart-widget-divider);
+}
+
+body li[class~="pb-[9px]"] > span {
+    font-size: var(--sijilna-text-body-size);
+    line-height: var(--sijilna-text-body-line-height);
+    font-weight: var(--sijilna-text-body-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body li[class~="pb-[9px]"] > span {
+    font-size: var(--sijilna-text-body-ar-size);
+    line-height: var(--sijilna-text-body-ar-line-height);
+    font-weight: var(--sijilna-text-body-ar-weight);
+}
+
+/* Top persons / top products rows: a hover surface on the sunken token rather
+ * than Tailwind's neutral-50, which in light is the paper canvas. */
+body [class~="box-shadow"][class~="bg-white"][class~="rounded-lg"] a[class~="last:border-b-0"]:hover,
+body [class~="box-shadow"][class~="bg-white"][class~="rounded-lg"] div[class~="last:border-b-0"]:hover {
+    background-color: var(--sijilna-datagrid-row-hover);
+}
+
+/* ---------------------------------------------------------------------
+ * EMPTY STATES WITH AN ACTION.
+ * Slice 4a restyled the datagrid's no-records row and recorded that the core
+ * markup there carries no action. The dashboard cards, the relationship panels
+ * and an empty kanban column DO carry one (secondary-button, restyled in 4a),
+ * and they share one placeholder block; it takes the empty-state tokens -
+ * sunken surface, radius, gap, block padding - and the display role for its
+ * title. The dashed quote-link around `.secondary-button` is the action. */
+body [class~="justify-items-center"][class~="gap-3.5"] {
+    gap: var(--sijilna-empty-state-gap);
+    padding-block: var(--sijilna-empty-state-padding-block);
+    padding-inline: var(--sijilna-empty-state-padding-inline);
+    border-radius: var(--sijilna-empty-state-radius);
+    background-color: var(--sijilna-empty-state-bg);
+}
+
+body [class~="justify-items-center"][class~="gap-3.5"] p[class~="text-xl"] {
+    font-size: var(--sijilna-empty-state-title-size);
+    line-height: var(--sijilna-empty-state-title-line-height);
+    font-weight: var(--sijilna-empty-state-title-weight);
+    color: var(--sijilna-text-primary);
+}
+
+:lang(ar) body [class~="justify-items-center"][class~="gap-3.5"] p[class~="text-xl"] {
+    font-size: var(--sijilna-empty-state-title-ar-size);
+    line-height: var(--sijilna-empty-state-title-ar-line-height);
+    font-weight: var(--sijilna-empty-state-title-ar-weight);
+}
+
+body [class~="justify-items-center"][class~="gap-3.5"] p[class~="text-gray-400"] {
+    font-size: var(--sijilna-text-small-size);
+    line-height: var(--sijilna-text-small-line-height);
+    font-weight: var(--sijilna-text-small-weight);
+    color: var(--sijilna-empty-state-text);
+}
+
+:lang(ar) body [class~="justify-items-center"][class~="gap-3.5"] p[class~="text-gray-400"] {
+    font-size: var(--sijilna-text-small-ar-size);
+    line-height: var(--sijilna-text-small-ar-line-height);
+    font-weight: var(--sijilna-text-small-ar-weight);
+}
+
+/* The one core override the kanban card has to out-rank: app.css paints the
+ * `dark:bg-gray-400` utility on the card with an !important neutral-800 fill,
+ * a neutral-900 border and neutral-200 ink, which would keep the dark card
+ * from ever reading the card surface token. The dark state restates the card
+ * tokens at a specificity that beats it (0,3,3 against 0,2,0). */
+html.dark body [class~="max-h-[calc(100vh-300px)]"] a.lead-item {
+    background-color: var(--sijilna-kanban-card-bg) !important;
+    border-color: var(--sijilna-kanban-card-border) !important;
+    color: var(--sijilna-text-primary) !important;
+}
+
+/* =====================================================================
+ * DARK PARITY - bead crm-7qu.15 (slice 5).
+ * =====================================================================
+ *
+ * The token audit (every colour token in `:root` against `.dark`) left no
+ * colour token without a decision: each is either restated or mode-neutral by
+ * policy. What an audit of the file cannot see is a core view naming a
+ * light-mode value whose dark outcome breaks: a utility from the mode-neutral
+ * ramps, a base ink with no dark utility, an inline brand hex, a raster brand
+ * plate, or a vendor illustration on a baked white ground. Each rule below is
+ * the dark-mode reading of one of those; none changes a light-mode pixel.
+ */
+
+/* app.css paints `body` with the neutral-800 step. The ramp is mode-neutral,
+ * so anything without its own dark ink (the tags settings button, the
+ * won/lost stage chevron) inherited a light-mode grey in dark. */
+html.dark body {
+    color: var(--sijilna-text-primary);
+}
+
+/* The powered-by footer prints `core_config` HTML that colours the brand name
+ * with the navy brand hex inline; navy on the near-black canvas measures
+ * 1.4:1. The bar is the only `fixed bottom-0 left-0 right-0` block in the
+ * layouts, so the rule anchors to it and the label takes the secondary ink. */
+html.dark body div[class~="fixed"][class~="bottom-0"][class~="left-0"][class~="right-0"] p,
+html.dark body div[class~="fixed"][class~="bottom-0"][class~="left-0"][class~="right-0"] p * {
+    color: var(--sijilna-text-secondary) !important;
+}
+
+/* Record stage strip. `!bg-green-500` resolves to the success TEXT role in
+ * the palette map - a dark green in light, a light mint in dark - so the
+ * white label the view puts on a reached stage measures 1.6:1 in dark. A
+ * reached segment takes the semantic pair instead, the chevron pseudo-
+ * element following the fill so the strip stays continuous. */
+html.dark body .stage[class~="!bg-green-500"] {
+    background-color: var(--sijilna-success-bg) !important;
+}
+
+html.dark body .stage[class~="!bg-green-500"]::before,
+html.dark body .stage[class~="!bg-green-500"]::after {
+    background-color: var(--sijilna-success-bg);
+}
+
+html.dark body .stage[class~="!bg-green-500"] > span {
+    color: var(--sijilna-success-text);
+}
+
+html.dark body .stage[class~="!bg-red-500"] {
+    background-color: var(--sijilna-danger-bg) !important;
+}
+
+html.dark body .stage[class~="!bg-red-500"]::before,
+html.dark body .stage[class~="!bg-red-500"]::after {
+    background-color: var(--sijilna-danger-bg);
+}
+
+html.dark body .stage[class~="!bg-red-500"] > span {
+    color: var(--sijilna-danger-text);
+}
+
+/* The won/lost toggle is the same strip without the `stage` class, and its
+ * chevron span is `dark:text-gray-900` - the mode-neutral neutral-900 step,
+ * which disappeared against the neutral-900 fill. */
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"] {
+    background-color: var(--sijilna-success-bg) !important;
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"]::after {
+    background-color: var(--sijilna-success-bg);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-green-500"] > span {
+    color: var(--sijilna-success-text);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"] {
+    background-color: var(--sijilna-danger-bg) !important;
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"]::after {
+    background-color: var(--sijilna-danger-bg);
+}
+
+html.dark body div[class~="min-w-24"][class~="!bg-red-500"] > span {
+    color: var(--sijilna-danger-text);
+}
+
+/* Primary-family pastel chips. blue/sky/cyan map to the PRIMARY ramp, which is
+ * mode-neutral because views pick the step per mode - and these three carry no
+ * dark step, so the two tinted activity buttons (the other two take a semantic
+ * surface), the timeline type discs and the blue avatar stayed light blocks in
+ * dark. They take the dark end of the same ramp, as the semantic chips do. */
+html.dark body button[class~="h-[74px]"][class~="w-[84px]"]:is([class~="bg-cyan-200"], [class~="bg-blue-200"]) {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb));
+}
+
+html.dark body button[class~="h-[74px]"][class~="w-[84px]"]:is([class~="bg-cyan-200"], [class~="bg-blue-200"]):hover {
+    border-color: rgb(var(--sijilna-primary-500-rgb));
+}
+
+html.dark body [class~="animate-[on-fade_0.5s_ease-in-out]"] > .flex.flex-col.gap-4 > .flex.gap-2 > div:first-child:is([class~="bg-cyan-200"], [class~="bg-blue-200"]) {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb)) !important;
+}
+
+html.dark body div[class~="h-9"][class~="min-w-9"][class~="rounded-full"][class~="bg-blue-200"] {
+    background-color: rgb(var(--sijilna-primary-950-rgb));
+    color: rgb(var(--sijilna-primary-200-rgb));
+}
+
+/* A disabled lookup control paints the paper step (`bg-gray-50`) with no dark
+ * step, so the field stays a cream block in dark. */
+html.dark body .justify-between[class~="bg-gray-50"] {
+    background-color: var(--sijilna-disabled-bg);
+    color: var(--sijilna-disabled-text);
+}
+
+/* The vendor 404 illustration is grey line art on a baked white plate. In dark
+ * the plate inverts to black and screens away, leaving the line art on the
+ * canvas instead of a white square. */
+html.dark body .sijilna-error-illustration {
+    filter: invert(1);
+    mix-blend-mode: screen;
+}
+
+/* Public web form. The form builder stores light-mode surface and text
+ * colours per form and the WebForm bundle ships its own Tailwind build with
+ * the stock palette, so those inline colours outranked every dark utility
+ * and left a white card on a pastel page. The surfaces come from the token
+ * layer instead; the configured submit button keeps its own fill, since a
+ * filled control carries its own background (white clears AA on the teal). */
+html.dark body .sijilna-webform-page {
+    background-color: var(--sijilna-surface-canvas) !important;
+}
+
+html.dark body .sijilna-webform-card {
+    background-color: var(--sijilna-surface-card) !important;
+    border-color: var(--sijilna-border-default) !important;
+}
+
+html.dark body .sijilna-webform-title {
+    color: var(--sijilna-text-primary);
+}
+
+html.dark body .sijilna-webform-description {
+    color: var(--sijilna-text-secondary);
+}
+
+html.dark body .sijilna-webform-card input:not([type="hidden"]):not([type="checkbox"]),
+html.dark body .sijilna-webform-card textarea,
+html.dark body .sijilna-webform-card select {
+    background-color: var(--sijilna-surface-sunken) !important;
+    border-color: var(--sijilna-border-input) !important;
+    color: var(--sijilna-text-primary) !important;
+}
+
+html.dark body .sijilna-webform-card input::placeholder,
+html.dark body .sijilna-webform-card textarea::placeholder {
+    color: var(--sijilna-text-muted);
+}
+
+html.dark body .sijilna-webform-card label {
+    color: var(--sijilna-text-secondary);
+}
+
+/* =====================================================================
+ * RTL MIRROR (bead crm-7qu.16, slice 6; corrected in crm-7qu.16.2).
+ *
+ * WHAT THIS IS. The admin's 207 core views write Tailwind's PHYSICAL direction utilities
+ * (`ml-4`, `pl-2.5`, `text-right`, `right-0`, `rounded-l-none`, ...). They are not rewritten:
+ * the CSS below is served on the `sijilna.tokens` route (before the Vite bundle) and wins on
+ * specificity, the same mechanism slices 4a and 4b used. Every selector is prefixed
+ * `html[dir="rtl"]` and matches the exact class token the markup already carries
+ * (`[class~="pl-2.5"]` matches `pl-2.5` whole and never `rtl:pl-8` or `ltr:pl-2.5`, so a
+ * view that already pairs `ltr:`/`rtl:` variants keeps its own answer).
+ *
+ * SPACING PAIRS. Tailwind emits a one-sided spacing utility as a physical property
+ * (`.pl-10 { padding-left: 2.5rem }`), so a mirror that moves the value to the inline-start
+ * side has to state the other side too: the inline-end padding is the LTR base the element
+ * inherits from `p-*`/`px-*` (0 where it carries none). The pair rules name the exact class
+ * combination the markup carries; the guard test resolves every view occurrence against
+ * them, so a new `pl-*` beside a different base padding fails the suite until its pair is
+ * recorded.
+ *
+ * WHAT IS DELIBERATELY NOT MIRRORED. `left-1/2 -translate-x-1/2` centres an element;
+ * `left-0 right-0` and `left-[6px] right-[6px]` pin both edges; `translate-x-0` is a
+ * transition endpoint. `pr-10` is the drawer and modal header's PHYSICAL right reserve for a
+ * close control that those two components pin to the physical right in both directions
+ * (`components/drawer/index.blade.php`, `components/modal/index.blade.php`): the header keeps
+ * the compiled physical `padding-right` and the header rule below restates that reserve as
+ * inline-start, while the two mail search inputs (`px-2.5 ... pr-10`) take the pair rule that
+ * mirrors the reserve to their inline-end.
+ *
+ * VALUES. Each mirror restates the value Tailwind emits for the physical utility it mirrors,
+ * so a mirrored element is the exact horizontal reflection of its LTR self.
+ * ================================================================== */
+
+/* --- inline padding and margin: pl/pr and ml/mr move to the other side -------------- */
+html[dir="rtl"] [class~="pl-2"] { padding-inline: 0.5rem 0; }
+html[dir="rtl"] [class~="pl-2.5"] { padding-inline: 0.625rem 0; }
+html[dir="rtl"] [class~="pl-4"][class~="px-3"] { padding-inline: 1rem 0.75rem; }
+html[dir="rtl"] [class~="pl-8"][class~="p-2"] { padding-inline: 2rem 0.5rem; }
+html[dir="rtl"] [class~="pl-10"][class~="p-2"] { padding-inline: 2.5rem 0.5rem; }
+html[dir="rtl"] [class~="pl-[2px]"] { padding-inline: 2px 0; }
+html[dir="rtl"] [class~="pl-7"][class~="pr-4"] { padding-inline: 1.75rem 1rem; }
+html[dir="rtl"] [class~="pr-3"] { padding-inline: 0 0.75rem; }
+html[dir="rtl"] [class~="pr-6"] { padding-inline: 0 1.5rem; }
+html[dir="rtl"] [class~="pr-10"][class~="px-2.5"] { padding-inline: 0.625rem 2.5rem; }
+html[dir="rtl"] [class~="ml-1"] { margin-inline: 0.25rem 0; }
+html[dir="rtl"] [class~="ml-4"] { margin-inline: 1rem 0; }
+html[dir="rtl"] [class~="mr-1"] { margin-inline: 0 0.25rem; }
+
+/* --- text alignment ------------------------------------------------------------------ */
+html[dir="rtl"] [class~="text-left"] { text-align: start; }
+html[dir="rtl"] [class~="text-right"] { text-align: end; }
+
+/* --- floats and gradients ------------------------------------------------------------- */
+html[dir="rtl"] [class~="float-right"] { float: inline-end; }
+html[dir="rtl"] [class~="bg-gradient-to-r"] { background-image: linear-gradient(to left, var(--tw-gradient-stops)); }
+
+/* --- horizontal spacing between siblings: Tailwind's own reverse flag ---------------- */
+html[dir="rtl"] [class~="space-x-1"] > :not([hidden]) ~ :not([hidden]) { --tw-space-x-reverse: 1; }
+
+/* --- border edges --------------------------------------------------------------------- */
+html[dir="rtl"] [class~="border-l"] { border-inline-start-width: 1px; border-inline-end-width: 0; }
+html[dir="rtl"] [class~="border-l-2"] { border-inline-start-width: 2px; border-inline-end-width: 0; }
+html[dir="rtl"] [class~="border-l-brandColor"] { border-inline-start-color: var(--brand-color); }
+
+/* --- inset: a pinned side becomes the opposite side ---------------------------------- */
+html[dir="rtl"] [class~="right-0"]:not([class~="left-0"]) { inset-inline-start: auto; inset-inline-end: 0; }
+html[dir="rtl"] [class~="right-1"] { inset-inline-start: auto; inset-inline-end: 0.25rem; }
+html[dir="rtl"] [class~="right-1.5"] { inset-inline-start: auto; inset-inline-end: 0.375rem; }
+html[dir="rtl"] [class~="right-2"] { inset-inline-start: auto; inset-inline-end: 0.5rem; }
+html[dir="rtl"] [class~="right-7"] { inset-inline-start: auto; inset-inline-end: 1.75rem; }
+html[dir="rtl"] [class~="right-8"] { inset-inline-start: auto; inset-inline-end: 2rem; }
+/* The modal component's `position` prop returns these as runtime class strings
+   (`'bottom-right': 'bottom-4 right-4'`), not as markup classes, so `right-4`/`left-4` are
+   reachable here only. */
+html[dir="rtl"] [class~="right-4"] { inset-inline-start: auto; inset-inline-end: 1rem; }
+html[dir="rtl"] [class~="left-4"] { inset-inline-end: auto; inset-inline-start: 1rem; }
+html[dir="rtl"] [class~="left-0"][class~="right-3"] { inset-inline-start: 0; inset-inline-end: 0.75rem; }
+/* The drawer and modal close controls stay on the physical right in both directions; the
+   generic `right-2` rule above would move them, so this puts them back. */
+html[dir="rtl"] [class~="pr-10"] > [class~="right-2"] { inset-inline-start: 0.5rem; inset-inline-end: auto; }
+/* The drawer and modal headers keep their physical right reserve for the close control: the
+   compiled `pr-10` already sets `padding-right` in both directions, and these selectors match
+   the two real header elements (each contains the close control) to restate that reserve as
+   inline-start so the mirror block accounts for the unmirrored physical padding. */
+html[dir="rtl"] [class~="pr-10"][class~="p-3"]:has(> [class~="right-2"]),
+html[dir="rtl"] [class~="pr-10"][class~="px-4"]:has(> [class~="right-2"]) { padding-inline-start: 2.5rem; }
+
+/* --- corner radii: the squared side moves across and the other side keeps the value it had
+       in LTR. On `input`/`select`/`textarea` the token layer's A.7 control radius rule
+       (specificity 0,4,2, `border-radius: var(--sijilna-control-radius)` = 6px) wins in both
+       directions, so a control renders that radius on all four corners in LTR and RTL alike
+       and these mirrors are dead on it; off controls the restored side is 0, or 0.25rem when
+       the element also names `rounded`. The `!`-important pair is the inline email/phone
+       control group, where the token layer is out-ranked and the restored side is the A.7
+       control radius, matching LTR. --------------------------------------------------- */
+html[dir="rtl"] [class~="rounded-l-none"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+html[dir="rtl"] [class~="rounded-r-none"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+html[dir="rtl"] [class~="rounded"][class~="rounded-l-none"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0.25rem;
+    border-end-end-radius: 0.25rem;
+}
+html[dir="rtl"] [class~="rounded"][class~="rounded-r-none"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: 0.25rem;
+    border-end-start-radius: 0.25rem;
+}
+html[dir="rtl"] [class~="!rounded-l-none"] {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-start-end-radius: var(--sijilna-control-radius) !important;
+    border-end-end-radius: var(--sijilna-control-radius) !important;
+}
+html[dir="rtl"] [class~="!rounded-r-none"] {
+    border-start-end-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+    border-start-start-radius: var(--sijilna-control-radius) !important;
+    border-end-start-radius: var(--sijilna-control-radius) !important;
+}
+html[dir="rtl"] [class~="rounded-r-lg"] {
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+html[dir="rtl"] [class~="first:rounded-l-lg"]:first-child {
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+/* The mobile sidebar drawer's panel carries `rounded-lg` and is squared on its viewport edge.
+   Tailwind compiles `[&>:nth-child(3)]:!rounded-l-none` onto the third child of the class
+   carrier, so the mirror selects that child, not the carrier. */
+html[dir="rtl"] [class~="[&>:nth-child(3)]:!rounded-l-none"] > :nth-child(3) {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+    border-start-end-radius: 0.5rem !important;
+    border-end-end-radius: 0.5rem !important;
+}
+@media (min-width: 525px) {
+    html[dir="rtl"] [class~="sm:rounded-l-none"] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+    html[dir="rtl"] [class~="sm:rounded-r-none"] {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+}
+
+/* --- directional glyphs: the icon font has one orientation per glyph, so the purely
+       directional ones are reflected in RTL. Elements already pairing an `rtl:`/`ltr:` glyph
+       variant are excluded, otherwise the swap and the reflection would cancel. ------- */
+html[dir="rtl"] [class~="icon-reply"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-reply-all"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-forward"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+html[dir="rtl"] [class~="icon-right-arrow"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { transform: scaleX(-1); }
+/* The tree toggle's <i> is an inline box (no flex parent), where a transform would not apply. */
+html[dir="rtl"] .v-tree-item [class~="icon-right-arrow"]:not([class*="rtl:icon-"]):not([class*="ltr:icon-"]) { display: inline-block; }

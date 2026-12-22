@@ -70,6 +70,7 @@ module.exports = {
                  * (add a variable to the token stylesheet and a row to the table)
                  * instead of leaving a literal Tailwind colour in the build.
                  */
+                /* tokens:palette:start */
                 gray: {
                     50: "rgb(var(--sijilna-neutral-50-rgb) / <alpha-value>)",
                     100: "rgb(var(--sijilna-neutral-100-rgb) / <alpha-value>)",
@@ -279,6 +280,7 @@ module.exports = {
                     900: "rgb(var(--sijilna-info-text-rgb) / <alpha-value>)",
                     950: "rgb(var(--sijilna-info-text-rgb) / <alpha-value>)",
                 },
+                /* tokens:palette:end */
             },
 
             fontFamily: {

@@ -24,6 +24,11 @@ const DESIGN_TOKEN_GUARD_VIEW_ROOTS = [
 
 const DESIGN_TOKEN_GUARD_STYLESHEET = 'packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css';
 
+const DESIGN_TOKEN_GUARD_GENERATED_STYLESHEETS = [
+    'packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css',
+    'packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css',
+];
+
 const DESIGN_TOKEN_GUARD_TAILWIND_CONFIG = 'packages/Webkul/Admin/tailwind.config.js';
 
 const DESIGN_TOKEN_GUARD_PATTERNS = [
@@ -258,12 +263,6 @@ function designTokenGuardViewFiles(string $root, array $viewRoots = DESIGN_TOKEN
     return array_values(array_unique($files));
 }
 
-/**
- * Every committed stylesheet except the token stylesheet and generated bundles: `git ls-files`
- * keeps ignored artefacts (playwright traces) and untracked scratch out by construction.
- *
- * @return list<string>
- */
 function designTokenGuardStylesheetFiles(string $root): array
 {
     $root = rtrim($root, '/');
@@ -279,7 +278,7 @@ function designTokenGuardStylesheetFiles(string $root): array
     $files = array_filter(explode("\0", implode("\0", $lines)), fn (string $path): bool => $path !== '');
 
     $files = array_values(array_filter($files, function (string $path): bool {
-        if ($path === DESIGN_TOKEN_GUARD_STYLESHEET) {
+        if (in_array($path, DESIGN_TOKEN_GUARD_GENERATED_STYLESHEETS, true)) {
             return false;
         }
 
@@ -289,6 +288,18 @@ function designTokenGuardStylesheetFiles(string $root): array
     sort($files);
 
     return $files;
+}
+
+/** @return list<string> Generated token sheets that are committed. */
+function designTokenGuardGeneratedStylesheets(string $root): array
+{
+    $root = rtrim($root, '/');
+    $bytes = shell_exec('git -C '.escapeshellarg($root).' ls-files -- "*.css"') ?? '';
+    $files = array_values(array_filter(explode("\n", $bytes), fn (string $path): bool => $path !== ''));
+    $generated = array_values(array_intersect(DESIGN_TOKEN_GUARD_GENERATED_STYLESHEETS, $files));
+    sort($generated);
+
+    return $generated;
 }
 
 /**
@@ -338,5 +349,6 @@ function designTokenGuardScan(string $root, array $mappedFamilies, ?array $style
         'counts' => $counts,
         'view_files' => $viewFiles,
         'stylesheets' => $stylesheets,
+        'generated_stylesheets' => designTokenGuardGeneratedStylesheets($root),
     ];
 }

@@ -1,8 +1,8 @@
-<!-- Context: guides/design-token-guard.md | Priority: high | Version: 1.0 | Updated: 2026-12-20 -->
+<!-- Context: guides/design-token-guard.md | Priority: high | Version: 1.1 | Updated: 2026-12-22 -->
 
 # Design-token guard
 
-A new hardcoded colour outside the token stylesheet fails the test suite. The guard is
+A new hardcoded colour outside the generated token stylesheets fails the test suite. The guard is
 `tests/Feature/DesignTokenGuardTest.php`; the scanner it loads is
 `tests/Support/design-token-guard.php`; the working CLI is `scripts/design-token-guard.php`; the
 baseline is `tests/Fixtures/design-token-baseline.json`. The human design-system document is
@@ -21,26 +21,33 @@ baseline is `tests/Fixtures/design-token-baseline.json`. The human design-system
 - **Every baseline file needs a non-empty reason.** `--write-baseline` preserves the `reasons` map and
   exits 1 while a counted file has none; the Pest test fails too. An exception cannot enter
   unjustified.
-- **Mapped palette families come from `packages/Webkul/Admin/tailwind.config.js`.** Mapping a family
-  there is what lets its utilities through; the seven stock families the map leaves out are
-  `amber`, `emerald`, `teal`, `indigo`, `fuchsia`, `stone`, `zinc`.
+- **Mapped palette families come from the generated palette map in `packages/Webkul/Admin/tailwind.config.js`.**
+  Mapping a family (source: `packages/Sijilna/Brand/tokens/sijilna-tokens.json`) is what lets its
+  utilities through; the seven stock families the map leaves out are `amber`, `emerald`, `teal`,
+  `indigo`, `fuchsia`, `stone`, `zinc`.
+- **Generated token sheets are the only stylesheets allowed colour literals.** A committed stylesheet
+  is skipped only when it is listed in `DESIGN_TOKEN_GUARD_GENERATED_STYLESHEETS` and carries its
+  generated marker (`sijilna-tokens.css` from `make tokens`, `twenty-tokens.css` from upstream
+  `generateThemeTokens.ts`). Every hand-written stylesheet, including
+  `packages/Sijilna/Brand/tokens/components.css`, is scanned, so its zero literals are enforced
+  rather than excused.
 
 ## What the guard scans
 
 | Pattern | Scope | Catches | Baseline (files / occurrences) |
 | --- | --- | --- | --- |
-| `arbitrary-color-utility` | three view roots + committed stylesheets | any colour utility with a literal in brackets: `text-[#123456]`, `bg-[#...]`, `border-[rgb(...)]`, `fill-[...]`, `ring-[...]`, `shadow-[... rgba(...)]`, `@apply bg-[#...]` | 14 / 22 |
-| `unmapped-palette-utility` | three view roots + committed stylesheets | stock Tailwind palette families the map does not define (`amber`, `emerald`, `teal`, `indigo`, `fuchsia`, `stone`, `zinc`), any shade, variant or opacity | 1 / 2 |
-| `inline-style-color` | three view roots | hex or non-token `rgb()`/`hsl()`/`oklch()` inside a `style="..."` or `:style="..."` attribute; `rgb(var(--...))` token channels are not flagged | 7 / 16 |
-| `view-color-literal` | three view roots | any remaining colour literal in a view: PHP/JS strings, `<style>` blocks, chart arrays, SVG attributes | 26 / 193 |
-| `stylesheet-color-literal` | committed stylesheets | any hex (3-8 digits) or non-token `rgb()` literal in a stylesheet outside the token layer | 5 / 783 |
+| `arbitrary-color-utility` | view roots + committed stylesheets | any colour utility with a literal in brackets: `text-[#123456]`, `bg-[#...]`, `border-[rgb(...)]`, `fill-[...]`, `ring-[...]`, `shadow-[... rgba(...)]`, `@apply bg-[#...]` | 8 / 14 |
+| `unmapped-palette-utility` | view roots + committed stylesheets | stock Tailwind palette families the map does not define (`amber`, `emerald`, `teal`, `indigo`, `fuchsia`, `stone`, `zinc`), any shade, variant or opacity | 1 / 2 |
+| `inline-style-color` | view roots | hex or non-token `rgb()`/`hsl()`/`oklch()` inside a `style="..."` or `:style="..."` attribute; `rgb(var(--...))` token channels are not flagged | 8 / 17 |
+| `view-color-literal` | view roots | any remaining colour literal in a view: PHP/JS strings, `<style>` blocks, chart arrays, SVG attributes | 17 / 100 |
+| `stylesheet-color-literal` | committed stylesheets | any hex (3-8 digits) or non-token `rgb()` literal in a stylesheet outside the generated token sheets | 5 / 64 |
 
 Scanned scope: `packages/Webkul/Admin/src/Resources/views`, `packages/Sijilna/Brand/resources/views`,
 `packages/Webkul/WebForm/src/Resources/views`, `packages/Sijilna/Ui/resources/views` and
-`packages/Sijilna/Ui/resources/js` (`.blade.php`, `.php`, `.vue`, `.js` — 337 files at landing), plus
-every committed `*.css` from `git ls-files` except the two token sheets
+`packages/Sijilna/Ui/resources/js` (`.blade.php`, `.php`, `.vue`, `.js` — 420 files at landing), plus
+every committed `*.css` from `git ls-files` except the two generated token sheets
 (`sijilna-tokens.css`, `twenty-tokens.css`) and generated bundles under `public/*/build/`
-(10 stylesheets at landing).
+(14 stylesheets at landing).
 
 **Not scanned** (honest scope limits): JS asset files under `Resources/assets/js/**`, PHP classes
 under `app/` or `packages/*/src`, built bundles, CSS named colours (`color: red`), and colours
@@ -81,28 +88,24 @@ php scripts/design-token-guard.php --write-baseline   # rewrite counts, keep rea
 ./vendor/bin/pest tests/Feature/DesignTokenGuardTest.php --compact
 ```
 
-## Current baseline: 41 files, 1014 occurrences (documented below)
+## Current baseline: 30 files, 197 occurrences (documented below)
 
-The 1,014 occurrences are 20 arbitrary utilities + 2 unmapped-palette utilities + 16
-inline-style colours + 193 view-colour literals + 783 stylesheet literals. Of the
-stylesheet literals, 728 sit in the verbatim Twenty token sheet (`twenty-tokens.css`) and
-55 in the five legacy stylesheets; the rebuilt Ui kit stylesheets (`sijilna-arabic.css`,
-`components.css`) carry 0 colour literals and read `--t-*` / `--si-*` tokens only.
+The 197 occurrences are 14 arbitrary utilities + 2 unmapped-palette utilities + 17 inline-style colours + 100 view-colour literals + 64 stylesheet literals.
+The two generated token sheets (`sijilna-tokens.css` from `make tokens`, `twenty-tokens.css` from upstream) are excluded by marker and carry no baseline reason; the hand-written `packages/Sijilna/Brand/tokens/components.css` is scanned and carries 0 literals.
 
 | File | Counts by pattern | Why it stays |
 | --- | --- | --- |
 | `docs/sales/html/print.css` | stylesheet-color-literal x15 | Static sales-document print stylesheet under docs/sales/html; not part of the app bundles or the token pipeline. |
-| `packages/Sijilna/Ui/resources/assets/css/marketing.css` | stylesheet-color-literal x9 | Marketing site keeps the declared brand palette as custom properties (blueprint E.3, G.4): site = brand palette, admin = Twenty tokens + client accent. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/anonymous.blade.php` | view-color-literal x1 | Brand shell $brandColor fallback #0B3C5D when no brand colour is configured. |
-| `packages/Sijilna/Ui/resources/assets/css/twenty-tokens.css` | stylesheet-color-literal x728 | Twenty theme token source copied verbatim from twenty-ui `generateThemeTokens.ts` (display-p3 values); it is the token definition file for rebuilt surfaces, not a consumer of tokens. The kit's own `sijilna-arabic.css` and `components.css` read `--t-*` and carry 0 literals. |
 | `packages/Sijilna/Brand/resources/views/admin/components/layouts/index.blade.php` | view-color-literal x5 | Brand shell $brandColor fallback #0B3C5D plus the skip-link/focus #fff rules in the shell inline style block. |
 | `packages/Sijilna/Brand/resources/views/admin/emails/layout.blade.php` | inline-style-color x2 | Brand transactional email inline hex colours (#5A6472, #202B3C) for mail-client compatibility. |
-| `packages/Sijilna/Brand/resources/views/design/tokens.blade.php` | view-color-literal x1 | Prose on the token reference page quoting #12263A as an example of the channel mechanism. |
 | `packages/Sijilna/Brand/resources/views/installer/installer/index.blade.php` | view-color-literal x2 | Installer flash message colours (#fde68a, #1F2937) in the Brand installer page. |
-| `packages/Sijilna/Brand/resources/views/marketing/layout.blade.php` | view-color-literal x20 | Marketing landing page inline style block brand custom properties and static document colours. |
-| `packages/Webkul/Admin/src/Resources/assets/css/app.css` | arbitrary-color-utility x3, unmapped-palette-utility x2, stylesheet-color-literal x19 | Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI. |
-| `packages/Webkul/Admin/src/Resources/views/activities/edit.blade.php` | arbitrary-color-utility x1 | Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision. |
-| `packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue` | inline-style-color x2, view-color-literal x7 | Calendar event palette (7 hex strings) and the inline `--si-event-bg` custom property that carries each event color; intentional carry-over of the retired legacy activities calendar palette until a token palette is chosen. |
+| `packages/Sijilna/Ui/resources/assets/css/marketing.css` | stylesheet-color-literal x9 | Marketing site keeps the declared brand palette (paper/ink/blue/green/ochre/secondary/line/danger/white) as custom properties per blueprint E.3 and G.4: the public site is the brand palette, the admin is Twenty tokens plus the client accent. Eight values are the brand constants, not design-system colours. |
+| `packages/Sijilna/Ui/resources/js/components/ActivityCalendar.vue` | inline-style-color x2, view-color-literal x7 | Calendar event palette (7 hex strings) and the inline --si-event-bg custom property that carries each event color; intentional carry-over of the retired legacy activities calendar palette until a token palette is chosen. |
+| `packages/Sijilna/Ui/resources/js/components/MailRow.vue` | view-color-literal x1 | Stored per-tag color from the email tag record (user-managed tag colours), applied inline as the legacy mail list did. |
+| `packages/Sijilna/Ui/resources/js/components/RecordBoardCard.vue` | inline-style-color x1, view-color-literal x12 | Stored tag colour swatches (database hex palette) mapped to readable chip text and inline tag background; same stored-tag exception class as tags/index.blade.php. |
+| `packages/Sijilna/Ui/resources/js/islands/LeadTagsIsland.vue` | view-color-literal x9 | Stored tag colour swatches (database hex palette plus dark/light contrast ink) for the create/attach tag chips; same stored-tag exception class as tags/index.blade.php. |
+| `packages/Webkul/Admin/src/Resources/assets/css/app.css` | arbitrary-color-utility x3, stylesheet-color-literal x19, unmapped-palette-utility x2 | Core admin stylesheet not fully migrated: leftover stock Tailwind/hex literals (draggable-ghost #e0e7ff, @apply arbitrary hexes #eff6ff61/#3389ec, scrollbar and placeholder greys) and .label-active @apply of unmapped emerald-200/emerald-900 that body .label-active success tokens override in the rendered UI. |
 | `packages/Webkul/Admin/src/Resources/views/components/activities/actions/activity/participants.blade.php` | arbitrary-color-utility x1 | Black rgba drop-shadow arbitrary utility (shadow-[0px_10px_20px_0px_#0000001F]); elevation migration is a component decision. |
 | `packages/Webkul/Admin/src/Resources/views/components/datagrid/toolbar/mass-action.blade.php` | arbitrary-color-utility x2 | Two black rgba drop-shadow arbitrary utilities on the mass-action toolbar and menu. |
 | `packages/Webkul/Admin/src/Resources/views/components/dropdown/index.blade.php` | arbitrary-color-utility x2 | Two black #0000001F drop-shadow arbitrary utilities on the dropdown panels. |
@@ -112,23 +115,13 @@ stylesheet literals, 728 sit in the verbatim Twenty token sheet (`twenty-tokens.
 | `packages/Webkul/Admin/src/Resources/views/components/layouts/index.blade.php` | view-color-literal x5 | $brandColor fallback #0E90D9 plus the skip-link/focus #fff rules in the core shell inline style block. |
 | `packages/Webkul/Admin/src/Resources/views/components/tags/index.blade.php` | arbitrary-color-utility x1, inline-style-color x1, view-color-literal x12 | Stored tag colour swatches (database hex palette and #546E7A default), inline tag chip colour string and a black shadow utility. |
 | `packages/Webkul/Admin/src/Resources/views/configuration/field-type.blade.php` | view-color-literal x1 | Colour-picker field default #ffffff value in the configuration field component. |
-| `packages/Webkul/Admin/src/Resources/views/configuration/index.blade.php` | arbitrary-color-utility x1 | Multi-layer black rgba() drop-shadow arbitrary utility on the configuration search panel. |
-| `packages/Webkul/Admin/src/Resources/views/dashboard/index/open-leads-by-states.blade.php` | view-color-literal x3 | Chart.js gradient rgba() stops and transparent border colour for the open-leads-by-state chart. |
-| `packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue-by-sources.blade.php` | view-color-literal x3 | Chart.js series colour palette for the revenue-by-sources chart. |
-| `packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue-by-types.blade.php` | view-color-literal x3 | Chart.js series colour palette for the revenue-by-types chart. |
-| `packages/Webkul/Admin/src/Resources/views/dashboard/index/revenue.blade.php` | view-color-literal x2 | Chart.js rgba() bar colours for the revenue chart. |
-| `packages/Webkul/Admin/src/Resources/views/dashboard/index/total-leads.blade.php` | arbitrary-color-utility x3, view-color-literal x3 | KPI dot arbitrary colour utilities (bg-[#8979FF], bg-[#63CFE5], bg-[#FFA8A1]) and the matching chart hex palette. |
 | `packages/Webkul/Admin/src/Resources/views/dashboard/pdf.blade.php` | view-color-literal x11 | Dashboard PDF print template inline hex styles for mPDF static HTML. |
 | `packages/Webkul/Admin/src/Resources/views/emails/layout.blade.php` | inline-style-color x1 | Transactional email inline hex colour for mail-client compatibility. |
 | `packages/Webkul/Admin/src/Resources/views/emails/users/create.blade.php` | inline-style-color x2 | Transactional account email inline hex colours for mail-client compatibility. |
 | `packages/Webkul/Admin/src/Resources/views/emails/users/forget-password.blade.php` | inline-style-color x6 | Transactional password-reset email inline hex colours and button fill for mail-client compatibility. |
-| `packages/Webkul/Admin/src/Resources/views/leads/index/kanban.blade.php` | view-color-literal x12 | Kanban avatar and tag colour palette arrays for the pipeline board. |
-| `packages/Webkul/Admin/src/Resources/views/leads/view.blade.php` | view-color-literal x1 | Lead status colour map (#FEE2E2) for the record header badge. |
-| `packages/Sijilna/Ui/resources/js/components/MailRow.vue` | view-color-literal x1 | Stored per-tag color from the email tag record (user-managed tag colours), applied inline as the legacy mail list did. |
 | `packages/Webkul/Admin/src/Resources/views/quotes/pdf.blade.php` | view-color-literal x7 | Quote PDF print template inline hex styles for mPDF static HTML. |
 | `packages/Webkul/Admin/src/Resources/views/settings/tags/index.blade.php` | view-color-literal x6 | Tag editor colour palette swatches. |
 | `packages/Webkul/Admin/src/Resources/views/settings/web-forms/create.blade.php` | view-color-literal x6 | Web-form builder colour picker defaults (#F7F8F9, #FFFFFF, #263238, #0E90D9, #546E7A, #ffffff). |
 | `packages/Webkul/Admin/src/Resources/views/settings/web-forms/edit.blade.php` | view-color-literal x1 | Web-form builder colour picker default value (#ffffff). |
-| `packages/Webkul/Installer/src/Resources/assets/css/app.css` | arbitrary-color-utility x2, stylesheet-color-literal x11 | Installer package stylesheet with its own stock Tailwind config (no palette map). |
-| `packages/Webkul/WebForm/src/Resources/assets/css/app.css` | arbitrary-color-utility x2, stylesheet-color-literal x10 | Web-form package stylesheet with its own stock Tailwind config (no palette map). |
-| `packages/Webkul/WebForm/src/Resources/views/components/flash-group/item.blade.php` | arbitrary-color-utility x1, view-color-literal x13 | WebForm flash-group legacy toast palette and black shadow utility; the WebForm bundle has its own stock Tailwind config. |
+| `packages/Webkul/Installer/src/Resources/assets/css/app.css` | arbitrary-color-utility x2, stylesheet-color-literal x11 | Installer package stylesheet still carries legacy literal colours; its Tailwind palette map is now generated from the token source (crm-e2sj.4/crm-hq70), so these are pending CSS migration. |
+| `packages/Webkul/WebForm/src/Resources/assets/css/app.css` | arbitrary-color-utility x2, stylesheet-color-literal x10 | Web-form package stylesheet still carries legacy literal colours; its Tailwind palette map is now generated from the token source (crm-e2sj.4/crm-hq70), so these are pending CSS migration. |

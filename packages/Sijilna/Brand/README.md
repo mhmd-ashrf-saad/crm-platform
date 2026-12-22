@@ -113,10 +113,17 @@ The design system a new engineer reads in one sitting is
 [`docs/design/design-system.md`](../../../docs/design/design-system.md): token tiers, colour roles
 and contrast rules, type roles, spacing/radius/elevation/density/size models, how the palette map
 reaches the untouched core views, adding a token, the per-client override and the known residuals.
+The token values are canonical in
+[`tokens/sijilna-tokens.json`](tokens/sijilna-tokens.json); `scripts/build-tokens.php`
+(`make tokens`) generates `resources/assets/css/sijilna-tokens.css`, the
+reference-page token groups, the Admin/WebForm/Installer palette maps and the
+palette table in `palette-token-map.md`; the hand-written component rules and RTL
+mirror live in [`tokens/components.css`](tokens/components.css).
+
 The token stylesheet is served as its own asset (`sijilna.tokens`), linked before the Vite bundle,
 and rendered in both colour modes at `/sijilna/design/tokens`.
 
-A new hardcoded colour outside `resources/assets/css/sijilna-tokens.css` fails
+A new hardcoded colour outside the generated token sheets fails
 `tests/Feature/DesignTokenGuardTest.php` against the ceiling baseline at
 `tests/Fixtures/design-token-baseline.json`; the patterns, the per-file exception table and the
 justification steps are in

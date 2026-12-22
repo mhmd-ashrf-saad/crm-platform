@@ -12,8 +12,12 @@ panel when one is configured. The stylesheet is served at `sijilna/assets/sijiln
 
 | What | Where |
 | --- | --- |
-| Token stylesheet (`:root` light, `.dark`, component rules, RTL mirror) | `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` |
-| Tailwind palette map, elevation plugin, `.box-shadow` class | `packages/Webkul/Admin/tailwind.config.js` |
+| Canonical token source (values, dark, density, tiers, rationale) | `packages/Sijilna/Brand/tokens/sijilna-tokens.json` |
+| Hand-written component rules and RTL mirror (appended to the generated sheet) | `packages/Sijilna/Brand/tokens/components.css` |
+| Generator (`make tokens` / `make tokens-check`) | `scripts/build-tokens.php` |
+| Generated token stylesheet (`:root` light, `.dark`, component rules, RTL mirror) | `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` |
+| Generated reference-page token groups | `packages/Sijilna/Brand/resources/views/design/token-groups.php` |
+| Generated Tailwind palette maps (Admin, WebForm, Installer), elevation plugin, `.box-shadow` class | `packages/Webkul/{Admin,WebForm,Installer}/tailwind.config.js` |
 | Review page blade | `packages/Sijilna/Brand/resources/views/design/tokens.blade.php` → `/sijilna/design/tokens` |
 | Direction A source tables (values, ratios, OKLCH derivation) | [rebrand-palette-directions.md](rebrand-palette-directions.md) §A, §10 |
 | Family-by-family palette map, gap groups, dark and RTL audits | [palette-token-map.md](../../.agents/context/guides/palette-token-map.md) |
@@ -166,7 +170,7 @@ these mechanisms:
 
 | Mechanism | What it does |
 | --- | --- |
-| Palette map in `packages/Webkul/Admin/tailwind.config.js` | `theme.extend.colors` redefines the families the views name so each utility reads a token's channel variable through `rgb(var(--sijilna-…-rgb) / <alpha-value>)`. Neutral families `gray`, `slate`, `neutral` → the same step of the neutral ramp; brand families `blue`, `sky`, `cyan` → the same step of the primary ramp; semantic families collapse by role — shades 50–200 → the state's background, 300–400 → its border, 500–950 → its text — so `bg-green-200 text-green-900` and its `dark:` pair keep their relationship in both modes. `rose` maps to danger; `pink`, `purple`, `violet`, `lime` to info. The full family table, deviations and measured counts are in [palette-token-map.md](../../.agents/context/guides/palette-token-map.md) |
+| Palette map in `packages/Webkul/{Admin,WebForm,Installer}/tailwind.config.js` | `theme.extend.colors` redefines the families the views name so each utility reads a token's channel variable through `rgb(var(--sijilna-…-rgb) / <alpha-value>)`. Neutral families `gray`, `slate`, `neutral` → the same step of the neutral ramp; brand families `blue`, `sky`, `cyan` → the same step of the primary ramp; semantic families collapse by role — shades 50–200 → the state's background, 300–400 → its border, 500–950 → its text — so `bg-green-200 text-green-900` and its `dark:` pair keep their relationship in both modes. `rose` maps to danger; `pink`, `purple`, `violet`, `lime` to info. The palette map is generated into all three configs from the token source; the family table, deviations and measured counts are in [palette-token-map.md](../../.agents/context/guides/palette-token-map.md) |
 | Token stylesheet linked before the Vite bundle | The brand provider serves `sijilna-tokens.css` in the layout `<head>` ahead of the bundle, so its component rules win on **specificity** rather than source order (`body .table-responsive .row` = 0,2,1 against `py-4`'s 0,1,0; dark rules carry `html.dark` to outrank Tailwind's `:is(.dark *)` at 0,3,0). No `!important` except two facing an existing `!important` |
 | Attribute-token selectors | `[class~="…"]` matches one whitespace-separated class token whole, so a component rule reaches a core element written as `h-[74px]` or `lg:sticky` without depending on class order or escaping arbitrary-value syntax |
 | Role maps | The paired utilities that *are* A.5 roles — `text-sm font-normal` (body) and `text-base font-semibold` (H3) — are resolved as roles in the stylesheet, reaching 150 core elements with no view edit |
@@ -192,32 +196,42 @@ Both are handled from outside the core views; the mechanics and audits live in
 
 ## Adding a token
 
-1. **Name and tier.** Choose global, alias or component, and declare the token in the matching
-   block of `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css` with a comment naming
-   its source (the Direction A section, or the recorded reference and why).
+1. **Edit the source.** Add the token to the matching section in
+   `packages/Sijilna/Brand/tokens/sijilna-tokens.json` with its `name`, light
+   `value`, `note` (the rationale or hex), tier/group metadata and section
+   `comment` explaining where the value came from. Keep one entry per token.
 2. **Channels and the map, if a utility resolves to it.** Store colour as
-   `--sijilna-<name>-rgb: r g b;` and point the family/shade (or a `theme.extend` entry) in
-   `packages/Webkul/Admin/tailwind.config.js` at `rgb(var(--sijilna-<name>-rgb) / <alpha-value>)`.
-   Measures need no `-rgb` twin.
-3. **Dark restatement.** If the token is colour-bearing and its meaning changes in dark, declare
-   the same token inside the `.dark` block of the token stylesheet. Leave a mode-neutral token
-   (a ramp step the views step per mode) out of `.dark` on purpose.
-4. **Review page row.** Add it to the arrays/rows in
-   `packages/Sijilna/Brand/resources/views/design/tokens.blade.php` so `/sijilna/design/tokens`
-   prints it in both panels from the stylesheet — values are read back from the page, never typed.
-5. **Rebuild when the config or view classes changed.** `cd packages/Webkul/Admin && npm run build`,
-   then commit the emitted bundle under `public/admin/build/` with the change; never hand-edit a
-   built file. A token-only edit to the stylesheet needs no build (it is served as its own asset).
-6. **Document.** Add the row to the table it belongs to in
-   [palette-token-map.md](../../.agents/context/guides/palette-token-map.md) and in this file (and, if
-   it is a new palette family, map the family in the config and record it there too).
-7. **Verify.** `./vendor/bin/pint --test`, then `make test` — which includes the colour guard
-   ([DesignTokenGuardTest.php](../../tests/Feature/DesignTokenGuardTest.php)), the palette tests
-   ([WhiteLabelPaletteTest.php](../../tests/Feature/WhiteLabelPaletteTest.php)) and the RTL guard.
-   For a bundle change also run `APP_URL=http://127.0.0.1:8002 npm run vr:compare` on `:8002`.
+   `--sijilna-<name>-rgb: r g b;` and, if it needs a new palette family, add it to
+   `palette.families` in the same JSON; the generator emits the family/shade map
+   into Admin, WebForm and Installer `tailwind.config.js` at
+   `rgb(var(--sijilna-<name>-rgb) / <alpha-value>)`. Measures need no `-rgb` twin.
+3. **Dark restatement.** If the token is colour-bearing and its meaning changes in
+   dark, add its `dark` value to the token entry and reference its name in
+   `dark.groups`. Leave a mode-neutral token (a ramp step the views step per mode)
+   out of `.dark` on purpose. Density overrides go in `compact`/`tall` on the token
+   entry.
+4. **Run the generator.** `make tokens` rewrites the token stylesheet, the
+   reference-page groups, the three Tailwind maps and the map table in this guide.
+   `make tokens-check` must be clean in CI.
+5. **Review page.** The generated `token-groups.php` is read by
+   `packages/Sijilna/Brand/resources/views/design/tokens.blade.php`, so the page
+   prints the new token in both panels from the stylesheet without a manual row —
+   values are read back from the page, never typed.
+6. **Rebuild only when the Tailwind map changed.** `make assets` rebuilds all five
+   bundles from the lockfiles; bundles are gitignored (P5), never committed. A
+   token-only edit to the JSON needs no Vite build (the stylesheet is served as its
+   own asset).
+7. **Verify.** `make tokens` twice produces no diff, `make tokens-check`,
+   `./vendor/bin/pint --test`, then `make test` — which includes the colour guard
+   ([DesignTokenGuardTest.php](../../tests/Feature/DesignTokenGuardTest.php)), the
+   palette tests ([WhiteLabelPaletteTest.php](../../tests/Feature/WhiteLabelPaletteTest.php))
+   and the RTL guard.
 
-A colour literal belongs in the token stylesheet only. The guard allows hex/rgb there and refuses it
-everywhere else, so a new token needs no baseline change.
+A colour literal belongs in the token JSON source only: the generated
+`sijilna-tokens.css` is the only stylesheet the guard allows literals in, and it
+refuses them everywhere else. The other generated token sheet,
+`twenty-tokens.css`, is recognised as generated upstream, so it carries no
+hand-written exception reason.
 
 ## Per-client palette override
 
@@ -241,20 +255,21 @@ palette is valid, and no panel when unconfigured or refused. Derivation and refu
 ## Guard, exceptions and residuals
 
 `tests/Feature/DesignTokenGuardTest.php` fails when a **new** hardcoded colour appears outside the
-token layer. It runs a pure-PHP scanner (`tests/Support/design-token-guard.php`) over the three view
+token layer. It runs a pure-PHP scanner (`tests/Support/design-token-guard.php`) over the four view
 roots (`packages/Webkul/Admin/src/Resources/views`, `packages/Sijilna/Brand/resources/views`,
-`packages/Webkul/WebForm/src/Resources/views`, blade and php files) and every committed stylesheet
-except the token stylesheet and generated bundles, and compares the counts with a ceiling baseline
+`packages/Webkul/WebForm/src/Resources/views`, `packages/Sijilna/Ui/resources/views` and
+`packages/Sijilna/Ui/resources/js`, blade/php/vue/js files) and every committed stylesheet except
+the generated token sheets and generated bundles, and compares the counts with a ceiling baseline
 at `tests/Fixtures/design-token-baseline.json`. Deletions are always allowed; growth fails.
 Regenerate with `php scripts/design-token-guard.php --write-baseline`.
 
 | Pattern | Catches | Baseline (files / occurrences) |
 | --- | --- | --- |
-| `arbitrary-color-utility` | any colour utility with a literal in brackets — `text-[#123456]`, `bg-[#…]`, `border-[rgb(…)]`, `fill-[…]`, `ring-[…]`, `shadow-[… rgba(…)]`, including `@apply` inside a stylesheet | 14 files / 22 |
+| `arbitrary-color-utility` | any colour utility with a literal in brackets — `text-[#123456]`, `bg-[#…]`, `border-[rgb(…)]`, `fill-[…]`, `ring-[…]`, `shadow-[… rgba(…)]`, including `@apply` inside a stylesheet | 8 files / 14 |
 | `unmapped-palette-utility` | stock Tailwind palette families the map does not define (`amber`, `emerald`, `teal`, `indigo`, `fuchsia`, `stone`, `zinc`), in views and `@apply`; mapped families are read from `tailwind.config.js` | 1 file / 2 (`.label-active`'s `emerald-200`/`emerald-900` in core `app.css`) |
-| `inline-style-color` | hex or non-token `rgb()`/`hsl()`/`oklch()` inside a `style="…"` or `:style="…"` attribute, excluding `rgb(var(--…))` token channels | 7 files / 16 |
-| `view-color-literal` | any remaining hex/rgb/hsl/oklch literal in a view — PHP strings, `<style>` blocks, chart/JS colour arrays, SVG fills (comments are stripped first) | 27 files / 194 |
-| `stylesheet-color-literal` | any hex or non-token `rgb()` literal in a committed stylesheet outside the token layer | 4 files / 55 |
+| `inline-style-color` | hex or non-token `rgb()`/`hsl()`/`oklch()` inside a `style="…"` or `:style="…"` attribute, excluding `rgb(var(--…))` token channels | 8 files / 17 |
+| `view-color-literal` | any remaining hex/rgb/hsl/oklch literal in a view — PHP strings, `<style>` blocks, chart/JS colour arrays, SVG fills (comments are stripped first) | 17 files / 100 |
+| `stylesheet-color-literal` | any hex or non-token `rgb()` literal in a committed stylesheet outside the generated token sheets | 5 files / 64 |
 
 **When the guard fires:** replace the literal with a token (or a mapped utility / `var(--sijilna-…)`
 reference); or, if it genuinely cannot move, add a justified exception by recording a reason in the
@@ -268,8 +283,8 @@ reason per file.
 
 | Item | State |
 | --- | --- |
-| Core `app.css` leftovers: stock hex/arbitrary `@apply` values, scrollbar/placeholder greys, `.label-active`'s unmapped `emerald-200`/`emerald-900` (overridden in the rendered UI by `body .label-active` success tokens) | Baselined, 1 of 4 stylesheet files; a core-edit follow-up, recorded in [rebrand-boundary.md](../../.agents/context/guides/rebrand-boundary.md) |
-| WebForm and Installer `tailwind.config.js` carry no palette map (only `brandColor`): their bundles compile stock Tailwind colours for mapped families, and the WebForm layout relies on token stylesheet `html.dark` rules and Brand overrides | Known gap, outside the 207 core admin views; literals baselined |
+| Core `app.css` leftovers: stock hex/arbitrary `@apply` values, scrollbar/placeholder greys, `.label-active`'s unmapped `emerald-200`/`emerald-900` (overridden in the rendered UI by `body .label-active` success tokens) | Baselined, 1 of 5 stylesheet files; a core-edit follow-up, recorded in [rebrand-boundary.md](../../.agents/context/guides/rebrand-boundary.md) |
+| WebForm and Installer `tailwind.config.js` palette maps are generated from the same token source as Admin since `crm-e2sj.4`; their package stylesheets still carry legacy colour literals (`arbitrary-color-utility` x2 each) and are baselined | Palette map closed (`crm-hq70`); CSS literals remain baselined |
 | Stored-colour data: tag rows store a hex per tag, the web-form builder stores surface/title/label/submit colours per form, kanban and mail read stored tag colours; saturated stored hexes sit at 2.0–3.2:1 in both modes | Stored-colour mapping gap, documented in [palette-token-map.md](../../.agents/context/guides/palette-token-map.md) dark audit |
 | Transactional email templates (Admin and Brand) and the dashboard/quote PDF templates use inline hex for mail-client and mPDF compatibility | Baselined (`inline-style-color` / `view-color-literal`) |
 | `gray-80` typo in three core views (`dark:hover:bg-gray-80`) never generated a rule | Stays unmapped until a component bead touches those views |

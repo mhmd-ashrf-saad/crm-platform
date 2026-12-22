@@ -25,6 +25,11 @@ Tailwind class does nothing" reports on this checkout are that one sentence.
   error and rebuild with `make assets`.
 - **Determinism comes from the lockfiles.** Every package tracks its
   `package-lock.json`; build with `npm ci`, never `npm install`.
+- **Design tokens are generated too.** The `--sijilna-*` tokens, their `token-groups.php`
+  reference list, the Admin/WebForm/Installer palette maps and the palette table in
+  [palette-token-map.md](palette-token-map.md) come from
+  `packages/Sijilna/Brand/tokens/sijilna-tokens.json` via `make tokens`; CI runs
+  `make tokens-check`. Never hand-edit the generated token stylesheet or the marked blocks.
 - **Verify by selector presence, not by diffing.** A bundle can change
   wholesale. Assert the class you needed is in the emitted CSS, that
   `manifest.json` names a CSS artifact that exists, and that the page still

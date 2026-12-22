@@ -15,7 +15,9 @@
      * of failing silently in the product.
      */
 
-    $tokenGroups = [
+    $tokenGroups = require base_path('packages/Sijilna/Brand/resources/views/design/token-groups.php');
+
+    $kitTokenGroups = [
         'Surfaces' => ['--t-background-primary', '--t-background-secondary', '--t-background-tertiary', '--t-background-quaternary', '--t-background-inverted-primary', '--t-background-danger'],
         'Text' => ['--t-font-color-primary', '--t-font-color-secondary', '--t-font-color-tertiary', '--t-font-color-light', '--t-font-color-inverted', '--t-font-color-danger', '--t-font-color-on-accent'],
         'Borders' => ['--t-border-color-light', '--t-border-color-medium', '--t-border-color-strong', '--t-border-color-danger'],
@@ -101,6 +103,20 @@
                 <h2 class="ref__title">{{ $label }} mode</h2>
 
                 @foreach ($tokenGroups as $group => $tokens)
+                    <h3 class="ref__title">{{ $group }}</h3>
+                    <div class="ref__grid">
+                        @foreach ($tokens as $token)
+                            <div class="ref__row">
+                                <span class="ref__name">{{ $token }}</span>
+                                <span class="ref__swatch" data-swatch="{{ $token }}"></span>
+                                <span class="ref__value" data-value="{{ $token }}">—</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endforeach
+
+                <h3 class="ref__title">Twenty kit tokens</h3>
+                @foreach ($kitTokenGroups as $group => $tokens)
                     <h3 class="ref__title">{{ $group }}</h3>
                     <div class="ref__grid">
                         @foreach ($tokens as $token)

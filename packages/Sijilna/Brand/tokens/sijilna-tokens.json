@@ -1,0 +1,2609 @@
+{
+  "description": "Canonical source for the --sijilna-* design tokens (Direction A, \"Register\"). Edit only this file, then run: make tokens",
+  "header": "/*\n * Sijilna design tokens - direction A, \"Register\" (bead crm-7qu.3).\n *\n * WHERE THE VALUES COME FROM. Every light-mode number Direction A records is\n * verbatim from `docs/design/rebrand-palette-directions.md` section A: A.1\n * primary, A.2 neutral, A.3 semantics, A.4 component tokens, A.5 type scale,\n * A.7 radii and A.8 density. Groups direction A leaves silent are sourced in\n * FILLED GAPS below. Nothing here is a fresh pick. The dark values are\n * authored by this bead (the brief deliberately stopped at light; crm-7qu.6\n * audits dark parity) and each authoring decision is stated where it lands.\n *\n * HOW IT IS DELIVERED. This file is not compiled by Vite and never reaches\n * `public/`: `BrandingServiceProvider` serves it from this package on the\n * `sijilna.tokens` route and the two brand layouts link it, which keeps a\n * client's install self-hosted with no build step for the brand package.\n *\n * THE ONE MECHANICAL RULE. Every colour token that a Tailwind utility resolves\n * to is stored as SPACE-SEPARATED sRGB CHANNELS (`--sijilna-neutral-900-rgb:\n * 18 38 58`), because the palette mapping in\n * `packages/Webkul/Admin/tailwind.config.js` wraps it as\n * `rgb(var(--sijilna-neutral-900-rgb) / <alpha-value>)`. A variable holding\n * `#12263A` cannot carry an opacity modifier - Tailwind has nowhere to put the\n * alpha - so `bg-gray-900/50` would silently drop the alpha. Channels make the\n * modifier work.\n *\n * The semantic triples therefore declare each colour twice: the `-rgb` channel\n * form is the single source of truth, and the plain name is derived from it\n * (`--sijilna-success-bg: rgb(var(--sijilna-success-bg-rgb))`), so a consumer\n * writing `var(--sijilna-success-bg)` and the Tailwind map reading\n * `var(--sijilna-success-bg-rgb)` can never disagree. The remaining tokens are\n * component and alias values that no utility resolves to; they keep the hex the\n * brief publishes, and the hex each channel set equals is in a trailing comment\n * either way.\n *\n * MODE POLICY. `darkMode: 'class'` is already on in the admin build, so the\n * `.dark` block at the bottom restates every token whose MEANING changes between\n * modes: the four semantic triples, the surface/border/text aliases, the action,\n * link, focus, table, header, tag and elevation tokens. The two scales are\n * deliberately MODE-NEUTRAL: Krayin's views already carry `dark:` variants that\n * select a different step for dark (`bg-gray-100 dark:bg-gray-900`,\n * `text-gray-600 dark:text-gray-300`), so the same ramp is correct in both\n * modes. Giving each of the 22 steps a second value would double the token\n * surface and change nothing on screen; what a step means in dark is chosen by\n * the view, not by the palette. The token reference page prints the light and\n * the computed dark value of every token side by side, so nothing is assumed.\n *\n * FILLED GAPS (bead crm-7qu.12). Direction A is silent on spacing, motion,\n * icon sizes and strokes, z-index, modal steps, tag roles, blur, table\n * geometry, generic line-height ratios, the sidebar and bottom-panel\n * elevation tiers, and a third density level. Those come from the recorded\n * references - Twenty CRM values and IBM Carbon's tier model - and are marked\n * at each group below. Where a reference collides with a Direction A decision\n * (elevation 1-3, the body line-heights, the 52/38 px rows) the Direction A\n * value wins and the collision is recorded in\n * `.agents/context/guides/palette-token-map.md`.\n *\n * TOKEN TIERS (IBM Carbon). The file declares tokens in three tiers:\n *   global    - raw scales and measures with no usage role (colour ramps,\n *               type scale, radii, spacing, motion, icons, blur, z-index,\n *               line-height ratios);\n *   alias     - roles and states a view or component reads by meaning\n *               (semantic triples, surfaces, borders, text, actions, links,\n *               header, datagrid row states, elevation);\n *   component - values only one component consumes (modal sizes, table\n *               geometry, the tag palette, density modes).\n * Naming is --sijilna-<group>-<step|role>; the tier says what a name is\n * allowed to mean, so a reader can tell a raw value from a role from a\n * component's own setting without opening the reference page.\n */",
+  "tiers": [
+    {
+      "id": "global",
+      "comment": "/* =====================================================================\n * TIER 1 - GLOBAL: raw scales and measures with no usage role.\n * ================================================================== */"
+    },
+    {
+      "id": "alias",
+      "comment": "/* =====================================================================\n * TIER 2 - ALIAS: roles and states read by meaning.\n * ================================================================== */"
+    },
+    {
+      "id": "component",
+      "comment": "/* =====================================================================\n * TIER 3 - COMPONENT: values only one component consumes.\n * ================================================================== */"
+    }
+  ],
+  "sections": [
+    {
+      "id": "primary",
+      "tier": "global",
+      "group": "Primary",
+      "comment": "/* ---------------------------------------------------------------------\n * A.1 - primary scale, derived from brand navy #0B3C5D (pinned at 900)\n * Channel form for the Tailwind map; hex after each value.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-primary-50-rgb",
+          "value": "241 247 253",
+          "note": "#F1F7FD"
+        },
+        {
+          "name": "--sijilna-primary-100-rgb",
+          "value": "224 236 245",
+          "note": "#E0ECF5"
+        },
+        {
+          "name": "--sijilna-primary-200-rgb",
+          "value": "202 221 237",
+          "note": "#CADDED"
+        },
+        {
+          "name": "--sijilna-primary-300-rgb",
+          "value": "172 199 223",
+          "note": "#ACC7DF"
+        },
+        {
+          "name": "--sijilna-primary-400-rgb",
+          "value": "135 171 200",
+          "note": "#87ABC8"
+        },
+        {
+          "name": "--sijilna-primary-500-rgb",
+          "value": "101 142 176",
+          "note": "#658EB0"
+        },
+        {
+          "name": "--sijilna-primary-600-rgb",
+          "value": "74 118 153",
+          "note": "#4A7699"
+        },
+        {
+          "name": "--sijilna-primary-700-rgb",
+          "value": "50 96 132",
+          "note": "#326084"
+        },
+        {
+          "name": "--sijilna-primary-800-rgb",
+          "value": "31 78 113",
+          "note": "#1F4E71"
+        },
+        {
+          "name": "--sijilna-primary-900-rgb",
+          "value": "11 60 93",
+          "note": "#0B3C5D - brand navy"
+        },
+        {
+          "name": "--sijilna-primary-950-rgb",
+          "value": "0 40 67",
+          "note": "#002843"
+        }
+      ]
+    },
+    {
+      "id": "neutral",
+      "tier": "global",
+      "group": "Neutral",
+      "comment": "/* ---------------------------------------------------------------------\n * A.2 - neutral scale, derived from brand cream #FAF7F1 (pinned at 50).\n * 50 is the paper and nothing in the ramp is lighter; white is\n * `--sijilna-surface-card`, not a scale step.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-neutral-50-rgb",
+          "value": "250 247 241",
+          "note": "#FAF7F1 - brand cream"
+        },
+        {
+          "name": "--sijilna-neutral-100-rgb",
+          "value": "241 237 230",
+          "note": "#F1EDE6"
+        },
+        {
+          "name": "--sijilna-neutral-200-rgb",
+          "value": "227 221 213",
+          "note": "#E3DDD5"
+        },
+        {
+          "name": "--sijilna-neutral-300-rgb",
+          "value": "210 202 193",
+          "note": "#D2CAC1"
+        },
+        {
+          "name": "--sijilna-neutral-400-rgb",
+          "value": "179 169 162",
+          "note": "#B3A9A2"
+        },
+        {
+          "name": "--sijilna-neutral-500-rgb",
+          "value": "142 132 127",
+          "note": "#8E847F"
+        },
+        {
+          "name": "--sijilna-neutral-600-rgb",
+          "value": "90 100 114",
+          "note": "#5A6472 - brand secondary ink"
+        },
+        {
+          "name": "--sijilna-neutral-700-rgb",
+          "value": "68 81 98",
+          "note": "#445162"
+        },
+        {
+          "name": "--sijilna-neutral-800-rgb",
+          "value": "42 59 78",
+          "note": "#2A3B4E"
+        },
+        {
+          "name": "--sijilna-neutral-900-rgb",
+          "value": "18 38 58",
+          "note": "#12263A - brand ink"
+        },
+        {
+          "name": "--sijilna-neutral-950-rgb",
+          "value": "3 21 38",
+          "note": "#031526"
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "tier": "global",
+      "group": "Type",
+      "comment": "/* ---------------------------------------------------------------------\n * A.5 - type scale. Latin and Arabic columns are separate tokens because\n * the Arabic column is set larger and heavier: Arabic body never goes below\n * 16 px at weight 500, which is the brand floor. Fonts are NOT shipped\n * here - crm-5d0 owns subsetting and the WOFF2 files. These tokens name the\n * family stack and its fallbacks only, and nothing below fetches a font.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-font-latin",
+          "value": "\"IBM Plex Sans\", \"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        {
+          "name": "--sijilna-font-arabic",
+          "value": "\"IBM Plex Sans Arabic\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, \"DejaVu Sans\", sans-serif"
+        },
+        {
+          "name": "--sijilna-font-mono",
+          "value": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, Consolas, \"Courier New\", monospace"
+        },
+        {
+          "name": "--sijilna-text-display-size",
+          "value": "28px"
+        },
+        {
+          "name": "--sijilna-text-display-line-height",
+          "value": "36px"
+        },
+        {
+          "name": "--sijilna-text-display-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-display-ar-size",
+          "value": "30px"
+        },
+        {
+          "name": "--sijilna-text-display-ar-line-height",
+          "value": "44px"
+        },
+        {
+          "name": "--sijilna-text-display-ar-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h1-size",
+          "value": "22px"
+        },
+        {
+          "name": "--sijilna-text-h1-line-height",
+          "value": "30px"
+        },
+        {
+          "name": "--sijilna-text-h1-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h1-ar-size",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-text-h1-ar-line-height",
+          "value": "36px"
+        },
+        {
+          "name": "--sijilna-text-h1-ar-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h2-size",
+          "value": "18px"
+        },
+        {
+          "name": "--sijilna-text-h2-line-height",
+          "value": "26px"
+        },
+        {
+          "name": "--sijilna-text-h2-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h2-ar-size",
+          "value": "20px"
+        },
+        {
+          "name": "--sijilna-text-h2-ar-line-height",
+          "value": "32px"
+        },
+        {
+          "name": "--sijilna-text-h2-ar-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h3-size",
+          "value": "16px"
+        },
+        {
+          "name": "--sijilna-text-h3-line-height",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-text-h3-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-h3-ar-size",
+          "value": "17px"
+        },
+        {
+          "name": "--sijilna-text-h3-ar-line-height",
+          "value": "28px"
+        },
+        {
+          "name": "--sijilna-text-h3-ar-weight",
+          "value": "600"
+        },
+        {
+          "name": "--sijilna-text-body-size",
+          "value": "14px"
+        },
+        {
+          "name": "--sijilna-text-body-line-height",
+          "value": "22px"
+        },
+        {
+          "name": "--sijilna-text-body-weight",
+          "value": "400"
+        },
+        {
+          "name": "--sijilna-text-body-ar-size",
+          "value": "16px"
+        },
+        {
+          "name": "--sijilna-text-body-ar-line-height",
+          "value": "28px"
+        },
+        {
+          "name": "--sijilna-text-body-ar-weight",
+          "value": "500"
+        },
+        {
+          "name": "--sijilna-text-body-lead-size",
+          "value": "15px"
+        },
+        {
+          "name": "--sijilna-text-body-lead-line-height",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-text-body-lead-weight",
+          "value": "400"
+        },
+        {
+          "name": "--sijilna-text-body-lead-ar-size",
+          "value": "17px"
+        },
+        {
+          "name": "--sijilna-text-body-lead-ar-line-height",
+          "value": "30px"
+        },
+        {
+          "name": "--sijilna-text-body-lead-ar-weight",
+          "value": "500"
+        },
+        {
+          "name": "--sijilna-text-small-size",
+          "value": "13px"
+        },
+        {
+          "name": "--sijilna-text-small-line-height",
+          "value": "20px"
+        },
+        {
+          "name": "--sijilna-text-small-weight",
+          "value": "400"
+        },
+        {
+          "name": "--sijilna-text-small-ar-size",
+          "value": "15px"
+        },
+        {
+          "name": "--sijilna-text-small-ar-line-height",
+          "value": "26px"
+        },
+        {
+          "name": "--sijilna-text-small-ar-weight",
+          "value": "500"
+        },
+        {
+          "name": "--sijilna-text-caption-size",
+          "value": "12px"
+        },
+        {
+          "name": "--sijilna-text-caption-line-height",
+          "value": "18px"
+        },
+        {
+          "name": "--sijilna-text-caption-weight",
+          "value": "500"
+        },
+        {
+          "name": "--sijilna-text-caption-tracking",
+          "value": "0.02em"
+        },
+        {
+          "name": "--sijilna-text-caption-ar-size",
+          "value": "14px"
+        },
+        {
+          "name": "--sijilna-text-caption-ar-line-height",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-text-caption-ar-weight",
+          "value": "500"
+        },
+        {
+          "name": "--sijilna-text-caption-ar-tracking",
+          "value": "normal"
+        },
+        {
+          "name": "--sijilna-text-numeric-size",
+          "value": "13px"
+        },
+        {
+          "name": "--sijilna-text-numeric-line-height",
+          "value": "20px"
+        },
+        {
+          "name": "--sijilna-text-numeric-weight",
+          "value": "400"
+        },
+        {
+          "name": "--sijilna-text-numeric-family",
+          "value": "var(--sijilna-font-mono)"
+        },
+        {
+          "name": "--sijilna-text-numeric-variant",
+          "value": "tabular-nums"
+        }
+      ]
+    },
+    {
+      "id": "radii",
+      "tier": "global",
+      "group": "Radius",
+      "comment": "/* ---------------------------------------------------------------------\n * A.7 - radii.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-radius-sm",
+          "value": "3px"
+        },
+        {
+          "name": "--sijilna-radius-md",
+          "value": "6px"
+        },
+        {
+          "name": "--sijilna-radius-lg",
+          "value": "8px"
+        },
+        {
+          "name": "--sijilna-radius-xl",
+          "value": "10px"
+        },
+        {
+          "name": "--sijilna-radius-pill",
+          "value": "999px"
+        }
+      ]
+    },
+    {
+      "id": "spacing",
+      "tier": "global",
+      "group": "Spacing",
+      "comment": "/* ---------------------------------------------------------------------\n * Spacing - Twenty (`--t-spacing-multiplicator: 4`, steps 0..26).\n * 4 px per step from 0 to 104 px: 27 steps plus the multiplicator. This\n * is the global measure scale; component padding (density, table) keeps\n * its own recorded Direction A values below.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-spacing-multiplicator",
+          "value": "4"
+        },
+        {
+          "name": "--sijilna-spacing-0",
+          "value": "0px"
+        },
+        {
+          "name": "--sijilna-spacing-1",
+          "value": "4px"
+        },
+        {
+          "name": "--sijilna-spacing-2",
+          "value": "8px"
+        },
+        {
+          "name": "--sijilna-spacing-3",
+          "value": "12px"
+        },
+        {
+          "name": "--sijilna-spacing-4",
+          "value": "16px"
+        },
+        {
+          "name": "--sijilna-spacing-5",
+          "value": "20px"
+        },
+        {
+          "name": "--sijilna-spacing-6",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-spacing-7",
+          "value": "28px"
+        },
+        {
+          "name": "--sijilna-spacing-8",
+          "value": "32px"
+        },
+        {
+          "name": "--sijilna-spacing-9",
+          "value": "36px"
+        },
+        {
+          "name": "--sijilna-spacing-10",
+          "value": "40px"
+        },
+        {
+          "name": "--sijilna-spacing-11",
+          "value": "44px"
+        },
+        {
+          "name": "--sijilna-spacing-12",
+          "value": "48px"
+        },
+        {
+          "name": "--sijilna-spacing-13",
+          "value": "52px"
+        },
+        {
+          "name": "--sijilna-spacing-14",
+          "value": "56px"
+        },
+        {
+          "name": "--sijilna-spacing-15",
+          "value": "60px"
+        },
+        {
+          "name": "--sijilna-spacing-16",
+          "value": "64px"
+        },
+        {
+          "name": "--sijilna-spacing-17",
+          "value": "68px"
+        },
+        {
+          "name": "--sijilna-spacing-18",
+          "value": "72px"
+        },
+        {
+          "name": "--sijilna-spacing-19",
+          "value": "76px"
+        },
+        {
+          "name": "--sijilna-spacing-20",
+          "value": "80px"
+        },
+        {
+          "name": "--sijilna-spacing-21",
+          "value": "84px"
+        },
+        {
+          "name": "--sijilna-spacing-22",
+          "value": "88px"
+        },
+        {
+          "name": "--sijilna-spacing-23",
+          "value": "92px"
+        },
+        {
+          "name": "--sijilna-spacing-24",
+          "value": "96px"
+        },
+        {
+          "name": "--sijilna-spacing-25",
+          "value": "100px"
+        },
+        {
+          "name": "--sijilna-spacing-26",
+          "value": "104px"
+        }
+      ]
+    },
+    {
+      "id": "motion",
+      "tier": "global",
+      "group": "Motion",
+      "comment": "/* ---------------------------------------------------------------------\n * Motion - Twenty durations (0.075 / 0.15 / 0.3 / 1.5 s). The reference\n * stores bare seconds; CSS needs a time unit, so ms carries the values.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-animation-duration-instant",
+          "value": "75ms"
+        },
+        {
+          "name": "--sijilna-animation-duration-fast",
+          "value": "150ms"
+        },
+        {
+          "name": "--sijilna-animation-duration-normal",
+          "value": "300ms"
+        },
+        {
+          "name": "--sijilna-animation-duration-slow",
+          "value": "1500ms"
+        }
+      ]
+    },
+    {
+      "id": "icons",
+      "tier": "global",
+      "group": "Icons",
+      "comment": "/* ---------------------------------------------------------------------\n * Icon sizes and strokes - Twenty (14 / 16 / 20 / 24 px; 1.6 / 2 / 2.5).\n * Stroke stays unitless so it drops straight into SVG `stroke-width`.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-icon-size-sm",
+          "value": "14px"
+        },
+        {
+          "name": "--sijilna-icon-size-md",
+          "value": "16px"
+        },
+        {
+          "name": "--sijilna-icon-size-lg",
+          "value": "20px"
+        },
+        {
+          "name": "--sijilna-icon-size-xl",
+          "value": "24px"
+        },
+        {
+          "name": "--sijilna-icon-stroke-sm",
+          "value": "1.6"
+        },
+        {
+          "name": "--sijilna-icon-stroke-md",
+          "value": "2"
+        },
+        {
+          "name": "--sijilna-icon-stroke-lg",
+          "value": "2.5"
+        }
+      ]
+    },
+    {
+      "id": "blur",
+      "tier": "global",
+      "group": "Blur",
+      "comment": "/* ---------------------------------------------------------------------\n * Blur tiers - Twenty blur radii 6 / 12 / 20 px. Radius only: the\n * reference's saturate/contrast/brightness chain is glass styling, not a\n * tier, and its light/dark contrast split is not a token we carry.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-blur-light",
+          "value": "blur(6px)"
+        },
+        {
+          "name": "--sijilna-blur-medium",
+          "value": "blur(12px)"
+        },
+        {
+          "name": "--sijilna-blur-strong",
+          "value": "blur(20px)"
+        }
+      ]
+    },
+    {
+      "id": "z-index",
+      "tier": "global",
+      "group": "Z-index",
+      "comment": "/* ---------------------------------------------------------------------\n * Z-index ladder - IBM Carbon's layering tiers (hidden -1, footer 5000,\n * overlay and floating 6000, header 8000, modal 9000, dropdown 9100)\n * plus Twenty's last-layer guard (2147483647). The dropdown sits above\n * the modal so a menu opened inside a dialog is never cut off by it.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-z-index-hidden",
+          "value": "-1"
+        },
+        {
+          "name": "--sijilna-z-index-footer",
+          "value": "5000"
+        },
+        {
+          "name": "--sijilna-z-index-overlay",
+          "value": "6000"
+        },
+        {
+          "name": "--sijilna-z-index-header",
+          "value": "8000"
+        },
+        {
+          "name": "--sijilna-z-index-modal",
+          "value": "9000"
+        },
+        {
+          "name": "--sijilna-z-index-dropdown",
+          "value": "9100"
+        },
+        {
+          "name": "--sijilna-z-index-last-layer",
+          "value": "2147483647"
+        }
+      ]
+    },
+    {
+      "id": "line-height",
+      "tier": "global",
+      "group": "Line height",
+      "comment": "/* ---------------------------------------------------------------------\n * Text line-height ratios - Twenty `--t-text-line-height-lg: 1.5` and\n * `-md: 1.1`. Unitless ratios for prose and single-line labels; the A.5\n * role line-heights and the 16 px / 28 px Arabic body floor stay what\n * role text consumes.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-text-line-height-lg",
+          "value": "1.5"
+        },
+        {
+          "name": "--sijilna-text-line-height-md",
+          "value": "1.1"
+        }
+      ]
+    },
+    {
+      "id": "semantics-intro",
+      "tier": "alias",
+      "group": "Semantics",
+      "comment": "/* ---------------------------------------------------------------------\n * A.3 - semantics. One text, one background, one border per state, so a\n * pill, an inline alert and a toast are all built from the same triple.\n * Measured text-on-background ratios are in the reference page.\n * ------------------------------------------------------------------ */",
+      "tokens": []
+    },
+    {
+      "id": "semantics-success",
+      "tier": "alias",
+      "group": "Semantics",
+      "comment": "/* success */",
+      "tokens": [
+        {
+          "name": "--sijilna-success-text-rgb",
+          "value": "31 105 86",
+          "note": "#1F6956",
+          "dark": {
+            "value": "159 215 198",
+            "note": "#9FD7C6"
+          }
+        },
+        {
+          "name": "--sijilna-success-bg-rgb",
+          "value": "237 247 244",
+          "note": "#EDF7F4",
+          "dark": {
+            "value": "22 53 44",
+            "note": "#16352C"
+          }
+        },
+        {
+          "name": "--sijilna-success-border-rgb",
+          "value": "193 219 210",
+          "note": "#C1DBD2",
+          "dark": {
+            "value": "36 88 74",
+            "note": "#24584A"
+          }
+        },
+        {
+          "name": "--sijilna-success-text",
+          "value": "rgb(var(--sijilna-success-text-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-success-text-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-success-bg",
+          "value": "rgb(var(--sijilna-success-bg-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-success-bg-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-success-border",
+          "value": "rgb(var(--sijilna-success-border-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-success-border-rgb))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantics-warning",
+      "tier": "alias",
+      "group": "Semantics",
+      "comment": "/* warning */",
+      "tokens": [
+        {
+          "name": "--sijilna-warning-text-rgb",
+          "value": "133 88 27",
+          "note": "#85581B",
+          "dark": {
+            "value": "237 198 140",
+            "note": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-warning-bg-rgb",
+          "value": "252 245 233",
+          "note": "#FCF5E9",
+          "dark": {
+            "value": "50 38 15",
+            "note": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-warning-border-rgb",
+          "value": "232 209 179",
+          "note": "#E8D1B3",
+          "dark": {
+            "value": "90 67 24",
+            "note": "#5A4318"
+          }
+        },
+        {
+          "name": "--sijilna-warning-text",
+          "value": "rgb(var(--sijilna-warning-text-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-warning-text-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-warning-bg",
+          "value": "rgb(var(--sijilna-warning-bg-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-warning-bg-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-warning-border",
+          "value": "rgb(var(--sijilna-warning-border-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-warning-border-rgb))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantics-danger",
+      "tier": "alias",
+      "group": "Semantics",
+      "comment": "/* danger */",
+      "tokens": [
+        {
+          "name": "--sijilna-danger-text-rgb",
+          "value": "153 57 59",
+          "note": "#99393B",
+          "dark": {
+            "value": "242 166 172",
+            "note": "#F2A6AC"
+          }
+        },
+        {
+          "name": "--sijilna-danger-bg-rgb",
+          "value": "253 241 241",
+          "note": "#FDF1F1",
+          "dark": {
+            "value": "58 29 33",
+            "note": "#3A1D21"
+          }
+        },
+        {
+          "name": "--sijilna-danger-border-rgb",
+          "value": "237 204 202",
+          "note": "#EDCCCA",
+          "dark": {
+            "value": "107 48 56",
+            "note": "#6B3038"
+          }
+        },
+        {
+          "name": "--sijilna-danger-text",
+          "value": "rgb(var(--sijilna-danger-text-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-danger-text-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-danger-bg",
+          "value": "rgb(var(--sijilna-danger-bg-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-danger-bg-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-danger-border",
+          "value": "rgb(var(--sijilna-danger-border-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-danger-border-rgb))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantics-info",
+      "tier": "alias",
+      "group": "Semantics",
+      "comment": "/* info */",
+      "tokens": [
+        {
+          "name": "--sijilna-info-text-rgb",
+          "value": "59 95 123",
+          "note": "#3B5F7B",
+          "dark": {
+            "value": "169 201 228",
+            "note": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-info-bg-rgb",
+          "value": "239 245 251",
+          "note": "#EFF5FB",
+          "dark": {
+            "value": "22 41 60",
+            "note": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-info-border-rgb",
+          "value": "198 215 230",
+          "note": "#C6D7E6",
+          "dark": {
+            "value": "43 76 104",
+            "note": "#2B4C68"
+          }
+        },
+        {
+          "name": "--sijilna-info-text",
+          "value": "rgb(var(--sijilna-info-text-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-info-text-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-info-bg",
+          "value": "rgb(var(--sijilna-info-bg-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-info-bg-rgb))"
+          }
+        },
+        {
+          "name": "--sijilna-info-border",
+          "value": "rgb(var(--sijilna-info-border-rgb))",
+          "dark": {
+            "value": "rgb(var(--sijilna-info-border-rgb))"
+          }
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "tier": "alias",
+      "group": "Action and link",
+      "comment": "/* ---------------------------------------------------------------------\n * A.4 - component tokens. Carbon's tier model treats these action,\n * surface, border and text roles as aliases, since more than one\n * component reads them; the direction's own name is kept here.\n *\n * THE ONE NAMING CONFLICT IN THE BRIEF, resolved here: A.3 calls the\n * semantic pair `--sijilna-danger-bg` = #FDF1F1 and A.4 calls the danger\n * BUTTON FILL `--sijilna-danger-bg` = #99393B. Both values are kept and\n * neither is altered - the semantic surface keeps the A.3 name, the button\n * fill lands as `--sijilna-action-danger-bg`.\n *\n * The action colour reads `var(--brand-color, ...)` on purpose: the admin\n * layout already injects `--brand-color` from the Settings colour field\n * (BrandingServiceProvider defaults it to brand navy), so a per-client\n * palette stays a config change instead of a code edit (crm-7qu.8). The\n * fallback is the brief's value for pages that load this file without the\n * layout, such as the token reference page itself.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-action-bg",
+          "value": "var(--brand-color, #0B3C5D)",
+          "dark": {
+            "value": "#1F4E71"
+          }
+        },
+        {
+          "name": "--sijilna-action-hover",
+          "value": "#1F4E71",
+          "dark": {
+            "value": "#326084"
+          }
+        },
+        {
+          "name": "--sijilna-on-action",
+          "value": "#FAF7F1",
+          "dark": {
+            "value": "#FAF7F1"
+          }
+        },
+        {
+          "name": "--sijilna-action-secondary-bg",
+          "value": "#FFFFFF",
+          "dark": {
+            "value": "#12263A"
+          }
+        },
+        {
+          "name": "--sijilna-action-secondary-text",
+          "value": "#0B3C5D",
+          "dark": {
+            "value": "#CADDED"
+          }
+        },
+        {
+          "name": "--sijilna-action-secondary-border",
+          "value": "#0B3C5D",
+          "dark": {
+            "value": "#87ABC8"
+          }
+        },
+        {
+          "name": "--sijilna-action-danger-bg",
+          "value": "#99393B"
+        },
+        {
+          "name": "--sijilna-on-danger",
+          "value": "#FFFFFF",
+          "dark": {
+            "value": "#FFFFFF"
+          }
+        },
+        {
+          "name": "--sijilna-disabled-bg",
+          "value": "#E3DDD5",
+          "dark": {
+            "value": "#2A3B4E"
+          }
+        },
+        {
+          "name": "--sijilna-disabled-text",
+          "value": "#8E847F",
+          "dark": {
+            "value": "#8E847F"
+          }
+        },
+        {
+          "name": "--sijilna-disabled-border",
+          "value": "#D2CAC1",
+          "dark": {
+            "value": "#445162"
+          }
+        },
+        {
+          "name": "--sijilna-link",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        },
+        {
+          "name": "--sijilna-link-hover",
+          "value": "#0B3C5D",
+          "dark": {
+            "value": "#CADDED"
+          }
+        },
+        {
+          "name": "--sijilna-focus-ring",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        }
+      ]
+    },
+    {
+      "id": "surfaces",
+      "tier": "alias",
+      "group": "Surface, border and text",
+      "comment": "/* Surfaces, borders, text: the aliases every surface bead consumes. */",
+      "tokens": [
+        {
+          "name": "--sijilna-surface-canvas",
+          "value": "#FAF7F1",
+          "dark": {
+            "value": "#031526"
+          }
+        },
+        {
+          "name": "--sijilna-surface-card",
+          "value": "#FFFFFF",
+          "dark": {
+            "value": "#12263A"
+          }
+        },
+        {
+          "name": "--sijilna-surface-sunken",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-border-subtle",
+          "value": "#E3DDD5",
+          "dark": {
+            "value": "#2A3B4E"
+          }
+        },
+        {
+          "name": "--sijilna-border-default",
+          "value": "#D2CAC1",
+          "dark": {
+            "value": "#445162"
+          }
+        },
+        {
+          "name": "--sijilna-border-strong",
+          "value": "#B3A9A2",
+          "dark": {
+            "value": "#5A6472"
+          }
+        },
+        {
+          "name": "--sijilna-border-input",
+          "value": "#8E847F",
+          "dark": {
+            "value": "#8E847F"
+          }
+        },
+        {
+          "name": "--sijilna-text-primary",
+          "value": "#12263A",
+          "dark": {
+            "value": "#FAF7F1"
+          }
+        },
+        {
+          "name": "--sijilna-text-secondary",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-text-muted",
+          "value": "#8E847F",
+          "note": "icon glyphs and disabled text only",
+          "dark": {
+            "value": "#8E847F"
+          }
+        },
+        {
+          "name": "--sijilna-table-head-bg",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-row-hover",
+          "value": "#F1F7FD",
+          "dark": {
+            "value": "#002843"
+          }
+        },
+        {
+          "name": "--sijilna-row-selected",
+          "value": "#E0ECF5",
+          "dark": {
+            "value": "#0B3C5D"
+          }
+        },
+        {
+          "name": "--sijilna-header-bar",
+          "value": "var(--brand-color, #0B3C5D)",
+          "dark": {
+            "value": "#002843"
+          }
+        },
+        {
+          "name": "--sijilna-header-text",
+          "value": "#FAF7F1",
+          "dark": {
+            "value": "#FAF7F1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-hairline",
+      "tier": "alias",
+      "group": "Surface, border and text",
+      "comment": "/* The hairline under the bar: a navy bar cannot rule itself, so the rule\n * takes the 950 step of the same ramp (crm-7qu.13). */",
+      "tokens": [
+        {
+          "name": "--sijilna-header-border",
+          "value": "#002843",
+          "dark": {
+            "value": "#445162"
+          }
+        }
+      ]
+    },
+    {
+      "id": "elevation",
+      "tier": "alias",
+      "group": "Elevation",
+      "comment": "/* ---------------------------------------------------------------------\n * A.7 - elevation. Three shadows at 4-10% navy; a card still carries its\n * 1px border, so elevation is a hint and never the only signal.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-elevation-1",
+          "value": "0 1px 2px 0 rgba(11, 60, 93, 0.04)",
+          "dark": {
+            "value": "0 1px 2px 0 rgba(0, 0, 0, 0.32)"
+          }
+        },
+        {
+          "name": "--sijilna-elevation-2",
+          "value": "0 2px 8px -1px rgba(11, 60, 93, 0.06)",
+          "dark": {
+            "value": "0 2px 8px -1px rgba(0, 0, 0, 0.4)"
+          }
+        },
+        {
+          "name": "--sijilna-elevation-3",
+          "value": "0 10px 24px -4px rgba(11, 60, 93, 0.1)",
+          "dark": {
+            "value": "0 10px 24px -4px rgba(0, 0, 0, 0.5)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "elevation-extra",
+      "tier": "alias",
+      "group": "Elevation",
+      "comment": "/* Twenty's two tiers Direction A does not define: the sidebar edge and\n * the bottom panel. The reference values were display-p3 black, which is\n * sRGB black at the same alpha; light, strong and super-heavy collide\n * with elevation 1-3 above and keep Direction A's navy shadows. */",
+      "tokens": [
+        {
+          "name": "--sijilna-elevation-sidebar",
+          "value": "-4px 4px 4px 0 rgba(0, 0, 0, 0.005)",
+          "dark": {
+            "value": "-4px 4px 4px 0 rgba(0, 0, 0, 0.03)"
+          }
+        },
+        {
+          "name": "--sijilna-elevation-bottom-panel",
+          "value": "0 0 20px 0 rgba(0, 0, 0, 0.1)",
+          "dark": {
+            "value": "0 0 20px 0 rgba(0, 0, 0, 0.1)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "modal",
+      "tier": "component",
+      "group": "Modal",
+      "comment": "/* ---------------------------------------------------------------------\n * Modal size steps - Twenty: sm 300, compact 360, md 400 px, lg 53%,\n * xl 1200 x 800 px. Widths only; `--sijilna-radius-xl` still shapes the\n * panel.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-modal-width-sm",
+          "value": "300px"
+        },
+        {
+          "name": "--sijilna-modal-width-compact",
+          "value": "360px"
+        },
+        {
+          "name": "--sijilna-modal-width-md",
+          "value": "400px"
+        },
+        {
+          "name": "--sijilna-modal-width-lg",
+          "value": "53%"
+        },
+        {
+          "name": "--sijilna-modal-width-xl",
+          "value": "1200px"
+        },
+        {
+          "name": "--sijilna-modal-height-xl",
+          "value": "800px"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "tier": "component",
+      "group": "Table",
+      "comment": "/* ---------------------------------------------------------------------\n * Table geometry - Twenty's inner cell gutter 8 px, row margin 8 px and\n * the 32 px checkbox column. Density's inline cell padding (16 / 12 px)\n * stays the outer cell rhythm; this is the gutter inside a cell.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-table-horizontal-cell-padding",
+          "value": "8px"
+        },
+        {
+          "name": "--sijilna-table-horizontal-cell-margin",
+          "value": "8px"
+        },
+        {
+          "name": "--sijilna-table-checkbox-column-width",
+          "value": "32px"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "tier": "component",
+      "group": "Tag",
+      "comment": "/* ---------------------------------------------------------------------\n * Tag tokens - Twenty's 60-token tag group (30 text + 30 background) by\n * name, but NOT its colours: each name maps to one Direction A semantic\n * triple or role pair. Neutral names take text-secondary / surface-sunken,\n * brand names take link / row-selected, tomato..crimson take danger,\n * bronze..yellow take warning, jade..mint take success and pink..lime\n * take info. No Tailwind utility resolves to these, so they keep hex (the\n * header rule), and each role's dark hex is restated in `.dark` below.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-tag-text-gray",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-gray",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-mauve",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-mauve",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-slate",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-slate",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-sage",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-sage",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-olive",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-olive",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-sand",
+          "value": "#5A6472",
+          "dark": {
+            "value": "#D2CAC1"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-sand",
+          "value": "#F1EDE6",
+          "dark": {
+            "value": "#0A1B2C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-tomato",
+          "value": "#99393B",
+          "dark": {
+            "value": "#F2A6AC"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-tomato",
+          "value": "#FDF1F1",
+          "dark": {
+            "value": "#3A1D21"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-red",
+          "value": "#99393B",
+          "dark": {
+            "value": "#F2A6AC"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-red",
+          "value": "#FDF1F1",
+          "dark": {
+            "value": "#3A1D21"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-ruby",
+          "value": "#99393B",
+          "dark": {
+            "value": "#F2A6AC"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-ruby",
+          "value": "#FDF1F1",
+          "dark": {
+            "value": "#3A1D21"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-crimson",
+          "value": "#99393B",
+          "dark": {
+            "value": "#F2A6AC"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-crimson",
+          "value": "#FDF1F1",
+          "dark": {
+            "value": "#3A1D21"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-pink",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-pink",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-plum",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-plum",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-purple",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-purple",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-violet",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-violet",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-iris",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-iris",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-cyan",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-cyan",
+          "value": "#E0ECF5",
+          "dark": {
+            "value": "#0B3C5D"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-turquoise",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-turquoise",
+          "value": "#E0ECF5",
+          "dark": {
+            "value": "#0B3C5D"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-sky",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-sky",
+          "value": "#E0ECF5",
+          "dark": {
+            "value": "#0B3C5D"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-blue",
+          "value": "#326084",
+          "dark": {
+            "value": "#ACC7DF"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-blue",
+          "value": "#E0ECF5",
+          "dark": {
+            "value": "#0B3C5D"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-jade",
+          "value": "#1F6956",
+          "dark": {
+            "value": "#9FD7C6"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-jade",
+          "value": "#EDF7F4",
+          "dark": {
+            "value": "#16352C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-green",
+          "value": "#1F6956",
+          "dark": {
+            "value": "#9FD7C6"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-green",
+          "value": "#EDF7F4",
+          "dark": {
+            "value": "#16352C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-grass",
+          "value": "#1F6956",
+          "dark": {
+            "value": "#9FD7C6"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-grass",
+          "value": "#EDF7F4",
+          "dark": {
+            "value": "#16352C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-mint",
+          "value": "#1F6956",
+          "dark": {
+            "value": "#9FD7C6"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-mint",
+          "value": "#EDF7F4",
+          "dark": {
+            "value": "#16352C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-lime",
+          "value": "#3B5F7B",
+          "dark": {
+            "value": "#A9C9E4"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-lime",
+          "value": "#EFF5FB",
+          "dark": {
+            "value": "#16293C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-bronze",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-bronze",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-gold",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-gold",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-brown",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-brown",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-orange",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-orange",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-amber",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-amber",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        },
+        {
+          "name": "--sijilna-tag-text-yellow",
+          "value": "#85581B",
+          "dark": {
+            "value": "#EDC68C"
+          }
+        },
+        {
+          "name": "--sijilna-tag-bg-yellow",
+          "value": "#FCF5E9",
+          "dark": {
+            "value": "#32260F"
+          }
+        }
+      ]
+    },
+    {
+      "id": "density",
+      "tier": "component",
+      "group": "Density",
+      "comment": "/* ---------------------------------------------------------------------\n * A.8 - density. Comfortable is the default; `.sijilna-density-compact`\n * below switches a subtree without touching the type scale's own tokens.\n * Compact pays in padding, never in Arabic size: Arabic stays 16/28.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-density-row-height",
+          "value": "52px",
+          "compact": "38px",
+          "tall": "64px"
+        },
+        {
+          "name": "--sijilna-density-cell-padding-block",
+          "value": "14px",
+          "compact": "7px",
+          "tall": "20px"
+        },
+        {
+          "name": "--sijilna-density-cell-padding-inline",
+          "value": "16px",
+          "compact": "12px",
+          "tall": "20px"
+        },
+        {
+          "name": "--sijilna-density-control-height",
+          "value": "38px",
+          "compact": "32px",
+          "tall": "48px"
+        },
+        {
+          "name": "--sijilna-density-latin-size",
+          "value": "14px",
+          "compact": "13px",
+          "tall": "15px"
+        },
+        {
+          "name": "--sijilna-density-latin-line-height",
+          "value": "22px",
+          "compact": "20px",
+          "tall": "24px"
+        },
+        {
+          "name": "--sijilna-density-arabic-size",
+          "value": "16px",
+          "compact": "16px",
+          "tall": "17px"
+        },
+        {
+          "name": "--sijilna-density-arabic-line-height",
+          "value": "28px",
+          "compact": "28px",
+          "tall": "30px"
+        }
+      ]
+    },
+    {
+      "id": "component-geometry",
+      "tier": "component",
+      "group": "Component geometry",
+      "comment": "/* ---------------------------------------------------------------------\n * Component geometry - bead crm-7qu.14. Carbon's component tier: a measure\n * only one component consumes. Each one aliases a radius, spacing, icon or\n * alias token rather than copying a number, so a change to the scale or to\n * the palette reaches the component. Nothing here aliases `--sijilna-density-*`\n * on purpose: a density class is applied to a SUBTREE, and an alias declared\n * on `:root` resolves its `var()` at `:root`, so it would keep the root's\n * density inside a compact grid. The rules that read density read the\n * density token at the element instead.\n *\n * Every token that aliases a token the `.dark` block restates is itself\n * restated there, for the same reason.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-focus-ring-width",
+          "value": "2px"
+        },
+        {
+          "name": "--sijilna-focus-ring-offset",
+          "value": "2px"
+        },
+        {
+          "name": "--sijilna-control-radius",
+          "value": "var(--sijilna-radius-md)"
+        },
+        {
+          "name": "--sijilna-control-padding-block",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-control-padding-inline",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-control-border",
+          "value": "var(--sijilna-border-input)",
+          "dark": {
+            "value": "var(--sijilna-border-input)"
+          }
+        },
+        {
+          "name": "--sijilna-control-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-control-text",
+          "value": "var(--sijilna-text-primary)",
+          "dark": {
+            "value": "var(--sijilna-text-primary)"
+          }
+        },
+        {
+          "name": "--sijilna-control-placeholder",
+          "value": "var(--sijilna-text-muted)",
+          "dark": {
+            "value": "var(--sijilna-text-muted)"
+          }
+        },
+        {
+          "name": "--sijilna-control-error-border",
+          "value": "var(--sijilna-danger-text)",
+          "dark": {
+            "value": "var(--sijilna-danger-text)"
+          }
+        },
+        {
+          "name": "--sijilna-button-radius",
+          "value": "var(--sijilna-radius-md)"
+        },
+        {
+          "name": "--sijilna-button-padding-inline",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-button-gap",
+          "value": "var(--sijilna-spacing-1)"
+        },
+        {
+          "name": "--sijilna-button-icon-size",
+          "value": "var(--sijilna-icon-size-md)"
+        },
+        {
+          "name": "--sijilna-button-transition",
+          "value": "var(--sijilna-animation-duration-fast)"
+        },
+        {
+          "name": "--sijilna-tag-radius",
+          "value": "var(--sijilna-radius-md)"
+        },
+        {
+          "name": "--sijilna-tag-padding-block",
+          "value": "var(--sijilna-spacing-1)"
+        },
+        {
+          "name": "--sijilna-tag-padding-inline",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-badge-radius",
+          "value": "var(--sijilna-radius-pill)"
+        },
+        {
+          "name": "--sijilna-datagrid-head-bg",
+          "value": "var(--sijilna-table-head-bg)",
+          "dark": {
+            "value": "var(--sijilna-table-head-bg)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-head-text",
+          "value": "var(--sijilna-text-secondary)",
+          "dark": {
+            "value": "var(--sijilna-text-secondary)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-row-border",
+          "value": "var(--sijilna-border-subtle)",
+          "dark": {
+            "value": "var(--sijilna-border-subtle)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-row-hover",
+          "value": "var(--sijilna-row-hover)",
+          "dark": {
+            "value": "var(--sijilna-row-hover)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-toolbar-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-chrome-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-datagrid-pagination-gap",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-datagrid-chip-bg",
+          "value": "var(--sijilna-row-selected)",
+          "dark": {
+            "value": "var(--sijilna-row-selected)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-chip-text",
+          "value": "var(--sijilna-link)",
+          "dark": {
+            "value": "var(--sijilna-link)"
+          }
+        },
+        {
+          "name": "--sijilna-datagrid-chip-border",
+          "value": "var(--sijilna-border-subtle)",
+          "dark": {
+            "value": "var(--sijilna-border-subtle)"
+          }
+        },
+        {
+          "name": "--sijilna-empty-state-padding-block",
+          "value": "var(--sijilna-spacing-10)"
+        },
+        {
+          "name": "--sijilna-empty-state-gap",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-empty-state-bg",
+          "value": "var(--sijilna-surface-sunken)",
+          "dark": {
+            "value": "var(--sijilna-surface-sunken)"
+          }
+        },
+        {
+          "name": "--sijilna-empty-state-text",
+          "value": "var(--sijilna-text-secondary)",
+          "dark": {
+            "value": "var(--sijilna-text-secondary)"
+          }
+        },
+        {
+          "name": "--sijilna-empty-state-icon-size",
+          "value": "var(--sijilna-icon-size-xl)"
+        }
+      ]
+    },
+    {
+      "id": "archetypes",
+      "tier": "component",
+      "group": "Record, kanban and dashboard",
+      "comment": "/* ---------------------------------------------------------------------\n * Record detail, kanban and dashboard - bead crm-7qu.19 (slice 4b). The\n * three archetypes slice 4a recorded as unreached, in the same tier and\n * under the same aliasing rule as the group above: a measure only one\n * component consumes, aliased to the radius, spacing, icon, elevation or\n * alias token it means. Any token here whose alias the `.dark` block\n * restates is restated there too.\n * ------------------------------------------------------------------ */",
+      "tokens": [
+        {
+          "name": "--sijilna-panel-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-panel-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-panel-border",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-panel-divider",
+          "value": "var(--sijilna-border-subtle)",
+          "dark": {
+            "value": "var(--sijilna-border-subtle)"
+          }
+        },
+        {
+          "name": "--sijilna-field-row-gap",
+          "value": "var(--sijilna-spacing-1)"
+        },
+        {
+          "name": "--sijilna-field-value-height",
+          "value": "var(--sijilna-density-control-height)"
+        },
+        {
+          "name": "--sijilna-activity-action-width",
+          "value": "84px"
+        },
+        {
+          "name": "--sijilna-activity-action-height",
+          "value": "74px"
+        },
+        {
+          "name": "--sijilna-activity-action-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-activity-action-gap",
+          "value": "var(--sijilna-spacing-1)"
+        },
+        {
+          "name": "--sijilna-activity-action-icon-size",
+          "value": "var(--sijilna-icon-size-lg)"
+        },
+        {
+          "name": "--sijilna-timeline-icon-size",
+          "value": "var(--sijilna-spacing-9)"
+        },
+        {
+          "name": "--sijilna-timeline-icon-glyph",
+          "value": "var(--sijilna-icon-size-lg)"
+        },
+        {
+          "name": "--sijilna-timeline-entry-radius",
+          "value": "var(--sijilna-radius-md)"
+        },
+        {
+          "name": "--sijilna-timeline-entry-padding",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-timeline-entry-gap",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-timeline-rail-width",
+          "value": "2px"
+        },
+        {
+          "name": "--sijilna-timeline-rail",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-avatar-size",
+          "value": "var(--sijilna-spacing-9)"
+        },
+        {
+          "name": "--sijilna-kanban-column-width",
+          "value": "275px"
+        },
+        {
+          "name": "--sijilna-kanban-column-bg",
+          "value": "var(--sijilna-surface-sunken)",
+          "dark": {
+            "value": "var(--sijilna-surface-sunken)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-column-border",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-column-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-kanban-column-gap",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-gutter",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-kanban-header-padding-block",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-kanban-header-padding-inline",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-body-gap",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-body-padding",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-scrollbar-width",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-scrollbar-thumb",
+          "value": "var(--sijilna-border-strong)",
+          "dark": {
+            "value": "var(--sijilna-border-strong)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-scrollbar-track",
+          "value": "var(--sijilna-surface-sunken)",
+          "dark": {
+            "value": "var(--sijilna-surface-sunken)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-progress-height",
+          "value": "var(--sijilna-spacing-1)"
+        },
+        {
+          "name": "--sijilna-kanban-progress-track",
+          "value": "var(--sijilna-border-subtle)",
+          "dark": {
+            "value": "var(--sijilna-border-subtle)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-progress-fill",
+          "value": "var(--sijilna-success-text)",
+          "dark": {
+            "value": "var(--sijilna-success-text)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-card-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-card-border",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-card-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-kanban-card-padding",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kanban-card-gap",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-kanban-card-elevation",
+          "value": "var(--sijilna-elevation-1)",
+          "dark": {
+            "value": "var(--sijilna-elevation-1)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-card-drag-elevation",
+          "value": "var(--sijilna-elevation-3)",
+          "dark": {
+            "value": "var(--sijilna-elevation-3)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-ghost-bg",
+          "value": "var(--sijilna-surface-sunken)",
+          "dark": {
+            "value": "var(--sijilna-surface-sunken)"
+          }
+        },
+        {
+          "name": "--sijilna-kanban-ghost-border",
+          "value": "var(--sijilna-border-input)",
+          "dark": {
+            "value": "var(--sijilna-border-input)"
+          }
+        },
+        {
+          "name": "--sijilna-dashboard-gutter",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-kpi-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-kpi-border",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-kpi-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-kpi-padding-block",
+          "value": "var(--sijilna-spacing-5)"
+        },
+        {
+          "name": "--sijilna-kpi-padding-inline",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-kpi-gap",
+          "value": "var(--sijilna-spacing-2)"
+        },
+        {
+          "name": "--sijilna-kpi-elevation",
+          "value": "var(--sijilna-elevation-1)",
+          "dark": {
+            "value": "var(--sijilna-elevation-1)"
+          }
+        },
+        {
+          "name": "--sijilna-kpi-delta-up",
+          "value": "var(--sijilna-success-text)",
+          "dark": {
+            "value": "var(--sijilna-success-text)"
+          }
+        },
+        {
+          "name": "--sijilna-kpi-delta-down",
+          "value": "var(--sijilna-danger-text)",
+          "dark": {
+            "value": "var(--sijilna-danger-text)"
+          }
+        },
+        {
+          "name": "--sijilna-chart-card-bg",
+          "value": "var(--sijilna-surface-card)",
+          "dark": {
+            "value": "var(--sijilna-surface-card)"
+          }
+        },
+        {
+          "name": "--sijilna-chart-card-border",
+          "value": "var(--sijilna-border-default)",
+          "dark": {
+            "value": "var(--sijilna-border-default)"
+          }
+        },
+        {
+          "name": "--sijilna-chart-card-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-chart-card-padding",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-chart-card-gap",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-chart-card-elevation",
+          "value": "var(--sijilna-elevation-1)",
+          "dark": {
+            "value": "var(--sijilna-elevation-1)"
+          }
+        },
+        {
+          "name": "--sijilna-chart-legend-gap",
+          "value": "var(--sijilna-spacing-5)"
+        },
+        {
+          "name": "--sijilna-chart-legend-swatch",
+          "value": "var(--sijilna-spacing-3)"
+        },
+        {
+          "name": "--sijilna-chart-legend-swatch-radius",
+          "value": "var(--sijilna-radius-sm)"
+        },
+        {
+          "name": "--sijilna-chart-widget-divider",
+          "value": "var(--sijilna-border-subtle)",
+          "dark": {
+            "value": "var(--sijilna-border-subtle)"
+          }
+        },
+        {
+          "name": "--sijilna-empty-state-radius",
+          "value": "var(--sijilna-radius-lg)"
+        },
+        {
+          "name": "--sijilna-empty-state-padding-inline",
+          "value": "var(--sijilna-spacing-4)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-size",
+          "value": "var(--sijilna-text-display-size)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-line-height",
+          "value": "var(--sijilna-text-display-line-height)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-weight",
+          "value": "var(--sijilna-text-display-weight)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-ar-size",
+          "value": "var(--sijilna-text-display-ar-size)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-ar-line-height",
+          "value": "var(--sijilna-text-display-ar-line-height)"
+        },
+        {
+          "name": "--sijilna-empty-state-title-ar-weight",
+          "value": "var(--sijilna-text-display-ar-weight)"
+        }
+      ]
+    }
+  ],
+  "density": {
+    "compact": {
+      "comment": "/*\n * Compact density is opt-in per subtree, not a global mode: a datagrid can be\n * compact on a page whose forms stay comfortable, which is how the operator\n * uses the setting today. Applied by bead crm-7qu.5; defined here so one class\n * carries the whole set.\n */"
+    },
+    "tall": {
+      "comment": "/*\n * Tall density is Carbon's third level (compact / default / tall) beside\n * Direction A's compact 38 px and comfortable 52 px, which stay as recorded.\n * Tall is authored from Direction A's body-lead step (15/24 Latin, 17/30\n * Arabic, still above the 16 px Arabic floor) with Carbon's 48 px tall\n * control; only a subtree that opts in receives it.\n */"
+    }
+  },
+  "dark": {
+    "comment": "/*\n * DARK.\n *\n * Authored by this bead. Two rules were used for every value:\n *\n * 1. A dark value is a STEP of the same brand ramp wherever one exists - the\n *    canvas is neutral-950, a card is neutral-900, borders are neutral-800..600\n *    and text runs from neutral-50 down to neutral-500. Nothing here is a\n *    Tailwind hue, so dark mode is the same design as light mode.\n * 2. The four semantic triples cannot reuse their light tints (#EDF7F4 and\n *    friends glare on a near-black canvas), so they are new tints of the same\n *    hue at the same role: a deep background, a mid border, a light text. Each\n *    authored text colour clears 7.8:1 on its own background and 9.5:1 on the\n *    canvas; the reference page prints the measured pairs.\n *\n * The two scales are not restated here - see MODE POLICY at the top of the file.\n */",
+    "groups": [
+      {
+        "comment": "/* success */",
+        "tokens": [
+          "--sijilna-success-text-rgb",
+          "--sijilna-success-bg-rgb",
+          "--sijilna-success-border-rgb",
+          "--sijilna-success-text",
+          "--sijilna-success-bg",
+          "--sijilna-success-border"
+        ]
+      },
+      {
+        "comment": "/* warning */",
+        "tokens": [
+          "--sijilna-warning-text-rgb",
+          "--sijilna-warning-bg-rgb",
+          "--sijilna-warning-border-rgb",
+          "--sijilna-warning-text",
+          "--sijilna-warning-bg",
+          "--sijilna-warning-border"
+        ]
+      },
+      {
+        "comment": "/* danger */",
+        "tokens": [
+          "--sijilna-danger-text-rgb",
+          "--sijilna-danger-bg-rgb",
+          "--sijilna-danger-border-rgb",
+          "--sijilna-danger-text",
+          "--sijilna-danger-bg",
+          "--sijilna-danger-border"
+        ]
+      },
+      {
+        "comment": "/* info */",
+        "tokens": [
+          "--sijilna-info-text-rgb",
+          "--sijilna-info-bg-rgb",
+          "--sijilna-info-border-rgb",
+          "--sijilna-info-text",
+          "--sijilna-info-bg",
+          "--sijilna-info-border"
+        ]
+      },
+      {
+        "comment": "/* Navy lifts two steps in dark so the action still reads as an object on\n * the near-black canvas; brand navy at 900 sits within 1.4:1 of it. */",
+        "tokens": [
+          "--sijilna-action-bg",
+          "--sijilna-action-hover",
+          "--sijilna-on-action",
+          "--sijilna-action-secondary-bg",
+          "--sijilna-action-secondary-text",
+          "--sijilna-action-secondary-border"
+        ]
+      },
+      {
+        "comment": "/* The danger FILL is unchanged: white on #99393B measures 6.99:1 on any\n * canvas, because a filled control carries its own background. */",
+        "tokens": [
+          "--sijilna-on-danger",
+          "--sijilna-disabled-bg",
+          "--sijilna-disabled-text",
+          "--sijilna-disabled-border",
+          "--sijilna-link",
+          "--sijilna-link-hover",
+          "--sijilna-focus-ring",
+          "--sijilna-surface-canvas",
+          "--sijilna-surface-card",
+          "--sijilna-surface-sunken",
+          "--sijilna-border-subtle",
+          "--sijilna-border-default",
+          "--sijilna-border-strong",
+          "--sijilna-border-input",
+          "--sijilna-text-primary",
+          "--sijilna-text-secondary",
+          "--sijilna-text-muted",
+          "--sijilna-table-head-bg",
+          "--sijilna-row-hover",
+          "--sijilna-row-selected",
+          "--sijilna-header-bar",
+          "--sijilna-header-text",
+          "--sijilna-header-border"
+        ]
+      },
+      {
+        "comment": "/* Component geometry (crm-7qu.14). Restated here because an alias declared\n * on :root resolves its var() at :root; without this the controls, tags and\n * datagrid chrome would keep the light card surface in a dark subtree. */",
+        "tokens": [
+          "--sijilna-control-border",
+          "--sijilna-control-bg",
+          "--sijilna-control-text",
+          "--sijilna-control-placeholder",
+          "--sijilna-control-error-border",
+          "--sijilna-datagrid-head-bg",
+          "--sijilna-datagrid-head-text",
+          "--sijilna-datagrid-row-border",
+          "--sijilna-datagrid-row-hover",
+          "--sijilna-datagrid-toolbar-bg",
+          "--sijilna-datagrid-chip-bg",
+          "--sijilna-datagrid-chip-text",
+          "--sijilna-datagrid-chip-border",
+          "--sijilna-empty-state-bg",
+          "--sijilna-empty-state-text"
+        ]
+      },
+      {
+        "comment": "/* Record detail, kanban and dashboard (crm-7qu.19), restated for the same\n * reason: each one aliases an alias token this block changes. */",
+        "tokens": [
+          "--sijilna-panel-bg",
+          "--sijilna-panel-border",
+          "--sijilna-panel-divider",
+          "--sijilna-timeline-rail",
+          "--sijilna-kanban-column-bg",
+          "--sijilna-kanban-column-border",
+          "--sijilna-kanban-scrollbar-thumb",
+          "--sijilna-kanban-scrollbar-track",
+          "--sijilna-kanban-progress-track",
+          "--sijilna-kanban-progress-fill",
+          "--sijilna-kanban-card-bg",
+          "--sijilna-kanban-card-border",
+          "--sijilna-kanban-card-elevation",
+          "--sijilna-kanban-card-drag-elevation",
+          "--sijilna-kanban-ghost-bg",
+          "--sijilna-kanban-ghost-border",
+          "--sijilna-kpi-bg",
+          "--sijilna-kpi-border",
+          "--sijilna-kpi-elevation",
+          "--sijilna-kpi-delta-up",
+          "--sijilna-kpi-delta-down",
+          "--sijilna-chart-card-bg",
+          "--sijilna-chart-card-border",
+          "--sijilna-chart-card-elevation",
+          "--sijilna-chart-widget-divider"
+        ]
+      },
+      {
+        "comment": "/* A shadow on a dark canvas needs more opacity to be seen at all, and it\n * separates surfaces rather than darkening them. */",
+        "tokens": [
+          "--sijilna-elevation-1",
+          "--sijilna-elevation-2",
+          "--sijilna-elevation-3",
+          "--sijilna-elevation-sidebar",
+          "--sijilna-elevation-bottom-panel"
+        ]
+      },
+      {
+        "comment": "/* Tag dark values: each maps to the dark half of the Direction A pair. */",
+        "tokens": [
+          "--sijilna-tag-text-gray",
+          "--sijilna-tag-bg-gray",
+          "--sijilna-tag-text-mauve",
+          "--sijilna-tag-bg-mauve",
+          "--sijilna-tag-text-slate",
+          "--sijilna-tag-bg-slate",
+          "--sijilna-tag-text-sage",
+          "--sijilna-tag-bg-sage",
+          "--sijilna-tag-text-olive",
+          "--sijilna-tag-bg-olive",
+          "--sijilna-tag-text-sand",
+          "--sijilna-tag-bg-sand",
+          "--sijilna-tag-text-tomato",
+          "--sijilna-tag-bg-tomato",
+          "--sijilna-tag-text-red",
+          "--sijilna-tag-bg-red",
+          "--sijilna-tag-text-ruby",
+          "--sijilna-tag-bg-ruby",
+          "--sijilna-tag-text-crimson",
+          "--sijilna-tag-bg-crimson",
+          "--sijilna-tag-text-pink",
+          "--sijilna-tag-bg-pink",
+          "--sijilna-tag-text-plum",
+          "--sijilna-tag-bg-plum",
+          "--sijilna-tag-text-purple",
+          "--sijilna-tag-bg-purple",
+          "--sijilna-tag-text-violet",
+          "--sijilna-tag-bg-violet",
+          "--sijilna-tag-text-iris",
+          "--sijilna-tag-bg-iris",
+          "--sijilna-tag-text-cyan",
+          "--sijilna-tag-bg-cyan",
+          "--sijilna-tag-text-turquoise",
+          "--sijilna-tag-bg-turquoise",
+          "--sijilna-tag-text-sky",
+          "--sijilna-tag-bg-sky",
+          "--sijilna-tag-text-blue",
+          "--sijilna-tag-bg-blue",
+          "--sijilna-tag-text-jade",
+          "--sijilna-tag-bg-jade",
+          "--sijilna-tag-text-green",
+          "--sijilna-tag-bg-green",
+          "--sijilna-tag-text-grass",
+          "--sijilna-tag-bg-grass",
+          "--sijilna-tag-text-mint",
+          "--sijilna-tag-bg-mint",
+          "--sijilna-tag-text-lime",
+          "--sijilna-tag-bg-lime",
+          "--sijilna-tag-text-bronze",
+          "--sijilna-tag-bg-bronze",
+          "--sijilna-tag-text-gold",
+          "--sijilna-tag-bg-gold",
+          "--sijilna-tag-text-brown",
+          "--sijilna-tag-bg-brown",
+          "--sijilna-tag-text-orange",
+          "--sijilna-tag-bg-orange",
+          "--sijilna-tag-text-amber",
+          "--sijilna-tag-bg-amber",
+          "--sijilna-tag-text-yellow",
+          "--sijilna-tag-bg-yellow"
+        ]
+      }
+    ]
+  },
+  "palette": {
+    "channel": "rgb(var(%s) / <alpha-value>)",
+    "shades": [
+      "50",
+      "100",
+      "200",
+      "300",
+      "400",
+      "500",
+      "600",
+      "700",
+      "800",
+      "900",
+      "950"
+    ],
+    "semantic_roles": {
+      "bg": [
+        "50",
+        "100",
+        "200"
+      ],
+      "border": [
+        "300",
+        "400"
+      ],
+      "text": [
+        "500",
+        "600",
+        "700",
+        "800",
+        "900",
+        "950"
+      ]
+    },
+    "families": [
+      {
+        "name": "gray",
+        "kind": "ramp",
+        "ramp": "neutral"
+      },
+      {
+        "name": "slate",
+        "kind": "ramp",
+        "ramp": "neutral"
+      },
+      {
+        "name": "neutral",
+        "kind": "ramp",
+        "ramp": "neutral"
+      },
+      {
+        "name": "blue",
+        "kind": "ramp",
+        "ramp": "primary"
+      },
+      {
+        "name": "sky",
+        "kind": "ramp",
+        "ramp": "primary"
+      },
+      {
+        "name": "cyan",
+        "kind": "ramp",
+        "ramp": "primary"
+      },
+      {
+        "name": "green",
+        "kind": "state",
+        "state": "success"
+      },
+      {
+        "name": "red",
+        "kind": "state",
+        "state": "danger"
+      },
+      {
+        "name": "rose",
+        "kind": "state",
+        "state": "danger"
+      },
+      {
+        "name": "orange",
+        "kind": "state",
+        "state": "warning"
+      },
+      {
+        "name": "yellow",
+        "kind": "state",
+        "state": "warning"
+      },
+      {
+        "name": "pink",
+        "kind": "state",
+        "state": "info"
+      },
+      {
+        "name": "purple",
+        "kind": "state",
+        "state": "info"
+      },
+      {
+        "name": "violet",
+        "kind": "state",
+        "state": "info"
+      },
+      {
+        "name": "lime",
+        "kind": "state",
+        "state": "info"
+      }
+    ]
+  }
+}

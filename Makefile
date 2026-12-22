@@ -77,7 +77,7 @@ LOG ?= storage/logs/serve.log
 # operator can actually receive it, and a hardcoded address would prove nothing.
 MAIL_TO ?=
 
-.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
+.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic tokens tokens-check admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
 
 help: ## List the make targets (default target)
 	@printf '\nSijilna CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
@@ -240,6 +240,21 @@ assets: ## Rebuild every front-end bundle from the pinned lockfiles (npm ci; nev
 	    echo "assets: $$dir (npm ci && npm run build)"; \
 	    (cd "$$dir" && npm ci && npm run build); \
 	done
+
+tokens: ## Regenerate token CSS, Tailwind palette maps, reference page groups and palette table from the source
+	@cd '$(ROOT)' && php scripts/build-tokens.php
+
+tokens-check: ## Regenerate tokens and fail if any generated token file drifts from git
+	@cd '$(ROOT)'
+	set -eu
+	php scripts/build-tokens.php
+	git diff --exit-code -- \
+	    packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css \
+	    packages/Sijilna/Brand/resources/views/design/token-groups.php \
+	    packages/Webkul/Admin/tailwind.config.js \
+	    packages/Webkul/WebForm/tailwind.config.js \
+	    packages/Webkul/Installer/tailwind.config.js \
+	    .agents/context/guides/palette-token-map.md
 
 test: ## Run the Pest suite against the test database (refuses if it would reach the live one)
 	@cd '$(ROOT)'

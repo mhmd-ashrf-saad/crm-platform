@@ -28,9 +28,9 @@ if ($help) {
     echo <<<'TXT'
 Usage: php scripts/design-token-guard.php [--write-baseline] [--help]
 
-  (no flag)         Scan the three view roots and every committed stylesheet, compare the counts
-                    with tests/Fixtures/design-token-baseline.json, exit 1 on any file/pattern
-                    whose count grew or whose baseline entry has no reason.
+  (no flag)         Scan the four view roots and every committed stylesheet outside the generated
+                    token sheets, compare the counts with tests/Fixtures/design-token-baseline.json,
+                    exit 1 on any file/pattern whose count grew or whose baseline entry has no reason.
   --write-baseline  Rewrite the baseline to the counts measured now, keeping the recorded reasons.
                     Exits 1 while any counted file still has no reason. Shrinks after deletions and
                     records a new justified exception (add its reason and its doc row too).
