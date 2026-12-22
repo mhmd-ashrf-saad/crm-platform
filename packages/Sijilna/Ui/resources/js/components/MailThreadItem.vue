@@ -30,7 +30,7 @@ const timeAgo = computed(() => {
         return props.item.time_ago;
     }
 
-    const date = new Date(props.item.created_at);
+    const date = new Date(props.item.created || props.item.created_at);
 
     if (Number.isNaN(date.getTime())) {
         return '';
@@ -104,7 +104,7 @@ function onSelect(action) {
 
             <div class="t-mail-thread__time">
                 <span v-html="markers.timeBefore"></span>
-                <time class="t-mail-thread__ago" :datetime="item.created_at">{{ timeAgo }}</time>
+                <time class="t-mail-thread__ago" data-testid="mail.thread.time" :datetime="item.created || item.created_at">{{ timeAgo }}</time>
                 <UiDropdown :items="actions" :label="labels.more || 'More'" @select="onSelect" />
                 <span v-html="markers.timeAfter"></span>
             </div>
