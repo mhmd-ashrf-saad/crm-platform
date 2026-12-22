@@ -28,8 +28,8 @@ test.describe.serial("account management", () => {
      * installed it — the cleanup renamed them to "Example", leaving a product-visible change behind
      * and, worse, making the name a fact other specs could lean on. The lead, quote, person and
      * organization specs typed exactly that word into the Sales Owner lookup and only found a user
-     * because this file had renamed one; they now read the signed-in account's name instead
-     * (`CoreLocators.currentUserName()`), and this spec no longer changes what that name is.
+     * because this file had renamed one; they now read the signed-in account's name and email
+     * (`CoreLocators.currentUserIdentity()`), and this spec no longer changes what that name is.
      */
     let originalName = "";
 

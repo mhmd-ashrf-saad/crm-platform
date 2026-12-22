@@ -636,40 +636,35 @@ export default class CoreLocators {
         return this.lookupRoot(name).getByRole("listitem").filter({ hasText: text });
     }
 
-    /**
-     * The display name of the account this session is signed in as, read from its own account screen.
-     *
-     * The person and organization forms need a Sales Owner, and the suite used to type the literal
-     * "Example" into that lookup. That only ever matched because `tests/account.spec.ts` renames the
-     * signed-in administrator to `Example <suffix>` earlier in the same run: run the lead, quote or
-     * organization specs alone on an instance whose administrator still has the name the installer
-     * gave them and the picker offered no such user, so every case that creates a person or an
-     * organization failed — five cases failing on their own but passing in a full run. Reading the
-     * name instead of assuming it makes the choice depend on nothing but the session, which is the
-     * one user that provably exists at any point in the run.
-     */
-    async currentUserName(): Promise<string> {
+    async currentUserIdentity(): Promise<{ name: string; email: string }> {
         await this.page.goto("admin/account");
 
         const name = (await this.page.locator('input[name="name"]').inputValue()).trim();
+        const email = (await this.page.locator('input[name="email"]').inputValue()).trim();
 
-        if (! name) {
-            throw new Error("Could not read the signed-in user's name from admin/account.");
+        if (! name || ! email) {
+            throw new Error("Could not read the signed-in user's name and email from admin/account.");
         }
 
-        return name;
+        return { name, email };
     }
 
-    /**
-     * Set a `user_id` lookup (the Sales Owner attribute) to the signed-in account.
-     *
-     * The picker is searched by the name rather than picked from whatever it lists first, so the
-     * record is assigned deliberately and the assertion can name the user it chose.
-     */
-    async selectSalesOwner(salesOwner: string) {
+    // Searched by unique email: two accounts can share a display name.
+    async selectSalesOwner(salesOwner: { name: string; email: string }) {
         await this.lookupTrigger("user_id").click();
-        await this.lookupSearch("user_id").fill(salesOwner);
-        await this.lookupOption("user_id", salesOwner).click();
+
+        const searched = this.page.waitForResponse(
+            (response) =>
+                response.url().includes("/attributes/lookup/users") &&
+                new URL(response.url()).searchParams.get("query") === salesOwner.email
+        );
+
+        await this.lookupSearch("user_id").fill(salesOwner.email);
+        await searched;
+
+        const option = this.lookupOption("user_id", salesOwner.name);
+        await expect(option).toHaveCount(1);
+        await option.click();
     }
 
     /**
