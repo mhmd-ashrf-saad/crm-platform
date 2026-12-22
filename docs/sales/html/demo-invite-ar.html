@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>دعوة لتجربة سجلنا | سجلنا</title>
+  <!--
+    دعوة عميل لتجربة سجلنا — نسخة HTML من docs/sales/demo-invite-ar.md.
+    الجمهور: عميل قبل مكالمة العرض.
+    اللغة: عربية فصحى مبسّطة.
+    كل عبارة عن المنتج مصدرها docs/client-guide/_internal/facts.md وoffer-sheet-ar.md.
+    لا كلمات مرور ولا بيانات دخول هنا: تُرسل بيانات النسخة التجريبية في الرسالة المرافقة وحدها.
+    الصور من docs/client-guide/ar/assets/ بمسارات نسبية من هذا الملف.
+    للطباعة: افتح الملف في المتصفح ثم Ctrl+P → حفظ كـ PDF، A4، هوامش افتراضية.
+    لا JavaScript في هذه الصفحة، ولا خط من الشبكة: الخط من جهاز القارئ.
+  -->
+  <meta name="description" content="دعوة لتجربة سجلنا: الرابط وخطوات الدخول وجولة مقترحة وحدود النظام.">
+  <link rel="stylesheet" href="print.css">
+  <style>
+    body {
+      background: #FAF7F1;
+      color: #12263A;
+    }
+
+    .demo-invite h1,
+    .demo-invite h2,
+    .demo-invite .lead,
+    .demo-invite a {
+      color: #0B3C5D;
+    }
+
+    .demo-invite h2 {
+      border-bottom-color: #B07D2B;
+    }
+
+    .demo-invite li::before {
+      color: #5A6472;
+    }
+
+    .demo-invite ol {
+      margin: 0 0 1.5mm;
+      padding-inline-start: 5mm;
+      list-style: decimal;
+    }
+
+    .demo-invite ol li::before {
+      content: none;
+    }
+
+    .demo-invite .limits {
+      border-color: #5A6472;
+      border-inline-start-color: #B07D2B;
+      background: #FAF7F1;
+    }
+
+    .demo-invite .footer {
+      color: #5A6472;
+      border-top-color: #B07D2B;
+    }
+
+    .demo-invite .footer code {
+      color: #5A6472;
+    }
+
+    .demo-invite .demo-url {
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .demo-invite .shots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm;
+      margin: 0 0 2mm;
+    }
+
+    .demo-invite .shots figure {
+      margin: 0;
+      page-break-inside: avoid;
+    }
+
+    .demo-invite .shots img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 0.4pt solid #5A6472;
+      background: #FAF7F1;
+    }
+
+    .demo-invite .shots figcaption {
+      margin-top: 0.8mm;
+      font-size: 8.5pt;
+      line-height: 1.3;
+      color: #5A6472;
+    }
+  </style>
+</head>
+<body>
+  <main class="doc demo-invite">
+
+    <h1>سجلنا — دعوة لتجربة النظام</h1>
+
+    <p class="lead">كل فرصة لها سجل.</p>
+
+    <h2>ما هو سجلنا</h2>
+
+    <p>سجلنا نظام لإدارة العملاء والمبيعات، بياناته مستضافة على خادمك، لا على خادمنا. تسجّل فيه كل فرصة، وتُحرّكها على مسار مبيعات بمراحل حتى إغلاق الفرصة، ثم تُصدر لها عرض سعر ببنوده وضريبته يخرج ملف PDF بالعربية، وتُدوَّن فيه كل مكالمة واجتماع وملاحظة على الفرصة نفسها.</p>
+
+    <h2>جرّب النظام</h2>
+
+    <p><strong>رابط النسخة التجريبية:</strong> <a class="demo-url" href="https://crm.mohamedlabs.com/admin/login">https://crm.mohamedlabs.com/admin/login</a></p>
+
+    <p>بيانات الدخول في الرسالة المرافقة لهذه الورقة، ولا تُكتب هنا.</p>
+
+    <ol>
+      <li>افتح رابط النسخة التجريبية أعلاه.</li>
+      <li>أدخل عنوان البريد الإلكتروني وكلمة المرور من الرسالة المرافقة.</li>
+      <li>اضغط <strong>تسجيل الدخول</strong> لتصل إلى <strong>لوحة المعلومات</strong>.</li>
+    </ol>
+
+    <p>الواجهة عربية بالكامل، وتُقرأ من اليمين إلى اليسار.</p>
+
+    <p><strong>البيانات التجريبية:</strong> البيانات المعروضة في النسخة التجريبية بيانات عيّنة مشتركة؛ قد يطّلع عليها غيرك، وقد يعدّلها. لا تُدخل فيها بيانات حقيقية.</p>
+
+    <h2>جولة مقترحة في النسخة التجريبية</h2>
+
+    <ol>
+      <li><strong>لوحة المعلومات:</strong> اختر «آخر 3 أشهر» من محدّد التاريخ حتى تمتلئ المربّعات والرسوم؛ فبيانات العيّنة تمتد 75 يوماً.</li>
+      <li><strong>الفرص على كانبان:</strong> أعمدة المراحل الست: جديد ← متابعة ← عميل محتمل ← مفاوضات ← مكتسب / مفقود، والفرص بطاقات على أعمدة المراحل.</li>
+      <li><strong>بطاقة الفرصة:</strong> افتح أي فرصة لترى الأنشطة والملاحظات والملفات والمنتجات وعروض الأسعار وسجل التغييرات في سجل واحد.</li>
+      <li><strong>عروض الأسعار وملف PDF العربي:</strong> عرض ببنود: كمية وسعر وخصم وقيمة ضريبة، وتاريخ انتهاء، ويخرج ملف PDF عربي جاهز للإرسال.</li>
+      <li><strong>الأنشطة:</strong> مكالمة واجتماع وغداء لها موعد ومشاركون، وملاحظة وملف وبريد داخل سجل الفرصة.</li>
+      <li><strong>جهات الاتصال:</strong> أشخاص ومؤسسات، سجلات مستقلة ترتبط بالفرصة.</li>
+      <li><strong>المنتجات:</strong> منتج بترميز SKU واحد وسعر، ورصيد لكل مخزن.</li>
+    </ol>
+
+    <div class="shots">
+      <figure>
+        <img src="../../client-guide/ar/assets/03-dashboard-overview.webp" alt="لوحة المعلومات بعد اختيار «آخر 3 أشهر» — المربّعات الستة والإيرادات والرسوم">
+        <figcaption>لوحة المعلومات: المربّعات الستة، والإيرادات المكتسبة والمفقودة، والرسوم.</figcaption>
+      </figure>
+      <figure>
+        <img src="../../client-guide/ar/assets/04-kanban-board.webp" alt="الفرص على كانبان — أعمدة المراحل الست وبطاقات الفرص">
+        <figcaption>الفرص على كانبان: المراحل الست وبطاقات الفرص.</figcaption>
+      </figure>
+      <figure>
+        <img src="../../client-guide/ar/assets/05-lead-record.webp" alt="بطاقة الفرصة — الأنشطة وسجل التغييرات وجهة الاتصال">
+        <figcaption>بطاقة الفرصة: الأنشطة وسجل التغييرات وجهة الاتصال.</figcaption>
+      </figure>
+    </div>
+
+    <section class="limits">
+      <h2>ما لا يفعله النظام</h2>
+
+      <ul>
+        <li><strong>ليس نظاماً محاسبياً ولا فاتورة إلكترونية،</strong> ولا ربط بمصلحة الضرائب.</li>
+        <li><strong>قيمة الضريبة تُكتب بالجنيه في كل بند من بنود عرض السعر،</strong> ويجمعها النظام في المجموع الكلي.</li>
+        <li><strong>لا يخصم من المخزون</strong> عند إصدار عرض السعر.</li>
+        <li><strong>لا تذكيرات قبل المواعيد:</strong> لا منبّه ينطلق قبل مكالمة أو اجتماع.</li>
+        <li><strong>لا حالة لعرض السعر:</strong> لا مسودة ولا مُرسَل ولا مقبول؛ قبول العرض يُسجَّل بنقل الفرصة إلى المرحلة المكتسبة.</li>
+        <li><strong>عملة واحدة ولغة واحدة</strong> لكل تثبيت.</li>
+        <li><strong>الدليل عربي مكتوب في 17 فصلاً، ويُسلَّم مع النظام.</strong></li>
+      </ul>
+    </section>
+
+    <!-- TODO(المالك): اسم الشركة المسجّل وعنوانها. -->
+    <!-- TODO(المالك): قناة التواصل الحقيقية — بريد أو هاتف أو صفحة — وساعات العمل. لا تُرسل هذه الورقة قبل تعبئتها. -->
+
+    <p class="footer"><strong>سجلنا</strong> — <code>sijilna.com</code></p>
+
+  </main>
+</body>
+</html>
