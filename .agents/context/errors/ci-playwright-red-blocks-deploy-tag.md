@@ -24,7 +24,8 @@ Proven on 2026-12-21 after the Twenty-clone admin swap: 30 failing tests across
 - server-HTML/markup assertions broken by the rebuilt, JS-rendered islands;
 - stale old-DOM or Tailwind utility-class locators that match zero nodes and
   only time out;
-- locale key or untranslated-phrase parity drift in `lang.spec.ts`;
+- locale key or untranslated-phrase parity drift (then in `lang.spec.ts`, now in
+  `tests/Feature/Lang/LocaleParityTest.php`);
 - assertions that do not wait for debounced XHR (e.g. `products/search`).
 
 ## Check

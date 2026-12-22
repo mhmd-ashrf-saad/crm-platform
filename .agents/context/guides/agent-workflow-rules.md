@@ -90,10 +90,10 @@ be reproducible by a command:
   `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/admin/login`
 - Log in for real when the change touches auth or the admin UI; a rendered page
   is not a working session.
-- Run the suite the way CI runs it: `vendor/bin/pest --parallel`, plus the
-  locale spec (`npx playwright test tests/lang/lang.spec.ts` in
-  `packages/Webkul/Admin/tests/e2e-pw`). `make test` alone is sequential and has
-  shipped red CI repeatedly — see [testing.md](testing.md).
+- Run the suite the way CI runs it: `vendor/bin/pest --parallel` (including the
+  locale parity and coverage gate, `tests/Feature/Lang/LocaleParityTest.php`).
+  `make test` alone is sequential and has shipped red CI repeatedly — see
+  [testing.md](testing.md).
 - Count rows, not just tables: `make db-shell` then `SELECT COUNT(*) FROM users;`
 - `make status` bundles the HTTP, table-count and container checks.
 

@@ -188,7 +188,8 @@ product name, company name and web domains → `Sijilna` / `sijilna.com`;
 case-insensitively; never in a key name). Nothing is machine translated and no
 locale value is copied from English.
 
-Both upstream spec tests pass with `lang.spec.ts` unedited: key parity holds
+Both parity checks pass with no locale edit (measured then through `lang.spec.ts`,
+since retired for `tests/Feature/Lang/LocaleParityTest.php`): key parity holds
 because every key is back, and `no locale falls further behind English` holds
 because each locale's wording differs from English — measured 2026-10-17 as
 exactly the recorded `BACKLOG` (`ar` 1, `pt_BR` 46, `tr` 23, `vi` 41, else 0).

@@ -94,7 +94,8 @@ Reasoning — the mechanism was settled by measurement, not preference:
    each value to the English Sijilna string passed parity but pushed all eight
    locales past the second test's recorded `BACKLOG`.
 2. Restoring the pre-rebrand translation with the vendor token replaced passes
-   **both** tests with `lang.spec.ts` unedited and returns each locale to its
+   **both** tests with `lang.spec.ts` unedited (since retired for
+   `tests/Feature/Lang/LocaleParityTest.php`) and returns each locale to its
    recorded `BACKLOG` (measured 2026-10-17: `Admin/ar` 1, `Admin/pt_BR` 46,
    `Admin/tr` 23, `Admin/vi` 41, every other combo 0).
 3. Nothing is retranslated and no value is copied from `en`; the honest cost is
@@ -720,10 +721,11 @@ Installer file (**15/15** in `ko`, `tr`) — **170 changed lines in 16 files** �
 plus **46** in `en`/`ar` (the caption `sijilna-info` adds one), so 170 + 46 = 216;
 against `HEAD` the same 20 files are **192 insertions / 2 deletions**.
 
-Both upstream spec tests pass with `lang.spec.ts` **unedited**: parity holds
-because every key is back, and `no locale falls further behind English` holds at
-exactly its recorded `BACKLOG` (35 combos; `Admin/ar` 1, `Admin/pt_BR` 46,
-`Admin/tr` 23, `Admin/vi` 41, all others 0; no value carries a vendor token).
+Both parity checks pass with `lang.spec.ts` **unedited** (since retired for
+`tests/Feature/Lang/LocaleParityTest.php`): parity holds because every key is
+back, and `no locale falls further behind English` holds at exactly its recorded
+`BACKLOG` (35 combos; `Admin/ar` 1, `Admin/pt_BR` 46, `Admin/tr` 23,
+`Admin/vi` 41, all others 0; no value carries a vendor token).
 The group table above still counts *rows* of §2/§3, so it stays **54 / 27 / 7**.
 
 Key-existence verification — every key named in §2 and §3 was confirmed in place

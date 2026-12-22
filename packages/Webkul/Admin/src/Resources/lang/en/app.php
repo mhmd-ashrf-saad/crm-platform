@@ -549,6 +549,7 @@ return [
                 'create-btn' => 'Create Person',
                 'create-success' => 'Person created successfully.',
                 'update-success' => 'Person updated successfully.',
+                'delete-success' => 'Person deleted successfully.',
                 'all-delete-success' => 'All selected persons were deleted successfully.',
                 'partial-delete-warning' => 'Some persons were deleted successfully. Others could not be deleted because they are linked to leads.',
                 'none-delete-warning' => 'None of the selected persons could be deleted because they are linked to leads.',
@@ -796,6 +797,8 @@ return [
             ],
         ],
         'roles' => [
+            'all' => 'All',
+            'custom' => 'Custom',
             'index' => [
                 'being-used' => 'Role can not be deleted, as this is being used in admin user.',
                 'create-btn' => 'Create Role',
@@ -1173,6 +1176,10 @@ return [
                     'delete-success' => 'Event deleted successfully.',
                     'delete-failed' => 'Event can not be deleted.',
                     'mass-delete-success' => 'Events deleted successfully',
+                    'partial-delete-warning' => 'Some events were deleted successfully. Others could not be deleted because they are associated with campaigns.',
+                    'none-delete-warning' => 'None of the selected events could be deleted because they are associated with campaigns.',
+                    'no-selection' => 'No events were selected for deletion.',
+                    'mass-delete-failed' => 'Events can not be deleted.',
                     'delete-failed-associated-campaigns' => 'Event can not be deleted as it is associated with existing campaigns. Please detach or update those campaigns before deletion.',
                     'datagrid' => [
                         'delete' => 'Delete',
@@ -1310,6 +1317,7 @@ return [
             ],
         ],
         'pipelines' => [
+            'duplicate-name' => 'The Name field cannot be duplicate',
             'index' => [
                 'title' => 'Pipelines',
                 'create-btn' => 'Create Pipeline',
@@ -1875,6 +1883,7 @@ return [
         'update-success' => 'Activity updated successfully.',
         'overlapping-error' => 'Participants have another meeting at this time.',
         'destroy-success' => 'Activity deleted successfully.',
+        'destroy-failed' => 'Activity can not be deleted.',
         'delete-failed' => 'Activity can not be deleted.',
         'mass-update-success' => 'Activities updated successfully.',
         'mass-destroy-success' => 'Activities deleted successfully.',
@@ -1951,6 +1960,7 @@ return [
         ],
         'create-success' => 'Email sent successfully.',
         'update-success' => 'Email updated successfully.',
+        'saved-to-draft' => 'Email saved to draft successfully.',
         'mass-update-success' => 'Emails updated successfully.',
         'delete-success' => 'Email deleted successfully.',
         'delete-failed' => 'Email can not be deleted.',
@@ -2027,6 +2037,20 @@ return [
         'next-page' => 'Next page',
         'sorted-ascending' => 'Sorted ascending',
         'sorted-descending' => 'Sorted descending',
+        'something-went-wrong' => 'Something went wrong. Please try again.',
+        'start-typing' => 'Start typing...',
+        'select-options' => 'Select Options',
+        'select-users' => 'Select Users',
+        'select-organization' => 'Select Organization',
+        'select-type' => 'Select Type',
+        'select-call' => 'Call',
+        'select-meeting' => 'Meeting',
+        'select-lunch' => 'Lunch',
+        'select-warehouse' => 'Select Warehouse',
+        'system_attribute' => 'System Attribute',
+        'custom_attribute' => 'Custom Attribute',
+        'yes' => 'Yes',
+        'no' => 'No',
         'custom-attributes' => [
             'add-more' => 'Add More',
             'address' => 'Address',
@@ -2052,6 +2076,12 @@ return [
         'update-failed' => 'Lead can not be updated.',
         'destroy-success' => 'Lead deleted successfully.',
         'destroy-failed' => 'Lead can not be deleted.',
+        'no-valid-files' => 'No valid files were uploaded.',
+        'quote-create-success' => 'Quote created successfully.',
+        'selected-product-not-exist' => 'The selected product does not exist.',
+        'product-name-required' => 'The product name is required.',
+        'product-price-required' => 'The product price is required.',
+        'product-quantity-required' => 'The product quantity is required.',
         'file' => [
             'data-not-found' => 'Data not found.',
             'empty-content' => 'PDF content is empty or could not be extracted.',
@@ -2260,6 +2290,7 @@ return [
                 'cancel-btn' => 'Cancel',
             ],
             'stages' => [
+                'title' => 'Stages',
                 'won' => 'Won',
                 'lost' => 'Lost',
                 'need-more-info' => 'Need More Details',
@@ -2427,6 +2458,7 @@ return [
     'dashboard' => [
         'index' => [
             'title' => 'Dashboard',
+            'pipeline' => 'Pipeline',
             'start-date' => 'Start Date',
             'end-date' => 'End Date',
             'export-pdf' => 'Export PDF',
@@ -2806,5 +2838,32 @@ return [
         'no-records' => 'Nothing to export',
         'xls' => 'XLS',
         'xlsx' => 'XLSX',
+    ],
+    'catalog' => [
+        'attributes' => [
+            'create' => [
+                'option-deleted' => 'Attribute Option is deleted successfully',
+            ],
+        ],
+    ],
+    'customers' => [
+        'reviews' => [
+            'index' => [
+                'datagrid' => [
+                    'mass-delete-success' => 'Selected tags have been deleted successfully.',
+                ],
+            ],
+        ],
+    ],
+    'datagrid' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+    ],
+    'warehouse' => [
+        'view' => [
+            'tags' => [
+                'create-success' => 'Tag created successfully.',
+            ],
+        ],
     ],
 ];

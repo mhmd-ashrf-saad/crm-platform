@@ -17,4 +17,12 @@ return [
     'validations' => [
         'invalid-phone-number' => 'Invalid phone number',
     ],
+
+    'catalog' => [
+        'attributes' => [
+            'edit' => [
+                'is-required' => 'Is Required',
+            ],
+        ],
+    ],
 ];

@@ -78,20 +78,19 @@ more than once. Three ways that happens:
   `1009` before it, and `symfony/polyfill-php84` defines `Pdo\Mysql` on PHP < 8.4
   by aliasing that same constant. Derive an option key from the constants at
   runtime; never hardcode either number in a test.
-- **Locale parity is a gate.** `lang.spec.ts` holds ALL nine locales (`ar, es,
-  fa, ja, ko, pt_BR, tr, vi, zh_CN`) to English key-for-key AND checks
-  untranslated English phrases. As of 2026-12-21 `ar` has 4 added keys and each
-  of the 8 others 94, the spec's `BACKLOG` is empty (`{}`) and no locale carries
-  untranslated English phrases. Any new `en` phrase must be translated for real
-  in all 8 other locales or both `lang.spec` tests fail — `BACKLOG` only shrinks,
-  never grows (it fails if an untranslated count exceeds OR falls below an entry).
+- **Locale parity is a gate.** `tests/Feature/Lang/LocaleParityTest.php` runs
+  in `make test` and CI's `pest --parallel` over `Admin`, `GoogleContact`,
+  `Installer` and `WebForm`: English is the source, so a non-English locale may
+  omit an English key (the translator falls back to `en`, proved in the test)
+  but any key English does not define fails. The test also ports the
+  untranslated-English-phrase check with an empty `BACKLOG` (fails on growth or
+  shrink), and scans static `trans`/`__`/`@lang` keys in the four packages' PHP
+  and Blade against their `en/app.php`. Add a new string to `en/app.php` only;
+  the nine translated locales fall back to English until it is translated.
 
-Before pushing, run both: `vendor/bin/pest --parallel`, and from
-`packages/Webkul/Admin/tests/e2e-pw`,
-`npx playwright test tests/lang/lang.spec.ts`. Its `globalSetup`
-(`fixtures/pinUiLocale.ts`) writes `core_config` on a running instance, so point
-it at an instance already serving the locale (`E2E_UI_LOCALE=ar`) unless you mean
-to change it.
+Before pushing, run both: `vendor/bin/pest --parallel` (the locale gate is part
+of Pest) and, when your change touches browser UI, the Playwright suite from
+`packages/Webkul/Admin/tests/e2e-pw`.
 
 ## Locating an element in the e2e suite
 

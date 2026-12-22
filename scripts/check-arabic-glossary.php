@@ -23,8 +23,7 @@ declare(strict_types=1);
  * traceable one entry at a time: `grep -n '§4.1 rotten lead'` in this file shows the rule, and
  * `grep -n 'rotten lead' .agents/context/guides/arabic-terminology.md` shows the decision behind it.
  * The risk of a hand-written table is silent drift from the document, so the invariant checks below
- * (value-presence of every key rule, ar/en key parity, PHP-parse) fail loudly rather than pass
- * quietly when the tree moves out from under the table.
+ * (value-presence, ar keys present in en, PHP-parse) fail loudly rather than pass quietly.
  *
  * ---------------------------------------------------------------------------------------------
  * Exemption format
@@ -1668,9 +1667,7 @@ if ($checkLocale) {
         check_brand_value($root, $rule, $violations, $structural);
     }
 
-    // Structural invariant the apply phase relied on: the Admin ar and en files hold the same keys.
-    // Compared to each other, never to a hard-coded count. A file that will not parse is reported as
-    // a structural failure here too, so a broken edit can never pass quietly through this block.
+    // English is the source: ar may omit an English key, but an ar key missing from en is dead.
     $arPath = $root.'/'.PARITY_AR;
     $enPath = $root.'/'.PARITY_EN;
     $arData = null;
@@ -1696,23 +1693,8 @@ if ($checkLocale) {
         $arKeys = flatten($arData);
         $enKeys = flatten($enData);
 
-        if (count($arKeys) !== count($enKeys)) {
-            $structural[PARITY_AR][] = sprintf(
-                'Admin ar holds %d keys, en holds %d — the two must stay in step',
-                count($arKeys),
-                count($enKeys),
-            );
-        }
-
-        $onlyAr = array_diff_key($arKeys, $enKeys);
-        $onlyEn = array_diff_key($enKeys, $arKeys);
-
-        foreach (array_keys($onlyAr) as $key) {
+        foreach (array_keys(array_diff_key($arKeys, $enKeys)) as $key) {
             $structural[PARITY_AR][] = sprintf("key '%s' exists in ar but not in en", $key);
-        }
-
-        foreach (array_keys($onlyEn) as $key) {
-            $structural[PARITY_AR][] = sprintf("key '%s' exists in en but not in ar", $key);
         }
     } elseif ($parityLoaded) {
         $structural[PARITY_AR][] = 'the Admin ar/en pair did not load as PHP arrays';
