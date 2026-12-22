@@ -41,7 +41,7 @@ deploy/.env
 # --- Installed dependencies and build scratch --------------------------------
 vendor
 node_modules
-package-lock.json
+**/node_modules
 .phpunit.cache
 .phpunit.result.cache
 .php_cs.cache
@@ -50,6 +50,12 @@ test-results
 blob-report
 playwright
 storage
+
+public/build
+public/admin/build
+public/installer/build
+public/webform/build
+public/sijilna-ui/build
 
 # --- Not needed at run time --------------------------------------------------
 # The deploy runner, the compose file it drives, the second-instance provisioner

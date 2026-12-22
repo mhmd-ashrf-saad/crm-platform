@@ -392,6 +392,7 @@ fi
 have composer || missing+=("composer")
 have docker   || missing+=("docker")
 have node     || missing+=("node")
+have make     || missing+=("make")
 
 if have docker && ! docker info >/dev/null 2>&1; then
     missing+=("docker daemon (docker is installed but not reachable - is it running?)")
@@ -584,6 +585,31 @@ fi
 # -------------------------------------------------------------- application
 step "PHP dependencies"
 composer install --no-interaction --prefer-dist
+
+step "Front-end assets"
+missing_assets=0
+for f in \
+    public/build/manifest.json \
+    public/admin/build/manifest.json \
+    public/installer/build/manifest.json \
+    public/webform/build/manifest.json \
+    public/sijilna-ui/build/.vite/manifest.json \
+    public/sijilna-ui/build/ui.css \
+    public/sijilna-ui/build/ui.js \
+    public/sijilna-ui/build/form.css \
+    public/sijilna-ui/build/form.js \
+    public/sijilna-ui/build/installer.css \
+    public/sijilna-ui/build/installer.js \
+    public/sijilna-ui/build/marketing.css \
+    public/sijilna-ui/build/marketing.js
+do
+    [ -s "$PROJECT_ROOT/$f" ] || missing_assets=1
+done
+if [ "$missing_assets" -eq 1 ]; then
+    make --no-print-directory -C "$PROJECT_ROOT" assets
+else
+    echo "  built assets present - skipping 'make assets' (run it after changing front-end sources)"
+fi
 
 step "Application key"
 if [ -z "$(read_env APP_KEY)" ]; then

@@ -2,7 +2,7 @@ name: Admin | Playwright Tests
 
 # THE ONLY GUARD ON THE ADMIN UI IN A BROWSER. Nothing else runs the Playwright
 # suite, so it is kept — but it is the single most expensive workflow here: 15
-# shards, each paying a composer install, a Sijilna install, an npm install and a
+# shards, each paying composer install, a Sijilna install, an asset build and a
 # browser download before its shard runs, on a private repository billed per
 # minute. A docs-only commit used to buy all fifteen.
 #
@@ -70,7 +70,7 @@ jobs:
     # none, and the install's own attempt cap fails it before either fires.
     #
     # Neither cap promises that no slow shard is ever cancelled. A slow browser
-    # install can leave composer install, the Sijilna installer and an atypically
+    # install can leave composer install, the Sijilna installer and an unusually
     # long shard to approach the cap together; should they reach it, the
     # 25-minute job cap is what fires, and the job fails closed -- red, never
     # silently green. That is the difference the caps buy.
@@ -101,10 +101,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@5f1304b0609e3fa262f44beac993bd4bafd5ce26
         with:
           php-version: ${{ matrix.php-versions }}
           extensions: >-
@@ -114,13 +114,12 @@ jobs:
           tools: composer:v2
 
       - name: Set Up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Install Node.js Dependencies
-        run: npm install
-        working-directory: packages/Webkul/Admin
+      - name: Build Front-end Assets
+        run: make assets
 
       # The browser builds land in ~/.cache/ms-playwright, and 15 shards each
       # fetching 313 MiB of them is 4.7 GiB per run for content that only
@@ -146,7 +145,7 @@ jobs:
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       - name: Cache Playwright Browsers
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -391,7 +390,7 @@ jobs:
         working-directory: packages/Webkul/Admin
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: results-${{ matrix.shard-index }}-${{ github.run_id }}

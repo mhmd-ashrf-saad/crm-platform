@@ -65,6 +65,13 @@ if [ -z "$app_key" ]; then
 fi
 log "APP_KEY is set (not shown)"
 
+WEB_PUBLIC_DIR="$APP_DIR/web-public"
+if grep -qs " $WEB_PUBLIC_DIR " /proc/mounts; then
+    find "$WEB_PUBLIC_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+    cp -a "$APP_DIR/public/." "$WEB_PUBLIC_DIR/"
+    log "public/ refreshed in the shared web volume"
+fi
+
 # --------------------------------------------- 1. runtime directory ownership
 #
 # storage/ and bootstrap/cache are bind-mounted from the host checkout, so the

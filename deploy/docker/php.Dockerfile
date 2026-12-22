@@ -6,9 +6,18 @@
 #
 #     docker compose -f deploy/docker-compose.yml build app
 #
-# The front-end assets are already committed under public/build and
-# public/{admin,installer,webform}/build, so this image has no Node step.
-#
+# Front-end bundles are rebuilt in the assets stage below from the tracked lockfiles.
+FROM node:22.13.1-bookworm-slim AS assets
+
+WORKDIR /var/www/html
+
+COPY . .
+
+RUN set -eux; \
+    for dir in . packages/Webkul/Admin packages/Webkul/Installer packages/Webkul/WebForm packages/Sijilna/Ui; do \
+        (cd "/var/www/html/$dir" && npm ci && npm run build); \
+    done
+
 FROM php:8.3-fpm-bookworm
 
 # Composer refuses to run as root without this, and a build is always root.
@@ -73,6 +82,12 @@ WORKDIR /var/www/html
 # The whole context, filtered by .dockerignore: vendor/, .env, storage/ runtime
 # state and the tooling directories are excluded there.
 COPY . .
+
+COPY --from=assets /var/www/html/public/build ./public/build
+COPY --from=assets /var/www/html/public/admin/build ./public/admin/build
+COPY --from=assets /var/www/html/public/installer/build ./public/installer/build
+COPY --from=assets /var/www/html/public/webform/build ./public/webform/build
+COPY --from=assets /var/www/html/public/sijilna-ui/build ./public/sijilna-ui/build
 
 # --no-dev drops Pest, Pint, Debugbar and Faker. Nothing on
 # a request path or in the installer's seeders uses a require-dev package, and

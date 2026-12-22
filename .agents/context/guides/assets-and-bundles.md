@@ -1,32 +1,30 @@
-<!-- Context: guides/assets-and-bundles.md | Priority: high | Version: 1.0 | Updated: 2026-12-03 -->
+<!-- Context: guides/assets-and-bundles.md | Priority: high | Version: 1.1 | Updated: 2026-12-22 -->
 
-# Assets and Committed Bundles
+# Assets and Generated Bundles
 
-Editing a blade changes nothing on screen. What serves the admin and the
-installer is the **committed** bundle under `public/{admin,installer}/build`,
-which only a rebuild rewrites. Most of the "my Tailwind class does nothing"
-reports on this checkout are that one sentence.
+Editing a blade or front-end source changes nothing on screen until the Vite
+bundles under `public/{build,admin/build,installer/build,webform/build,sijilna-ui/build}`
+are rebuilt. They are generated output, never committed. Most of the "my
+Tailwind class does nothing" reports on this checkout are that one sentence.
 
 ## Key points
 
-- **Rebuild, do not patch the bundle.** `npm run build` (Vite) in
-  `packages/Webkul/Admin` or `packages/Webkul/Installer`, and commit the build
-  output in the same commit as the blade change, or the screen and the tree
-  disagree.
+- **Rebuild, do not patch the bundle.** Run `make assets` (or `npm ci && npm
+  run build` in the package whose sources changed) after editing views, CSS or
+  JS. Build output is gitignored; the production image builds it in its Node
+  `assets` stage from the tracked lockfiles, and CI verifies the manifests and
+  that no build output is tracked.
 - **A class generates only if a scanned file uses it.** Each
   `tailwind.config.js` `content` list is the whole discovery surface. Brand
   views sat outside every glob until
   `./../../Sijilna/Brand/resources/views/**/*.blade.php` was added to both, so a
   `packages/Sijilna/Brand/` override could not introduce a utility that no core
   view already used.
-- **A failed build deletes a tracked bundle.** Vite runs with
-  `emptyOutDir: true`, so it empties the output directory before it compiles.
-  Copy both build directories aside and record their checksums first; restoring
-  `public/admin/build` from the last commit is the only recovery.
-- **Determinism comes from the lockfiles.** Both packages track
-  `package-lock.json`; build with `npm ci`, never `npm install`. The Installer
-  had no lockfile in its history until one was committed, so its first pinned
-  resolution is the baseline rather than a diff against `HEAD`.
+- **A failed build empties the output directory.** Vite runs with
+  `emptyOutDir: true`, and there is no committed copy to restore from; fix the
+  error and rebuild with `make assets`.
+- **Determinism comes from the lockfiles.** Every package tracks its
+  `package-lock.json`; build with `npm ci`, never `npm install`.
 - **Verify by selector presence, not by diffing.** A bundle can change
   wholesale. Assert the class you needed is in the emitted CSS, that
   `manifest.json` names a CSS artifact that exists, and that the page still

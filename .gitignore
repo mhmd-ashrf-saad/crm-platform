@@ -15,9 +15,6 @@ Homestead.yaml
 /ignorables/*
 /node_modules
 npm-debug.log
-# Lockfiles are tracked on purpose: the admin bundles committed under
-# public/admin/build are only reproducible when the dependency graph is pinned.
-# Rebuild with `npm ci`, never `npm install`.
 /docs/*
 !/docs/README.md
 !/docs/client-guide/
@@ -31,6 +28,8 @@ npm-debug.log
 /public/css
 /public/js
 /public/hot
+/public/build
+/public/*/build
 /public/storage
 /public/vendor
 /lang/vendor

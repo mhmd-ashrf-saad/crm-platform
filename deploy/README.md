@@ -25,9 +25,11 @@ stack would collide on is one of the seven instance-identity keys in
 `deploy/.env`, whose default is the value in the table above, so the live
 deployment resolves exactly as it always has. See [Second instance](#second-instance).
 
-The front-end assets are committed (`public/build`,
-`public/{admin,installer,webform}/build`), so the image has **no Node build
-step**: `docker compose up -d --build` is the whole deploy.
+The front-end assets are **not committed**: `public/build`,
+`public/{admin,installer,webform,sijilna-ui}/build` are built in the image from
+the pinned lockfiles (Node `assets` stage, `npm ci`), then refreshed by the app
+container into the shared `sijilna-public` volume that `web` serves. So
+`docker compose up -d --build` is the whole deploy.
 
 ## First deploy
 
@@ -1682,7 +1684,7 @@ points at a populated database: that is a misconfiguration, not an install.
 | **`db` container healthy, app loops "no TCP connection"** | `DB_HOST` is not `db` (a leftover `127.0.0.1` from a dev `.env`) or the password changed after MySQL first initialised | `DB_HOST=db`, `DB_PORT=3306`. `MYSQL_PASSWORD`/`MYSQL_ROOT_PASSWORD` are only applied when the data directory is empty — changing them later needs the reset above. |
 | **`/var/www/html/.env` is a directory** | `up` ran before `../.env` existed; Docker created a directory as the mount target | `docker compose down`, `sudo rm -rf .env` (only if it is the empty directory Docker made), recreate the file, `up -d`. |
 | **403/404 on `/storage/...`** | Uploaded file not visible to nginx | `nginx.conf` maps `/storage/` to `/var/www/html/storage/app/public/`; confirm the upload landed there with `ls storage/app/public`. |
-| **Assets 404** | `public/build` missing from the checkout | `git status` — assets are committed; a partial clone or an over-eager `.dockerignore` edit is the cause. |
+| **Assets 404** | Generated bundles missing from the shared `sijilna-public` volume | Check `docker compose logs app \| grep 'refreshed in the shared web volume'`; rebuild and recreate with `sudo docker compose -f deploy/docker-compose.yml up -d --build`. Local checkouts rebuild with `make assets`. |
 
 ## Memory budget
 

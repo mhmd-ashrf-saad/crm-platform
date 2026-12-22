@@ -20,6 +20,7 @@ make stop       # stop this checkout's dev server
 make status     # server, port owner, health codes, both databases, container
 make test       # Pest suite against the test database
 make test-db    # create/grant/migrate/seed the test database
+make assets     # rebuild every Vite bundle from the pinned lockfiles (npm ci)
 make lint       # ./vendor/bin/pint
 make admin      # php scripts/create-admin.php with credentials from the environment
 make logs       # tail -f the dev server log
@@ -40,6 +41,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `status` | One screen of state: listener pid, `GET /` and `/admin/login` codes, live database counts, test database table count, container state. |
 | `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
+| `assets` | Rebuilds every Vite bundle from the tracked lockfiles (`npm ci`, never `npm install`): root `public/build`, Admin, Installer, WebForm and Sijilna/Ui with its four surfaces. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
 | `logs` | `tail -f storage/logs/serve.log`; `LOG=storage/logs/laravel.log` for application errors. |
@@ -246,7 +248,7 @@ It runs, in order:
 
 1. **Prerequisite check** — PHP >= 8.3, the PHP extensions composer's platform requirements need
    (plus `pdo_mysql` and `intl`, which `Webkul\Core` uses for `NumberFormatter`), `composer`,
-   `docker` (and a reachable Docker daemon) and `node`. It lists everything missing and exits 1
+   `docker` (and a reachable Docker daemon), `node` and `make`. It lists everything missing and exits 1
    rather than half-provisioning.
 2. **`.env`** — copied from `.env.example` only when absent. Whenever this run creates `.env` **or**
    creates the container (the *create path*), the script writes the whole connection block from its
@@ -268,23 +270,26 @@ It runs, in order:
    `crm-platform-mysql-data` if it does not exist, otherwise reuses (and starts) it. If the existing
    container is not backed by that named volume, the script refuses and prints the rebuild command.
 4. **Dependencies** — `composer install`.
-5. **`APP_KEY`** — `php artisan key:generate` only when `APP_KEY` is empty. The script never
+5. **Front-end assets** — `make assets` when any expected build output is missing, so a fresh
+   clone has `public/build`, `public/{admin,installer,webform,sijilna-ui}/build` ready without a
+   manual step. On a re-run with the outputs already present it skips the rebuild.
+6. **`APP_KEY`** — `php artisan key:generate` only when `APP_KEY` is empty. The script never
    re-generates it on an installed app, because that would invalidate encrypted data. The schema
-   installer in step 6 does not have that restraint — see [The installer rotates
+   installer in step 7 does not have that restraint — see [The installer rotates
    `APP_KEY`](#the-installer-rotates-app_key) below.
-6. **Schema** — `php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction`
+7. **Schema** — `php artisan sijilna:install --skip-env-check --skip-admin-creation --no-interaction`
    when the app is not yet installed, with `--discard-existing-data` appended on the reinstall path.
    The installer is fenced: it refuses to run `migrate:fresh` over a database that already holds an
    installed application (administrator rows, or `installation.completed`) unless that flag is
    given, and the script passes it only behind its own explicit opt-in.
-7. **Admin user** — only on a fresh install. The script counts the `users` table **before** the
+8. **Admin user** — only on a fresh install. The script counts the `users` table **before** the
    schema step, because the installer seeds a placeholder `admin@example.com` row and a later count
    could not tell a fresh install from a provisioned one. No rows yet (or `--reinstall`) means the
    account is created from `SIJILNA_ADMIN_EMAIL` + `SIJILNA_ADMIN_PASSWORD`; both are **required** and
    have **no default**, so a fresh install without them fails here, before anything is written or
    wiped. If the instance already has users, the step is skipped with a message and provisioning
    still exits 0.
-8. **Dev server** — `php artisan serve` detached on `127.0.0.1:$PORT`, logging to `storage/logs/serve.log`.
+9. **Dev server** — `php artisan serve` detached on `127.0.0.1:$PORT`, logging to `storage/logs/serve.log`.
 
 `bash scripts/provision-dev.sh --check-env` resolves and prints, for the whole connection block
 (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`) plus
@@ -670,7 +675,7 @@ A dev-provisioned instance is not production. At minimum:
 - `composer install --no-dev --optimize-autoloader` — this is what removes the debug bar
   (`barryvdh/laravel-debugbar` is a dev dependency) and other development packages.
 - `php artisan optimize` (config/route/view caches) after the environment is final.
-- `npm ci && npm run build` if you changed anything under `resources/`.
+- `make assets` if you changed anything under front-end sources; it rebuilds every Vite bundle from the pinned lockfiles.
 - Serve with a real web server (nginx/Apache + PHP-FPM) against `public/`, not `artisan serve`.
 - Keep `APP_KEY` and the database; do not re-run `sijilna:install`, which runs `migrate:fresh`.
 - Set the admin password to something private:

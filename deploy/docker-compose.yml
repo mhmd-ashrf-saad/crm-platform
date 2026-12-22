@@ -148,6 +148,7 @@ services:
       # marker. Read-write: this is the container's persistent state, and the
       # marker is what makes the installer run exactly once.
       - ../storage:/var/www/html/storage
+      - sijilna-public:/var/www/html/web-public
     expose:
       - '9000'
     restart: unless-stopped
@@ -209,7 +210,7 @@ services:
       # two stacks cannot publish the same host port.
       - 127.0.0.1:${SIJILNA_WEB_PORT:-3102}:80
     volumes:
-      - ../public:/var/www/html/public:ro
+      - sijilna-public:/var/www/html/public:ro
       - ../storage:/var/www/html/storage:ro
       # A SINGLE-FILE bind mount, and that has a consequence worth knowing
       # before touching it: it pins the inode the container was created with.
@@ -250,3 +251,4 @@ volumes:
   # MySQL data directory.
   sijilna-db-data:
     name: ${SIJILNA_DB_VOLUME:-sijilna-db-data}
+  sijilna-public:

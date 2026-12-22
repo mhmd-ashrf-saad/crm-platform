@@ -77,7 +77,7 @@ LOG ?= storage/logs/serve.log
 # operator can actually receive it, and a hardcoded address would prove nothing.
 MAIL_TO ?=
 
-.PHONY: help setup serve stop restart status test test-db lint lint-check lint-arabic admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
+.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
 
 help: ## List the make targets (default target)
 	@printf '\nSijilna CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
@@ -232,6 +232,14 @@ status: ## Show the server, the databases and the app's health
 test-db: ## Provision the phpunit.xml-pinned test database (scripts/prepare-test-db.sh; idempotent)
 	@cd '$(ROOT)'
 	bash scripts/prepare-test-db.sh
+
+assets: ## Rebuild every front-end bundle from the pinned lockfiles (npm ci; never npm install)
+	@cd '$(ROOT)'
+	set -eu
+	for dir in . packages/Webkul/Admin packages/Webkul/Installer packages/Webkul/WebForm packages/Sijilna/Ui; do \
+	    echo "assets: $$dir (npm ci && npm run build)"; \
+	    (cd "$$dir" && npm ci && npm run build); \
+	done
 
 test: ## Run the Pest suite against the test database (refuses if it would reach the live one)
 	@cd '$(ROOT)'

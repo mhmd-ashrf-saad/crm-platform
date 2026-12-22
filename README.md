@@ -42,9 +42,10 @@ database connection (`packages/Webkul/Installer/src/Console/Commands/Installer.p
 `askForDatabaseDetails()`); MySQL is what this project is developed and tested
 against.
 
-Node is used only to build the frontend bundle. It is not required to run an
-existing installation, because the compiled assets are committed under
-`public/admin/build/`, `public/installer/build/` and `public/webform/build/`.
+Node is used only to build the frontend bundles. Their compiled output is
+generated, never committed: deployment images build it from the pinned
+lockfiles, and a source checkout runs `make assets` (`npm ci` then
+`npm run build` in each package).
 
 ## Installation
 
@@ -75,11 +76,10 @@ administrator's name, email and password. The administrator password is
 requested without a default and must be at least 8 characters. Two flags skip
 parts of it: `--skip-env-check` and `--skip-admin-creation`.
 
-Rebuild the frontend bundle only if you have changed frontend sources:
+Rebuild the frontend bundles only if you have changed frontend sources:
 
 ```bash
-npm install
-npm run build
+make assets
 ```
 
 ### Scripted installation
