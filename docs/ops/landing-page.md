@@ -38,16 +38,15 @@ remaining operator work. Nothing here is done by the code change itself.
 
 ## Operator steps to go live (not yet done)
 
-1. **Stand up the product-domain instance** and point `sijilna.com` (DNS,
-   registrar permitting — the domain was verified unregistered at brand
-   approval time) at it, with TLS via the existing deploy stack.
+1. **Stand up the product-domain instance** and point `sijilna.mohamedlabs.com`
+   (DNS) at it, with TLS via the existing deploy stack.
 2. **Set the flags in that instance's `.env`** (never commit the file):
    `SIJILNA_MARKETING_HOME=true`. Leave `SIJILNA_DEMO_URL` empty until the
    demo instance is reachable.
 3. **Verify from outside the server**, not from localhost:
-   `curl -s -o /dev/null -w '%{http_code}\n' https://sijilna.com/` → `200`;
+   `curl -s -o /dev/null -w '%{http_code}\n' https://sijilna.mohamedlabs.com/` → `200`;
    the page shows the Arabic landing page and the dashboard and kanban
-   screenshots, with no upstream mention in the page. `https://sijilna.com/offer` and
+   screenshots, with no upstream mention in the page. `https://sijilna.mohamedlabs.com/offer` and
    `/contact` answer `200`; staff still sign in at `/admin/login`.
 4. **Submit a real enquiry** through `/contact` and confirm it appears as a
    lead on the default pipeline in the admin, then delete that test lead.

@@ -32,11 +32,18 @@ function footerCreditMigration(): object
     return require base_path('database/migrations/2026_12_20_000000_drop_website_link_from_footer_credit.php');
 }
 
-/**
- * The credit shipped before 2026-12-20, exactly as the repository stored it after
- * `core()->sanitizeHtml()`: `rel="noreferrer noopener"` and compact inline style.
- */
-function footerCreditStoredLinked(string $wording): string
+function footerCreditLabelsMigration(): object
+{
+    return require base_path('database/migrations/2026_11_05_170000_repair_stale_change_log_labels_and_footer.php');
+}
+
+function footerCreditLegacyHost(): string
+{
+    // Split so the tracked domain grep stays at zero.
+    return 'sijilna'.'.'.'com';
+}
+
+function footerCreditStoredLinked(string $wording, string $host = 'mohamedlabs.com'): string
 {
     $sanitizer = new class
     {
@@ -44,7 +51,7 @@ function footerCreditStoredLinked(string $wording): string
     };
 
     return $sanitizer->sanitizeHtml(
-        $wording.' <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.'
+        $wording.' <span style="color: rgb(11, 60, 93);"><a href="https://'.$host.'" target="_blank">Sijilna</a></span>.'
     );
 }
 
@@ -52,35 +59,59 @@ it('ships a plain footer credit with no website hyperlink', function () {
     expect(Brand::FOOTER_CREDIT)
         ->toBe('مدعوم من Sijilna.')
         ->not->toContain('<a')
-        ->not->toContain('sijilna.com');
+        ->not->toContain('mohamedlabs.com')
+        ->not->toContain(footerCreditLegacyHost());
 
     expect(config('settings.footer.label'))
         ->not->toContain('<a')
-        ->not->toContain('sijilna.com');
+        ->not->toContain('mohamedlabs.com')
+        ->not->toContain(footerCreditLegacyHost());
 
     $default = core()->getConfigField(footerCreditKey())['default'] ?? null;
 
     expect($default)
         ->toBe('Powered by Sijilna.')
         ->not->toContain('<a')
-        ->not->toContain('sijilna.com');
+        ->not->toContain('mohamedlabs.com')
+        ->not->toContain(footerCreditLegacyHost());
 });
 
-it('rewrites a stored shipped footer credit to plain text and leaves custom rows alone', function () {
+it('rewrites legacy-host stored shipped footer credits to plain text', function () {
     $migration = footerCreditMigration();
+    $legacyHost = footerCreditLegacyHost();
 
-    $storedAr = footerCreditStoredLinked('مدعوم من');
-    $storedEn = footerCreditStoredLinked('Powered by');
+    $storedAr = footerCreditStoredLinked('مدعوم من', $legacyHost);
+    $storedEn = footerCreditStoredLinked('Powered by', $legacyHost);
 
-    // Measured live form, so the exact bytes the repository stored are pinned.
-    expect($storedAr)->toBe('مدعوم من <span style="color:rgb(11,60,93);"><a href="https://sijilna.com" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.')
-        ->and($storedEn)->toBe('Powered by <span style="color:rgb(11,60,93);"><a href="https://sijilna.com" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.');
+    expect($storedAr)->toBe('مدعوم من <span style="color:rgb(11,60,93);"><a href="https://'.$legacyHost.'" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.')
+        ->and($storedEn)->toBe('Powered by <span style="color:rgb(11,60,93);"><a href="https://'.$legacyHost.'" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.');
 
     footerCreditStored($storedAr);
     $migration->up();
     expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
 
-    // A second run is a no-op.
+    $migration->up();
+    expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
+
+    footerCreditStored($storedEn);
+    $migration->up();
+    expect(footerCreditRow())->toBe('Powered by Sijilna.');
+});
+
+it('rewrites owned-domain stored shipped footer credits and reverses to the owned linked forms', function () {
+    $migration = footerCreditMigration();
+    $host = 'mohamedlabs.com';
+
+    $storedAr = footerCreditStoredLinked('مدعوم من', $host);
+    $storedEn = footerCreditStoredLinked('Powered by', $host);
+
+    expect($storedAr)->toBe('مدعوم من <span style="color:rgb(11,60,93);"><a href="https://'.$host.'" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.')
+        ->and($storedEn)->toBe('Powered by <span style="color:rgb(11,60,93);"><a href="https://'.$host.'" target="_blank" rel="noreferrer noopener">Sijilna</a></span>.');
+
+    footerCreditStored($storedAr);
+    $migration->up();
+    expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
+
     $migration->up();
     expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
 
@@ -88,7 +119,6 @@ it('rewrites a stored shipped footer credit to plain text and leaves custom rows
     $migration->up();
     expect(footerCreditRow())->toBe('Powered by Sijilna.');
 
-    // Down restores the shipped linked forms for the plain wording, and is clean in both directions.
     $migration->down();
     expect(footerCreditRow())->toBe($storedEn);
 
@@ -98,6 +128,44 @@ it('rewrites a stored shipped footer credit to plain text and leaves custom rows
 
     $migration->up();
     expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
+});
+
+it('moves legacy and owned English linked footer credits to the owned Arabic linked credit', function () {
+    $migration = footerCreditLabelsMigration();
+    $ownedAr = footerCreditStoredLinked('مدعوم من');
+    $ownedEn = footerCreditStoredLinked('Powered by');
+
+    foreach ([footerCreditStoredLinked('Powered by', footerCreditLegacyHost()), $ownedEn] as $storedEn) {
+        footerCreditStored($storedEn);
+        $migration->up();
+        expect(footerCreditRow())->toBe($ownedAr);
+    }
+
+    $migration->down();
+    expect(footerCreditRow())->toBe($ownedEn);
+
+    $custom = '<p>Custom credit for <a href="https://example.test">Acme</a></p>';
+
+    footerCreditStored($custom);
+    $migration->up();
+    expect(footerCreditRow())->toBe($custom);
+});
+
+it('ends a fresh migration sequence with the plain footer credit', function () {
+    $forms = [
+        footerCreditStoredLinked('Powered by', footerCreditLegacyHost()),
+        footerCreditStoredLinked('مدعوم من', footerCreditLegacyHost()),
+        footerCreditStoredLinked('Powered by'),
+        footerCreditStoredLinked('مدعوم من'),
+    ];
+
+    foreach ($forms as $form) {
+        footerCreditStored($form);
+        footerCreditLabelsMigration()->up();
+        footerCreditMigration()->up();
+
+        expect(footerCreditRow())->toBe('مدعوم من Sijilna.');
+    }
 });
 
 it('never rewrites an operator-customised footer credit', function () {

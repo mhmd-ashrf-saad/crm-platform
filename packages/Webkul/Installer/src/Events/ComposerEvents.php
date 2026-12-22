@@ -37,7 +37,7 @@ class ComposerEvents
             ['Self-hosted, Arabic-first CRM.', 'fg=#ffffff'],
             ['Every deal, on the record.', 'fg=#ffffff'],
             ['', 'fg=#ffffff'],
-            ['→ https://sijilna.com/', 'fg=#bae6fd;options=bold'],
+            ['→ https://mohamedlabs.com/', 'fg=#bae6fd;options=bold'],
         ];
 
         $blankRow = "<bg={$background}>".str_repeat(' ', $width).'</>';

@@ -1,4 +1,4 @@
-<!-- Context: operations/brand.md | Priority: high | Version: 1.5 | Updated: 2026-12-20 -->
+<!-- Context: operations/brand.md | Priority: high | Version: 1.6 | Updated: 2026-12-23 -->
 
 # Sijilna Brand
 
@@ -26,7 +26,7 @@ Assets live in `brand/`; the config layer that applies them is recorded below.
 | Product name | Sijilna |
 | Arabic | سجلنا |
 | Meaning | "our register"; also "we recorded" |
-| Primary domain | `sijilna.com` (verified unregistered at approval time) |
+| Primary domain | `mohamedlabs.com` — `sijilna.mohamedlabs.com` landing, `crm.mohamedlabs.com` live instance |
 | Planned domain | `sijilna.eg` — document-gated, never hard-coded |
 | Wordmark without `.eg` | The lockups contain no domain text, so the `.eg` gate cannot break them |
 
@@ -122,9 +122,17 @@ recorded in [../guides/rebrand-boundary.md](../guides/rebrand-boundary.md).
 
 The footer credit `general.settings.footer.label` is plain text with no hyperlink:
 `Brand::FOOTER_CREDIT` is `مدعوم من Sijilna.`, the provider fallback matches it,
-and the `core_config.php` default is `Powered by Sijilna.`. Migration
-`2026_12_20_000000_drop_website_link_from_footer_credit` rewrites an existing
-stored shipped row to the plain wording and leaves a customised row untouched.
+and the `core_config.php` default is `Powered by Sijilna.`. The two footer
+migrations match stored link forms after `core()->sanitizeHtml()`:
+`2026_11_05_170000_repair_stale_change_log_labels_and_footer.php` moves both the
+legacy-host and owned-domain English linked credits to the owned-domain Arabic
+linked credit, and
+`2026_12_20_000000_drop_website_link_from_footer_credit` moves both the legacy-host
+and owned-domain linked Arabic and English credits to the plain wording, leaving a
+customised row untouched. The linked constants and `Brand::FOOTER_CREDIT_EN` use
+`https://mohamedlabs.com` after the 2026-12-23 domain scrub (the legacy host is
+assembled from fragments in the migration); both `down()` directions restore only
+the owned-domain linked credit.
 
 `SIJILNA_BRAND_PRIMARY_COLOR` derives the full primary ramp in OKLCH through
 `PrimaryScale`, appends the override after the shipped token stylesheet and

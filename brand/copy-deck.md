@@ -6,7 +6,7 @@ the file, the exact line, the key or attribute, the current text and the new
 text. An implementation lane can apply this deck key by key without deciding
 anything except the items listed under [Needs a human decision](#9-needs-a-human-decision).
 
-- Identity (locked, not re-opened): **Sijilna** / **سجلنا**, `sijilna.com`.
+- Identity (locked, not re-opened): **Sijilna** / **سجلنا**, `mohamedlabs.com`.
 - Attribution to Webkul lives in `LICENSE` and `THIRD-PARTY-NOTICES.md` only.
   Nothing on a user-facing surface may name the upstream product, Webkul, or any
   vendor-operated domain.
@@ -36,10 +36,10 @@ All twelve are **approved**:
 2. **Help & Resources — cards deleted, not reworded.** The support,
    documentation, extensions, API-docs, forum and video cards are **deleted**
    from the admin Help page **and** from the installer completion step. Not
-   reworded, not re-pointed, and **no invented `sijilna.com/<path>` URL ships**
+   reworded, not re-pointed, and **no invented `mohamedlabs.com/<path>` URL ships**
    anywhere. This supersedes the de-vendor-and-reword plan in §2.2, §2.3, §2.6,
    §3.2, §3.3 and §3.5, and the open questions they raised (§9.2, §9.3, §9.16).
-   The approved root domain `sijilna.com` is the only sanctioned non-vendor
+   The approved root domain `mohamedlabs.com` is the only sanctioned non-vendor
    destination.
 3. **Vendor name: Sijilna.** The root composer package is `sijilna/crm` and the
    installer caption reads “a project by Sijilna” (§9.4, §9.9).
@@ -189,7 +189,7 @@ vendor-marked here ever renders.
 | File | Line | Key / location | Current | New |
 | --- | --- | --- | --- | --- |
 | `admin/src/Resources/lang/en/app.php` | 340 | `components.layouts.powered-by.description` | `Powered by :<vendor>, an open-source project by :webkul.` | `Powered by Sijilna.` — **applied** (no placeholder; see the note below) |
-| `admin/.../views/sessions/login.blade.php` | 107–110 | `@lang(... 'powered-by.description', [...])` | `'<vendor-key>' => '<a class="text-brandColor hover:underline " href="https://<vendor-domain>/"><vendor></a>'` and `'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>'` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">Sijilna</a>'` — **delete the `webkul` array entry** |
+| `admin/.../views/sessions/login.blade.php` | 107–110 | `@lang(... 'powered-by.description', [...])` | `'<vendor-key>' => '<a class="text-brandColor hover:underline " href="https://<vendor-domain>/"><vendor></a>'` and `'webkul' => '<a class="text-brandColor hover:underline " href="https://webkul.com/">Webkul</a>'` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://mohamedlabs.com/">Sijilna</a>'` — **delete the `webkul` array entry** |
 | `admin/.../views/sessions/forgot-password.blade.php` | 80–83 | same | same | same |
 | `admin/.../views/sessions/reset-password.blade.php` | 125–128 | same | same | same |
 
@@ -252,12 +252,12 @@ so both columns are user-visible.
 
 **This section is a deletion list, not a URL map (decision 2).** The support,
 documentation, extensions, API-docs, forum and video cards are removed; nothing
-on this page is re-pointed, and no `sijilna.com/<path>` is invented. The vendor
+on this page is re-pointed, and no `mohamedlabs.com/<path>` is invented. The vendor
 values leave the tree with the entries that carry them.
 
 | Line | Key | Disposition |
 | --- | --- | --- |
-| 9–10 | `services[0].url`, `.url_label` | **not named by decision 2** — the `cloud-hosting` card survives retitled `Self-hosted Deployment`; its vendor URL must go and no path may be invented, so both values fall back to the approved root domain: `https://sijilna.com/` and `sijilna.com` |
+| 9–10 | `services[0].url`, `.url_label` | **not named by decision 2** — the `cloud-hosting` card survives retitled `Self-hosted Deployment`; its vendor URL must go and no path may be invented, so both values fall back to the approved root domain: `https://mohamedlabs.com/` and `mohamedlabs.com` |
 | 16–17 | `services[1].url`, `.url_label` | **delete the entry** (support card — decision 2) |
 | 23–24 | `services[2].url`, `.url_label` | **delete the entry** (extensions card — decision 2) |
 | 33–34 | `resources[0].url`, `.url_label` | **delete the entry** (user documentation card — decision 2) |
@@ -265,11 +265,11 @@ values leave the tree with the entries that carry them.
 | 47–48 | `resources[2].url`, `.url_label` | **delete the entry** (API-docs card — decision 2) |
 | 57 | `community[0].url` | **delete the entry** (forum card — decision 2) |
 | 64 | `community[1].url` | **delete the entry** (video card — decision 2) |
-| 69 | `contact_url` | **not named by decision 2** — the vendor URL must go and no path may be invented: `https://sijilna.com/` (approved root domain) until a real contact page exists |
+| 69 | `contact_url` | **not named by decision 2** — the vendor URL must go and no path may be invented: `https://mohamedlabs.com/` (approved root domain) until a real contact page exists |
 
-A single `sijilna.com` root-domain fallback on the two surviving destinations is
+A single `mohamedlabs.com` root-domain fallback on the two surviving destinations is
 the whole of the non-vendor link surface that remains on this page; §9.2 and
-§9.3 are closed by decision 2, so **no invented `sijilna.com` path appears
+§9.3 are closed by decision 2, so **no invented `mohamedlabs.com` path appears
 anywhere in this deck**.
 
 ### 2.4 Admin — footer credit (`Config/core_config.php` is deliberately unedited)
@@ -280,24 +280,36 @@ anywhere in this deck**.
 
 The approved replacement value — applied by `Brand::FOOTER_CREDIT`, not by this
 line — is
-`مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.`
+`مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">Sijilna</a></span>.`
 The wording moved to Arabic on 2026-11-05: a footer credit is a **stored**
 setting, so one row renders the same words in every language, and the shipped
 English value left an Arabic install reading `Powered by … Sijilna.` at the
 bottom of the screen while the login page read `مدعوم من Sijilna.`. The English
-wording is kept as `Brand::FOOTER_CREDIT_EN` — nothing renders it — because it is
-what an untouched row on an existing installation still holds, and
-`2026_11_05_170000_repair_stale_change_log_labels_and_footer.php` matches on it
-(as stored, i.e. after `core()->sanitizeHtml()`) to tell a shipped row from an
-operator's own edit. An English install now reads `Powered by` on the login page
-and the Arabic credit at the bottom of the same screen; that is the trade the
-one-stored-row design forces.
+wording is kept as `Brand::FOOTER_CREDIT_EN` — nothing renders it — as the
+owned-domain English linked form an untouched row can still hold. The two footer
+migrations match the exact stored forms after `core()->sanitizeHtml()` to tell a
+shipped row from an operator's own edit: the historically shipped legacy-host
+linked Arabic and English credits (the retired unowned host) and the owned-domain
+linked Arabic and English credits. `2026_11_05_170000_repair_stale_change_log_labels_and_footer.php`
+moves the legacy-host and owned-domain English linked credits to the owned-domain
+Arabic linked credit, and `2026_12_20_000000_drop_website_link_from_footer_credit.php`
+moves the legacy-host and owned-domain linked Arabic and English credits to their
+plain wording. An English install now reads `Powered by` on the login page and the
+Arabic credit at the bottom of the same screen; that is the trade the one-stored-row
+design forces.
 
-Updated 2026-12-20 (operator request): the sijilna.com hyperlink was removed from
+Updated 2026-12-20 (operator request): the linked website hyperlink was removed from
 the footer credit. The shipped value is now plain text — `مدعوم من Sijilna.` (and
 `Powered by Sijilna.` for the `core_config.php` default) — in `Brand::FOOTER_CREDIT`,
 the provider fallback and the config default; `2026_12_20_000000_drop_website_link_from_footer_credit`
 rewrites a stored shipped row and leaves a customised row untouched.
+Updated 2026-12-23 (operator direction): the retired unowned domain was replaced
+throughout by the owned root `mohamedlabs.com`; `Brand::FOOTER_CREDIT_EN`, the two
+footer migrations' owned-domain linked constants and the support/contact links carry
+it now. The migrations still match the historically shipped legacy-host linked forms
+(assembled from fragments in migration code, never spelled verbatim) as well as the
+owned-domain linked forms; the migration `down()` restores only the owned-domain
+linked credit.
 `rgb(11, 60, 93)` is register blue `#0B3C5D` (10.80:1 on `#FAF7F1`, 11.55:1 on
 `#FFFFFF` — AA and AAA). It replaces the vendor blue `rgb(14, 144, 217)` not in
 the palette. The field type is a TinyMCE `editor` and the value passes through
@@ -369,7 +381,7 @@ flagged in §9.11.
 | " | 37 | `['Skip the server setup — run <vendor> on fast, secure,', …]` | **Accepted residual** — not rewritten |
 | " | 38 | `['cost-effective managed hosting that scales on demand.', …]` | **Accepted residual** — not rewritten |
 | " | 39 | `['Launch in minutes, without the infrastructure overhead.', …]` | **Accepted residual** — not rewritten (the line stays) |
-| " | 41 | `['→ vendor cloud-hosting URL', …]` | **Accepted residual** — not rewritten; no URL is invented |
+| " | 41 | `['→ https://mohamedlabs.com/', …]` | **Accepted residual** — copy stays; the URL is the owned root domain |
 | `installer/src/Templates/on-boarding.php` | 13 | `Welcome to the <info><vendor></info> project! <vendor> Community is an <comment>open-source CRM solution</comment>` | **Accepted residual** — not rewritten |
 | " | 16 | `Made with 💖  by the <vendor> Team. Happy helping :)` | **Accepted residual** — not rewritten |
 | `installer/src/Console/Commands/Installer.php` | 142 | `Step: Seeding basic data for <vendor> kickstart...` | `Step: Seeding basic data for Sijilna kickstart...` |
@@ -390,7 +402,7 @@ flagged in §9.11.
 | --- | --- | --- | --- | --- |
 | `packages/Webkul/Automation/src/Helpers/Entity/Activity.php` | 318 | iCal `PRODID` of activity invitations | `PRODID:-//<vendor>//<vendor>//EN` | `PRODID:-//Sijilna//Sijilna//EN` |
 | `.env.example` | 1 | `APP_NAME` | `APP_NAME='<vendor> CRM'` | `APP_NAME='Sijilna'` |
-| `.env.example` | 43 | `MAIL_FROM_ADDRESS` | `MAIL_FROM_ADDRESS=laravel@<vendor-domain>` | `MAIL_FROM_ADDRESS=support@sijilna.com` |
+| `.env.example` | 43 | `MAIL_FROM_ADDRESS` | `MAIL_FROM_ADDRESS=laravel@<vendor-domain>` | `MAIL_FROM_ADDRESS=support@mohamedlabs.com` |
 
 `APP_NAME` is what the transactional mail chrome prints: the header alt text at
 `admin/.../views/emails/layout.blade.php:20` is `alt="{{ config('app.name') }}"`
@@ -443,7 +455,7 @@ introduced.
 | File | Line | Key / location | Current | New |
 | --- | --- | --- | --- | --- |
 | `admin/src/Resources/lang/ar/app.php` | 340 | `components.layouts.powered-by.description` | `مدعوم من :<vendor>، وهو مشروع مفتوح المصدر من :webkul.` | `مدعوم من Sijilna.` — **applied**; the `من :<vendor>` shape below was not shipped, because the brand view renders the key with no arguments |
-| `admin/.../views/sessions/login.blade.php` | 107–110 | `<vendor-key>` / `'webkul'` | `…<vendor-domain>…><vendor></a>` + `…webkul.com…>Webkul</a>` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://sijilna.com/">سجلنا</a>'`, delete `'webkul'` |
+| `admin/.../views/sessions/login.blade.php` | 107–110 | `<vendor-key>` / `'webkul'` | `…<vendor-domain>…><vendor></a>` + `…webkul.com…>Webkul</a>` | `'sijilna' => '<a class="text-brandColor hover:underline " href="https://mohamedlabs.com/">سجلنا</a>'`, delete `'webkul'` |
 | `admin/.../views/sessions/forgot-password.blade.php` | 80–83 | same | same | same |
 | `admin/.../views/sessions/reset-password.blade.php` | 125–128 | same | same | same |
 
@@ -510,7 +522,7 @@ Same disposition as §2.3 — the file is locale-independent, so the Arabic UI
 shows the same URLs and labels: the support, documentation, extensions,
 API-docs, forum and video cards and their labels are deleted (decision 2), and
 the two destinations the decision does not name fall back to the approved root
-domain `https://sijilna.com/`. No separate Arabic values.
+domain `https://mohamedlabs.com/`. No separate Arabic values.
 
 ### 3.4 Footer credit
 
@@ -520,12 +532,12 @@ provider's `settings.footer.label` (`Brand::FOOTER_CREDIT`), **not** from
 `Config/core_config.php:73`, which stays unedited (§2.4). Latin `Sijilna` text in
 an Arabic admin footer is acceptable here (the brand name is Latin in the
 wordmark); the alternative is
-`<span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">سجلنا</a></span>`.
+`<span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">سجلنا</a></span>`.
 
 Recommended value, single string, both locales:
 
 ```html
-<span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">سجلنا</a></span> — <span style="color: rgb(11, 60, 93);">Sijilna</span>
+<span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">سجلنا</a></span> — <span style="color: rgb(11, 60, 93);">Sijilna</span>
 ```
 
 This is flagged in §9.7 as the one string that genuinely has to pick a language.
@@ -597,7 +609,7 @@ Characters, UTF-8, tags and placeholders included.
 | Help page lead paragraph (`help.index.description`) | `Everything you need to run Sijilna well — support, maintenance and documentation, plus a place to ask questions.` | 112 | 146 | wraps under the 3xl hero column, same class as before |
 | Help card description (`api-docs.description`) | `Full REST API reference with endpoints, authentication and examples to integrate Sijilna with your stack.` | 105 | 104 | **+1 char** — the only value in the deck that is not shorter |
 | Help card description (`cloud-hosting.description`) | `Sijilna runs on your own server. This covers installing it, updating it and backing it up.` | 90 | 116 | 3-column grid card, shorter |
-| Help card URL label (`url_label`) | `sijilna.com` | 12 | 25 | shorter; only the surviving self-hosted card keeps a link (decision 2) |
+| Help card URL label (`url_label`) | `mohamedlabs.com` | 15 | 25 | shorter; only the surviving self-hosted card keeps a link (decision 2) |
 | Footer credit (`powered-by.description`) | `Powered by :sijilna.` | 19 | 54 | much shorter |
 | Footer credit, rendered value (§2.4; provider `settings.footer.label` = `Brand::FOOTER_CREDIT`, `core_config.php:73` unedited) | see §2.4 | 114 | 250 | halved; fixed bottom bar |
 | Footer credit, bilingual variant (§3.4; same provider key, or the seeded row) | see §3.4 | 155 | 250 | still shorter than the old value |
@@ -825,7 +837,7 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
    to assert a new Help label. The “after §2.3 it must assert the new label”
    instruction this item used to carry is withdrawn.
 3. **`HtmlSanitizationTest.php:38`** now uses the brand string as its
-   sanitisation fixture (the vendor domain and wordmark → `sijilna.com`/`Sijilna`); it
+   sanitisation fixture (the vendor domain and wordmark → `mohamedlabs.com`/`Sijilna`); it
    proves sanitisation, not branding, so do not read it as a surface. The swap
    is merge debt — see `rebrand-boundary.md`.
 4. **Built assets.** `public/admin/build/assets/` ships `logo-Bjh7YAuF.svg`,
@@ -845,10 +857,10 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
    screen and the mail chrome only; nothing in the admin's working screens, and
    the footer credit is **not** its home — that suggestion was wrong.
 2. **Invented Sijilna URLs — RESOLVED (decision 2).** No invented
-   `sijilna.com/<path>` ships. The Help cards and the installer completion-step
+   `mohamedlabs.com/<path>` ships. The Help cards and the installer completion-step
    cards are deleted (§2.3, §2.6), and the two destinations decision 2 does not
    name — the surviving self-hosted card and `contact_url` — fall back to the
-   approved root domain `https://sijilna.com/`. The dead-link risk this item
+   approved root domain `https://mohamedlabs.com/`. The dead-link risk this item
    described is gone because the links are gone.
 3. **The community block — RESOLVED (decision 2).** The forum and video cards
    are deleted, not linked: `community[0]`, `community[1]` and the
@@ -931,7 +943,7 @@ command (`add`, `commit`, `stash`, `checkout`, `restore`, `clean`) was run.
     `installation-completed.sijilna-forums` and `.explore-sijilna-extensions`
     label the deleted completion-step cards, so the keys are deleted with the
     anchors (`index.blade.php:1027`, `:1034`); no vendor forum URL and no
-    invented `sijilna.com` path is involved.
+    invented `mohamedlabs.com` path is involved.
 17. **The info toast's blue — RESOLVED (decision 6): accepted as a fifth
     residual.** Accepted 2026-10-17 by the operator.
     `packages/Webkul/Admin/src/Resources/views/components/flash-group/item.blade.php`

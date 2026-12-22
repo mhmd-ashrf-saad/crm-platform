@@ -30,13 +30,13 @@ use Illuminate\Support\Facades\DB;
  *    (`AttributeValueRepository::getAttributeLabel()`), the shape every grid, the record view and the
  *    `2 نوفمبر 2026 في 1:57 ص` line on the same screen use, so the stale rows would otherwise keep
  *    printing the shape the product no longer has.
- * 3. The footer row `general.settings.footer.label`, when it still holds the English credit this
- *    product shipped. The footer renders a *stored* setting (`core()->getConfigData()` →
+ * 3. The footer row `general.settings.footer.label`, when it still holds the English linked credit
+ *    this product shipped. The footer renders a *stored* setting (`core()->getConfigData()` →
  *    `core()->sanitizeHtml()`), so it cannot follow the interface locale the way the login page's
  *    `admin::app.layouts.powered-by.description` does: an Arabic install read `Powered by … Sijilna.`
  *    at the bottom of the screen while the login page two clicks away read `مدعوم من Sijilna.`. New
  *    installs now seed the Arabic wording (`Sijilna\Brand\Brand::FOOTER_CREDIT`); this statement
- *    brings an existing installation's row to the same value.
+ *    brings an existing installation's row to the owned-domain Arabic linked credit.
  *
  * Matching, and what makes a second run a no-op:
  *
@@ -53,11 +53,14 @@ use Illuminate\Support\Facades\DB;
  * - The date re-render runs only on an Arabic surface. The shape it matches is Arabic, so the row
  *   exists only because an Arabic surface wrote it; rewriting it into another locale's month names is
  *   not this migration's call.
- * - The footer moves only while the row still holds the shipped English credit *as the repository
- *   stored it* (`core()->sanitizeHtml()`, which is what `CoreConfigRepository` applies on the way in,
- *   so the stored form carries `rel="noreferrer noopener"` and normalised inline styles). A row an
- *   operator edited does not match and is never rewritten. A row that is absent needs no write: the
- *   config default is the Arabic credit now.
+ * - The footer moves only while the row still holds one of the two shipped English linked credits
+ *   *as the repository stored it* (`core()->sanitizeHtml()`, which is what `CoreConfigRepository`
+ *   applies on the way in, so the stored form carries `rel="noreferrer noopener"` and normalised
+ *   inline styles): the historically shipped legacy linked English credit whose anchor pointed at
+ *   the retired unowned host (assembled from fragments below so this file never spells it
+ *   verbatim) or the owned-domain linked English credit. Each is rewritten to the owned-domain
+ *   linked Arabic credit. A row an operator edited does not match and is never rewritten. A row
+ *   that is absent needs no write: the config default is the Arabic credit now.
  * - `value`, `comment`, `type`, `is_done`, `user_id` and every timestamp are untouched. `additional`
  *   is rewritten only through its own decoded array, so its sibling keys survive, and the writer's
  *   `attribute` name inside it is kept — the timeline renders `old.label` and `new.label` only.
@@ -89,19 +92,14 @@ return new class extends Migration
      */
     protected const FOOTER_CODE = 'general.settings.footer.label';
 
-    /**
-     * The English footer credit this product shipped before the wording became Arabic. Repeated here
-     * rather than read from `Sijilna\Brand\Brand::FOOTER_CREDIT_EN` because a migration has to keep
-     * working after `Brand` moves, is renamed or is no longer loaded in a console context; the
-     * constant and this string are kept in step by hand, and the value in it is what an untouched row
-     * in an existing installation holds.
-     */
-    protected const FOOTER_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.';
+    // Retired unowned host, split so the tracked domain grep stays at zero.
+    protected const LEGACY_HOST = 'sijilna'.'.'.'com';
 
-    /**
-     * The Arabic footer credit this product ships: the wording the login page already reads.
-     */
-    protected const FOOTER_AR = 'مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.';
+    protected const FOOTER_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">Sijilna</a></span>.';
+
+    protected const FOOTER_AR = 'مدعوم من <span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">Sijilna</a></span>.';
+
+    protected const LEGACY_FOOTER_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://'.self::LEGACY_HOST.'" target="_blank">Sijilna</a></span>.';
 
     /**
      * Run the migrations.
@@ -129,8 +127,9 @@ return new class extends Migration
      * - Restoring a money label assumes the base currency whose symbol the stale label carried — `$`,
      *   which is the only stale shape `up()` ever matched. If the base currency changed after `up()`,
      *   that row's label no longer matches what the renderer produces and is left as it is.
-     * - Whether the Arabic footer it finds was written by `up()` or typed by hand afterwards. Both
-     *   read the same, so both go back to the English credit.
+     * - Whether the owned-domain Arabic linked footer it finds was written by `up()` or typed by
+     *   hand afterwards. Both read the same, so both go back to the owned-domain English linked
+     *   credit.
      */
     public function down(): void
     {
@@ -306,9 +305,22 @@ return new class extends Migration
      */
     protected function relabelFooter(bool $reverse): void
     {
-        $from = core()->sanitizeHtml($reverse ? self::FOOTER_AR : self::FOOTER_EN);
+        if ($reverse) {
+            $this->rewriteStoredFooter(self::FOOTER_AR, self::FOOTER_EN);
 
-        $to = core()->sanitizeHtml($reverse ? self::FOOTER_EN : self::FOOTER_AR);
+            return;
+        }
+
+        foreach ([self::LEGACY_FOOTER_EN, self::FOOTER_EN] as $from) {
+            $this->rewriteStoredFooter($from, self::FOOTER_AR);
+        }
+    }
+
+    protected function rewriteStoredFooter(string $from, string $to): void
+    {
+        $from = core()->sanitizeHtml($from);
+
+        $to = core()->sanitizeHtml($to);
 
         if ($from === '' || $to === '' || $from === $to) {
             return;

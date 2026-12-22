@@ -218,7 +218,7 @@
                             Operator decision 3: the caption names the product, not the vendor.
                             The two vendor anchors that stood here
                             are deleted rather than re-pointed, and the caption comes from the
-                            brand config so no invented sijilna.com path ships either.
+                            brand config so no invented mohamedlabs.com path ships either.
                         -->
                         <p class="t-installer__note">
                             {{ app()->getLocale() === 'ar' ? config('sijilna.installer.caption_ar') : config('sijilna.installer.caption_en') }}

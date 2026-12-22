@@ -8,7 +8,7 @@
      * cards rather than re-pointing them at URLs that were never chosen. The
      * card data itself comes from the `support` config key, which
      * BrandingServiceProvider overrides, so nothing on this page names a
-     * vendor and no invented sijilna.com path ships.
+     * vendor and no invented mohamedlabs.com path ships.
      *
      * The hero, the services grid and the "still need help" block are unchanged
      * from core, including the icon map, so an upstream change to those parts
