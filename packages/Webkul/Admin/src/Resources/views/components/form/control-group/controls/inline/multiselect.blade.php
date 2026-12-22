@@ -9,7 +9,7 @@
     :allow-edit="{{ $allowEdit ? 'true' : 'false' }}"
 >
     <div class="group w-full max-w-full hover:rounded-sm">
-        <div class="rounded-xs flex h-[34px] items-center pl-2.5 text-left">
+        <div class="rounded-xs flex h-[34px] items-center ps-2.5 text-start">
             <div class="shimmer h-5 w-48 rounded border border-transparent"></div>
         </div>
     </div>
@@ -35,7 +35,7 @@
                 />
 
                 <div
-                    class="group relative h-[18px] !w-full pl-2.5"
+                    class="group relative h-[18px] !w-full ps-2.5"
                     :style="{ 'text-align': position }"
                 >
                     <span class="cursor-pointer truncate rounded">
@@ -51,14 +51,14 @@
                             @{{ selectedValue }}
                         </span>
 
-                        <div class="-mt-2 ml-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
+                        <div class="-mt-2 ms-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
                     </div>
                 </div>
 
                 <template v-if="allowEdit">
                     <i
                         @click="toggle"
-                        class="icon-edit phttp://192.168.15.43/test/-0.5 cursor-pointer rounded text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 ltr:mr-1 rtl:ml-1"
+                        class="icon-edit phttp://192.168.15.43/test/-0.5 cursor-pointer rounded text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 me-1"
                     ></i>
                 </template>
             </div>
@@ -72,12 +72,12 @@
             ref="dropdownContainer"
             v-if="isEditing"
         >
-            <div class="flex min-h-[38px] w-full items-center rounded border border-gray-300 px-2.5 py-1.5 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400 ltr:pr-16 rtl:pl-16">
+            <div class="flex min-h-[38px] w-full items-center rounded border border-gray-300 px-2.5 py-1.5 text-sm font-normal text-gray-800 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400 pe-16">
                 <ul class="flex flex-wrap items-center gap-1">
                     <li
                         v-for="option in tempOptions"
                         :key="option.id"
-                        class="flex items-center gap-1 rounded-md bg-slate-100 pl-2 dark:bg-gray-800 dark:text-white"
+                        class="flex items-center gap-1 rounded-md bg-slate-100 ps-2 dark:bg-gray-800 dark:text-white"
                     >
                         <input
                             type="hidden"
@@ -86,7 +86,7 @@
                         />
                 
                         <div
-                            class="relative h-[18px] pl-2.5"
+                            class="relative h-[18px] ps-2.5"
                             :style="{ 'text-align': position }"
                         >
                             <!-- Wrap the text and tooltip in a group class for hover tracking -->
@@ -105,7 +105,7 @@
                                         @{{ option.name }}
                                     </span>
                 
-                                    <div class="-mt-2 ml-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
+                                    <div class="-mt-2 ms-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
                                 </div>
                             </div>
                         </div>
@@ -130,7 +130,7 @@
                     <li 
                         v-for="option in options" 
                         :key="option.id"
-                        class="cursor-pointer rounded px-4 py-2 text-gray-800 transition-colors hover:bg-blue-100 dark:text-white dark:hover:bg-gray-950 ltr:pr-16 rtl:pl-16"
+                        class="cursor-pointer rounded px-4 py-2 text-gray-800 transition-colors hover:bg-blue-100 dark:text-white dark:hover:bg-gray-950 pe-16"
                         @click="addOption(option)"
                     >
                         @{{ option.name }}
@@ -139,10 +139,10 @@
             </div>
                 
             <!-- Action Buttons -->
-            <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 ltr:right-2 rtl:left-2">
+            <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 end-2">
                 <button
                     type="button"
-                    class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 ltr:rounded-l-md rtl:rounded-r-md"
+                    class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 rounded-s-md"
                     @click="save"
                 >
                     <i class="icon-tick text-md cursor-pointer font-bold text-green-600 dark:!text-green-600" />
@@ -150,7 +150,7 @@
             
                 <button
                     type="button"
-                    class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 ltr:rounded-r-md rtl:rounded-l-md"
+                    class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 rounded-e-md"
                     @click="cancel"
                 >
                     <i class="icon-cross-large text-md cursor-pointer font-bold text-red-600 dark:!text-red-600" />

@@ -32,7 +32,7 @@
                                 @lang('admin::app.leads.common.products.amount')
                             </x-admin::table.th>
 
-                            <x-admin::table.th class="text-right">
+                            <x-admin::table.th class="text-end">
                                 @lang('admin::app.leads.common.products.action')
                             </x-admin::table.th>
                         </x-admin::table.thead.tr>
@@ -108,7 +108,7 @@
 
             <!-- Product Quantity -->
             <x-admin::table.td
-                class="text-right"
+                class="text-end"
                 :data-label="trans('admin::app.leads.common.products.quantity')"
             >
                 <x-admin::form.control-group>
@@ -127,7 +127,7 @@
 
             <!-- Price -->
             <x-admin::table.td
-                class="text-right"
+                class="text-end"
                 :data-label="trans('admin::app.leads.common.products.price')"
             >
                 <x-admin::form.control-group>
@@ -147,7 +147,7 @@
 
             <!-- Amount -->
             <x-admin::table.td
-                class="text-right"
+                class="text-end"
                 :data-label="trans('admin::app.leads.common.products.amount')"
             >
                 <x-admin::form.control-group>
@@ -166,7 +166,7 @@
             </x-admin::table.td>
 
             <!-- Action -->
-            <x-admin::table.td class="line-items-action text-right">
+            <x-admin::table.td class="line-items-action text-end">
                 <x-admin::form.control-group >
                     <i
                         @click="removeProduct"

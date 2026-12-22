@@ -20,16 +20,14 @@
         <template v-slot:header="{ toggle, isOpen }">
             {{--
                 The header is a fixed row of the panel (`shrink-0`), and the close control is anchored
-                to the panel's physical right corner in both reading directions, exactly like the filter
-                drawer's (`components/drawer/index.blade.php`): riding the end of the flex row put it on
-                the physical *left* in RTL, the opposite corner from the drawer's. `pr-10` reserves the
-                corner the control occupies so header content never runs under it; it is a physical
-                reserve, matching the control's physical position.
+                at the panel's inline-end corner (`end-2`: right in LTR, left in RTL), exactly like the
+                filter drawer's (`components/drawer/index.blade.php`). `pe-10` reserves that corner so
+                header content never runs under the control.
             --}}
-            <div {{ $header->attributes->merge(['class' => 'relative flex w-full shrink-0 items-center justify-between gap-2.5 border-b px-4 py-3 pr-10 dark:border-gray-800']) }}>
+            <div {{ $header->attributes->merge(['class' => 'relative flex w-full shrink-0 items-center justify-between gap-2.5 border-b px-4 py-3 pe-10 dark:border-gray-800']) }}>
                 {{ $header }}
 
-                <div class="absolute inset-y-0 right-2 flex items-center">
+                <div class="absolute inset-y-0 end-2 flex items-center">
                     <span
                         class="icon-cross-large cursor-pointer text-3xl hover:rounded-md hover:bg-gray-100 dark:hover:bg-gray-950"
                         tabindex="0"
@@ -233,10 +231,10 @@
                         'center': 'items-center justify-center',
                         'top-center': 'top-4',
                         'bottom-center': 'bottom-4',
-                        'bottom-right': 'bottom-4 right-4',
-                        'bottom-left': 'bottom-4 left-4',
-                        'top-right': 'top-4 right-4',
-                        'top-left': 'top-4 left-4',
+                        'bottom-right': 'bottom-4 end-4',
+                        'bottom-left': 'bottom-4 start-4',
+                        'top-right': 'top-4 end-4',
+                        'top-left': 'top-4 start-4',
                     }[this.position];
                 },
 

@@ -323,7 +323,7 @@ that face an `!important` that is already in the markup or in Tailwind's own out
 | Item | Where |
 | ---- | ----- |
 | record detail, kanban and dashboard surfaces | closed by `crm-7qu.19` (slice 4b, below) |
-| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6, below) |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6) and its logical-utility follow-up `crm-e2sj.2` (below) |
 | dark-mode parity audit of the new component tokens | `crm-7qu.15` |
 | the tags component's own six-colour swatch dots (`backgroundColors` in `components/tags/index.*`) | still the stored Tailwind hexes; only the chip itself reads the tag tokens |
 | `flash-group` info toast `#0E90D9` | accepted residual, `rebrand-boundary.md` |
@@ -371,7 +371,7 @@ escaping Tailwind's arbitrary-value syntax and without depending on class order.
 | a collapse/expand control on a kanban stage | there is none in the core kanban markup (`leads/index/kanban.blade.php` has only the stage header, the add button and the total/progress row), so there is nothing to restyle |
 | a dedicated column drag-over class | vuedraggable (SortableJS) exposes only `draggable-ghost` (styled here) and the default `sortable-chosen`/`sortable-drag`/`sortable-placeholder` on the item; no class lands on the target column, so the ghost is the drop affordance this slice styles |
 | a dashboard chart empty state's action | the five dashboard empty states carry no action button in the core markup; the action-carrying empty states (`secondary-button`, restyled in 4a) are the products and quotes relationship panels and an empty kanban column |
-| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6, below) |
+| full logical-property pass over the existing physical utilities (`ltr:`/`rtl:` pairs, `pl-`/`pr-`) | closed by `crm-7qu.16` (slice 6) and its logical-utility follow-up `crm-e2sj.2` (below) |
 | dark-mode parity audit of every new component token | `crm-7qu.15` (this slice restated every alias whose meaning changes in `.dark` and verified the three archetypes in Chromium) |
 | `.text-brandColor` outside the three archetypes (mail, settings, products, etc.) | the dark brand-ink rule is global because the brand colour is mode-invariant; any surface it moves in dark is an intended contrast fix |
 | the tags component's own six-colour swatch dots | still the stored Tailwind hexes (as in 4a) |
@@ -447,6 +447,11 @@ Brand-package views; no core view and no core stylesheet was edited.
   chrome; its `.dark` wrapper is an internal panel, not the `html.dark` mode.
 
 ## Arabic RTL pass, slice 6 (crm-7qu.16)
+
+> **Superseded by the logical-direction pass (`crm-e2sj.2`, below).** The views now carry logical
+> direction utilities, the RTL MIRROR block is deleted from `components.css` and the generated
+> `sijilna-tokens.css`, and `RtlMirrorStylesheetTest.php` forbids physical direction utilities in
+> the views. The record below is slice 6's history.
 
 Branch `feat/rtl-pass` (base `4ab1fd4a4`), 2026-12-20. One pass over the stylesheets we own plus a
 brand-served mirror block; **no core view was rewritten**, so the 513 physical direction utilities
@@ -559,13 +564,50 @@ What the admin does, and where it deliberately differs:
 | Letter-spacing | Forbidden on Arabic: `--sijilna-text-caption-ar-tracking` is `normal` and `:lang(ar) .sijilna-type-numeric` forces `letter-spacing: normal` because tracking breaks the joining script. |
 | Truncation | `truncate` stays; Arabic words are shorter (Carbon/Twenty), so the recorded column widths truncate less in Arabic than in Latin. |
 | Mixed Arabic + Latin in one cell | No `dir="ltr"` spans are added: the bidi algorithm keeps a Latin run or number LTR inside an RTL paragraph, cells right-align (`text-align: start`), and the email/phone/date fields that must read LTR carry their own `dir="ltr"` in the views. |
-| Icons | Purely directional glyphs are reflected in RTL (`transform: scaleX(-1)`): `icon-reply`, `icon-reply-all`, `icon-forward` and `icon-right-arrow` from the brand token stylesheet (the tree toggle's inline `<i>` also gets `display: inline-block`; glyphs already paired with `rtl:`/`ltr:` variants are excluded), and the Brand installer override carries the same mirror for its `icon-right-arrow` arrows because that installer page does not link the token stylesheet. Glyphs already shipped as `rtl:`/`ltr:` pairs (pagination arrows, sidebar chevrons) keep their own swap; logos, the clock, media controls and charts are not mirrored (Carbon). |
+| Icons | The tree toggle pairs its collapsed `icon-right-arrow` with `rtl:icon-left-arrow` (the only bare directional arrow left in the admin views; pagination and filter already carry their own `rtl:` glyph pairs), and the Brand installer override keeps its inline `html[dir="rtl"] .icon-right-arrow` rule. No global glyph-reflection rule remains after the mirror block was deleted; logos, the clock, media controls and charts are not mirrored (Carbon). |
 
+## Logical direction pass (crm-e2sj.2)
+
+The follow-up to slice 6 deletes the hand-written mirror instead of extending it. Every bare or
+`ltr:`/`rtl:`-paired physical direction utility in the Admin, Brand, WebForm, Installer and Ui
+view/JS templates moved to Tailwind 3.4's logical utilities (`pl`/`pr` -> `ps`/`pe`, `ml`/`mr` ->
+`ms`/`me`, `left`/`right` -> `start`/`end`, `text-left`/`text-right` -> `text-start`/`text-end`,
+`border-l`/`border-r` -> `border-s`/`border-e`, `rounded-l-*`/`rounded-r-*` -> `rounded-s-*` /
+`rounded-e-*`, `float-right` -> `float-end`); `ltr:`/`rtl:` pairs whose only difference was the
+physical side collapse onto the single logical utility, and `space-x-1` became `gap-1` on its flex
+row. The drawer and modal header reserves are now logical end too (`pr-10` -> `pe-10`, `right-2` ->
+`end-2`), so the reserve follows the close control in both directions. Counts (class-attribute
+occurrences, 55 Admin Blade files): 340 migrated - `ml-*` 51, `mr-*` 39, `pl-*` 57, `pr-*` 32,
+`left-*` 26, `right-*` 35, `rounded-l-*` 30, `rounded-r-*` 28, `text-left`/`text-right` 44,
+`border-l` 1, `float-*` 1, `space-x-1` 1 - plus the modal component's runtime `right-4`/`left-4`
+position strings; no spacing value, size, colour or layout structure changed.
+
+Deleted: the `RTL MIRROR` section of `packages/Sijilna/Brand/tokens/components.css` (comment + 48
+`html[dir="rtl"] [class~=...]` rules, directional-glyph reflections included) and its generated copy
+in `sijilna-tokens.css`; `make tokens` regenerates cleanly and no `html[dir="rtl"] [class~=` rule
+remains in the generated or built CSS.
+
+Exceptions kept physical (allowlisted with their reason in `tests/Feature/RtlMirrorStylesheetTest.php`):
+`left-1/2` with `-translate-x-1/2` (3 centres), `translate-x-0` / `translate-x-full` /
+`-translate-x-full` transform endpoints (drawer, notification and toggle transitions), the
+`position="right"` drawer panel's deliberate physical `right-0` pin, and the both-edge identity pair
+rule (`left-0 right-0`, `left-[6px] right-[6px]`; no current occurrence). `space-x-1` needed no `rtl:`
+variant because `gap-1` is its flex equivalent; `bg-gradient-to-r` has no occurrence in the views.
+
+`tests/Feature/RtlMirrorStylesheetTest.php` now (4 cases): keeps the no-physical-direction check on
+`app.css` and the token stylesheet; scans every `.blade.php`, `.vue` and `.js` template under Admin,
+Installer, WebForm, Brand and Ui (class attributes, bound class literals, merge bags, `@class`
+arrays and quoted literals in scripts/templates) and fails listing `file:line token` for any physical
+direction utility outside the allowlist; asserts the `RTL MIRROR` marker and every `html[dir="rtl"]`
+selector are gone from `components.css` and generated `sijilna-tokens.css`; and asserts the built
+Admin stylesheet serves app.css's direction rules (`.dark[dir=rtl] .stage:before`,
+`[dir=rtl] .custom-select`) plus the logical utilities, with no mirror selector in any built
+stylesheet.
 
 ## Related
 
 - Canonical token source (values, dark, density, tiers, rationale) → `packages/Sijilna/Brand/tokens/sijilna-tokens.json`
-- Hand-written component rules and RTL mirror → `packages/Sijilna/Brand/tokens/components.css`
+- Hand-written component rules (no RTL mirror; direction lives in the views' logical utilities) → `packages/Sijilna/Brand/tokens/components.css`
 - Generator → `scripts/build-tokens.php` (`make tokens`, `make tokens-check`)
 - Token values and their source → `docs/design/rebrand-palette-directions.md` section A
 - The generated token stylesheet → `packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css`

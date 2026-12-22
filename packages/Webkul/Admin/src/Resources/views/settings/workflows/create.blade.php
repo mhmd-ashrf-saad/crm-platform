@@ -240,7 +240,7 @@
 
                                 <x-admin::form.control-group.control
                                     type="select"
-                                    class="ltr:pr-10 rtl:pl-10"
+                                    class="pe-10"
                                     id="condition_type"
                                     name="condition_type"
                                     v-model="conditionType"
@@ -848,7 +848,7 @@
                     </div>
                 </x-admin::table.td>
 
-                <x-admin::table.td class="text-right">
+                <x-admin::table.td class="text-end">
                     <span
                         class="icon-delete cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
                         @click="removeAction"

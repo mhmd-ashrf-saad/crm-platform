@@ -50,7 +50,7 @@
                                 <div class="relative rounded border border-gray-300 p-2 hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:hover:border-gray-400 dark:focus:border-gray-400" role="button">
                                     <input
                                         type="text"
-                                        class="w-full cursor-pointer pr-6 dark:bg-gray-900 dark:text-gray-300"
+                                        class="w-full cursor-pointer pe-6 dark:bg-gray-900 dark:text-gray-300"
                                         placeholder="@lang('admin::app.components.tags.index.placeholder')"
                                         v-model.lazy="searchTerm"
                                         v-debounce="500"
@@ -58,13 +58,13 @@
 
                                     <template v-if="! isSearching">
                                         <span
-                                            class="absolute right-1.5 top-1.5 text-2xl"
+                                            class="absolute end-1.5 top-1.5 text-2xl"
                                             :class="[searchTerm.length >= 2 ? 'icon-up-arrow' : 'icon-down-arrow']"
                                         ></span>
                                     </template>
 
                                     <template v-else>
-                                        <x-admin::spinner class="absolute right-2 top-2" />
+                                        <x-admin::spinner class="absolute end-2 top-2" />
                                     </template>
                                 </div>
 

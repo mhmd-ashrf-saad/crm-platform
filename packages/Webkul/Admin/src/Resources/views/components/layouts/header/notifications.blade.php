@@ -53,7 +53,7 @@
                             unread notifications is readable without opening anything.
                         -->
                         <span
-                            class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
+                            class="absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
                             data-testid="notifications.count"
                             v-if="unreadCount"
                             v-text="unreadCount > 99 ? '99+' : unreadCount"
@@ -130,7 +130,7 @@
                     pre-built and carries no responsive position utilities.
                 -->
                 <div
-                    class="absolute top-full z-[1000] mt-1 flex max-h-[420px] w-[360px] flex-col overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900 ltr:right-0 rtl:left-0"
+                    class="absolute top-full z-[1000] mt-1 flex max-h-[420px] w-[360px] flex-col overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900 end-0"
                     data-testid="notifications.panel"
                     :style="panelStyle"
                     v-if="isOpen"

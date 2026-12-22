@@ -24,19 +24,19 @@
                                 @lang('admin::app.leads.view.products.product-name')
                             </x-admin::table.th>
 
-                            <x-admin::table.th class="ltr:text-left rtl:text-right">
+                            <x-admin::table.th class="text-start">
                                 @lang('admin::app.leads.view.products.quantity')
                             </x-admin::table.th>
 
-                            <x-admin::table.th class="ltr:text-left rtl:text-right">
+                            <x-admin::table.th class="text-start">
                                 @lang('admin::app.leads.view.products.price')
                             </x-admin::table.th>
 
-                            <x-admin::table.th class="ltr:text-left rtl:text-right">
+                            <x-admin::table.th class="text-start">
                                 @lang('admin::app.leads.view.products.amount')
                             </x-admin::table.th>
 
-                            <x-admin::table.th class="ltr:text-right rtl:text-left">
+                            <x-admin::table.th class="text-end">
                                 @lang('admin::app.leads.view.products.action')
                             </x-admin::table.th>
                         </x-admin::table.thead.tr>
@@ -144,7 +144,7 @@
             </x-admin::table.td>
 
             <!-- Product Quantity -->
-            <x-admin::table.td class="!px-4 ltr:text-right rtl:text-left">
+            <x-admin::table.td class="!px-4 text-end">
                 <v-form v-slot="{ errors }" @keydown.enter.prevent>
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
@@ -165,7 +165,7 @@
             </x-admin::table.td>
 
             <!-- Price -->
-            <x-admin::table.td class="!px-4 ltr:text-right rtl:text-left">
+            <x-admin::table.td class="!px-4 text-end">
                 <v-form v-slot="{ errors }" @keydown.enter.prevent>
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
@@ -187,7 +187,7 @@
             </x-admin::table.td>
 
             <!-- Total -->
-            <x-admin::table.td class="!px-4 ltr:text-right rtl:text-left">
+            <x-admin::table.td class="!px-4 text-end">
                 <v-form v-slot="{ errors }" @keydown.enter.prevent>
                     <x-admin::form.control-group class="!mb-0">
                         <x-admin::form.control-group.control
@@ -208,7 +208,7 @@
             </x-admin::table.td>
 
             <!-- Action -->
-            <x-admin::table.td class="ltr:text-right rtl:text-left">
+            <x-admin::table.td class="text-end">
                 <x-admin::form.control-group class="!mb-0">
                     <i
                         @click="removeProduct"

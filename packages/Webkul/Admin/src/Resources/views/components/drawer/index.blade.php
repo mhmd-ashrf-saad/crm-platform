@@ -28,20 +28,19 @@
     @isset($header)
         <template v-slot:header="{ close }">
             {{--
-                `pr-10` reserves the corner the close control is anchored to, so header content never runs
-                under it. It is a physical (not mirrored) reserve because the control is on the physical
-                right in both directions, and it replaces the old `max-sm:px-4`, whose right padding would
-                have overridden the reserve on small screens.
+                `pe-10` reserves the inline-end corner the close control is anchored to, so header
+                content never runs under it. The reserve is logical like the control: both sit at the
+                inline end (right in LTR, left in RTL), replacing the old `max-sm:px-4`, whose right
+                padding would have overridden the reserve on small screens.
             --}}
-            <div {{ $header->attributes->merge(['class' => 'relative flex justify-between items-center gap-y-2.5 border-b p-3 pr-10 dark:border-gray-800']) }}>
+            <div {{ $header->attributes->merge(['class' => 'relative flex justify-between items-center gap-y-2.5 border-b p-3 pe-10 dark:border-gray-800']) }}>
                 {{ $header }}
 
                 <!--
-                    The panel is pinned to the physical right edge, so the close control is too, in
-                    both reading directions. It sits outside the flex flow, anchored to the panel
-                    corner -- riding the end of the row would put it on the left in RTL.
+                    The close control is anchored to the panel's inline-end corner (`end-2`) so the
+                    header's `pe-10` reserve follows it in both directions.
                 -->
-                <div class="absolute inset-y-0 right-2 flex items-center">
+                <div class="absolute inset-y-0 end-2 flex items-center">
                     <span
                         class="icon-cross-large cursor-pointer text-3xl hover:rounded-md hover:bg-gray-100 dark:hover:bg-gray-950"
                         tabindex="0"
@@ -127,7 +126,7 @@
                         // `right` pins the panel to the physical right edge in both directions, so the
                         // RTL side is stated rather than left to be inferred from a missing flip.
                         'inset-y-0 ltr:right-0 rtl:right-0': position == 'right',
-                        'inset-y-0 ltr:left-0 rtl:right-0': position == 'left'
+                        'inset-y-0 start-0': position == 'left'
                     }"
                     :style="'width:' + width"
                     v-if="isOpen"

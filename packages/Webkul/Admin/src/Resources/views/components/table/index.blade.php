@@ -24,7 +24,7 @@
     does not get the marker.
 --}}
 <div class="w-full overflow-x-auto xl:overflow-x-visible" data-e2e-shared-table>
-    <table {{ $attributes->merge(['class' => 'w-full border border-gray-300 text-left text-sm dark:border-gray-800 xl:table-fixed 3xl:min-w-[800px]']) }}>
+    <table {{ $attributes->merge(['class' => 'w-full border border-gray-300 text-start text-sm dark:border-gray-800 xl:table-fixed 3xl:min-w-[800px]']) }}>
         {{ $slot }}
     </table>
 </div>

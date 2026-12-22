@@ -4,7 +4,7 @@
             <div class="flex items-center gap-6">
                 <div class="relative flex items-center">
                     <div class="flex items-center justify-center gap-1.5">
-                        <div class="shimmer absolute right-8 h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-white"></div>
+                        <div class="shimmer absolute end-8 h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-white"></div>
 
                         <div class="shimmer h-6 w-6"></div>
                     </div>
@@ -22,7 +22,7 @@
                     <div class="shimmer h-6 w-[650px]"></div>
                 </div>
             
-                <div class="min-w-[80px] flex-shrink-0 text-right">
+                <div class="min-w-[80px] flex-shrink-0 text-end">
                     <div class="shimmer h-[17px] w-[100px]"></div>
                 </div>
             </div>

@@ -31,13 +31,13 @@
                     <!-- Search Panel -->
                     <div class="flex max-w-[445px] items-center max-sm:w-full max-sm:max-w-full">
                         <div class="relative w-full">
-                            <div class="icon-search absolute top-1.5 flex items-center text-2xl ltr:left-3 rtl:right-3"></div>
+                            <div class="icon-search absolute top-1.5 flex items-center text-2xl start-3"></div>
 
                             <input
                                 type="text"
                                 name="search"
                                 :value="getSearchedValues('all')"
-                                class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400 ltr:pl-10 ltr:pr-3 rtl:pl-3 rtl:pr-10"
+                                class="block w-full rounded-lg border border-gray-300 bg-white py-1.5 leading-6 text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400 ps-10 pe-3"
                                 placeholder="@lang('admin::app.components.datagrid.toolbar.search.title')"
                                 autocomplete="off"
                                 @keyup.enter="search"

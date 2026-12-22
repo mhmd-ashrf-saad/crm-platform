@@ -216,7 +216,7 @@ New components write **only** logical properties. Physical `left`/`right`/`top`/
 /* rejected */ margin-left / padding-right / left / right / border-left / border-radius: 4px 0 0 4px / text-align: left
 ```
 
-- **Box-shadow has no logical form.** Twenty's sidebar shadow is `-4px 4px 4px 0 rgb(… / .005)` — a *physical* negative x. It is mirrored explicitly: `[dir="rtl"] .t-drawer-edge { --tw-shadow-x: 4px; }` via a `--t-ui-shadow-x` custom property on the element, not a second rule duplicating the box-shadow (that is the physical declaration the old token layer's mirror block was built to patch; do not repeat the shape).
+- **Box-shadow has no logical form.** Twenty's sidebar shadow is `-4px 4px 4px 0 rgb(… / .005)` — a *physical* negative x. It is mirrored explicitly: `[dir="rtl"] .t-drawer-edge { --tw-shadow-x: 4px; }` via a `--t-ui-shadow-x` custom property on the element, not a second rule duplicating the box-shadow (that is the physical declaration the retired token layer's mirror block used to patch; the views now carry logical direction utilities and a lint forbids physical ones — do not repeat the shape).
 - **`background-position` has no logical form** either — the one place in the old pass that kept a physical property with an RTL override (`.custom-select`) and the kit does the same (`[dir="rtl"] { background-position-x: calc(100% - 10px) }`), with the physical-coordinate exception commented as such.
 - A component that ships a physical property without a twin fails review. The review check is mechanical: `grep -nE '(^|;)\s*(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[;{ ])(left|right):' <file>`.
 

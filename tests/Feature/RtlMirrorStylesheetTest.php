@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Guards the Arabic RTL pass (bead crm-7qu.16, crm-7qu.16.2): the stylesheets we own declare
- * directions with logical properties, every mirror rule is scoped to `html[dir="rtl"]`, every
- * bare physical direction utility an admin, brand or web-form view carries resolves to a mirror
- * rule for its exact class combination (or to the recorded skip list), and the built admin
- * stylesheet serves the direction rules app.css declares.
- */
 function rtlStripComments(string $css): string
 {
     return preg_replace('#/\*.*?\*/#s', '', $css);
@@ -67,62 +60,45 @@ function rtlCollectRules(string $css, array &$rules): void
     }
 }
 
-function rtlMirrorRules(): array
+/** The physical direction utility families forbidden in views. */
+function rtlPhysicalPattern(): string
 {
-    $css = file_get_contents(base_path('packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css'));
-    $start = strpos($css, 'RTL MIRROR (bead crm-7qu.16');
-
-    expect($start)->not->toBeFalse();
-
-    $block = substr($css, strrpos(substr($css, 0, $start), '/*'));
-    $rules = rtlRules($block);
-
-    expect($rules)->not->toBeEmpty();
-
-    return $rules;
+    return '/^(?:'
+        .'!?-?(?:ml|mr|pl|pr)-(?:\[[^\]]+\]|[0-9]+(?:\.[0-9]+)?|px|auto)'
+        .'|text-(?:left|right)'
+        .'|!?-?(?:left|right)-(?:\[[^\]]+\]|[0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?|auto|full|px)'
+        .'|!?border-[lr](?:$|-(?:[0-9]+|\[[^\]]+\]|[A-Za-z0-9_-]+))'
+        .'|!?rounded-[lr](?:$|-(?:\[[^\]]+\]|[A-Za-z0-9]+))'
+        .'|float-(?:left|right)'
+        .'|space-x-(?:[0-9]+(?:\.[0-9]+)?|\[[^\]]+\]|reverse)'
+        .'|-?translate-x-(?:\[[^\]]+\]|[0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?|full|px)'
+        .'|bg-gradient-to-(?:r|l)'
+        .')$/';
 }
 
-/**
- * The class-token conditions on the subject compound of a mirror selector: the single
- * `[class~="..."]` tokens it requires on the element, and the tokens it excludes through
- * `:not([class~="..."])`. Conditions inside `:has(...)` belong to children and are not subject
- * conditions.
- */
-function rtlSelectorConditions(string $selector): array
+function rtlLogicalPattern(): string
 {
-    $prefix = 'html[dir="rtl"] ';
-    $conditions = ['scoped' => false, 'required' => [], 'excluded' => []];
+    return '/^(?:'
+        .'!?(?:ps|pe|ms|me)-(?:\[[^\]]+\]|[0-9]+(?:\.[0-9]+)?|px|auto)'
+        .'|!?(?:start|end)-(?:\[[^\]]+\]|[0-9]+(?:\.[0-9]+)?(?:\/[0-9]+)?|auto|full|px)'
+        .'|text-(?:start|end)'
+        .'|!?border-[se](?:$|-(?:[0-9]+|\[[^\]]+\]|[A-Za-z0-9_-]+))'
+        .'|!?rounded-[se](?:$|-(?:\[[^\]]+\]|[A-Za-z0-9]+))'
+        .'|float-(?:start|end)'
+        .')$/';
+}
 
-    if (! str_starts_with($selector, $prefix)) {
-        return $conditions;
-    }
-
-    $conditions['scoped'] = true;
-    $rest = substr($selector, strlen($prefix));
-    $compound = '';
-    $paren = 0;
+/** Split a class string on whitespace without breaking arbitrary values. */
+function rtlSplitTokens(string $value): array
+{
+    $tokens = [];
+    $current = '';
     $bracket = 0;
-    $quote = null;
-    $length = strlen($rest);
+    $paren = 0;
+    $length = strlen($value);
 
     for ($i = 0; $i < $length; $i++) {
-        $char = $rest[$i];
-
-        if ($quote !== null) {
-            $compound .= $char;
-            if ($char === $quote) {
-                $quote = null;
-            }
-
-            continue;
-        }
-
-        if ($char === '"' || $char === "'") {
-            $quote = $char;
-            $compound .= $char;
-
-            continue;
-        }
+        $char = $value[$i];
 
         if ($char === '[') {
             $bracket++;
@@ -132,37 +108,165 @@ function rtlSelectorConditions(string $selector): array
             $paren++;
         } elseif ($char === ')') {
             $paren--;
-        } elseif ($paren === 0 && $bracket === 0 && in_array($char, [' ', '>', '+', '~'], true)) {
-            break;
         }
 
-        $compound .= $char;
+        if (ctype_space($char) && $bracket <= 0 && $paren <= 0) {
+            if ($current !== '') {
+                $tokens[] = $current;
+                $current = '';
+            }
+
+            continue;
+        }
+
+        $current .= $char;
     }
 
-    $withoutHas = preg_replace('/:has\((?:[^()]|\([^()]*\))*\)/', '', $compound);
+    if ($current !== '') {
+        $tokens[] = $current;
+    }
 
-    preg_match_all('/:not\(\s*\[class~="([^"]+)"\]\s*\)/', $withoutHas, $excluded);
-    $conditions['excluded'] = array_values(array_unique($excluded[1]));
-
-    $withoutNot = preg_replace('/:not\(\s*\[class~="([^"]+)"\]\s*\)/', '', $withoutHas);
-
-    preg_match_all('/\[class~="([^"]+)"\]/', $withoutNot, $required);
-    $conditions['required'] = array_values(array_unique($required[1]));
-
-    return $conditions;
+    return $tokens;
 }
 
-function rtlViewOccurrences(): array
+/** Strip Tailwind variant prefixes (respecting brackets) and return the base utility. */
+function rtlBaseUtility(string $token): string
 {
-    $directories = [
+    $parts = [];
+    $current = '';
+    $bracket = 0;
+    $paren = 0;
+    $length = strlen($token);
+
+    for ($i = 0; $i < $length; $i++) {
+        $char = $token[$i];
+
+        if ($char === '[') {
+            $bracket++;
+        } elseif ($char === ']') {
+            $bracket--;
+        } elseif ($char === '(') {
+            $paren++;
+        } elseif ($char === ')') {
+            $paren--;
+        }
+
+        if ($char === ':' && $bracket <= 0 && $paren <= 0) {
+            $parts[] = $current;
+            $current = '';
+
+            continue;
+        }
+
+        $current .= $char;
+    }
+
+    $parts[] = $current;
+
+    return end($parts);
+}
+
+function rtlCandidateStrings(string $content, string $filename): array
+{
+    $found = [];
+
+    if (str_ends_with($filename, '.blade.php')) {
+        // Static and bound class attributes, both quote styles.
+        preg_match_all(
+            '/(?<![\w:$:-])(:?)class\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/s',
+            $content,
+            $attributes,
+            PREG_SET_ORDER | PREG_OFFSET_CAPTURE
+        );
+
+        foreach ($attributes as $attribute) {
+            $bound = ($attribute[1][0] ?? '') === ':';
+            $value = ($attribute[2][0] ?? '').($attribute[3][0] ?? '');
+            $offset = $attribute[0][1];
+
+            if ($bound) {
+                preg_match_all('/\'([^\']*)\'|"([^"]*)"|`([^`]*)`/s', $value, $literals, PREG_SET_ORDER);
+
+                foreach ($literals as $literal) {
+                    $found[] = [$offset, ($literal[1] ?? '').($literal[2] ?? '').($literal[3] ?? '')];
+                }
+            } else {
+                $found[] = [$offset, $value];
+            }
+        }
+
+        // Component attribute bags: $attributes->merge(['class' => '...']).
+        preg_match_all(
+            "/->merge\(\s*\[[^\]]*?['\"]class['\"]\s*=>\s*(?:\"([^\"]*)\"|'([^']*)')/s",
+            $content,
+            $merges,
+            PREG_SET_ORDER | PREG_OFFSET_CAPTURE
+        );
+
+        foreach ($merges as $merge) {
+            $found[] = [$merge[0][1], ($merge[1][0] ?? '').($merge[2][0] ?? '')];
+        }
+
+        // Blade @class([...]) arrays.
+        preg_match_all('/@class\(\s*\[(.*?)\]\)/s', $content, $bladeClasses, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        foreach ($bladeClasses as $bladeClass) {
+            preg_match_all('/\'([^\']*)\'|"([^"]*)"/', $bladeClass[1][0], $literals, PREG_SET_ORDER);
+
+            foreach ($literals as $literal) {
+                $found[] = [$bladeClass[0][1], ($literal[1] ?? '').($literal[2] ?? '')];
+            }
+        }
+
+        // Script blocks carry runtime class strings (e.g. transition endpoints).
+        preg_match_all('/<script\b[^>]*>(.*?)<\/script>/s', $content, $scripts, PREG_OFFSET_CAPTURE);
+
+        foreach ($scripts[1] as [$body, $bodyOffset]) {
+            preg_match_all(
+                '/\'((?:\\\\.|[^\'\\\\])*)\'|"((?:\\\\.|[^"\\\\])*)"|`((?:\\\\.|[^`\\\\])*)`/s',
+                $body,
+                $literals,
+                PREG_SET_ORDER | PREG_OFFSET_CAPTURE
+            );
+
+            foreach ($literals as $literal) {
+                $found[] = [$bodyOffset + $literal[0][1], ($literal[1][0] ?? '').($literal[2][0] ?? '').($literal[3][0] ?? '')];
+            }
+        }
+    } else {
+        preg_match_all(
+            '/\'((?:\\\\.|[^\'\\\\])*)\'|"((?:\\\\.|[^"\\\\])*)"|`((?:\\\\.|[^`\\\\])*)`/s',
+            $content,
+            $literals,
+            PREG_SET_ORDER | PREG_OFFSET_CAPTURE
+        );
+
+        foreach ($literals as $literal) {
+            $found[] = [$literal[0][1], ($literal[1][0] ?? '').($literal[2][0] ?? '').($literal[3][0] ?? '')];
+        }
+    }
+
+    return $found;
+}
+
+function rtlScanViews(): array
+{
+    $roots = [
         'packages/Webkul/Admin/src/Resources/views',
-        'packages/Sijilna/Brand/resources/views',
+        'packages/Webkul/Installer/src/Resources/views',
         'packages/Webkul/WebForm/src/Resources/views',
+        'packages/Sijilna/Brand/resources/views',
+        'packages/Sijilna/Ui/resources/views',
+        'packages/Sijilna/Ui/resources/js',
     ];
 
-    $candidatesByFile = [];
+    $physicalPattern = rtlPhysicalPattern();
+    $logicalPattern = rtlLogicalPattern();
+    $filesScanned = 0;
+    $logical = 0;
+    $physical = [];
 
-    foreach ($directories as $directory) {
+    foreach ($roots as $directory) {
         $root = realpath(base_path($directory));
 
         expect($root)->not->toBeFalse();
@@ -170,85 +274,61 @@ function rtlViewOccurrences(): array
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
 
         foreach ($files as $file) {
-            if (! $file->isFile() || ! str_ends_with($file->getFilename(), '.blade.php')) {
+            if (! $file->isFile()) {
                 continue;
             }
 
+            $filename = $file->getFilename();
+            $isBlade = str_ends_with($filename, '.blade.php');
+            $isVue = str_ends_with($filename, '.vue');
+            $isJs = str_ends_with($filename, '.js');
+
+            if (! $isBlade && ! $isVue && ! $isJs) {
+                continue;
+            }
+
+            $filesScanned++;
             $path = $file->getPathname();
-            $relative = ltrim(str_replace(base_path(), '', $path), '/');
+            $relative = ltrim(str_replace(base_path().'/', '', $path), '/');
             $content = file_get_contents($path);
-            $found = [];
 
-            // Static and bound class attributes, both quote styles.
-            preg_match_all(
-                '/(?<![\w:$:-])(:?)class\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/s',
-                $content,
-                $attributes,
-                PREG_SET_ORDER | PREG_OFFSET_CAPTURE
-            );
+            foreach (rtlCandidateStrings($content, $filename) as [$offset, $value]) {
+                $tokens = rtlSplitTokens($value);
 
-            foreach ($attributes as $attribute) {
-                $bound = ($attribute[1][0] ?? '') === ':';
-                $value = ($attribute[2][0] ?? '').($attribute[3][0] ?? '');
-                $offset = $attribute[0][1];
-
-                if ($bound) {
-                    preg_match_all('/\'([^\']*)\'|"([^"]*)"|`([^`]*)`/s', $value, $literals, PREG_SET_ORDER);
-
-                    foreach ($literals as $literal) {
-                        $found[] = [$offset, ($literal[1] ?? '').($literal[2] ?? '').($literal[3] ?? '')];
-                    }
-                } else {
-                    $found[] = [$offset, $value];
+                if ($tokens === []) {
+                    continue;
                 }
-            }
 
-            // Component attribute bags: $attributes->merge(['class' => '...']).
-            preg_match_all(
-                "/->merge\(\s*\[[^\]]*?['\"]class['\"]\s*=>\s*(?:\"([^\"]*)\"|'([^']*)')/s",
-                $content,
-                $merges,
-                PREG_SET_ORDER | PREG_OFFSET_CAPTURE
-            );
+                $bases = [];
 
-            foreach ($merges as $merge) {
-                $found[] = [$merge[0][1], ($merge[1][0] ?? '').($merge[2][0] ?? '')];
-            }
-
-            // Blade @class([...]) arrays.
-            preg_match_all('/@class\(\s*\[(.*?)\]\)/s', $content, $bladeClasses, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
-
-            foreach ($bladeClasses as $bladeClass) {
-                preg_match_all('/\'([^\']*)\'|"([^"]*)"/', $bladeClass[1][0], $literals, PREG_SET_ORDER);
-
-                foreach ($literals as $literal) {
-                    $found[] = [$bladeClass[0][1], ($literal[1] ?? '').($literal[2] ?? '')];
+                foreach ($tokens as $token) {
+                    $bases[] = rtlBaseUtility($token);
                 }
-            }
 
-            foreach ($found as [$offset, $value]) {
-                $tokens = [];
+                $line = substr_count(substr($content, 0, $offset), "\n") + 1;
 
-                foreach (preg_split('/\s+/', $value) as $token) {
-                    if ($token === '' || ! preg_match('/^[A-Za-z0-9_!\[\]\-.\/]+$/', $token)) {
-                        continue;
+                foreach ($tokens as $index => $token) {
+                    $base = $bases[$index];
+
+                    if (preg_match($logicalPattern, $base)) {
+                        $logical++;
                     }
 
-                    $tokens[$token] = true;
-                }
-
-                if ($tokens !== []) {
-                    $candidatesByFile[] = [
-                        'file' => $relative,
-                        'line' => substr_count(substr($content, 0, $offset), "\n") + 1,
-                        'tokens' => $tokens,
-                    ];
+                    if (preg_match($physicalPattern, $base)) {
+                        $physical[] = [
+                            'file' => $relative,
+                            'line' => $line,
+                            'token' => $token,
+                            'base' => $base,
+                            'class_tokens' => array_values(array_unique($bases)),
+                        ];
+                    }
                 }
             }
         }
     }
 
-    return $candidatesByFile;
+    return ['files' => $filesScanned, 'physical' => $physical, 'logical' => $logical];
 }
 
 it('declares no physical direction property in app.css or the token stylesheet', function () {
@@ -267,106 +347,89 @@ it('declares no physical direction property in app.css or the token stylesheet',
     }
 });
 
-it('scopes every mirror rule to html[dir="rtl"] with real declarations', function () {
-    $rules = rtlMirrorRules();
-
-    expect(count($rules))->toBeGreaterThan(40);
-
-    foreach ($rules as $rule) {
-        $conditions = rtlSelectorConditions($rule['selector']);
-
-        expect($conditions['scoped'])->toBeTrue('Mirror rule is not scoped to html[dir="rtl"]: '.$rule['selector']);
-        expect($rule['body'])->not->toBe('', 'Mirror rule has no declarations: '.$rule['selector']);
-    }
-});
-
-it('resolves every bare physical direction utility in the views to an exact mirror rule', function () {
-    $skipped = [
-        // Centring and both-edge pins mirror to themselves or lose their meaning if flipped.
-        'left-1/2',
-        'left-[6px]',
-        'right-[6px]',
-        'translate-x-0',
+it('forbids physical direction utilities in the views and JS templates', function () {
+    $allowed = [
+        // Centring: pairs with -translate-x-1/2, which has no logical form.
+        'left-1/2' => 'centres the element with -translate-x-1/2',
+        '-translate-x-1/2' => 'centres an element paired with left-1/2',
+        // Transforms are physical; direction-aware slide endpoints use ltr:/rtl: pairs.
+        'translate-x-0' => 'transition endpoint',
+        'translate-x-full' => 'slide endpoint',
+        '-translate-x-full' => 'slide endpoint in the ltr:/rtl: pair',
     ];
 
+    $allowedByFile = [
+        'packages/Webkul/Admin/src/Resources/views/components/drawer/index.blade.php' => [
+            'right-0' => 'position=right panel stays pinned to the physical right edge in both directions',
+        ],
+    ];
+
+    // Both-edge pins mirror to the same box; inset-x-* is preferred but these stay allowed.
     $identityPairs = [
         ['left-0', 'right-0'],
         ['left-[6px]', 'right-[6px]'],
     ];
 
-    $families = '/^(ml|mr|pl|pr)-|^(text-left|text-right)$|^(left|right)-|^float-(left|right)$|^!?rounded-[lr]($|-)|^border-[lr]($|-)|^space-x-|^translate-x-|^bg-gradient-to-/';
+    $scan = rtlScanViews();
 
-    $rules = array_map(
-        fn ($rule) => $rule + rtlSelectorConditions($rule['selector']),
-        rtlMirrorRules()
-    );
+    expect($scan['files'])->toBeGreaterThan(300);
+    expect($scan['logical'])->toBeGreaterThan(80);
 
-    $bareTokens = [];
-    $missing = [];
+    $violations = [];
 
-    foreach (rtlViewOccurrences() as $occurrence) {
-        $classTokens = array_keys($occurrence['tokens']);
+    foreach ($scan['physical'] as $occurrence) {
+        $base = $occurrence['base'];
 
-        foreach ($classTokens as $token) {
-            if (! preg_match($families, $token)) {
-                continue;
-            }
+        if (isset($allowed[$base])) {
+            continue;
+        }
 
-            $bareTokens[$token] = true;
+        if (isset($allowedByFile[$occurrence['file']][$base])) {
+            continue;
+        }
 
-            if (in_array($token, $skipped, true)) {
-                continue;
-            }
+        $identity = false;
 
-            $isIdentityPair = false;
-
-            foreach ($identityPairs as $pair) {
-                if (in_array($token, $pair, true) && array_diff($pair, $classTokens) === []) {
-                    $isIdentityPair = true;
-                }
-            }
-
-            if ($isIdentityPair) {
-                continue;
-            }
-
-            $covered = false;
-
-            foreach ($rules as $rule) {
-                if (! in_array($token, $rule['required'], true)) {
-                    continue;
-                }
-
-                if (array_diff($rule['required'], $classTokens) !== []) {
-                    continue;
-                }
-
-                if (array_intersect($rule['excluded'], $classTokens) !== []) {
-                    continue;
-                }
-
-                $covered = true;
+        foreach ($identityPairs as $pair) {
+            if (in_array($pair[0], $occurrence['class_tokens'], true) && in_array($pair[1], $occurrence['class_tokens'], true)) {
+                $identity = true;
                 break;
             }
-
-            if (! $covered) {
-                $missing[] = $occurrence['file'].':'.$occurrence['line'].' '.$token;
-            }
         }
+
+        if ($identity) {
+            continue;
+        }
+
+        $violations[] = $occurrence['file'].':'.$occurrence['line'].' '.$occurrence['token'];
     }
 
-    expect(count($bareTokens))->toBeGreaterThan(25);
+    $violations = array_values(array_unique($violations));
 
-    expect($missing)->toBe([], 'These bare physical utilities have no mirror rule for their class combination: '.implode(', ', $missing));
+    expect($violations)->toBe([], 'Physical direction utilities found in views: '.implode(', ', $violations));
 });
 
-it('serves the RTL direction rules from the built admin stylesheet', function () {
+it('removes the hand-written RTL mirror block from the token source and generated stylesheet', function () {
+    foreach ([
+        'packages/Sijilna/Brand/tokens/components.css',
+        'packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css',
+    ] as $file) {
+        $css = file_get_contents(base_path($file));
+
+        expect($css)->not->toContain('RTL MIRROR');
+        expect(preg_match('/html\[dir=["\']?rtl["\']?\]\s*\[class~=/', $css))->toBe(0, $file.' still carries a class-token mirror rule');
+        expect(substr_count($css, 'html[dir="rtl"]'))->toBe(0, $file.' still scopes rules to html[dir="rtl"]');
+    }
+});
+
+it('serves app.css direction rules and logical utilities from the built stylesheets without a mirror rule', function () {
     $manifest = json_decode(file_get_contents(base_path('public/admin/build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
     $entry = $manifest['src/Resources/assets/css/app.css'] ?? null;
 
     expect($entry)->not->toBeNull();
 
-    $rules = rtlRules(file_get_contents(base_path('public/admin/build/'.$entry['file'])));
+    $css = file_get_contents(base_path('public/admin/build/'.$entry['file']));
+    $rules = rtlRules($css);
 
     $find = fn (string $selector) => array_values(
         array_filter($rules, fn ($rule) => $rule['selector'] === $selector)
@@ -383,4 +446,39 @@ it('serves the RTL direction rules from the built admin stylesheet', function ()
 
     expect($select)->toHaveCount(1);
     expect($select[0]['body'])->toContain('background-position-x:10px');
+
+    foreach (['ps-2\\.5', 'pe-10', 'ms-4', 'me-1', 'start-0', 'end-2', 'text-start', 'text-end', 'rounded-s-md', 'rounded-e-md', 'border-s', 'float-end'] as $utility) {
+        expect(str_contains($css, '.'.$utility))->toBeTrue('Built admin stylesheet is missing the logical utility '.$utility);
+    }
+
+    $built = [];
+
+    foreach ([
+        'public/admin/build',
+        'public/webform/build',
+        'public/installer/build',
+        'public/sijilna-ui/build',
+    ] as $directory) {
+        $root = base_path($directory);
+
+        if (! is_dir($root)) {
+            continue;
+        }
+
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+
+        foreach ($iterator as $file) {
+            if ($file->isFile() && str_ends_with($file->getFilename(), '.css')) {
+                $built[] = $file->getPathname();
+            }
+        }
+    }
+
+    expect($built)->not->toBeEmpty();
+
+    foreach ($built as $path) {
+        $contents = rtlStripComments(file_get_contents($path));
+
+        expect(preg_match('/html\[dir=["\']?rtl["\']?\]\s*\[class~/', $contents))->toBe(0, $path.' still carries an RTL class-token mirror rule');
+    }
 });

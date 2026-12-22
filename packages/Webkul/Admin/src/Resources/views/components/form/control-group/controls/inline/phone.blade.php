@@ -8,7 +8,7 @@
     :allow-edit="{{ $allowEdit ? 'true' : 'false' }}"
 >
     <div class="group w-full max-w-full hover:rounded-sm">
-        <div class="rounded-xs flex h-[34px] items-center pl-2.5 text-left">
+        <div class="rounded-xs flex h-[34px] items-center ps-2.5 text-start">
             <div class="shimmer h-5 w-48 rounded border border-transparent"></div>
         </div>
     </div>
@@ -26,7 +26,7 @@
                 :class="allowEdit ? 'hover:bg-gray-100 dark:hover:bg-gray-800' : ''"
             >
                 <div 
-                    class="group relative !w-full pl-2.5"
+                    class="group relative !w-full ps-2.5"
                     :style="{ 'text-align': position }"
                 >
                     {{-- The number is isolated in <bdi dir="ltr"> and its label kept in its
@@ -68,7 +68,7 @@
                             </template>
                         </span>
 
-                        <div class="-mt-2 ml-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
+                        <div class="-mt-2 ms-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
                     </div>
                 </div>
 
@@ -80,7 +80,7 @@
                         tabindex="0"
                         role="button"
                         aria-label="@lang('admin::app.common.custom-attributes.update-contact-title')"
-                        class="icon-edit cursor-pointer rounded p-0.5 text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 ltr:mr-1 rtl:ml-1"
+                        class="icon-edit cursor-pointer rounded p-0.5 text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 me-1"
                     ></i>
                 </template>
             </div>
@@ -109,7 +109,7 @@
                                             type="text"
                                             ::id="`${name}[${index}].value`"
                                             ::name="`${name}[${index}].value`"
-                                            class="!rounded-r-none"
+                                            class="!rounded-e-none"
                                             ::rules="getValidation"
                                             :label="trans('admin::app.common.custom-attributes.contact')"
                                             v-model="contactNumber.value"
@@ -120,7 +120,7 @@
                                                 type="select"
                                                 ::id="`${name}[${index}].label`"
                                                 ::name="`${name}[${index}].label`"
-                                                class="!w-24 !rounded-l-none"
+                                                class="!w-24 !rounded-s-none"
                                                 ::value="contactNumber.label"
                                             >
                                                 <option value="work">@lang('admin::app.common.custom-attributes.work')</option>
@@ -135,7 +135,7 @@
                                             aria-label="@lang('admin::app.common.delete')"
                                             @keydown.enter.prevent="remove(contactNumber)"
                                             @keydown.space.prevent="remove(contactNumber)"
-                                            class="icon-delete ml-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
+                                            class="icon-delete ms-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
                                             @click="remove(contactNumber)"
                                         ></i>
                                     </div>

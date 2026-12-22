@@ -7,7 +7,7 @@
     :allow-edit="{{ $allowEdit ? 'true' : 'false' }}"
 >
     <div class="group w-full max-w-full hover:rounded-sm">
-        <div class="rounded-xs flex h-[34px] items-center pl-2.5 text-left">
+        <div class="rounded-xs flex h-[34px] items-center ps-2.5 text-start">
             <div class="shimmer h-5 w-48 rounded border border-transparent"></div>
         </div>
     </div>
@@ -33,7 +33,7 @@
                 />
 
                 <div 
-                    class="group relative !w-full pl-2.5"
+                    class="group relative !w-full ps-2.5"
                     :style="{ 'text-align': position }"
                 >
                     <span class="cursor-pointer truncate rounded">
@@ -53,28 +53,28 @@
                             @{{ displayValue }}
                         </span>
 
-                        <div class="-mt-2 ml-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
+                        <div class="-mt-2 ms-4 h-3 w-3 rotate-45 bg-black dark:bg-white"></div>
                     </div>
                 </div>
                 
                 <template v-if="allowEdit">
                     <i
                         @click="toggle"
-                        class="icon-edit cursor-pointer rounded p-0.5 text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 ltr:mr-1 rtl:ml-1"
+                        class="icon-edit cursor-pointer rounded p-0.5 text-2xl opacity-0 hover:bg-gray-200 group-hover:opacity-100 dark:hover:bg-gray-950 me-1"
                     ></i>
                 </template>
             </div>
         
             <!-- Editing view -->
             <div
-                class="relative flex w-full flex-col ltr:[&>span>i]:right-14 rtl:[&>span>i]:left-14"
+                class="relative flex w-full flex-col [&>span>i]:end-14"
                 v-else
             >
                 <x-admin::form.control-group.control
                     type="date"
                     ::id="name"
                     ::name="name"
-                    class="text-normal py-1 ltr:pr-20 rtl:pl-20"
+                    class="text-normal py-1 pe-20"
                     ::rules="rules"
                     ::label="label"
                     ::placeholder="placeholder"
@@ -85,10 +85,10 @@
                 />
                     
                 <!-- Action Buttons -->
-                <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 ltr:right-2 rtl:left-2">
+                <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 end-2">
                     <button
                         type="button"
-                        class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 ltr:rounded-l-md rtl:rounded-r-md"
+                        class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 rounded-s-md"
                         @click="save"
                     >
                         <i class="icon-tick text-md cursor-pointer font-bold text-green-600 dark:!text-green-600" />
@@ -96,7 +96,7 @@
                 
                     <button
                         type="button"
-                        class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 ltr:rounded-r-md rtl:rounded-l-md"
+                        class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 rounded-e-md"
                         @click="cancel"
                     >
                         <i class="icon-cross-large text-md cursor-pointer font-bold text-red-600 dark:!text-red-600" />

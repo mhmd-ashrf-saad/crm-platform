@@ -11,7 +11,7 @@
                             {{ $breadcrumb->title }}
                         </a>
 
-                        <span class="after:content-['/'] ltr:mr-1 rtl:ml-1"></span>
+                        <span class="after:content-['/'] me-1"></span>
                     </li>
                 @else
                     <li 

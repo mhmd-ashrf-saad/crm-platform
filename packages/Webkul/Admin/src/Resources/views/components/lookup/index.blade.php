@@ -69,7 +69,7 @@
                     />
 
                     <!-- Search Icon (absolute positioned) -->
-                    <span class="absolute flex items-center ltr:right-2 rtl:left-2">
+                    <span class="absolute flex items-center end-2">
                         <!-- Loader (optional, based on condition) -->
                         <div
                             class="relative"
@@ -103,7 +103,7 @@
                         @click="selectItem({ id: '', name: searchTerm })"
                         class="cursor-pointer border-t border-gray-800 px-4 py-4 text-brandColor hover:bg-brandColor hover:text-white dark:border-gray-300 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white"
                     >
-                        <i class="icon-add text-md ltr:mr-2 rtl:ml-2"></i>
+                        <i class="icon-add text-md me-2"></i>
 
                         @lang('admin::app.components.lookup.add-as-new')
                     </li>

@@ -20,7 +20,7 @@
                 <li
                     v-for="(tag, index) in tags"
                     :key="index"
-                    class="flex items-center gap-1 rounded-md bg-gray-100 dark:bg-gray-950 ltr:pl-2 rtl:pr-2"
+                    class="flex items-center gap-1 rounded-md bg-gray-100 dark:bg-gray-950 ps-2"
                 >
                     <x-admin::form.control-group.control
                         type="hidden"

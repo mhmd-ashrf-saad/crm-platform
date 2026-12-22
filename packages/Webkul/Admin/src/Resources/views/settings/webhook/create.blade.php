@@ -85,7 +85,7 @@
                                             name="method"
                                             id="method"
                                             value="post"
-                                            class="!w-1/6 rounded-r-none"
+                                            class="!w-1/6 rounded-e-none"
                                             :label="trans('admin::app.settings.webhooks.create.method')"
                                         >
                                             <option value="post">@lang('admin::app.settings.webhooks.create.post')</option>
@@ -97,7 +97,7 @@
                                             type="text"
                                             name="end_point"
                                             id="end_point"
-                                            class="rounded-l-none"
+                                            class="rounded-s-none"
                                             :value="old('end_point')"
                                             rules="required|url"
                                             :label="trans('admin::app.settings.webhooks.create.url-endpoint')"
@@ -392,7 +392,7 @@
                         </div>
 
                         <i
-                            class="icon-delete ml-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
+                            class="icon-delete ms-1 cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
                             @click="remove(index)"
                             v-if="fields.length > 1"
                         ></i>

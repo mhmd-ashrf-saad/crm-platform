@@ -7,7 +7,7 @@
     :allow-edit="{{ $allowEdit ? 'true' : 'false' }}"
 >
     <div class="group w-full max-w-full hover:rounded-sm">
-        <div class="rounded-xs flex h-[34px] items-center pl-2.5 text-left">
+        <div class="rounded-xs flex h-[34px] items-center ps-2.5 text-start">
             <div class="shimmer h-5 w-48 rounded border border-transparent"></div>
         </div>
     </div>
@@ -37,12 +37,12 @@
                     v-if="inputValue"
                     target="_blank"
                 >
-                    <span class="icon-download pl-[2px] text-2xl font-normal"></span>
+                    <span class="icon-download ps-[2px] text-2xl font-normal"></span>
                 </a>
 
                 <span
                     v-else
-                    class="icon-download cursor-pointer pl-[2px] text-2xl font-normal"
+                    class="icon-download cursor-pointer ps-[2px] text-2xl font-normal"
                 >
                 </span>
 
@@ -70,10 +70,10 @@
                 />
                     
                 <!-- Action Buttons -->
-                <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 ltr:right-2 rtl:left-2">
+                <div class="absolute top-1/2 flex -translate-y-1/2 transform gap-0.5 end-2">
                     <button
                         type="button"
-                        class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 ltr:rounded-l-md rtl:rounded-r-md"
+                        class="flex items-center justify-center bg-green-100 p-1 hover:bg-green-200 rounded-s-md"
                         @click="save"
                     >
                         <i class="icon-tick text-md cursor-pointer font-bold text-green-600 dark:!text-green-600" />
@@ -81,7 +81,7 @@
                 
                     <button
                         type="button"
-                        class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 ltr:rounded-r-md rtl:rounded-l-md"
+                        class="flex items-center justify-center bg-red-100 p-1 hover:bg-red-200 rounded-e-md"
                         @click="cancel"
                     >
                         <i class="icon-cross-large text-md cursor-pointer font-bold text-red-600 dark:!text-red-600" />

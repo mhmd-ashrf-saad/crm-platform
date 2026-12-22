@@ -126,7 +126,7 @@
 
             <div class="flex flex-col gap-4">
                 <!-- Table Section -->
-                <div class="w-full min-w-[800px] table-fixed border border-gray-300 text-left text-sm dark:border-gray-800">
+                <div class="w-full min-w-[800px] table-fixed border border-gray-300 text-start text-sm dark:border-gray-800">
                     <div class="bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
                         <div class="flex">
                             <div class="shimmer mx-6 my-4 h-5 w-full whitespace-nowrap font-semibold"></div>

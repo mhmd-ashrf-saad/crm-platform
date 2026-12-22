@@ -260,7 +260,7 @@
                                             ::id="index" 
                                             name="color" 
                                             ::value="color.background" 
-                                            class="peer absolute left-0 right-3 top-5 z-10 h-full w-full cursor-pointer opacity-0"
+                                            class="peer absolute start-0 end-3 top-5 z-10 h-full w-full cursor-pointer opacity-0"
                                         />
     
                                         <label 

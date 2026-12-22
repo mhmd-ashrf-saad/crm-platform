@@ -155,7 +155,7 @@
                     <x-admin::drawer
                         ref="assignLocationDrawer"
                         width="500px"
-                        class="text-left"
+                        class="text-start"
                     >
                         <!-- Drawer Header -->
                         <x-slot:header>
@@ -168,7 +168,7 @@
 
                                 <button
                                     type="submit"
-                                    class="primary-button ltr:mr-11 rtl:ml-11"
+                                    class="primary-button me-11"
                                 >
                                      @lang('admin::app.products.view.inventory.save')
                                 </button>

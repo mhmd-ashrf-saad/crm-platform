@@ -119,7 +119,7 @@
                                  it was truncated from its logical start, keeping the domain and
                                  discarding the local part. -->
                             <p
-                                class="truncate text-right"
+                                class="truncate text-end"
                                 dir="ltr"
                             >@{{ record.email }}</p>
 

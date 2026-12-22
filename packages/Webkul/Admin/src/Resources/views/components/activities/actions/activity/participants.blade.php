@@ -18,7 +18,7 @@
                         {!! view_render_event('admin.components.activities.actions.activity.participants.user_type.before') !!}
 
                         <li
-                            class="flex items-center gap-1 rounded-md bg-slate-100 pl-2 dark:bg-gray-950 dark:text-gray-300"
+                            class="flex items-center gap-1 rounded-md bg-slate-100 ps-2 dark:bg-gray-950 dark:text-gray-300"
                             v-for="(user, index) in addedParticipants[userType]"
                         >
                             {!! view_render_event('admin.components.activities.actions.activity.participants.user_type.user.before') !!}
@@ -61,13 +61,13 @@
                 <div>
                     <template v-if="! isSearching.users && ! isSearching.persons">
                         <span
-                            class="absolute right-1.5 top-1.5 text-2xl"
+                            class="absolute end-1.5 top-1.5 text-2xl"
                             :class="[searchTerm.length >= 2 ? 'icon-up-arrow' : 'icon-down-arrow']"
                         ></span>
                     </template>
 
                     <template v-else>
-                        <x-admin::spinner class="absolute right-2 top-2" />
+                        <x-admin::spinner class="absolute end-2 top-2" />
                     </template>
                 </div>
             </div>

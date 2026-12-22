@@ -157,7 +157,7 @@
                                     name="submit_success_action"
                                     id="submit_success_action"
                                     value="message"
-                                    class="w-full sm:w-auto sm:min-w-[12rem] sm:rounded-r-none"
+                                    class="w-full sm:w-auto sm:min-w-[12rem] sm:rounded-e-none"
                                     :label="trans('admin::app.settings.webforms.edit.submit-success-action')"
                                     v-model="submitSuccessAction.value"
                                 >
@@ -177,7 +177,7 @@
                                     name="submit_success_content"
                                     id="submit_success_content"
                                     :value="old('submit_success_content') ?? $webForm->submit_success_content"
-                                    class="w-full sm:flex-1 sm:rounded-l-none"
+                                    class="w-full sm:flex-1 sm:rounded-s-none"
                                     rules="required"
                                     label="Submit Success Content"
                                     ::placeholder="placeholder"
@@ -735,7 +735,7 @@
                         type="text"
                         ::name="name"
                         ::id="name"
-                        class="rounded-r-none"
+                        class="rounded-e-none"
                         rules="required"
                         ::label="title"
                         v-model="color"
@@ -743,7 +743,7 @@
 
                     <x-admin::form.control-group.control
                         type="color"
-                        class="!h-10 !w-12 rounded-l-none p-1 dark:border-gray-800 dark:bg-gray-900"
+                        class="!h-10 !w-12 rounded-s-none p-1 dark:border-gray-800 dark:bg-gray-900"
                         name="color"
                         :label="trans('Submit Success Action')"
                         ::value="color"

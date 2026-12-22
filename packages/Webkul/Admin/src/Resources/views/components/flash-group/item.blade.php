@@ -41,7 +41,7 @@
             </div>
 
             <button
-                class="relative ml-4 inline-flex rounded-full bg-white p-1.5 text-gray-400 dark:bg-gray-950"
+                class="relative ms-4 inline-flex rounded-full bg-white p-1.5 text-gray-400 dark:bg-gray-950"
                 @click="remove"
             >
                 <span class="icon-cross-large text-2xl text-slate-800"></span>

@@ -150,7 +150,9 @@
                             selection.srcElement.parentElement.classList.toggle('active');
 
                             selection.srcElement.classList.toggle('icon-down-arrow', !selection.srcElement.classList.contains('icon-down-arrow'));
-                            selection.srcElement.classList.toggle('icon-right-arrow', !selection.srcElement.classList.contains('icon-right-arrow'));
+                            const collapsed = ! selection.srcElement.classList.contains('icon-right-arrow');
+                            selection.srcElement.classList.toggle('icon-right-arrow', collapsed);
+                            selection.srcElement.classList.toggle('rtl:icon-left-arrow', collapsed);
                         },
                     });
                 },
@@ -207,11 +209,11 @@
                                 'div', {
                                     class: [
                                         this.collapse ? '' : 'active',
-                                        'v-tree-item inline-block w-full [&>.v-tree-item]:ltr:pl-6 [&>.v-tree-item]:rtl:pr-6 [&>.v-tree-item]:hidden [&.active>.v-tree-item]:block',
+                                        'v-tree-item inline-block w-full [&>.v-tree-item]:ps-6 [&>.v-tree-item]:hidden [&.active>.v-tree-item]:block',
                                         level === 1 && ! hasChildren
-                                            ? 'ltr:!pl-5 rtl:!pr-5'
+                                            ? '!ps-5'
                                             : level > 1 && ! hasChildren
-                                            ? 'ltr:!pl-14 rtl:!pr-14'
+                                            ? '!ps-14'
                                             : '',
                                     ],
                                 }, [

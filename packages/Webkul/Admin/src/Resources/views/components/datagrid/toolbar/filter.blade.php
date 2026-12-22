@@ -41,7 +41,7 @@
                             @lang('admin::app.components.datagrid.toolbar.filter.title')
 
                             <span
-                                class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-white"
+                                class="absolute end-2 top-2 h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-white"
                                 v-if="hasAnyAppliedColumn()"
                             >
                             </span>
@@ -60,7 +60,7 @@
 
                             <div
                                 v-if="hasAnyAppliedColumn() || isFilterDirty"
-                                class="cursor-pointer text-xs font-medium leading-8 text-brandColor hover:underline ltr:ml-11 ltr:mr-11 rtl:mr-11"
+                                class="cursor-pointer text-xs font-medium leading-8 text-brandColor hover:underline ms-11 ltr:me-11"
                                 @click="removeAllAppliedFilters()"
                             >
                                 @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
@@ -201,7 +201,7 @@
                                                                 <span v-text="column.filterable_options.find((option => option.value == appliedColumnValue)).label"></span>
 
                                                                 <span
-                                                                    class="icon-cross-large-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
                                                                 </span>
@@ -256,7 +256,7 @@
                                                                 type="date"
                                                                 :name="`${column.index}[from]`"
                                                                 value=""
-                                                                class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 ltr:pr-8 rtl:pl-8"
+                                                                class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 pe-8"
                                                                 :placeholder="column.label"
                                                                 :ref="`${column.index}[from]`"
                                                                 @change="addFilter(
@@ -272,7 +272,7 @@
                                                                 type="date"
                                                                 :name="`${column.index}[to]`"
                                                                 value=""
-                                                                class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 ltr:pr-8 rtl:pl-8"
+                                                                class="flex min-h-[39px] w-full rounded-md border px-3 py-2 text-sm text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 pe-8"
                                                                 :placeholder="column.label"
                                                                 :ref="`${column.index}[from]`"
                                                                 @change="addFilter(
@@ -293,7 +293,7 @@
                                                                 </span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
                                                                 </span>
@@ -347,7 +347,7 @@
                                                                 </span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
                                                                 </span>
@@ -436,7 +436,7 @@
                                                                 </span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
                                                                 </span>
@@ -490,7 +490,7 @@
                                                                 </span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
                                                                 </span>
@@ -573,7 +573,7 @@
                                                                 <span v-text="column.filterable_options.find((option => option.value == appliedColumnValue)).label"></span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
                                                                 </span>
@@ -620,7 +620,7 @@
                                                             <span v-text="appliedColumnValue"></span>
                                     
                                                             <span
-                                                                class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                 @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                             >
                                                             </span>
@@ -670,7 +670,7 @@
                                                                 <span v-text="appliedColumnValue"></span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
                                                                 </span>
@@ -686,7 +686,7 @@
                                                                 <span v-text="getAppliedColumnValues(column.index)"></span>
 
                                                                 <span
-                                                                    class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                    class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                     @click="removeAppliedColumnValue(column.index, getAppliedColumnValues(column.index))"
                                                                 >
                                                                 </span>
@@ -776,7 +776,7 @@
                                                                         </span>
 
                                                                         <span
-                                                                            class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                            class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                             @click="removeSavedFilterColumnValue(column, appliedColumnValue)"
                                                                         >
                                                                         </span>
@@ -796,7 +796,7 @@
                                                                             </span>
 
                                                                             <span
-                                                                                class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                                class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                                 @click="removeSavedFilterColumnValue(column, appliedColumnValue)"
                                                                             >
                                                                             </span>
@@ -811,7 +811,7 @@
                                                                             </span>
 
                                                                             <span
-                                                                                class="icon-cross-large cursor-pointer text-lg text-white ltr:ml-1.5 rtl:mr-1.5"
+                                                                                class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
                                                                                 @click="removeSavedFilterColumnValue(column, column.value)"
                                                                             >
                                                                             </span>
