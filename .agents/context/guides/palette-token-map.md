@@ -172,7 +172,7 @@ grep -rEo '(bg|text|border|ring|from|to|via|divide)-(gray|blue|red|green|amber)-
 
 ## Upstream 2.2 merge rule
 
-`packages/Webkul/Admin/tailwind.config.js` is a merge point on every Krayin
+`packages/Webkul/Admin/tailwind.config.js` is a merge point on every upstream
 release. Keep the generated palette block between its `tokens:palette` markers on
 top of upstream's new defaults; when upstream adds a palette family or a step, add
 it to the `palette.families` map in
