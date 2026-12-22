@@ -47,7 +47,7 @@ test.describe('Webhook Management', () => {
     await adminPage.goto('admin/settings/webhooks');
 
     /* Click the edit icon of the first webhook in the list */
-    await adminPage.locator('(//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")])[1]').click();
+    await adminPage.getByTestId('datagrid.action.edit').first().click();
 
     /* Update the webhook details */
     await adminPage.getByRole('textbox', { name: 'Url Endpoint' }).fill(updatedUrl);
@@ -73,7 +73,7 @@ test.describe('Webhook Management', () => {
     await adminPage.goto('admin/settings/webhooks');
 
     /* Click the delete icon of the first webhook in the list */
-    await adminPage.locator('(//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")])[1]').click();
+    await adminPage.getByTestId('datagrid.action.delete').first().click();
 
     /* Confirm the deletion action in the modal */
     await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();

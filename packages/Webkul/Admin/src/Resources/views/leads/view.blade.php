@@ -63,7 +63,7 @@
 
                 {!! view_render_event('admin.leads.view.title.before', ['lead' => $lead]) !!}
 
-                <h1 class="t-record-show__title">{{ $lead->title }}</h1>
+                <h1 class="t-record-show__title" data-testid="record-show.title">{{ $lead->title }}</h1>
 
                 {!! view_render_event('admin.leads.view.title.after', ['lead' => $lead]) !!}
 

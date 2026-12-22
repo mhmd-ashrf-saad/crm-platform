@@ -18,7 +18,7 @@ test.describe("leads toolbar layout", () => {
      * The control is taken from the toolbar itself, which is what actually differs between views.
      */
     const settingsIcon = (adminPage: any) =>
-        adminPage.locator('.toolbarLeft .icon-setting, .toolbarRight .icon-setting, [class*="toolbar"] .icon-setting').first();
+        adminPage.getByTestId("datagrid.toolbar.columns").or(adminPage.getByTestId("board.toolbar.columns")).first();
 
     async function iconLeftEdge(adminPage: any, viewType: string): Promise<number> {
         await adminPage.goto(`admin/leads?view_type=${viewType}`);

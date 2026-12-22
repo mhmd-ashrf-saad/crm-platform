@@ -9,6 +9,7 @@ const props = defineProps({
     toggleClass: { type: String, default: 't-icon-btn t-icon-btn--sm' },
     toggleIcon: { type: String, default: 'more' },
     showToggleIcon: { type: Boolean, default: true },
+    testid: { type: String, default: 'dropdown' },
 });
 
 const emit = defineEmits(['select']);
@@ -72,11 +73,12 @@ onBeforeUnmount(() => document.removeEventListener('click', onOutside, true));
 </script>
 
 <template>
-    <div ref="root" class="t-dropdown" @keydown="onKeydown">
+    <div ref="root" class="t-dropdown" :data-testid="testid" @keydown="onKeydown">
         <button
             ref="trigger"
             type="button"
             :class="toggleClass"
+            :data-testid="testid + '.trigger'"
             :aria-label="label || undefined"
             :title="label || undefined"
             aria-haspopup="menu"
@@ -93,6 +95,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onOutside, true));
             ref="panel"
             class="t-dropdown__panel"
             :class="align === 'start' ? 't-dropdown__panel--bottom-start' : 't-dropdown__panel--bottom-end'"
+            :data-testid="testid + '.menu'"
             role="menu"
         >
             <slot name="menu">
@@ -102,6 +105,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onOutside, true));
                         v-else
                         type="button"
                         role="menuitem"
+                        :data-testid="testid + '.item'"
                         class="t-dropdown__item"
                         :class="{ 't-dropdown__item--danger': item.danger }"
                         :disabled="item.disabled"

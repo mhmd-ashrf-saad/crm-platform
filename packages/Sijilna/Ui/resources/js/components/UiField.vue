@@ -9,6 +9,7 @@ const props = defineProps({
     error: { type: String, default: '' },
     hint: { type: String, default: '' },
     hideLabel: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 const fieldId = computed(() => props.id || props.name || null);
@@ -31,6 +32,7 @@ const describedBy = computed(() => {
     <div
         class="t-field"
         :class="{ 't-field--error': Boolean(error) }"
+        :data-testid="testid || undefined"
         :data-field="name || undefined"
     >
         <label

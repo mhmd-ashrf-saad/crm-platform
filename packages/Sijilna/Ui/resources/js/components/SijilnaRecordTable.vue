@@ -615,7 +615,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
 <template>
-    <section ref="root" class="t-datagrid" :dir="dir" :lang="locale" role="region" :aria-label="labels.tableLabel">
+    <section ref="root" class="t-datagrid" data-testid="datagrid" :dir="dir" :lang="locale" role="region" :aria-label="labels.tableLabel">
         <RecordTableToolbar
             :uid="uid"
             :labels="labels"
@@ -644,15 +644,16 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
             </template>
         </RecordTableToolbar>
 
-        <div v-if="chips.length || selected.length" class="t-datagrid__chips-bar">
-            <div v-if="chips.length" class="t-datagrid__chips">
-                <UiTag v-for="chip in chips" :key="chip.index" tone="blue" class="t-chip">
+        <div v-if="chips.length || selected.length" class="t-datagrid__chips-bar" data-testid="datagrid.chips-bar">
+            <div v-if="chips.length" class="t-datagrid__chips" data-testid="datagrid.chips">
+                <UiTag v-for="chip in chips" :key="chip.index" tone="blue" class="t-chip" testid="datagrid.chip">
                     <span class="t-chip__label">
                         <span v-html="chip.label"></span>: {{ chip.text }}
                     </span>
                     <button
                         type="button"
                         class="t-chip__remove"
+                        data-testid="datagrid.chip.remove"
                         :aria-label="labels.removeFilter"
                         :title="labels.removeFilter"
                         @click="removeChip(chip.index)"
@@ -660,7 +661,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
                         <UiIcon name="close" :size="10" :stroke-width="2.4" />
                     </button>
                 </UiTag>
-                <button type="button" class="t-chip-clear" @click="clearAllFilters">
+                <button type="button" class="t-chip-clear" data-testid="datagrid.chip.clear" @click="clearAllFilters">
                     {{ labels.clearAll }}
                 </button>
             </div>
@@ -668,10 +669,11 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
         <div v-if="error" class="t-datagrid__error" role="alert">{{ error }}</div>
 
-        <div class="t-datagrid__scroll">
-            <div class="t-datagrid__table" role="grid" :aria-rowcount="available.meta.total ?? available.records.length">
+        <div class="t-datagrid__scroll" data-testid="datagrid.scroll">
+            <div class="t-datagrid__table" data-testid="datagrid.table" role="grid" :aria-rowcount="available.meta.total ?? available.records.length">
                 <div
                     class="t-datagrid__row t-datagrid__head row"
+                    data-testid="datagrid.head"
                     role="row"
                     :style="{ '--t-grid-template': gridTemplate }"
                 >
@@ -725,7 +727,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
             </div>
         </div>
 
-        <div v-if="selected.length" class="t-datagrid__selection-bar">
+        <div v-if="selected.length" class="t-datagrid__selection-bar" data-testid="datagrid.selection-bar">
             <RecordTableMassActions
                 :actions="available.massActions"
                 :count="selected.length"

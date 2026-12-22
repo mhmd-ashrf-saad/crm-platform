@@ -30,6 +30,8 @@ function onSort() {
 <template>
     <div
         class="t-datagrid__head-cell"
+        data-testid="datagrid.head-cell"
+        :data-column-index="column.index"
         :class="{ 't-datagrid__identity-head': isIdentity, 't-datagrid__head-cell--sortable': column.sortable }"
         role="columnheader"
         :aria-sort="sortState"
@@ -38,9 +40,10 @@ function onSort() {
             v-if="column.sortable"
             type="button"
             class="t-datagrid__sort"
+            data-testid="datagrid.sort"
             @click="onSort"
         >
-            <span class="t-datagrid__head-label" v-html="column.label"></span>
+            <span class="t-datagrid__head-label" data-testid="datagrid.head-label" v-html="column.label"></span>
             <UiIcon
                 v-if="active"
                 :name="order === 'desc' ? 'arrow-down' : 'arrow-up'"
@@ -49,6 +52,6 @@ function onSort() {
             />
             <span v-if="active" class="t-datagrid__sort-hint">{{ order === 'desc' ? labels.sortedDescending : labels.sortedAscending }}</span>
         </button>
-        <span v-else class="t-datagrid__head-label" v-html="column.label"></span>
+        <span v-else class="t-datagrid__head-label" data-testid="datagrid.head-label" v-html="column.label"></span>
     </div>
 </template>

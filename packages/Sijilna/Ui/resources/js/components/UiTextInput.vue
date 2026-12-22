@@ -19,6 +19,7 @@ const props = defineProps({
     dir: { type: String, default: '' },
     invalid: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 defineEmits(['update:modelValue', 'enter']);
@@ -43,6 +44,7 @@ const isInvalid = computed(() => Boolean(props.error) || props.invalid);
                 :id="fieldId || undefined"
                 :name="name || undefined"
                 :type="type"
+                :data-testid="testid || undefined"
                 class="t-input"
                 :class="{ 't-input--error': isInvalid }"
                 :value="modelValue ?? ''"
@@ -66,6 +68,7 @@ const isInvalid = computed(() => Boolean(props.error) || props.invalid);
         :id="id || undefined"
         :name="name || undefined"
         :type="type"
+        :data-testid="testid || undefined"
         class="t-input"
         :class="{ 't-input--error': isInvalid }"
         :value="modelValue ?? ''"

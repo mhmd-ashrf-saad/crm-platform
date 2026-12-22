@@ -40,6 +40,8 @@ on:
       - 'phpunit.xml'
       - 'pint.json'
       - 'vite.config.js'
+      - 'scripts/lint-e2e-selectors.mjs'
+      - 'scripts/e2e-selector-allowlist.json'
       - '.github/workflows/admin_playwright_tests.yml'
   pull_request:
     branches: ['main', '2.*']
@@ -117,6 +119,9 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node-version }}
+
+      - name: Check E2E Selectors
+        run: make e2e-selector-check
 
       - name: Build Front-end Assets
         run: make assets

@@ -61,11 +61,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="rootEl" class="relative t-dropdown t-profile-menu">
+    <div ref="rootEl" class="relative t-dropdown t-profile-menu" data-testid="profile-menu">
         <button
             ref="toggleEl"
             type="button"
             class="t-avatar"
+            data-testid="profile-menu.trigger"
             :aria-label="labels.menu"
             :title="labels.menu"
             aria-haspopup="menu"
@@ -80,6 +81,7 @@ onBeforeUnmount(() => {
             <div
                 v-show="open"
                 class="t-dropdown__panel t-dropdown__panel--bottom-end t-profile-menu__panel"
+                data-testid="profile-menu.panel"
                 role="menu"
                 :aria-label="labels.menu"
             >
@@ -97,6 +99,7 @@ onBeforeUnmount(() => {
                 <a
                     :href="accountUrl"
                     class="t-dropdown__item"
+                    data-testid="profile-menu.account"
                     role="menuitem"
                     @click="close()"
                 >
@@ -109,6 +112,7 @@ onBeforeUnmount(() => {
                 <a
                     :href="logoutUrl"
                     class="t-dropdown__item t-profile-menu__signout"
+                    data-testid="profile-menu.signout"
                     role="menuitem"
                     @click.prevent="logout"
                 >

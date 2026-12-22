@@ -22,6 +22,7 @@ make test       # Pest suite against the test database
 make test-db    # create/grant/migrate/seed the test database
 make assets     # rebuild every Vite bundle from the pinned lockfiles (npm ci)
 make lint       # ./vendor/bin/pint
+make e2e-selector-check  # Playwright selector lint against the data-testid contract
 make admin      # php scripts/create-admin.php with credentials from the environment
 make logs       # tail -f the dev server log
 make db-reset   # DESTRUCTIVE: wipe the dev database, rebuild it and recreate the admin (CONFIRM + SIJILNA_ADMIN_* required)
@@ -43,6 +44,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `assets` | Rebuilds every Vite bundle from the tracked lockfiles (`npm ci`, never `npm install`): root `public/build`, Admin, Installer, WebForm and Sijilna/Ui with its four surfaces. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
+| `e2e-selector-check` | Runs `scripts/lint-e2e-selectors.mjs` over the Playwright specs and page objects, failing on new class/text/structural selectors or a grown allowlist. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
 | `logs` | `tail -f storage/logs/serve.log`; `LOG=storage/logs/laravel.log` for application errors. |
 | `db-reset` | Drops every table in the development database, re-migrates it, re-seeds it and recreates the administrator from `SIJILNA_ADMIN_EMAIL`/`SIJILNA_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=sijilna`) and both credentials must be set. See the guards below. |

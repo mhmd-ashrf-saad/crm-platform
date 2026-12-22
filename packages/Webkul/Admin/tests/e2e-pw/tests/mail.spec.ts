@@ -68,7 +68,7 @@ test.describe("mail management", () => {
         await mailPage.searchEmail(mailData.subject);
         await mailPage.movedEmailToTrash(mailData.subject);
         await mailPage.navigateToMailTrashedPage();
-        await expect(adminPage.getByRole('paragraph').filter({ hasText: mailData.subject }).first()).toBeVisible();
+        await expect(adminPage.locator(`[data-testid="mail.row"][data-subject=${JSON.stringify(mailData.subject)}]`).first()).toBeVisible();
 
     });
     test("should able to delete email from trash", async ({ adminPage }) => {
@@ -82,7 +82,7 @@ test.describe("mail management", () => {
 
         await mailPage.navigateToMailTrashedPage();
         await mailPage.deleteEmailFromTrash(mailData.subject);
-        await expect(adminPage.getByRole('paragraph').filter({ hasText: mailData.subject }).first()).not.toBeVisible();
+        await expect(adminPage.locator(`[data-testid="mail.row"][data-subject=${JSON.stringify(mailData.subject)}]`).first()).not.toBeVisible();
 
     });
 

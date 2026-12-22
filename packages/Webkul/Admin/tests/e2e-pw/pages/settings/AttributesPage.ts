@@ -38,8 +38,8 @@ export class AttributesPage extends SettingsPage {
         this.validationDropdown = page.locator('#validation');
         this.saveAttributeButton = page.getByRole('button', { name: 'Save Attribute' });
         this.successMessage = this.flash('Success', { exact: true });
-        this.firstEditButton = page.locator('//span[contains(@class,"icon-edit")]').first();
-        this.firstDeleteButton = page.locator('//span[contains(@class,"icon-delete")]').first();
+        this.firstEditButton = page.getByTestId("datagrid.action.edit").first();
+        this.firstDeleteButton = page.getByTestId("datagrid.action.delete").first();
         this.deleteConfirmButton = page.getByRole('button', { name: 'Agree', exact: true });
     }
 

@@ -54,8 +54,8 @@ export class MailPage extends CoreLocators {
         this.moveToTrashButton = page.getByRole('button', { name: 'Moved To Trash' })
         this.ccMailInput = page.locator('input[name="temp-cc"]');
         this.bccMailInput = page.locator('input[name="temp-bcc"]');
-        this.ccButton = page.getByText('CC', { exact: true });
-        this.bccButton = page.getByText('BCC', { exact: true });
+        this.ccButton = page.getByTestId("mail.composer.cc-toggle");
+        this.bccButton = page.getByTestId("mail.composer.bcc-toggle");
     }
 
     async navigateToMailInboxPage() {
@@ -181,7 +181,7 @@ export class MailPage extends CoreLocators {
 
         await this.navigateToMailDraftPage();
         await this.searchEmail(mailData.subject);
-        await expect(this.page.getByRole('paragraph').filter({ hasText: mailData.subject }).first()).toBeVisible();
+        await expect(this.page.getByTestId("mail.row.subject").first()).toContainText(mailData.subject);
     }
     async movedEmailToTrash(subject: string) {
         await this.selectSubjectRows(subject);
@@ -204,9 +204,7 @@ export class MailPage extends CoreLocators {
      * selection depend on the record under test rather than on which response won.
      */
     private async selectSubjectRows(subject: string) {
-        const rows = this.page
-            .locator(".t-mail-row")
-            .filter({ has: this.page.getByRole('paragraph').filter({ hasText: subject }) });
+        const rows = this.page.locator(`[data-testid="mail.row"][data-subject=${JSON.stringify(subject)}]`);
 
         await expect(
             rows.first(),
@@ -220,7 +218,7 @@ export class MailPage extends CoreLocators {
         }
 
         await expect(
-            this.page.locator(".t-mail-list__massbar"),
+            this.page.getByTestId("mail.massbar"),
             "the selection must show the mass-action bar before its action is clicked"
         ).toBeVisible();
     }

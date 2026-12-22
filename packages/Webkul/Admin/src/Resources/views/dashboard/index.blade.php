@@ -9,7 +9,7 @@
     <header class="t-dashboard-header">
         {!! view_render_event('admin.dashboard.index.header.left.before') !!}
 
-        <div class="t-page-header">
+        <div class="t-page-header" data-testid="page-header">
             <div class="t-page-header__copy">
                 <h1 class="t-page-header__title">
                     {{ menu()->getLabel('dashboard', 'admin::app.dashboard.index.title') }}
@@ -129,6 +129,7 @@
                     :href="exportUrl"
                     target="_blank"
                     class="t-btn t-btn--secondary t-dashboard-export"
+                    data-testid="dashboard.export"
                 >
                     @lang('admin::app.dashboard.index.export-pdf')
                 </a>

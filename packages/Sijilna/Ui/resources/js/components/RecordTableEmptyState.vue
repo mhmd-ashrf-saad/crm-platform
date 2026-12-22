@@ -8,7 +8,7 @@ defineProps({
 </script>
 
 <template>
-    <div v-if="loading" class="t-datagrid__skeleton" aria-busy="true" :aria-label="labels.loading">
+    <div v-if="loading" class="t-datagrid__skeleton" data-testid="datagrid.skeleton" aria-busy="true" :aria-label="labels.loading">
         <div v-for="index in 6" :key="index" class="t-datagrid__skeleton-row">
             <span class="t-shimmer t-datagrid__skeleton-box"></span>
             <span class="t-shimmer t-datagrid__skeleton-bar"></span>
@@ -17,8 +17,9 @@ defineProps({
         </div>
     </div>
 
-    <div v-else class="t-datagrid__empty">
+    <div v-else class="t-datagrid__empty" data-testid="datagrid.empty">
         <UiEmptyState
+            testid="datagrid.empty-state"
             icon="search"
             :title="labels.emptyTitle"
             :description="labels.emptyDescription"

@@ -5,5 +5,5 @@ defineProps({
 </script>
 
 <template>
-    <kbd class="t-kbd"><slot>{{ label }}</slot></kbd>
+    <kbd class="t-kbd" data-testid="kbd"><slot>{{ label }}</slot></kbd>
 </template>

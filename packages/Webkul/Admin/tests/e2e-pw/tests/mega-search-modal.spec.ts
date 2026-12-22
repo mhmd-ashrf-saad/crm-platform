@@ -16,9 +16,9 @@ test.describe("mega search modal", () => {
      * on whichever happened to come first in the markup.
      */
     const modalInput = (adminPage: any) =>
-        adminPage.locator('[role="dialog"], .fixed').locator('input[placeholder="Mega Search"]').first();
+        adminPage.getByTestId("command-menu.palette.input").first();
 
-    const hint = (adminPage: any) => adminPage.locator("kbd").first();
+    const hint = (adminPage: any) => adminPage.getByTestId("kbd").first();
 
     /**
      * A term guaranteed to match, and the record that makes it so.
@@ -170,7 +170,7 @@ test.describe("mega search modal", () => {
         await modalInput(adminPage).fill(`zz-no-such-record-${Date.now()}`);
 
         await expect(
-            adminPage.getByText("No records match your search.").first()
+            adminPage.getByTestId("command-menu.empty-text").first()
         ).toBeVisible();
     });
 

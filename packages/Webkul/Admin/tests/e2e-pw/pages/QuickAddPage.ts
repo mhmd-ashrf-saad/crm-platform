@@ -118,7 +118,7 @@ export class QuickAddPage extends CoreLocators {
         await this.page.goto("admin/leads");
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press("Enter");
-        await expect(this.page.getByText(leadData.title).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(leadData.title);
     }
 
     async createPerson(personData: QuickAddPersonData) {
@@ -135,7 +135,7 @@ export class QuickAddPage extends CoreLocators {
 
         await this.page.goto("admin/contacts/persons");
         await this.searchByName(personData.name);
-        await expect(this.page.getByText(personData.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(personData.name);
     }
 
     async createOrganization(organizationData: QuickAddOrganizationData) {
@@ -150,7 +150,7 @@ export class QuickAddPage extends CoreLocators {
 
         await this.page.goto("admin/contacts/organizations");
         await this.searchByName(organizationData.name);
-        await expect(this.page.getByText(organizationData.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(organizationData.name);
     }
 
     async createProduct(productData: QuickAddProductData) {
@@ -169,7 +169,7 @@ export class QuickAddPage extends CoreLocators {
 
         await this.page.goto("admin/products");
         await this.searchByName(productData.name);
-        await expect(this.page.getByText(productData.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(productData.name);
     }
 
     async createMail(mailData: QuickAddMailData) {

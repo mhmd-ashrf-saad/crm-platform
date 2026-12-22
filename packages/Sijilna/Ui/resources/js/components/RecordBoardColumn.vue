@@ -45,6 +45,7 @@ function onDrop() {
 <template>
     <section
         class="t-record-board__column"
+        data-testid="record-board.column"
         :class="{ 't-record-board__column--over': over, 't-record-board__column--pending': pending }"
         :aria-label="stage.name"
         :data-stage-id="stage.id"
@@ -63,6 +64,7 @@ function onDrop() {
                     v-if="permissions.create && createUrl"
                     :href="createUrl + '?stage_id=' + stage.id"
                     class="t-icon-btn t-icon-btn--sm"
+                    data-testid="record-board.create"
                     :aria-label="labels.createLead"
                     :title="labels.createLead"
                     target="_blank"
@@ -105,7 +107,7 @@ function onDrop() {
                 @move-next="$emit('move-lead', { lead, stage, direction: 1 })"
             />
 
-            <div v-if="!leads.length" class="t-record-board__empty">
+            <div v-if="!leads.length" class="t-record-board__empty" data-testid="record-board.empty">
                 <p class="t-record-board__empty-title">{{ labels.emptyTitle }}</p>
                 <p class="t-record-board__empty-text">{{ labels.emptyDescription }}</p>
                 <a

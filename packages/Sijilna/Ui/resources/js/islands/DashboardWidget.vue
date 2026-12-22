@@ -237,12 +237,14 @@ onBeforeUnmount(() => {
 <template>
     <div
         class="t-widget-root"
+        :data-widget="widget"
         :data-dashboard-ready="String(! state.loading)"
     >
         <template v-if="state.loading">
             <UiWidgetCard
                 :title="labels.title || ''"
                 :widget-id="widget"
+                :testid="'dashboard.' + widget + '.loading'"
             >
                 <div
                     v-if="widget === 'over-all'"

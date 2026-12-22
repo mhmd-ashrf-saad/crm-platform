@@ -30,8 +30,8 @@ export class TagsPage extends SettingsPage {
     this.tagsUpdatedMessage = this.flash(/Tag updated successfully\./);
     this.tagsDeletedMessage = this.flash(/Tag deleted successfully\./);
 
-    this.firstEditButton = page.locator('//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")]').first();
-    this.firstDeleteButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
+    this.firstEditButton = page.getByTestId("datagrid.action.edit").first();
+    this.firstDeleteButton = page.getByTestId("datagrid.action.delete").first();
     this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
   }
 

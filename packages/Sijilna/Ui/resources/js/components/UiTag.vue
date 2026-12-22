@@ -10,6 +10,7 @@ const TONES = [
 const props = defineProps({
     tone: { type: [String, Number], default: 'gray' },
     as: { type: String, default: 'span' },
+    testid: { type: String, default: '' },
 });
 
 const resolvedTone = computed(() => {
@@ -29,7 +30,7 @@ const style = computed(() => ({
 </script>
 
 <template>
-    <component :is="as" class="t-tag" :data-tone="resolvedTone" :style="style">
+    <component :is="as" class="t-tag" :data-tone="resolvedTone" :data-testid="testid || undefined" :style="style">
         <slot />
     </component>
 </template>

@@ -4,6 +4,7 @@ import { computed } from 'vue';
 const props = defineProps({
     title: { type: String, required: true },
     widgetId: { type: String, default: 'widget' },
+    testid: { type: String, default: 'widget-card' },
 });
 
 const titleId = computed(() => `${props.widgetId}-title`);
@@ -12,11 +13,13 @@ const titleId = computed(() => `${props.widgetId}-title`);
 <template>
     <section
         class="t-widget-card"
+        :data-testid="testid"
         :aria-labelledby="titleId"
     >
         <header class="t-widget-card__header">
             <h2
                 :id="titleId"
+                :data-testid="testid + '.title'"
                 class="t-widget-card__title"
             >
                 {{ title }}

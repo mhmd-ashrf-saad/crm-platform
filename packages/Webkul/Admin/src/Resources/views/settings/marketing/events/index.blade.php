@@ -72,6 +72,8 @@
                             <div
                                 v-for="record in available.records"
                                 class="row grid items-center gap-2.5 border-b px-4 py-4 text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-xl:hidden"
+                                data-testid="datagrid.row"
+                                :data-row-id="record.id"
                                 :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                             >
                                 <!-- Mass Actions, Title and Created By -->
@@ -108,7 +110,7 @@
                                 <!-- Actions -->
                                 <div class="flex justify-end">
                                     @if (bouncer()->hasPermission('settings.automation.events.edit'))
-                                        <a @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)">
+                                        <a data-testid="datagrid.action.edit" @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)">
                                             <span
                                                 :class="record.actions.find(action => action.index === 'edit')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -118,7 +120,7 @@
                                     @endif
 
                                     @if (bouncer()->hasPermission('settings.automation.events.delete'))
-                                        <a @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))">
+                                        <a data-testid="datagrid.action.delete" @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))">
                                             <span
                                                 :class="record.actions.find(action => action.index === 'delete')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"

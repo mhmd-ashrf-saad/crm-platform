@@ -14,9 +14,11 @@ const emit = defineEmits(['toggle']);
 <template>
     <div
         class="t-datagrid__cell t-datagrid__checkbox-cell"
+        data-testid="datagrid.checkbox-cell"
         :role="header ? 'columnheader' : 'gridcell'"
     >
         <UiCheckbox
+            :testid="header ? 'datagrid.header-checkbox' : 'datagrid.row-checkbox'"
             :model-value="checked"
             :indeterminate="indeterminate"
             :label="label"

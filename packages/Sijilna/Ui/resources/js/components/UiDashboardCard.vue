@@ -48,13 +48,15 @@ const directionWord = computed(() => {
 <template>
     <div
         class="t-dashboard-card"
+        data-testid="dashboard-card"
         :class="tone !== 'default' ? `t-dashboard-card--${tone}` : null"
     >
-        <p class="t-dashboard-card__label">{{ label }}</p>
+        <p class="t-dashboard-card__label" data-testid="dashboard-card.label">{{ label }}</p>
 
         <div class="t-dashboard-card__row">
             <p
                 class="t-dashboard-card__value"
+                data-testid="dashboard-card.value"
                 :class="tone !== 'default' ? `t-dashboard-card__value--${tone}` : null"
             >
                 {{ value }}

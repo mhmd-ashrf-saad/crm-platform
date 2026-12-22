@@ -413,6 +413,7 @@ function persistSavedFilter() {
 <template>
     <UiModal
         :model-value="true"
+        testid="datagrid.filters"
         size="lg"
         :title="showSave ? (applied.savedFilterId ? labels.updateFilter : labels.createNewFilter) : labels.filters"
         :labels="labels"
@@ -502,6 +503,8 @@ function persistSavedFilter() {
                                     :key="option.value"
                                     type="button"
                                     class="t-filter__option"
+                                    data-testid="datagrid.filters.option"
+                                    :data-value="option.value"
                                     :class="{ 't-filter__option--active': optionActive(column, option) }"
                                     @click="toggleOption(column, option)"
                                 >
@@ -585,18 +588,19 @@ function persistSavedFilter() {
 
         <template #footer>
             <template v-if="! showSave">
-                <button v-if="appliedColumns().length" type="button" class="t-btn t-btn--tertiary" @click="clearAll">
+                <button v-if="appliedColumns().length" type="button" class="t-btn t-btn--tertiary" data-testid="datagrid.filters.clear-all" @click="clearAll">
                     {{ labels.clearAll }}
                 </button>
                 <button
                     v-if="appliedColumns().length"
                     type="button"
                     class="t-btn t-btn--secondary"
+                    data-testid="datagrid.filters.save"
                     @click="openSave"
                 >
                     {{ applied.savedFilterId ? labels.updateFilter : labels.saveFilter }}
                 </button>
-                <button type="button" class="t-btn t-btn--primary" @click="apply">
+                <button type="button" class="t-btn t-btn--primary" data-testid="datagrid.filters.apply" @click="apply">
                     {{ labels.applyFilters }}
                 </button>
             </template>

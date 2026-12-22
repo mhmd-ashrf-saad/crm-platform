@@ -40,8 +40,8 @@ export class WebhookPage extends SettingsPage {
     
     // Main actions
     this.createButton = page.getByRole('link', { name: 'Create Webhook' });
-    this.editButton = page.locator('(//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")])[1]');
-    this.deleteButton = page.locator('(//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")])[1]');
+    this.editButton = page.getByTestId("datagrid.action.edit").first();
+    this.deleteButton = page.getByTestId("datagrid.action.delete").first();
     
     // Form fields
     this.urlEndpointInput = page.getByRole('textbox', { name: 'Url Endpoint' });

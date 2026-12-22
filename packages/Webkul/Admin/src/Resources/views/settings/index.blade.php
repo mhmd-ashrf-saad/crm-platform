@@ -43,7 +43,7 @@
 
                 <div class="t-settings-grid">
                     @foreach ($setting->getChildren() as $key => $child)
-                        <a class="t-settings-card-link" href="{{ $child->getUrl() }}">
+                        <a class="t-settings-card-link" href="{{ $child->getUrl() }}" data-testid="settings.card">
                             <span class="t-settings-card-link__icon" aria-hidden="true">
                                 <x-sijilna-ui::icon :name="$settingsIconMap[$child->getIcon()] ?? 'settings'" :size="20" />
                             </span>

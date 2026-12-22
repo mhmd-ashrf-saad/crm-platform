@@ -31,8 +31,8 @@ export const emailTemplateData: EmailTemplateData = {
     this.page = page;
     this.listingUrl = 'admin/settings/email-templates';
     this.createButton = page.getByRole('link', { name: 'Create Email Template' });
-    this.editButton = page.locator('//span[contains(@class,"icon-edit") and contains(@class,"cursor-pointer")]').first();
-    this.deleteButton = page.locator('//span[contains(@class,"icon-delete") and contains(@class,"cursor-pointer")]').first();
+    this.editButton = page.getByTestId("datagrid.action.edit").first();
+    this.deleteButton = page.getByTestId("datagrid.action.delete").first();
     this.subjectInput = page.getByRole('textbox', { name: 'Subject' });
     this.contentInput = page.frameLocator(`iframe[id="content_ifr"]`);
     this.nameInput = page.getByRole('textbox', { name: 'Name' });

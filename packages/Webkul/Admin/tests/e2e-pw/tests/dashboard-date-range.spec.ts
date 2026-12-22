@@ -264,10 +264,10 @@ const watchDashboardStats = (adminPage: any) => {
 
 test.describe("dashboard date range filter", () => {
     const control = (adminPage: any) =>
-        adminPage.locator("button:has(.icon-calendar)").first();
+        adminPage.getByTestId("date-range.control").first();
 
     const preset = (adminPage: any, label: string) =>
-        adminPage.locator(`button:text-is("${ label }")`).first();
+        adminPage.getByRole("button", { name: label, exact: true }).first();
 
     test.beforeEach(async ({ adminPage }) => {
         /**
@@ -568,7 +568,7 @@ test.describe("dashboard date range filter", () => {
         await preset(adminPage, labels.thisMonth).click();
 
         const href = await adminPage
-            .locator(`a:has-text("${ EXPORT_LABEL[(locale in EXPORT_LABEL ? locale : "ar") as UiLocale] }")`)
+            .getByTestId("dashboard.export")
             .first()
             .getAttribute("href");
 

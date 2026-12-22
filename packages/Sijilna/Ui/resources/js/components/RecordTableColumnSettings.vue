@@ -37,10 +37,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="root" class="t-datagrid__column-settings t-dropdown">
+    <div ref="root" class="t-datagrid__column-settings t-dropdown" data-testid="datagrid.column-settings">
         <button
             type="button"
             class="t-icon-btn t-icon-btn--sm icon-setting"
+            data-testid="datagrid.toolbar.columns"
             :aria-label="labels.columnSettings"
             :title="labels.columnSettings"
             :aria-expanded="open ? 'true' : 'false'"
@@ -49,17 +50,17 @@ onBeforeUnmount(() => {
             <UiIcon name="columns" :size="16" :stroke-width="1.8" />
         </button>
 
-        <div v-if="open" class="t-dropdown__panel t-datagrid__column-settings-panel" role="menu">
+        <div v-if="open" class="t-dropdown__panel t-datagrid__column-settings-panel" data-testid="datagrid.columns.panel" role="menu">
             <p class="t-datagrid__panel-title">{{ labels.columnSettings }}</p>
             <ul class="t-datagrid__column-list">
                 <li v-for="column in columns" :key="column.index">
-                    <label class="t-datagrid__column-item">
+                    <label class="t-datagrid__column-item" data-testid="datagrid.columns.item" :data-column-index="column.index">
                         <UiCheckbox
                             :model-value="Boolean(column.visibility)"
                             :label="column.label"
                             @update:model-value="emit('toggle', column, ! column.visibility)"
                         />
-                        <span class="t-datagrid__column-label" v-html="column.label"></span>
+                        <span class="t-datagrid__column-label" data-testid="datagrid.columns.label" v-html="column.label"></span>
                     </label>
                 </li>
             </ul>

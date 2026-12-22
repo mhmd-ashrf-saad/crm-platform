@@ -277,17 +277,18 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
 </script>
 
 <template>
-    <section class="t-mail-list" :dir="dir" :lang="locale" :aria-label="labels.title || 'Mail'">
+    <section class="t-mail-list" data-testid="mail.list" :dir="dir" :lang="locale" :aria-label="labels.title || 'Mail'">
         <span v-html="markers.datagridBefore"></span>
 
-        <header class="t-mail-list__toolbar">
-            <label class="t-mail-list__search">
+        <header class="t-mail-list__toolbar" data-testid="mail.toolbar">
+            <label class="t-mail-list__search" data-testid="mail.search-box">
                 <UiIcon name="search" :size="14" :stroke-width="2" />
 
                 <input
                     v-model="search"
                     type="text"
                     name="search"
+                    data-testid="mail.search"
                     class="t-mail-list__search-input"
                     :aria-label="labels.search || 'Search'"
                     :placeholder="labels.search || 'Search'"
@@ -318,14 +319,16 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
             </UiButton>
         </header>
 
-        <div v-if="selected.length" class="t-mail-list__massbar">
-            <span class="t-mail-list__mass-count">{{ (labels.selected || ':total selected').replace(':total', String(selected.length)) }}</span>
+        <div v-if="selected.length" class="t-mail-list__massbar" data-testid="mail.massbar">
+            <span class="t-mail-list__mass-count" data-testid="mail.mass-count">{{ (labels.selected || ':total selected').replace(':total', String(selected.length)) }}</span>
 
             <button
                 v-for="item in massItems"
                 :key="item.key"
                 type="button"
                 class="t-btn t-btn--sm"
+                :data-testid="item.icon === 'trash' ? 'mail.mass-action.delete' : 'mail.mass-action'"
+                :data-action="item.key"
                 :class="item.danger ? 't-btn--danger' : 't-btn--secondary'"
                 :disabled="busy"
                 @click="performMassAction(item.action)"
@@ -340,9 +343,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
 
         <div v-if="error" class="t-mail-list__error" role="alert">{{ error }}</div>
 
-        <div class="t-mail-list__grid" role="grid" :aria-rowcount="meta.total || 0">
+        <div class="t-mail-list__grid" data-testid="mail.grid" role="grid" :aria-rowcount="meta.total || 0">
             <div class="t-mail-list__head" role="row">
-                <div class="t-mail-list__check" role="columnheader">
+                <div class="t-mail-list__check" data-testid="mail.head-checkbox" role="columnheader">
                     <UiCheckbox
                         :model-value="allSelected"
                         :indeterminate="someSelected"
@@ -361,7 +364,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
                 <UiSpinner :label="labels.loading || 'Loading'" />
             </div>
 
-            <div v-else-if="! rows.length" class="t-mail-list__state">
+            <div v-else-if="! rows.length" class="t-mail-list__state" data-testid="mail.empty">
                 <UiEmptyState
                     icon="mail"
                     :title="labels.emptyTitle || 'No Records Available.'"
@@ -382,7 +385,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
             </template>
         </div>
 
-        <footer class="t-mail-list__pagination">
+        <footer class="t-mail-list__pagination" data-testid="mail.pagination">
             <span class="t-mail-list__page-label">
                 <bdi>{{ meta.from || 0 }}–{{ meta.to || 0 }}</bdi> / <bdi>{{ meta.total || 0 }}</bdi>
             </span>

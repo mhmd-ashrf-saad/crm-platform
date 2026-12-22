@@ -9,6 +9,7 @@ const props = defineProps({
     label: { type: String, default: '' },
     placeholder: { type: String, default: '' },
     id: { type: String, default: '' },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue', 'blur']);
@@ -53,7 +54,7 @@ function onKeydown(event) {
 </script>
 
 <template>
-    <div class="t-chips" :class="{ 't-chips--empty': ! modelValue.length }">
+    <div class="t-chips" :data-testid="testid || undefined" :class="{ 't-chips--empty': ! modelValue.length }">
         <span
             v-for="(value, index) in modelValue"
             :key="value"
@@ -72,6 +73,7 @@ function onKeydown(event) {
 
         <input
             :id="id || undefined"
+            :data-testid="testid ? testid + '.input' : undefined"
             v-model="draft"
             :name="inputName || `temp-${name}`"
             type="text"

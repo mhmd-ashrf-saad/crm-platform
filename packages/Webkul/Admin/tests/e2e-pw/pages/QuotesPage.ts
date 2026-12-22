@@ -141,17 +141,17 @@ export class QuotesPage extends CoreLocators {
         // session flash the redirect carries, so the confirmation never rendered — and which way
         // it landed depended on whether the product was already in the unfiltered first page.
         // Answering the search before choosing keeps the submit and the flash undisturbed.
-        const productCell = this.page.locator('[data-sijilna-island="quote-builder"] .t-quote-items__cell--product').first();
-        await productCell.locator('.t-relation__trigger').click();
+        const productCell = this.page.getByTestId("quote-items.product.0");
+        await productCell.getByTestId("quote-items.product.0.trigger").click();
 
         const productSearch = this.page.waitForResponse(
             (response) => response.url().includes('/admin/products/search?query='),
         );
 
-        await productCell.locator('.t-relation__search').fill(quoteData.product.name);
+        await productCell.getByTestId("quote-items.product.0.search").fill(quoteData.product.name);
         await productSearch;
 
-        await productCell.locator('.t-relation__option').filter({ hasText: quoteData.product.name }).first().click();
+        await productCell.getByRole("option", { name: quoteData.product.name }).first().click();
 
         // Save the quote
         await this.saveQuoteButton.click();

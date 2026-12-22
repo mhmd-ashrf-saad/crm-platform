@@ -4,6 +4,7 @@ import UiIcon from './UiIcon.vue';
 
 defineProps({
     label: { type: String, default: '' },
+    testid: { type: String, default: 'row-actions' },
 });
 
 const open = ref(false);
@@ -67,11 +68,12 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
 </script>
 
 <template>
-    <div ref="root" class="t-menu" @keydown="onKeydown">
+    <div ref="root" class="t-menu" :data-testid="testid" @keydown="onKeydown">
         <button
             ref="trigger"
             type="button"
             class="t-icon-btn t-icon-btn--sm"
+            :data-testid="testid + '.trigger'"
             :aria-label="label"
             aria-haspopup="menu"
             :aria-expanded="open ? 'true' : 'false'"
@@ -80,7 +82,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
             <UiIcon name="more" :size="20" :stroke-width="2.4" />
         </button>
 
-        <div v-if="open" ref="menu" class="t-menu__panel" role="menu" :aria-label="label">
+        <div v-if="open" ref="menu" class="t-menu__panel" :data-testid="testid + '.menu'" role="menu" :aria-label="label">
             <slot :close="close" />
         </div>
     </div>

@@ -167,7 +167,7 @@ test.describe.serial("mail thread and reply", () => {
      * that actually rendered the body.
      */
     function mailBody(adminPage: any, marker: any) {
-        return adminPage.locator(".t-mail-thread__body").filter({ has: marker });
+        return adminPage.getByTestId("mail.thread.body").filter({ has: marker });
     }
 
     /**
@@ -213,11 +213,11 @@ test.describe.serial("mail thread and reply", () => {
         await mailPage.navigateToMailInboxPage();
         await mailPage.searchEmail(subject);
 
-        const row = adminPage.getByRole("paragraph").filter({ hasText: subject }).first();
+        const row = adminPage.locator(`[data-testid="mail.row"][data-subject=${JSON.stringify(subject)}]`).first();
 
         await expect(row).toBeVisible();
 
-        await row.click();
+        await row.getByTestId("mail.row.subject").click();
     }
 
     test("a composed mail is stored and listed by its subject", async ({ adminPage }) => {
@@ -231,8 +231,8 @@ test.describe.serial("mail thread and reply", () => {
         await mailPage.searchEmail(threadSubject);
 
         await expect(
-            adminPage.getByRole("paragraph").filter({ hasText: threadSubject }).first()
-        ).toBeVisible();
+            adminPage.getByTestId("mail.row.subject").first()
+        ).toContainText(threadSubject);
     });
 
     /**
@@ -300,7 +300,7 @@ test.describe.serial("mail thread and reply", () => {
          * DOMPurify keeps safe markup but drops the handler, so the anchor survives and its
          * `onclick` does not.
          */
-        const body = mailBody(adminPage, adminPage.locator("a").filter({ hasText: "click" }));
+        const body = mailBody(adminPage, adminPage.getByRole("link", { name: "click" }));
 
         const handlersInBody = await body
             .locator("[onclick], [onerror], [onload]")
@@ -316,7 +316,7 @@ test.describe.serial("mail thread and reply", () => {
          * Escaped text would leave no anchor at all, so a zero handler count alone would again
          * prove nothing.
          */
-        const anchor = body.locator("a").filter({ hasText: "click" }).first();
+        const anchor = body.getByRole("link", { name: "click" }).first();
 
         await expect(anchor).toBeAttached();
 
@@ -361,8 +361,8 @@ test.describe.serial("mail thread and reply", () => {
          * Safe markup survives: a missing element would mean the payload never arrived as markup,
          * and a zero handler count over an empty body would again prove nothing.
          */
-        await expect(body.locator("p").filter({ hasText: "safe text" }).first()).toBeAttached();
-        await expect(body.locator("a").filter({ hasText: "safe link" }).first()).toBeAttached();
+        await expect(body.locator("p").first()).toContainText("safe text");
+        await expect(body.getByRole("link", { name: "safe link" }).first()).toBeAttached();
         await expect(body.locator("img").first()).toBeAttached();
 
         const handlersInBody = await body

@@ -6,6 +6,7 @@ const props = defineProps({
     indeterminate: { type: Boolean, default: false },
     label: { type: String, default: '' },
     disabled: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -22,6 +23,7 @@ function toggle() {
 <template>
     <button
         type="button"
+        :data-testid="testid || undefined"
         class="t-checkbox"
         :class="{ 't-checkbox--checked': modelValue || indeterminate }"
         role="checkbox"

@@ -13,15 +13,16 @@ const emit = defineEmits(['update:search', 'search-submit', 'open-filter']);
 </script>
 
 <template>
-    <div class="t-datagrid__toolbar toolbar">
-        <div class="t-datagrid__toolbar-left toolbarLeft">
+    <div class="t-datagrid__toolbar toolbar" data-testid="datagrid.toolbar">
+        <div class="t-datagrid__toolbar-left toolbarLeft" data-testid="datagrid.toolbar.left">
             <span class="t-datagrid__slot" :data-datagrid-slot-target="`leftBefore-${uid}`"></span>
 
-            <label class="t-datagrid__search">
+            <label class="t-datagrid__search" data-testid="datagrid.toolbar.search-box">
                 <UiIcon name="search" :size="14" :stroke-width="2" />
                 <input
                     type="text"
                     name="search"
+                    data-testid="datagrid.toolbar.search"
                     class="t-datagrid__search-input"
                     :value="search"
                     :aria-label="labels.search"
@@ -36,6 +37,7 @@ const emit = defineEmits(['update:search', 'search-submit', 'open-filter']);
             <button
                 type="button"
                 class="t-btn t-btn--secondary t-btn--sm t-datagrid__filter-btn"
+                data-testid="datagrid.toolbar.filter"
                 :class="{ 't-datagrid__filter-btn--active': filterCount > 0 }"
                 :aria-label="labels.filter"
                 :disabled="disabled"
@@ -43,7 +45,7 @@ const emit = defineEmits(['update:search', 'search-submit', 'open-filter']);
             >
                 <UiIcon name="filter" :size="14" :stroke-width="2" />
                 <span class="sr-only">{{ labels.filter }}</span>
-                <span v-if="filterCount > 0" class="t-datagrid__filter-count">{{ filterCount }}</span>
+                <span v-if="filterCount > 0" class="t-datagrid__filter-count" data-testid="datagrid.toolbar.filter-count">{{ filterCount }}</span>
             </button>
 
             <slot name="left-controls" />
@@ -51,7 +53,7 @@ const emit = defineEmits(['update:search', 'search-submit', 'open-filter']);
             <span class="t-datagrid__slot" :data-datagrid-slot-target="`leftAfter-${uid}`"></span>
         </div>
 
-        <div class="t-datagrid__toolbar-right toolbarRight">
+        <div class="t-datagrid__toolbar-right toolbarRight" data-testid="datagrid.toolbar.right">
             <slot name="right" />
 
             <span class="t-datagrid__slot" :data-datagrid-slot-target="`rightBefore-${uid}`"></span>

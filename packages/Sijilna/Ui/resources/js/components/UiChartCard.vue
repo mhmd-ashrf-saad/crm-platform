@@ -18,6 +18,7 @@ defineProps({
     emptyDescription: { type: String, default: '' },
     emptyActionLabel: { type: String, default: '' },
     emptyActionUrl: { type: String, default: '' },
+    testid: { type: String, default: 'chart-card' },
 });
 </script>
 
@@ -25,11 +26,13 @@ defineProps({
     <UiWidgetCard
         :title="title"
         :widget-id="widgetId"
+        :testid="testid"
     >
         <UiEmptyState
             v-if="empty"
             :title="emptyTitle"
             :description="emptyDescription"
+            :testid="testid + '.empty'"
         >
             <template
                 v-if="emptyActionLabel && emptyActionUrl"
@@ -45,6 +48,7 @@ defineProps({
         <div
             v-else
             class="t-chart-card"
+            :data-testid="testid + '.chart-card'"
         >
             <div
                 v-if="$slots.summary"
@@ -61,6 +65,7 @@ defineProps({
                     :options="options"
                     :aria-label="title"
                     :table="table"
+                    :testid="testid + '.chart'"
                 />
             </div>
 

@@ -8,6 +8,7 @@ const props = defineProps({
     orientation: { type: String, default: 'horizontal' },
     label: { type: String, default: '' },
     ariaLabel: { type: String, default: '' },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue', 'change', 'select']);
@@ -106,6 +107,7 @@ function onKeydown(event, index) {
 <template>
     <nav
         class="t-tabs"
+        :data-testid="testid || undefined"
         :class="`t-tabs--${orientation}`"
         role="tablist"
         :aria-label="label || ariaLabel || undefined"
@@ -119,6 +121,7 @@ function onKeydown(event, index) {
             :type="(tab.href || tab.url) ? undefined : 'button'"
             role="tab"
             class="t-tabs__tab"
+            :data-testid="testid ? testid + '.tab.' + (idOf(tab) || index) : undefined"
             :class="{ 't-tabs__tab--active': isActive(tab) }"
             :aria-selected="isActive(tab) ? 'true' : 'false'"
             :aria-current="(tab.href || tab.url) && isActive(tab) ? 'page' : undefined"

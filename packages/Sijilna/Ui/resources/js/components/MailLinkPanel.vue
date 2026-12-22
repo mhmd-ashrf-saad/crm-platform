@@ -324,10 +324,10 @@ const showLinks = computed(() => props.permissions.any);
 </script>
 
 <template>
-    <div v-if="showLinks" class="t-mail-links">
+    <div v-if="showLinks" class="t-mail-links" data-testid="mail.links">
         <span v-html="markers.actionMailBefore"></span>
 
-        <UiSidePanel :title="labels.linkTitle || 'Link'">
+        <UiSidePanel :title="labels.linkTitle || 'Link'" testid="mail.links.panel">
             <span v-html="markers.contactLookupBefore"></span>
 
             <section class="t-mail-links__section">
@@ -378,7 +378,7 @@ const showLinks = computed(() => props.permissions.any);
                 </div>
 
                 <div v-else class="t-mail-links__lookup">
-                    <button type="button" class="t-mail-links__trigger" :aria-expanded="showPersonPopup ? 'true' : 'false'" @click="showPersonPopup = ! showPersonPopup">
+                    <button type="button" class="t-mail-links__trigger" data-testid="mail.links.person.trigger" :aria-expanded="showPersonPopup ? 'true' : 'false'" @click="showPersonPopup = ! showPersonPopup">
                         <span>{{ labels.searchExistingContact || 'Search an existing contact' }}</span>
                         <UiIcon name="chevron-down" :size="14" :stroke-width="2" />
                     </button>
@@ -447,7 +447,7 @@ const showLinks = computed(() => props.permissions.any);
                 </div>
 
                 <div v-else class="t-mail-links__lookup">
-                    <button type="button" class="t-mail-links__trigger" :aria-expanded="showLeadPopup ? 'true' : 'false'" @click="showLeadPopup = ! showLeadPopup">
+                    <button type="button" class="t-mail-links__trigger" data-testid="mail.links.lead.trigger" :aria-expanded="showLeadPopup ? 'true' : 'false'" @click="showLeadPopup = ! showLeadPopup">
                         <span>{{ labels.searchExistingLead || 'Search an existing lead' }}</span>
                         <UiIcon name="chevron-down" :size="14" :stroke-width="2" />
                     </button>
@@ -489,7 +489,7 @@ const showLinks = computed(() => props.permissions.any);
             <span v-html="markers.actionMailAfter"></span>
         </UiSidePanel>
 
-        <UiModal v-model="personModal" size="md" :title="labels.addNewContact || 'Add new contact'" :labels="labels">
+        <UiModal v-model="personModal" testid="mail.links.person-modal" size="md" :title="labels.addNewContact || 'Add new contact'" :labels="labels">
             <form class="t-mail-links__form" @submit.prevent="createPerson">
                 <label class="t-mail-links__label" for="new-person-name">{{ labels.name || 'Name' }} *</label>
                 <input id="new-person-name" v-model="newPerson.name" name="name" type="text" class="t-mail-links__input" required>
@@ -509,7 +509,7 @@ const showLinks = computed(() => props.permissions.any);
             </form>
         </UiModal>
 
-        <UiModal v-model="leadModal" size="md" :title="labels.addNewLead || 'Add new lead'" :labels="labels">
+        <UiModal v-model="leadModal" testid="mail.links.lead-modal" size="md" :title="labels.addNewLead || 'Add new lead'" :labels="labels">
             <form class="t-mail-links__form" @submit.prevent="createLead">
                 <label class="t-mail-links__label" for="new-lead-title">{{ labels.titleLabel || 'Title' }} *</label>
                 <input id="new-lead-title" v-model="newLead.title" name="title" type="text" class="t-mail-links__input" required>

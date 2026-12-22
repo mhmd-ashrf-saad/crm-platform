@@ -41,7 +41,7 @@ test.describe.serial("admin UI and theme", () => {
     });
 
     test("toggling dark mode applies the dark class", async ({ adminPage }) => {
-        await adminPage.locator("span.icon-dark").first().click();
+        await adminPage.getByTestId("theme-toggle").first().click();
 
         await expect
             .poll(
@@ -53,7 +53,7 @@ test.describe.serial("admin UI and theme", () => {
     });
 
     test("toggling dark mode persists through a reload", async ({ adminPage }) => {
-        await adminPage.locator("span.icon-dark").first().click();
+        await adminPage.getByTestId("theme-toggle").first().click();
 
         await expect
             .poll(() =>
@@ -75,7 +75,7 @@ test.describe.serial("admin UI and theme", () => {
     });
 
     test("toggling back returns to light mode", async ({ adminPage }) => {
-        await adminPage.locator("span.icon-dark").first().click();
+        await adminPage.getByTestId("theme-toggle").first().click();
 
         await expect
             .poll(() =>
@@ -83,7 +83,7 @@ test.describe.serial("admin UI and theme", () => {
             )
             .toBe(true);
 
-        await adminPage.locator("span.icon-light").first().click();
+        await adminPage.getByTestId("theme-toggle").first().click();
 
         await expect
             .poll(

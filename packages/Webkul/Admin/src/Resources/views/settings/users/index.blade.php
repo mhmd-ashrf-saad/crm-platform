@@ -23,6 +23,7 @@
                         <button
                             type="button"
                             class="t-btn t-btn--primary"
+                            data-testid="users.create"
                             @click="$refs.userSettings.openModal()"
                         >
                             @lang('admin::app.settings.users.index.create-btn')

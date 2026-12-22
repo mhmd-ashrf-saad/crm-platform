@@ -145,7 +145,7 @@ function onDialogKeydown(event) {
 </script>
 
 <template>
-    <div class="t-stages" :class="{ 't-stages--busy': isUpdating }" role="group" :aria-label="labels.stages">
+    <div class="t-stages" data-testid="lead.stages" :class="{ 't-stages--busy': isUpdating }" role="group" :aria-label="labels.stages">
         <button
             v-for="stage in regular()"
             :key="stage.id"

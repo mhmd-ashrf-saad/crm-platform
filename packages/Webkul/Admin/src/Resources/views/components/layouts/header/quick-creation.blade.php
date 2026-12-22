@@ -37,6 +37,7 @@
             <!-- Trigger Button -->
             <button
                 type="button"
+                data-testid="quick-add.trigger"
                 class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brandColor text-white"
                 @click="open"
             >
@@ -50,7 +51,7 @@
                 >
                     <x-slot:header>
                         <div class="flex items-center justify-between">
-                            <p class="text-xl font-semibold text-gray-800 dark:text-white">
+                            <p class="text-xl font-semibold text-gray-800 dark:text-white" data-testid="quick-add.title">
                                 @lang('admin::app.layouts.quick-add.title')
                             </p>
                         </div>
@@ -65,6 +66,7 @@
                                     :key="type.name"
                                 >
                                     <span
+                                        :data-testid="'quick-add.tab.' + type.name"
                                         :class="[
                                             'inline-block px-3 py-2.5 border-b-2 cursor-pointer text-sm font-medium',
                                             selectedType == type.name

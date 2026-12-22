@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "exceptions": [
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/AclPage.ts",
+      "rule": "text-locator",
+      "selector": "401 Unauthorized",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/OrganizationPage.ts",
+      "rule": "has-text",
+      "selector": ".filter({ hasText: 'Example' }",
+      "count": 1,
+      "reason": "documentation comment, not a live selector"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/DataTransferPage.ts",
+      "rule": "has-text",
+      "selector": ".filter({ hasText: /^leads$/ }",
+      "count": 1,
+      "reason": "asserts the translated import type label"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/DataTransferPage.ts",
+      "rule": "text-locator",
+      "selector": "Congratulations! Your import",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/DataTransferPage.ts",
+      "rule": "text-locator",
+      "selector": "Your import is valid. Click",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/RolesPage.ts",
+      "rule": "text-locator",
+      "selector": "Can not delete role assigned to the current user.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/RolesPage.ts",
+      "rule": "text-locator",
+      "selector": "Can not edit the role assigned to your own account.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/RolesPage.ts",
+      "rule": "text-locator",
+      "selector": "You can only create or edit roles whose permissions are the same as or fewer than your own.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/SourcesPage.ts",
+      "rule": "has-text",
+      "selector": ".filter({ hasText: sourceName }",
+      "count": 1,
+      "reason": "asserts a created record's visible name in a listing without a per-row text hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/UsersPage.ts",
+      "rule": "text-locator",
+      "selector": "This action is unauthorized.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/UsersPage.ts",
+      "rule": "text-locator",
+      "selector": "You can only assign a role whose permissions are the same as or fewer than your own.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/UsersPage.ts",
+      "rule": "text-locator",
+      "selector": "You cannot change your own role or data scope.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/UsersPage.ts",
+      "rule": "text-locator",
+      "selector": "You cannot grant a data scope wider than your own.",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/settings/WebhooksPage.ts",
+      "rule": "has-text",
+      "selector": ".filter({ hasText: webhookData.name }",
+      "count": 1,
+      "reason": "asserts a created record's visible name in a listing without a per-row text hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
+      "selector": ".flatpickr-day.flatpickr-disabled",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
+      "selector": ".flatpickr-days",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
+      "selector": ".flatpickr-month",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "tag-class-selector",
+      "selector": ".flatpickr-day.flatpickr-disabled",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/security/auth-security.spec.ts",
+      "rule": "text-locator",
+      "selector": "/does not exist|not exist|no user|not found/i",
+      "count": 1,
+      "reason": "asserts translated message text (error or flash copy); the text is the contract"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/settings/automation/webhook.spec.ts",
+      "rule": "has-text",
+      "selector": ".filter({ hasText: updatedName }",
+      "count": 1,
+      "reason": "asserts a created record's visible name in a listing without a per-row text hook"
+    }
+  ]
+}

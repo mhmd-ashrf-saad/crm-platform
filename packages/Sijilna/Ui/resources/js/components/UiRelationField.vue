@@ -22,6 +22,7 @@ const props = defineProps({
     error: { type: String, default: '' },
     hint: { type: String, default: '' },
     hideLabel: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue', 'select']);
@@ -189,7 +190,7 @@ onBeforeUnmount(() => {
         :hide-label="hideLabel"
     >
         <template #default="{ describedBy, invalid }">
-            <div ref="root" class="t-relation" :data-relation="lookup || undefined">
+            <div ref="root" class="t-relation" :data-testid="testid || undefined" :data-relation="lookup || undefined">
                 <input type="hidden" :name="name" :value="selectedId" />
 
                 <button
@@ -197,6 +198,7 @@ onBeforeUnmount(() => {
                     ref="trigger"
                     type="button"
                     class="t-relation__trigger"
+                    :data-testid="testid ? testid + '.trigger' : undefined"
                     :class="{ 't-relation__trigger--empty': ! selectedId }"
                     :aria-describedby="describedBy"
                     :aria-invalid="invalid || undefined"
@@ -231,6 +233,7 @@ onBeforeUnmount(() => {
                         v-model="term"
                         type="text"
                         class="t-input t-relation__search"
+                        :data-testid="testid ? testid + '.search' : undefined"
                         :placeholder="searchPlaceholder || searchLabel"
                         :aria-label="searchLabel"
                         :aria-controls="listId"
@@ -249,6 +252,7 @@ onBeforeUnmount(() => {
                                 :id="optionId(index)"
                                 :key="item.id"
                                 role="option"
+                                :data-testid="testid ? testid + '.option' : undefined"
                                 class="t-relation__option"
                                 :class="{
                                     't-relation__option--active': index === activeIndex,

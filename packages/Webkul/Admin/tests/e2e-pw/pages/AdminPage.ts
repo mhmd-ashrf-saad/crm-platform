@@ -35,7 +35,7 @@ export class AdminPage extends CoreLocators {
          */
         this.emailInput = page.locator('input[name="email"][type="email"]');
         this.passwordInput = page.locator('input[name="password"]');
-        this.signInButton = page.locator('form button.primary-button, v-form button.primary-button').first();
+        this.signInButton = page.getByTestId("login.submit").first();
 
         this.megaSearchInput = page.getByPlaceholder("Mega Search").first();
 
@@ -51,10 +51,7 @@ export class AdminPage extends CoreLocators {
          * `href` names the toggle by what it opens, in either locale, and matches nothing until
          * Vue has mounted the dropdown into the page.
          */
-        this.profileButton = page
-            .locator("header div.relative", { has: page.locator('a[href$="/admin/logout"]') })
-            .locator("button")
-            .first();
+        this.profileButton = page.getByTestId("profile-menu.trigger").first();
 
         /**
          * Sign-out is matched on its `href`, not its text.
@@ -64,7 +61,7 @@ export class AdminPage extends CoreLocators {
          * pointing at `admin.session.destroy`, which is a route name and cannot be translated. The
          * suffix form keeps working whether the app is served from `/` or a subdirectory.
          */
-        this.signOutLink = page.locator('a[href$="/admin/logout"]').first();
+        this.signOutLink = page.getByTestId("profile-menu.signout").first();
     }
 
 

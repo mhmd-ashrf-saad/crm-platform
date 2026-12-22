@@ -44,7 +44,7 @@ export default class OrganizationPage extends CoreLocators{
     {
         super(page)
         this.page=page
-        this.firstOrganization = page.locator('.t-datagrid__row').first();
+        this.firstOrganization = page.getByTestId("datagrid.row").first();
 
     }
     async navigateToOrganization()

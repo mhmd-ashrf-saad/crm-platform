@@ -62,6 +62,7 @@
                 
                 <button
                     type="button"
+                    data-testid="datagrid.mass-action.delete"
                     class="primary-button border-red-500 !bg-red-500"
                     @click="performMassAction(available.massActions.find(action => action.icon === 'icon-delete'))"
                 >

@@ -197,12 +197,13 @@ async function submit(asDraft = false) {
 <template>
     <UiModal
         :model-value="modelValue"
+        testid="mail.composer.modal"
         size="xl"
         :title="title"
         :labels="labels"
         @update:model-value="emit('update:modelValue', $event)"
     >
-        <form class="t-mail-composer" @submit.prevent="submit(false)">
+        <form class="t-mail-composer" data-testid="mail.composer" @submit.prevent="submit(false)">
             <div class="t-mail-composer__field">
                 <label class="t-mail-composer__label" for="composer-reply-to">{{ labels.to || 'To' }} *</label>
 
@@ -214,11 +215,12 @@ async function submit(asDraft = false) {
                         :label="labels.to || 'To'"
                         :placeholder="labels.enterEmails || 'Enter email addresses'"
                         id="composer-reply-to"
+                        testid="mail.composer.reply-to"
                     />
 
                     <div class="t-mail-composer__toggles">
-                        <button type="button" class="t-mail-composer__toggle" :aria-expanded="showCc ? 'true' : 'false'" @click="showCc = ! showCc">CC</button>
-                        <button type="button" class="t-mail-composer__toggle" :aria-expanded="showBcc ? 'true' : 'false'" @click="showBcc = ! showBcc">BCC</button>
+                        <button type="button" class="t-mail-composer__toggle" data-testid="mail.composer.cc-toggle" :aria-expanded="showCc ? 'true' : 'false'" @click="showCc = ! showCc">CC</button>
+                        <button type="button" class="t-mail-composer__toggle" data-testid="mail.composer.bcc-toggle" :aria-expanded="showBcc ? 'true' : 'false'" @click="showBcc = ! showBcc">BCC</button>
                     </div>
                 </div>
 
@@ -235,6 +237,7 @@ async function submit(asDraft = false) {
                     :label="labels.cc || 'CC'"
                     :placeholder="labels.enterEmails || 'Enter email addresses'"
                     id="composer-cc"
+                    testid="mail.composer.cc"
                 />
             </div>
 
@@ -248,6 +251,7 @@ async function submit(asDraft = false) {
                     :label="labels.bcc || 'BCC'"
                     :placeholder="labels.enterEmails || 'Enter email addresses'"
                     id="composer-bcc"
+                    testid="mail.composer.bcc"
                 />
             </div>
 
@@ -256,6 +260,7 @@ async function submit(asDraft = false) {
 
                 <input
                     id="subject"
+                    data-testid="mail.composer.subject"
                     v-model="form.subject"
                     name="subject"
                     type="text"
@@ -273,6 +278,7 @@ async function submit(asDraft = false) {
                 <UiRichText
                     id="reply"
                     name="reply"
+                    data-testid="mail.composer.reply"
                     v-model="form.reply"
                     :label="labels.message || 'Message'"
                     :upload-url="uploadUrl"
@@ -300,6 +306,7 @@ async function submit(asDraft = false) {
                     v-if="allowDraft"
                     type="button"
                     class="t-btn t-btn--tertiary"
+                    data-testid="mail.composer.draft"
                     :disabled="storing"
                     @click="submit(true)"
                 >
@@ -309,6 +316,7 @@ async function submit(asDraft = false) {
                 <UiButton
                     variant="primary"
                     type="submit"
+                    testid="mail.composer.send"
                     :disabled="storing"
                 >
                     {{ labels.send || 'Send' }}

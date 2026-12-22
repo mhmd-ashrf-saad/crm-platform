@@ -15,6 +15,8 @@ const html = computed(() => renderCell(props.value, props.column, props.labels))
 <template>
     <div
         class="t-datagrid__cell"
+        data-testid="datagrid.cell"
+        :data-column-index="column.index"
         :class="{ 't-datagrid__identity-cell': isIdentity }"
         role="gridcell"
     >

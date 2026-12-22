@@ -9,6 +9,7 @@ const props = defineProps({
     options: { type: Object, default: () => ({}) },
     ariaLabel: { type: String, default: '' },
     table: { type: Object, default: null },
+    testid: { type: String, default: 'chart' },
 });
 
 const canvasEl = ref(null);
@@ -211,9 +212,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="t-chart">
+    <div class="t-chart" :data-testid="testid">
         <canvas
             ref="canvasEl"
+            :data-testid="testid + '.canvas'"
             role="img"
             :aria-label="ariaLabel"
             :data-chart-type="type"
@@ -222,6 +224,7 @@ onBeforeUnmount(() => {
         <table
             v-if="table && table.columns && table.rows && table.rows.length"
             class="t-sr-only"
+            :data-testid="testid + '.table'"
         >
             <caption>{{ ariaLabel }}</caption>
 

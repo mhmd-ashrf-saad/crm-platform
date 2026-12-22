@@ -298,7 +298,7 @@ export default class CoreLocators {
          * across three files.
          */
         this.saveProductButton = page.getByRole("button", { name: "Save Product" });
-        this.confirmDeleteButton = page.locator("button.transparent-button + button.primary-button:visible");
+        this.confirmDeleteButton = page.getByRole("button", { name: "Agree", exact: true });
         this.saveLeadButton = page.getByRole("button", { name: "Save" });
         this.sendEmailButton = page.getByRole("button", { name: "Send" });
         this.saveFileButton = page.getByRole("button", { name: "Save File" });
@@ -310,7 +310,7 @@ export default class CoreLocators {
          * overrides these; the names are the contract with `LoginRequest`, the class is the design
          * system's, and `v-form` is the wrapper before Vue mounts it as a real `<form>`.
          */
-        this.signInButton = page.locator("form button.primary-button, v-form button.primary-button").first();
+        this.signInButton = page.getByTestId("login.submit").first();
         this.createEventButton = page.getByRole("button", { name: "Create Event" });
         this.saveEventButton = page.getByRole("button", { name: "Save Event" });
         this.agreeButton = page.getByRole("button", { name: "Agree", exact: true });
@@ -326,7 +326,7 @@ export default class CoreLocators {
         // The mass-delete toolbar button is a real <button>; datagrid row actions are
         // role="button" spans named "Delete" since the keyboard-accessibility pass, so a
         // role-based match resolves to the toolbar button plus every row icon.
-        this.deleteButton = page.locator('button:text-is("Delete")');
+        this.deleteButton = page.getByTestId("datagrid.mass-action.delete").or(page.getByTestId("mail.mass-action.delete")).first();
         this.leadProductSelect = page.locator('.line-items-table .t-form-field .relative.inline-block > .relative').first();
         this.leadProductAddMoreButton = page.locator('//button[@class="flex max-w-max items-center gap-2 text-brandColor"]');
         this.leadOrganizationSelect = page.locator("div").filter({ hasText: /^Click to add$/ }).nth(2);
@@ -425,11 +425,11 @@ export default class CoreLocators {
         this.personListItem = (name: string) => page.getByRole("listitem").filter({ hasText: name });
 
         // Edit and delete icons
-        this.firstEditIcon = page.locator("span.cursor-pointer.icon-edit").first();
-        this.firstDeleteIcon = page.locator("span.cursor-pointer.icon-delete").first();
+        this.firstEditIcon = page.getByTestId("datagrid.action.edit").first();
+        this.firstDeleteIcon = page.getByTestId("datagrid.action.delete").first();
 
         //mass delte checkbox
-        this.multiSelectCheckbox = page.locator('.icon-checkbox-outline').first();
+        this.multiSelectCheckbox = page.getByTestId("datagrid.header-checkbox").or(page.getByTestId("datagrid.select-all")).first();
 
         this.quoteLinkToLeadButton = page.locator('div:nth-child(2) > div > .relative.inline-block > .relative');
 
@@ -543,9 +543,9 @@ export default class CoreLocators {
         this.expectedCloseDateMustBeDateAfter = page.getByText('The expected close date must be a date after');
 
         // Quick Add
-        this.quickAddTrigger = page.locator("header button.bg-brandColor").first();
-        this.quickAddModalTitle = page.locator("p").filter({ hasText: "Quick Add" });
-        this.quickAddTab = (tabLabel: string) => page.locator("span.cursor-pointer").filter({ hasText: new RegExp(`^${tabLabel}$`) }).first();
+        this.quickAddTrigger = page.getByTestId("quick-add.trigger").first();
+        this.quickAddModalTitle = page.getByTestId("quick-add.title");
+        this.quickAddTab = (tabLabel: string) => page.getByTestId(`quick-add.tab.${{ Lead: "lead", Person: "person", Organization: "organization", Product: "product", Email: "mail" }[tabLabel] || tabLabel.toLowerCase()}`).first();
         this.quickAddSaveButton = page.getByRole("button", { name: "Save", exact: true }).last();
         
         this.quickAddLeadForm = page.locator('form:has(input[value="lead"])').first();
@@ -691,11 +691,11 @@ export default class CoreLocators {
     async massDelete(name: string) {
         await this.searchByName(name);
 
-        const row = this.page.locator("div.row").filter({ hasText: name }).first();
+        const row = this.page.locator('[data-testid="datagrid.row"]').filter({ hasText: name }).first();
 
         await expect(row, "the record to mass-delete must be in the filtered listing").toBeVisible();
 
-        const kitCheckbox = row.locator(".t-checkbox");
+        const kitCheckbox = row.getByTestId("datagrid.row-checkbox");
 
         if (await kitCheckbox.count()) {
             /**
@@ -705,14 +705,14 @@ export default class CoreLocators {
              */
             await kitCheckbox.first().click();
 
-            const selectedRows = this.page.locator(".t-datagrid__row--selected");
+            const selectedRows = this.page.locator('[data-testid="datagrid.row"][aria-selected="true"]');
 
             await expect(
                 selectedRows,
                 "the mass action must be scoped to the one record under test"
             ).toHaveCount(1);
             await expect(selectedRows.first()).toContainText(name);
-            await expect(this.page.locator(".t-datagrid__selection-bar")).toContainText("1");
+            await expect(this.page.getByTestId("datagrid.selection-bar")).toContainText("1");
         } else {
             /**
              * Matched by class only, on whatever element carries it, because the legacy grids in
@@ -721,7 +721,7 @@ export default class CoreLocators {
              * while other grids put the class on the `<label>` itself. Clicking the element that
              * carries the class toggles the input in both shapes.
              */
-            await row.locator(".icon-checkbox-outline").first().click();
+            await row.locator('input[name^="mass_action_select_record_"]').first().locator("xpath=..").click();
 
             /**
              * Exactly one record ticked — the header's select-all would tick every record on the

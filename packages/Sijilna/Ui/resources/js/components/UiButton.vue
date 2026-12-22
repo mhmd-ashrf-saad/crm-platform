@@ -4,6 +4,7 @@ defineProps({
     size: { type: String, default: 'md' },
     type: { type: String, default: 'button' },
     disabled: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 </script>
 
@@ -11,6 +12,7 @@ defineProps({
     <button
         :type="type"
         :disabled="disabled"
+        :data-testid="testid || undefined"
         class="t-btn"
         :class="[`t-btn--${variant}`, size !== 'md' ? `t-btn--${size}` : null]"
     >

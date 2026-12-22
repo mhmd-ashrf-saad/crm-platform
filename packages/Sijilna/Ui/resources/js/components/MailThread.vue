@@ -130,11 +130,11 @@ const rootEmail = computed(() => root.value);
 </script>
 
 <template>
-    <div :dir="dir" :lang="locale" class="t-mail-thread">
+    <div :dir="dir" :lang="locale" class="t-mail-thread" data-testid="mail.thread">
         <UiSplitView>
             <span v-html="props.markers.listBefore"></span>
 
-            <div class="t-mail-thread__thread">
+            <div class="t-mail-thread__thread" data-testid="mail.thread.list">
                 <MailThreadItem
                     :item="rootEmail"
                     :labels="labels"

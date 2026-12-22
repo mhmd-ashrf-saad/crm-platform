@@ -17,6 +17,7 @@ const props = defineProps({
     mode: { type: String, default: 'date' },
     invalid: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -306,6 +307,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
                                 ref="input"
                                 :id="fieldId || undefined"
                                 :name="name"
+                                :data-testid="testid || undefined"
                                 type="text"
                                 dir="ltr"
                                 class="t-input t-datepicker__input"
@@ -322,6 +324,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
 
                             <button
                                 type="button"
+                                :data-testid="testid ? testid + '.toggle' : undefined"
                                 class="t-icon-btn t-icon-btn--sm t-datepicker__toggle"
                                 :aria-label="labels.openCalendar || 'Open calendar'"
                                 aria-haspopup="dialog"
@@ -336,6 +339,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
                         <div
                             v-if="open"
                             ref="panel"
+                            :data-testid="testid ? testid + '.panel' : undefined"
                             class="t-datepicker__panel"
                             role="dialog"
                             :aria-label="labels.chooseDate || label"
@@ -389,6 +393,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick,
                                             v-else
                                             type="button"
                                             role="gridcell"
+                                            :data-testid="testid ? testid + '.day' : undefined"
+                                            :data-date="cell.ymd"
                                             class="t-datepicker__day"
                                             :class="{
                                                 't-datepicker__day--selected': cell.ymd === selectedYmd,

@@ -55,7 +55,7 @@ test.describe("campaign management", () => {
          * installation where template id 1 has been deleted — the ids here start at 2 — so the
          * action retried until the test timed out. Picking by index uses whatever the install has.
          */
-        await adminPage.getByText('Email Template').click();
+        await adminPage.getByLabel('Email Template').click();
         await expect(
             adminPage.locator('select#marketing_template_id option')
         ).not.toHaveCount(0);
@@ -66,7 +66,7 @@ test.describe("campaign management", () => {
         await adminPage.selectOption('select#marketing_event_id', { index: 0 });
 
         /* Toggle the active status */
-        await adminPage.locator('.peer.h-5').click();
+        await adminPage.getByTestId("form.toggle.status").click();
 
         /* Submit the form and create the campaign */
         await adminPage.getByRole('button', { name: 'Save Campaign' }).click();
@@ -80,7 +80,7 @@ test.describe("campaign management", () => {
         await adminPage.goto("admin/settings/marketing/campaigns");
 
         /* Click the edit icon/button for the first campaign */
-        await adminPage.locator('.row > div:nth-child(6) > a').first().click();
+        await adminPage.getByTestId("datagrid.action.edit").first().click();
 
         /* Update campaign name */
         await adminPage.locator('input[name="name"]').fill("Updated Campaign Name");
@@ -91,7 +91,7 @@ test.describe("campaign management", () => {
         await adminPage.getByRole('textbox', { name: 'Subject *' }).fill('subject');
 
         /* Update the email template — by index, for the reason given in the create test. */
-        await adminPage.getByText('Email Template').click();
+        await adminPage.getByLabel('Email Template').click();
         await expect(
             adminPage.locator('select#marketing_template_id option')
         ).not.toHaveCount(0);
@@ -102,7 +102,7 @@ test.describe("campaign management", () => {
         await adminPage.selectOption('select#marketing_event_id', { index: 0 });
 
         /* Toggle the active status */
-        await adminPage.locator('.peer.h-5').click();
+        await adminPage.getByTestId("form.toggle.status").click();
 
         /* Save changes — the campaign dialog captions its submit button `Save Campaign`, unlike
            the activity form's `Save Activity`. */
@@ -117,7 +117,7 @@ test.describe("campaign management", () => {
         await adminPage.goto("admin/settings/marketing/campaigns");
 
         /* Click the delete icon/button for the first campaign */
-        await adminPage.locator('xpath=(//span[contains(@class, "icon-delete")])[1]').click();
+        await adminPage.getByTestId("datagrid.action.delete").first().click();
 
         /* Confirm the deletion */
         await adminPage.getByRole('button', { name: 'Agree', exact: true }).click();

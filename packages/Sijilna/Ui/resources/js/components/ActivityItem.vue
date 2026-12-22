@@ -115,7 +115,7 @@ function onSelect(item) {
 </script>
 
 <template>
-    <article class="t-timeline__item">
+    <article class="t-timeline__item" data-testid="timeline.item">
         <span v-html="markers.itemBefore"></span>
 
         <div class="t-timeline__icon">

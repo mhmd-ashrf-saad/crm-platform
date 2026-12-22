@@ -24,7 +24,7 @@ export class AclPage extends CoreLocators {
         this.page = page;
 
         this.unauthorizedHeading = page.getByText("401 Unauthorized");
-        this.datagridRows = page.locator("div.row.grid.grid-cols-\\[2fr_1fr\\]");
+        this.datagridRows = page.getByTestId("datagrid.row");
     }
 
     /**
@@ -100,13 +100,13 @@ export class AclPage extends CoreLocators {
 
         await this.page.goto(path);
 
-        await expect(this.page.locator(".t-datagrid").first()).toBeVisible();
-        await expect(this.page.locator(".t-datagrid__skeleton")).toHaveCount(0);
+        await expect(this.page.getByTestId("datagrid").first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.skeleton")).toHaveCount(0);
         await expect(
-            this.page.locator(".t-datagrid__row:not(.t-datagrid__head), .t-datagrid__empty").first()
+            this.page.getByTestId("datagrid.row").or(this.page.getByTestId("datagrid.empty")).first()
         ).toBeVisible();
 
-        return (await this.page.locator(".t-datagrid").first().innerText()).toLowerCase();
+        return (await this.page.getByTestId("datagrid").first().innerText()).toLowerCase();
     }
 
     /**

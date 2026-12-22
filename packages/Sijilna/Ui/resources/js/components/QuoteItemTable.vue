@@ -49,7 +49,7 @@ function askRemove(index) {
 </script>
 
 <template>
-    <div class="t-quote-items">
+    <div class="t-quote-items" data-testid="quote-items">
         <table class="t-quote-items__table" :class="stacked.tableClass">
             <thead>
                 <tr>
@@ -74,6 +74,7 @@ function askRemove(index) {
                 >
                     <td class="t-quote-items__cell t-quote-items__cell--product" :data-label="labels.productName">
                         <UiRelationField
+                            :testid="'quote-items.product.' + index"
                             :name="inputName(item, index) + '[product_id]'"
                             :label="labels.productName"
                             hide-label

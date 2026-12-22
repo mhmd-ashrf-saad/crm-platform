@@ -65,6 +65,9 @@ function open() {
 <template>
     <div
         class="t-mail-row"
+        data-testid="mail.row"
+        :data-record-id="record.id"
+        :data-subject="record.subject"
         :class="{ 't-mail-row--unread': unread, 't-mail-row--selected': selected }"
         role="row"
         tabindex="0"
@@ -74,6 +77,7 @@ function open() {
     >
         <div class="t-mail-row__check" @click.stop>
             <UiCheckbox
+                testid="mail.row-checkbox"
                 :model-value="selected"
                 :label="labels.selectRecord || 'Select record'"
                 @update:model-value="emit('toggle', record)"
@@ -94,7 +98,7 @@ function open() {
 
                 <span v-for="tag in tags" :key="tag.name" class="t-mail-row__tag" :style="tagStyle(tag)">{{ tag.name }}</span>
 
-                <p class="t-mail-row__subject">{{ record.subject || labels.noSubject || '(no subject)' }}</p>
+                <p class="t-mail-row__subject" data-testid="mail.row.subject">{{ record.subject || labels.noSubject || '(no subject)' }}</p>
             </div>
 
             <p class="t-mail-row__preview">{{ preview }}</p>

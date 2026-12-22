@@ -609,6 +609,7 @@ function pipelineUrl(id) {
                         v-model="searchText"
                         type="text"
                         class="t-input"
+                        data-testid="board.toolbar.search"
                         :placeholder="labels.searchPlaceholder"
                         :aria-label="labels.searchPlaceholder"
                         autocomplete="off"
@@ -630,6 +631,7 @@ function pipelineUrl(id) {
                     <button
                         type="button"
                         class="t-btn t-btn--secondary t-btn--sm t-datagrid__filter-btn"
+                        data-testid="board.toolbar.filter"
                         :class="{ 't-datagrid__filter-btn--active': activeFilterChips.length > 0 }"
                         :aria-label="labels.filter"
                         :title="labels.filter"
@@ -766,6 +768,7 @@ function pipelineUrl(id) {
                     <button
                         type="button"
                         class="t-toolbar-button toolbar icon-setting"
+                        data-testid="board.toolbar.columns"
                         :aria-label="labels.cardSettings"
                         :title="labels.cardSettings"
                         :aria-expanded="showCardSettings ? 'true' : 'false'"
@@ -796,6 +799,7 @@ function pipelineUrl(id) {
                     <button
                         type="button"
                         class="t-pipeline-select"
+                        data-testid="board.pipeline-trigger"
                         :aria-expanded="showPipelines ? 'true' : 'false'"
                         @click="showPipelines = !showPipelines; showFilters = false; showCardSettings = false"
                     >
@@ -820,6 +824,7 @@ function pipelineUrl(id) {
 
                 <div class="t-segmented t-view-switcher" role="group" :aria-label="labels.viewSwitcher">
                     <a
+                        data-testid="board.view.kanban"
                         :href="viewUrlFor()"
                         class="t-segmented__item t-segmented__item--active"
                         :aria-current="'page'"
@@ -829,6 +834,7 @@ function pipelineUrl(id) {
                         <UiGlyph name="dashboard" :size="16" />
                     </a>
                     <a
+                        data-testid="board.view.table"
                         :href="tableUrl()"
                         class="t-segmented__item"
                         :aria-label="labels.tableView"

@@ -35,11 +35,12 @@ function isDone(activity) {
 </script>
 
 <template>
-    <div class="t-timeline__list">
+    <div class="t-timeline__list" data-testid="timeline.list">
         <article
             v-for="activity in activities"
             :key="activity.id"
             class="t-timeline__item"
+            data-testid="timeline.item"
         >
             <div class="t-timeline__rail" aria-hidden="true">
                 <span class="t-timeline__icon" :class="`t-timeline__icon--${activity.type || 'default'}`">

@@ -9,11 +9,11 @@ defineProps({
 </script>
 
 <template>
-    <div class="t-record-show">
-        <div class="t-record-show__side">
+    <div class="t-record-show" data-testid="record-show">
+        <div class="t-record-show__side" data-testid="record-show.side">
             <slot name="side" />
         </div>
-        <div class="t-record-show__main">
+        <div class="t-record-show__main" data-testid="record-show.main">
             <slot />
         </div>
     </div>

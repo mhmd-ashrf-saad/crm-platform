@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, expect } from "@playwright/test";
 import CoreLocators from "../locator/CoreLocators";
 import { buildPersonData, PersonData } from "./PersonsPage";
 import { buildProductData, ProductData, ProductPage } from "./ProductPage";
@@ -90,11 +90,11 @@ export class LeadPage extends CoreLocators {
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
         await this.page.waitForTimeout(1000);
-        await this.page.locator(`//li[@class="cursor-pointer px-4 py-2 text-gray-800 transition-colors hover:bg-blue-100 dark:text-white dark:hover:bg-gray-900"]`).first().click();
+        await this.page.getByTestId("lookup.option").first().click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
-        await expect(this.page.getByText(leadData.title).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(leadData.title);
 
 
         await expect(this.leadSuccessToast).toBeVisible();
@@ -118,7 +118,7 @@ export class LeadPage extends CoreLocators {
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
         await this.page.waitForTimeout(1000);
-        await this.page.locator(`//li[@class="cursor-pointer px-4 py-2 text-gray-800 transition-colors hover:bg-blue-100 dark:text-white dark:hover:bg-gray-900"]`).first().click();
+        await this.page.getByTestId("lookup.option").first().click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');

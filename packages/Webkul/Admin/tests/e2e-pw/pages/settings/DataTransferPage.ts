@@ -34,8 +34,8 @@ export class DataTransferPage extends SettingsPage {
         this.validateButton = page.locator('//button[contains(.,"Validate")]');
         this.runImportButton = page.getByRole('button', { name: 'Import' });
         this.importRecordsText = page.getByRole('paragraph').filter({ hasText: /^leads$/ });
-        this.editIcon = page.locator('.t-datagrid__row .t-datagrid__action.icon-edit').first();
-        this.deleteIcon = page.locator('.t-datagrid__row .t-datagrid__action.icon-delete').first();
+        this.editIcon = page.getByTestId("datagrid.action.edit").first();
+        this.deleteIcon = page.getByTestId("datagrid.action.delete").first();
         this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
                 
     }

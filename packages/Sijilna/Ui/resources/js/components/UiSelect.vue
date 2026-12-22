@@ -16,6 +16,7 @@ const props = defineProps({
     hideLabel: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     invalid: { type: Boolean, default: false },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue', 'change']);
@@ -57,6 +58,7 @@ function onChange(event) {
             <select
                 :id="fieldId || undefined"
                 :name="name || undefined"
+                :data-testid="testid || undefined"
                 class="t-select"
                 :class="{ 't-select--error': isInvalid }"
                 :multiple="multiple"
@@ -83,6 +85,7 @@ function onChange(event) {
         v-else
         :id="id || undefined"
         :name="name || undefined"
+        :data-testid="testid || undefined"
         class="t-select"
         :class="{ 't-select--error': isInvalid }"
         :multiple="multiple"

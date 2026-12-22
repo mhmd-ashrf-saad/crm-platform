@@ -28,15 +28,17 @@ function confirm() {
         :model-value="modelValue"
         size="sm"
         :title="title"
+        testid="modal.confirm"
         @update:model-value="emit('update:modelValue', $event)"
     >
         <p class="t-confirm__message">{{ message }}</p>
         <template #footer>
-            <button type="button" class="t-btn t-btn--secondary" @click="cancel">
+            <button type="button" class="t-btn t-btn--secondary" data-testid="modal.confirm.cancel" @click="cancel">
                 {{ cancelLabel }}
             </button>
             <button
                 type="button"
+                data-testid="modal.confirm.submit"
                 class="t-btn"
                 :class="danger ? 't-btn--danger' : 't-btn--primary'"
                 :disabled="loading"

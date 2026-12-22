@@ -278,7 +278,7 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-    <div class="v-activities t-timeline">
+    <div class="v-activities t-timeline" data-testid="activity.timeline">
         <div class="t-timeline__head">
             <span v-html="markers.contentBefore"></span>
             <span v-html="markers.typesBefore"></span>

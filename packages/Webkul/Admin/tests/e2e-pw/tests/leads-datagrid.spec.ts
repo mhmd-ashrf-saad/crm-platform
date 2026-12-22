@@ -12,9 +12,9 @@ import { AdminSeeder } from "../utils/seeding";
  * 48 px page header) that the rebuild promises.
  */
 test.describe("leads record table (rebuilt datagrid)", () => {
-    const table = (adminPage: any) => adminPage.locator(".t-datagrid").first();
-    const rows = (adminPage: any) => adminPage.locator(".t-datagrid__row:not(.t-datagrid__head)");
-    const total = (adminPage: any) => adminPage.locator("[data-pagination-total]").first();
+    const table = (adminPage: any) => adminPage.getByTestId("datagrid").first();
+    const rows = (adminPage: any) => adminPage.getByTestId("datagrid.row");
+    const total = (adminPage: any) => adminPage.getByTestId("datagrid.pagination.total").first();
 
     const suffix = runSuffix();
     const uniqueTitle = `E2E-${ suffix }-uniquetoken`;
@@ -65,14 +65,14 @@ test.describe("leads record table (rebuilt datagrid)", () => {
             };
 
             return {
-                row: rect(".t-datagrid__row:not(.t-datagrid__head)")?.height,
-                header: rect(".t-datagrid__head")?.height,
-                toolbar: rect(".t-datagrid__toolbar")?.height,
-                pageHeader: rect(".t-page-header")?.height,
-                searchLabel: document.querySelector('input[name="search"]')?.getAttribute("aria-label"),
-                chipCount: document.querySelectorAll(".t-chip").length,
+                row: rect('[data-testid="datagrid.row"]')?.height,
+                header: rect('[data-testid="datagrid.head"]')?.height,
+                toolbar: rect('[data-testid="datagrid.toolbar"]')?.height,
+                pageHeader: rect('[data-testid="page-header"]')?.height,
+                searchLabel: document.querySelector('[data-testid="datagrid.toolbar.search"]')?.getAttribute("aria-label"),
+                chipCount: document.querySelectorAll('[data-testid="datagrid.chip"]').length,
                 exportHost: Boolean(document.querySelector('[data-sijilna-island="record-table-export"]')),
-                settingClass: Boolean(document.querySelector(".t-datagrid .icon-setting")),
+                settingClass: Boolean(document.querySelector('[data-testid="datagrid.toolbar.columns"]')),
             };
         });
 
@@ -93,11 +93,11 @@ test.describe("leads record table (rebuilt datagrid)", () => {
     test("sorts columns through the header buttons", async ({ adminPage }) => {
         await openTable(adminPage);
 
-        const header = adminPage.locator(".t-datagrid__head [role='columnheader'][aria-sort]").first();
+        const header = adminPage.locator('[data-testid="datagrid.head-cell"][aria-sort]').first();
 
         await expect(header).toHaveAttribute("aria-sort", "none");
 
-        const sortButton = adminPage.locator(".t-datagrid__head .t-datagrid__sort").first();
+        const sortButton = adminPage.getByTestId("datagrid.sort").first();
 
         await sortButton.click();
         await expect(header).toHaveAttribute("aria-sort", "ascending");
@@ -112,7 +112,7 @@ test.describe("leads record table (rebuilt datagrid)", () => {
         await openTable(adminPage);
 
         const totalBefore = Number(await total(adminPage).textContent());
-        const search = adminPage.locator('input[name="search"]');
+        const search = adminPage.getByTestId("datagrid.toolbar.search");
 
         await search.fill(uniqueTitle);
         await search.press("Enter");
@@ -128,22 +128,22 @@ test.describe("leads record table (rebuilt datagrid)", () => {
     test("pages forward and changes the per-page option", async ({ adminPage }) => {
         await openTable(adminPage);
 
-        const next = adminPage.locator(".t-pagination__nav button").last();
+        const next = adminPage.getByTestId("datagrid.pagination.next");
 
         if (await next.isEnabled()) {
             const totalBefore = Number(await total(adminPage).textContent());
 
             await next.click();
             await expect(rows(adminPage).first()).toBeVisible();
-            await expect(adminPage.locator(".t-pagination__range")).toContainText("11 - ");
+            await expect(adminPage.getByTestId("datagrid.pagination.range")).toContainText("11 - ");
 
-            await adminPage.locator(".t-pagination__nav button").first().click();
-            await expect(adminPage.locator(".t-pagination__range")).toContainText(`1 - `);
+            await adminPage.getByTestId("datagrid.pagination.prev").click();
+            await expect(adminPage.getByTestId("datagrid.pagination.range")).toContainText(`1 - `);
             expect(Number(await total(adminPage).textContent())).toBe(totalBefore);
         }
 
-        await adminPage.locator(".t-pagination__per-page button").first().click();
-        await adminPage.locator(".t-pagination__menu button", { hasText: /^20$/ }).first().click();
+        await adminPage.getByTestId("datagrid.pagination.per-page").click();
+        await adminPage.locator('[data-testid="datagrid.pagination.per-page-option"][data-value="20"]').click();
         await expect(rows(adminPage)).toHaveCount(20);
     });
 
@@ -152,71 +152,72 @@ test.describe("leads record table (rebuilt datagrid)", () => {
 
         const totalBefore = Number(await total(adminPage).textContent());
 
-        await adminPage.locator(".t-datagrid__filter-btn").click();
-        await expect(adminPage.locator(".t-modal")).toBeVisible();
+        await adminPage.getByTestId("datagrid.toolbar.filter").click();
+        const filterPanel = adminPage.getByTestId("datagrid.filters");
+        await expect(filterPanel).toBeVisible();
 
-        const firstOption = adminPage.locator(".t-modal .t-filter__option").first();
+        const firstOption = adminPage.getByTestId("datagrid.filters.option").first();
 
         await expect(firstOption).toBeVisible();
         await firstOption.click();
-        await adminPage.locator(".t-modal__footer .t-btn--primary").click();
+        await adminPage.getByTestId("datagrid.filters.apply").click();
 
-        await expect(adminPage.locator(".t-modal")).toHaveCount(0);
-        await expect(adminPage.locator(".t-chip")).toHaveCount(1);
-        await expect(adminPage.locator(".t-datagrid__filter-count")).toHaveText("1");
+        await expect(adminPage.getByTestId("datagrid.filters")).toHaveCount(0);
+        await expect(adminPage.getByTestId("datagrid.chip")).toHaveCount(1);
+        await expect(adminPage.getByTestId("datagrid.toolbar.filter-count")).toHaveText("1");
 
         const filteredTotal = Number(await total(adminPage).textContent());
 
         expect(filteredTotal).toBeLessThanOrEqual(totalBefore);
 
-        await adminPage.locator(".t-chip__remove").first().click();
-        await expect(adminPage.locator(".t-chip")).toHaveCount(0);
+        await adminPage.getByTestId("datagrid.chip.remove").first().click();
+        await expect(adminPage.getByTestId("datagrid.chip")).toHaveCount(0);
         await expect(total(adminPage)).toHaveText(String(totalBefore));
     });
 
     test("toggles column visibility and persists it across a reload", async ({ adminPage }) => {
         await openTable(adminPage);
 
-        const headersBefore = await adminPage.locator(".t-datagrid__head .t-datagrid__head-label").count();
+        const headersBefore = await adminPage.getByTestId("datagrid.head-label").count();
 
-        await adminPage.locator(".t-datagrid .icon-setting").click();
-        await expect(adminPage.locator(".t-datagrid__column-settings-panel")).toBeVisible();
+        await adminPage.getByTestId("datagrid.toolbar.columns").click();
+        await expect(adminPage.getByTestId("datagrid.columns.panel")).toBeVisible();
 
-        const checkedItem = adminPage.locator(".t-datagrid__column-settings-panel .t-datagrid__column-item").filter({ has: adminPage.locator(".t-checkbox--checked") }).last();
-        const targetLabel = (await checkedItem.locator(".t-datagrid__column-label").textContent())!.trim();
-        await checkedItem.locator(".t-checkbox").click();
+        const checkedItem = adminPage.getByTestId("datagrid.columns.item").filter({ has: adminPage.locator('[role="checkbox"][aria-checked="true"]') }).last();
+        const targetIndex = await checkedItem.getAttribute("data-column-index");
+        await checkedItem.getByRole("checkbox").click();
         await adminPage.keyboard.press("Escape");
-        await expect(adminPage.locator(".t-datagrid__head .t-datagrid__head-label")).toHaveCount(headersBefore - 1);
+        await expect(adminPage.getByTestId("datagrid.head-label")).toHaveCount(headersBefore - 1);
 
         await adminPage.reload();
         await expect(rows(adminPage).first()).toBeVisible();
-        await expect(adminPage.locator(".t-datagrid__head .t-datagrid__head-label")).toHaveCount(headersBefore - 1);
+        await expect(adminPage.getByTestId("datagrid.head-label")).toHaveCount(headersBefore - 1);
 
-        await adminPage.locator(".t-datagrid .icon-setting").click();
-        await adminPage.locator(".t-datagrid__column-settings-panel .t-datagrid__column-item").filter({ hasText: targetLabel }).first().locator(".t-checkbox").click();
+        await adminPage.getByTestId("datagrid.toolbar.columns").click();
+        await adminPage.locator(`[data-testid="datagrid.columns.item"][data-column-index="${ targetIndex }"]`).getByRole("checkbox").click();
         await adminPage.keyboard.press("Escape");
-        await expect(adminPage.locator(".t-datagrid__head .t-datagrid__head-label")).toHaveCount(headersBefore);
+        await expect(adminPage.getByTestId("datagrid.head-label")).toHaveCount(headersBefore);
     });
 
     test("selects a row and exposes the selection bar and export dialog", async ({ adminPage }) => {
         await openTable(adminPage);
 
-        await rows(adminPage).first().locator(".t-checkbox").click();
+        await rows(adminPage).first().getByTestId("datagrid.row-checkbox").click();
 
-        const selection = adminPage.locator(".t-datagrid__selection-bar");
+        const selection = adminPage.getByTestId("datagrid.selection-bar");
 
         await expect(selection).toBeVisible();
-        await expect(selection.locator(".t-datagrid__mass-count")).toContainText("1");
+        await expect(selection.getByTestId("datagrid.mass-count")).toContainText("1");
 
-        await adminPage.locator(".t-export-trigger").click();
+        await adminPage.getByTestId("datagrid.export.trigger").click();
 
-        const dialog = adminPage.locator(".t-modal");
+        const dialog = adminPage.getByTestId("datagrid.export.modal");
 
         await expect(dialog).toBeVisible();
-        await expect(dialog.locator("select")).toHaveValue("xls");
-        await expect(dialog.locator("select option")).toHaveCount(3);
+        await expect(dialog.getByTestId("datagrid.export.format")).toHaveValue("xls");
+        await expect(dialog.getByTestId("datagrid.export.format").locator("option")).toHaveCount(3);
 
         await adminPage.keyboard.press("Escape");
-        await expect(adminPage.locator(".t-modal")).toHaveCount(0);
+        await expect(adminPage.getByTestId("datagrid.export.modal")).toHaveCount(0);
     });
 });

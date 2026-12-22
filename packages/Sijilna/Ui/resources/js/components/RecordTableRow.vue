@@ -33,6 +33,7 @@ function iconFor(action) {
 <template>
     <div
         class="t-datagrid__row row"
+        data-testid="datagrid.row"
         :class="{ 't-datagrid__row--selected': selected }"
         role="row"
         :aria-selected="selected ? 'true' : 'false'"
@@ -54,13 +55,15 @@ function iconFor(action) {
             :labels="labels"
         />
 
-        <div v-if="actions.length" class="t-datagrid__cell t-datagrid__actions-cell" role="gridcell">
+        <div v-if="actions.length" class="t-datagrid__cell t-datagrid__actions-cell" data-testid="datagrid.actions-cell" role="gridcell">
             <span
                 v-for="action in actions"
                 :key="action.index || action.title"
                 role="button"
                 tabindex="0"
                 class="t-datagrid__action cursor-pointer"
+                :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
+                :data-action="action.icon || action.index || action.title"
                 :class="[action.icon, { 't-datagrid__action--labelled': ! iconFor(action) }]"
                 :title="action.title"
                 :aria-label="action.title"

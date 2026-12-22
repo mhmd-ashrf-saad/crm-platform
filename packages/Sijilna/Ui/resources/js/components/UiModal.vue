@@ -7,6 +7,7 @@ const props = defineProps({
     size: { type: String, default: 'md' },
     title: { type: String, default: '' },
     labels: { type: Object, default: () => ({}) },
+    testid: { type: String, default: 'modal' },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -80,9 +81,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true));
 
 <template>
     <Teleport to="body">
-        <div v-if="modelValue" class="t-modal-backdrop" @click.self="close">
+        <div v-if="modelValue" class="t-modal-backdrop" :data-testid="testid + '.backdrop'" @click.self="close">
             <div
                 ref="panel"
+                :data-testid="testid"
                 class="t-modal"
                 :class="`t-modal--${size}`"
                 role="dialog"
@@ -91,15 +93,15 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true));
                 tabindex="-1"
             >
                 <header class="t-modal__header">
-                    <h2 class="t-modal__title">{{ title }}</h2>
-                    <button type="button" class="t-icon-btn t-icon-btn--sm" :aria-label="labels.close || 'Close'" @click="close">
+                    <h2 class="t-modal__title" :data-testid="testid + '.title'">{{ title }}</h2>
+                    <button type="button" class="t-icon-btn t-icon-btn--sm" :data-testid="testid + '.close'" :aria-label="labels.close || 'Close'" @click="close">
                         <UiIcon name="close" :size="16" />
                     </button>
                 </header>
-                <div class="t-modal__body">
+                <div class="t-modal__body" :data-testid="testid + '.body'">
                     <slot />
                 </div>
-                <footer v-if="$slots.footer" class="t-modal__footer">
+                <footer v-if="$slots.footer" class="t-modal__footer" :data-testid="testid + '.footer'">
                     <slot name="footer" />
                 </footer>
             </div>

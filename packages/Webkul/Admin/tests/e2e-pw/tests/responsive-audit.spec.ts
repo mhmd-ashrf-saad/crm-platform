@@ -157,7 +157,7 @@ async function openLastActivityTab(page: Page): Promise<string | null> {
      * the same `cursor-pointer px-3` classes, so an unscoped "last tab" is whichever such div
      * the page happens to render last in the DOM, not the tab this helper means.
      */
-    const tabs = page.locator("v-activities div.cursor-pointer.px-3");
+    const tabs = page.getByTestId("activity.timeline").getByRole("tab");
 
     const count = await tabs.count();
 
@@ -430,7 +430,7 @@ async function signIn(page: Page): Promise<void> {
 
     await Promise.all([
         page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT }).catch(() => {}),
-        page.locator("button.primary-button").first().click(),
+        page.getByTestId("login.submit").first().click(),
     ]);
 
     if (page.url().includes("/admin/login")) {
@@ -1681,7 +1681,7 @@ async function runInteractionProbes(browser: Browser, ids: Ids): Promise<ProbeRe
     await probe(
         "Settings/users: create modal",
         async () => {
-            const trigger = page.locator("button.primary-button").first();
+            const trigger = page.getByTestId("users.create").first();
 
             if ((await trigger.count()) === 0) {
                 return null;
@@ -1690,7 +1690,7 @@ async function runInteractionProbes(browser: Browser, ids: Ids): Promise<ProbeRe
             return attemptOpen(page, async () => {
                 await trigger.click({ timeout: 10_000 });
 
-                return "button.primary-button (create user)";
+                return "users.create (create user)";
             });
         },
         ["Opened from the users list rather than by URL: the create form is a modal, not a page."]
@@ -1704,7 +1704,7 @@ async function runInteractionProbes(browser: Browser, ids: Ids): Promise<ProbeRe
     await probe(
         "Header: notifications panel",
         async () => {
-            const bell = page.locator("span.icon-notification").last();
+            const bell = page.getByTestId("notifications.bell").last();
 
             if ((await bell.count()) === 0) {
                 return null;

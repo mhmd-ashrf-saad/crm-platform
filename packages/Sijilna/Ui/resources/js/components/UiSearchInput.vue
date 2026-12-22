@@ -13,6 +13,7 @@ defineProps({
     controls: { type: String, default: '' },
     activeDescendant: { type: String, default: '' },
     size: { type: String, default: 'md' },
+    testid: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue', 'keydown', 'focus', 'click']);
@@ -37,6 +38,7 @@ defineExpose({ focus, select, inputEl });
 <template>
     <div
         class="t-search-input"
+        :data-testid="testid || undefined"
         :class="[`t-search-input--${size}`, { 't-search-input--open': open, 't-search-input--shortcut': showShortcut && ! modelValue }]"
     >
         <span class="t-search-input__icon" aria-hidden="true">
@@ -47,6 +49,7 @@ defineExpose({ focus, select, inputEl });
             ref="inputEl"
             :value="modelValue"
             type="text"
+            :data-testid="testid ? testid + '.input' : undefined"
             class="t-search-input__field"
             :placeholder="placeholder"
             :aria-label="label || placeholder"

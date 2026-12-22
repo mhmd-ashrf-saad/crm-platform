@@ -73,8 +73,8 @@ export class WarehousePage extends SettingsPage {
         this.warehouseNameInput = page.getByRole('textbox', { name: 'Name *', exact: true });
         this.warehouseAddressInput = page.locator('textarea[name="contact_address[address]"]');
         this.saveButton = page.getByRole('button', { name: 'Save Warehouse' })
-        this.firstEditButton = page.locator('span.cursor-pointer.icon-edit').first();
-        this.firstDeleteButton = page.locator('span.cursor-pointer.icon-delete').first();
+        this.firstEditButton = page.getByTestId("datagrid.action.edit").first();
+        this.firstDeleteButton = page.getByTestId("datagrid.action.delete").first();
         this.successMessage = this.flash(/Warehouse.*successfully/);
         this.warehousesTable = page.getByRole('table');
         this.contactNameInput = page.getByRole('textbox', { name: 'Contact Name *' });
@@ -102,7 +102,7 @@ export class WarehousePage extends SettingsPage {
         await this.saveButton.click();
         await expect(this.successMessage.first()).toBeVisible();
         await this.searchWarehouse(warehouseData.contactName);
-        await expect(this.page.getByRole('gridcell').filter({ hasText: warehouseData.contactName }).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(warehouseData.contactName);
         
     }
 

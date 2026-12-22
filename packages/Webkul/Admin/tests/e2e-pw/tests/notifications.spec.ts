@@ -5,7 +5,7 @@ import { expect, test } from "../fixtures/AdminFixtures";
  * data scope at the moment of the event rather than filtered when it is read.
  */
 test.describe("notifications", () => {
-    const bell = (adminPage: any) => adminPage.locator(".icon-notification").first();
+    const bell = (adminPage: any) => adminPage.getByTestId("notifications.bell").first();
 
     test.beforeEach(async ({ adminPage }) => {
         await adminPage.goto("admin/dashboard");
@@ -15,7 +15,7 @@ test.describe("notifications", () => {
         await expect(bell(adminPage)).toBeVisible();
 
         const bellBox = await bell(adminPage).boundingBox();
-        const darkBox = await adminPage.locator(".icon-dark, .icon-light").first().boundingBox();
+        const darkBox = await adminPage.getByTestId("theme-toggle").first().boundingBox();
 
         expect(bellBox, "the bell should be positioned").not.toBeNull();
         expect(darkBox, "the dark mode toggle should be positioned").not.toBeNull();
@@ -44,7 +44,7 @@ test.describe("notifications", () => {
         await bell(adminPage).click();
 
         await expect(
-            adminPage.locator('p:text-is("Notifications")').first(),
+            adminPage.getByTestId("notifications.title").first(),
             "the panel should be titled"
         ).toBeVisible();
     });
@@ -52,11 +52,11 @@ test.describe("notifications", () => {
     test("the panel closes when clicking away", async ({ adminPage }) => {
         await bell(adminPage).click();
 
-        await expect(adminPage.locator('p:text-is("Notifications")').first()).toBeVisible();
+        await expect(adminPage.getByTestId("notifications.title").first()).toBeVisible();
 
         await adminPage.mouse.click(400, 500);
 
-        await expect(adminPage.locator('p:text-is("Notifications")').first()).toBeHidden();
+        await expect(adminPage.getByTestId("notifications.title").first()).toBeHidden();
     });
 
     /**
@@ -76,7 +76,7 @@ test.describe("notifications", () => {
             test.skip(true, "no unread notifications to display");
         }
 
-        await expect(adminPage.locator(".icon-notification span").first()).toBeVisible();
+        await expect(adminPage.getByTestId("notifications.count").first()).toBeVisible();
     });
 
     /**
@@ -117,7 +117,7 @@ test.describe("notifications", () => {
          * anchored container.
          */
         const toasts = (adminPage: any) =>
-            adminPage.locator('div[style*="z-index: 10005"] > div');
+            adminPage.getByTestId("notifications.toast");
 
         /**
          * What is already waiting when the page opens is not news. Announcing it would mean every
@@ -149,8 +149,8 @@ test.describe("notifications", () => {
             if (await toasts(adminPage).count()) {
                 const toast = toasts(adminPage).first();
 
-                await expect(toast.locator(".icon-tick")).toHaveCount(1);
-                await expect(toast.locator(".icon-cross-large")).toHaveCount(1);
+                await expect(toast.getByTestId("notifications.toast.icon")).toHaveCount(1);
+                await expect(toast.getByTestId("notifications.toast.dismiss")).toHaveCount(1);
             }
         });
     });
@@ -176,7 +176,7 @@ test.describe("notifications", () => {
 
         await bell(adminPage).click();
 
-        const dots = adminPage.locator('.overflow-y-auto span[style*="width: 8px"]');
+        const dots = adminPage.getByTestId("notifications.unread-dot");
 
         await expect(dots, "each unread row should carry a dot").toHaveCount(unread);
     });
@@ -246,9 +246,7 @@ test.describe("notifications", () => {
          * opened, and `boundingBox()` on an element that is not there yet waits out the whole test
          * timeout before reporting anything.
          */
-        const panel = adminPage
-            .locator('div[style*="position: fixed"], div.absolute.top-full')
-            .first();
+        const panel = adminPage.getByTestId("notifications.panel").first();
 
         await expect(panel, "the panel should open").toBeVisible();
 
@@ -274,7 +272,7 @@ test.describe("notifications", () => {
 
         await bell(adminPage).click();
 
-        await adminPage.locator('button:text-is("Mark all as read")').first().click();
+        await adminPage.getByTestId("notifications.mark-all-read").first().click();
 
         await expect
             .poll(async () =>

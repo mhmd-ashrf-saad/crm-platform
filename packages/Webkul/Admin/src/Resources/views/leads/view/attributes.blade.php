@@ -1,6 +1,6 @@
 {!! view_render_event('admin.leads.view.attributes.before', ['lead' => $lead]) !!}
 
-<section class="t-record-panel t-record-attributes">
+<section class="t-record-panel t-record-attributes" data-testid="record-show.attributes">
     <div class="t-record-panel__header">
         <h4 class="t-record-panel__title">@lang('admin::app.leads.view.attributes.title')</h4>
 

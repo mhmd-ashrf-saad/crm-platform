@@ -30,7 +30,7 @@
     >
         <!-- Shimmer -->
         <div class="flex">
-            <span class="icon-notification cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"></span>
+            <span class="icon-notification cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950" data-testid="notifications.bell"></span>
         </div>
     </v-notifications>
 
@@ -44,6 +44,7 @@
                 <div class="flex">
                     <span
                         class="icon-notification relative cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
+                        data-testid="notifications.bell"
                         :class="{ 'bg-gray-100 dark:bg-gray-950': isOpen }"
                         @click.stop="toggle"
                     >
@@ -53,6 +54,7 @@
                         -->
                         <span
                             class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
+                            data-testid="notifications.count"
                             v-if="unreadCount"
                             v-text="unreadCount > 99 ? '99+' : unreadCount"
                         ></span>
@@ -70,6 +72,7 @@
                 <Teleport to="body">
                     <div
                         class="fixed flex flex-col gap-3"
+                        data-testid="notifications.toasts"
                         style="top: 70px; z-index: 10005; width: 340px; max-width: calc(100vw - 32px)"
                         :style="toastAnchor"
                     >
@@ -83,6 +86,7 @@
                         >
                             <div
                                 class="flex cursor-pointer items-center gap-3 rounded-md px-4 py-3 shadow-lg"
+                                data-testid="notifications.toast"
                                 style="background-color: #4CAF27"
                                 v-for="toast in toasts"
                                 :key="toast.id"
@@ -91,6 +95,7 @@
                                 <!-- A filled mark, so the toast reads as an event rather than a warning. -->
                                 <span
                                     class="icon-tick flex shrink-0 items-center justify-center rounded-full bg-white text-xl"
+                                    data-testid="notifications.toast.icon"
                                     style="width: 24px; height: 24px; color: #4CAF27"
                                 ></span>
 
@@ -110,6 +115,7 @@
 
                                 <span
                                     class="icon-cross-large shrink-0 cursor-pointer text-xl text-white"
+                                    data-testid="notifications.toast.dismiss"
                                     @click.stop="dismiss(toast)"
                                 ></span>
                             </div>
@@ -125,18 +131,20 @@
                 -->
                 <div
                     class="absolute top-full z-[1000] mt-1 flex max-h-[420px] w-[360px] flex-col overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900 ltr:right-0 rtl:left-0"
+                    data-testid="notifications.panel"
                     :style="panelStyle"
                     v-if="isOpen"
                     @click.stop
                 >
                     <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-                        <p class="truncate text-base font-semibold dark:text-white">
+                        <p class="truncate text-base font-semibold dark:text-white" data-testid="notifications.title">
                             @lang('admin::app.notifications.title')
                         </p>
 
                         <button
                             type="button"
                             class="shrink-0 cursor-pointer text-sm text-brandColor transition-all hover:underline"
+                            data-testid="notifications.mark-all-read"
                             v-if="unreadCount"
                             @click="markAllAsRead"
                         >
@@ -147,6 +155,7 @@
                     <!-- The feed. -->
                     <div
                         class="flex flex-col overflow-y-auto"
+                        data-testid="notifications.feed"
                         v-if="notifications.length"
                     >
                         <!--
@@ -155,6 +164,7 @@
                         -->
                         <component
                             class="flex cursor-pointer gap-3 border-b border-gray-200 px-4 py-3 last:border-none hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-950"
+                            data-testid="notifications.row"
                             :is="notification.route ? 'a' : 'div'"
                             :href="notification.route"
                             v-for="notification in notifications"
@@ -193,6 +203,7 @@
                             -->
                             <span
                                 class="shrink-0 rounded-full bg-brandColor"
+                                data-testid="notifications.unread-dot"
                                 style="width: 8px; height: 8px; margin-top: 6px"
                                 v-if="! notification.is_read"
                             ></span>

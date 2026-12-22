@@ -212,6 +212,7 @@ onBeforeUnmount(() => {
         <button
             type="button"
             class="t-btn t-btn--ghost t-export-trigger"
+            data-testid="datagrid.export.trigger"
             :aria-label="labels.export || 'Export'"
             @click="open = true"
         >
@@ -221,6 +222,7 @@ onBeforeUnmount(() => {
 
         <UiModal
             v-model="open"
+            testid="datagrid.export.modal"
             size="sm"
             :title="labels.download || 'Download'"
             :labels="{ close: labels.close || 'Close' }"
@@ -230,7 +232,7 @@ onBeforeUnmount(() => {
                     <label class="t-export__label" for="t-export-format">
                         {{ labels.format || 'Format' }}
                     </label>
-                    <select id="t-export-format" v-model="format" class="t-export__select">
+                    <select id="t-export-format" v-model="format" class="t-export__select" data-testid="datagrid.export.format">
                         <option v-for="item in formats" :key="item.value" :value="item.value">
                             {{ item.label }}
                         </option>
@@ -270,6 +272,7 @@ onBeforeUnmount(() => {
                     v-if="!exportingGoogleContacts"
                     type="button"
                     class="t-btn t-btn--primary"
+                    data-testid="datagrid.export.submit"
                     @click="download"
                 >
                     {{ labels.export || 'Export' }}

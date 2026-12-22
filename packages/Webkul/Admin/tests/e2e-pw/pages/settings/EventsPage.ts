@@ -56,8 +56,8 @@ export class EventsPage extends SettingsPage {
         this.descriptionTextarea = page.locator('textarea[name="description"]');
         this.dateInput = page.locator('input[name="date"]');
         this.saveEventButton = page.getByRole('button', { name: 'Save Event' });
-        this.editFirstEventButton = page.locator('.row > div:nth-child(6) > a').first();
-        this.deleteFirstEventButton = page.locator('div:nth-child(6) > a:nth-child(2)').first();
+        this.editFirstEventButton = page.getByTestId("datagrid.action.edit").first();
+        this.deleteFirstEventButton = page.getByTestId("datagrid.action.delete").first();
         this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
         this.successMessage = this.flash(/Event (created|updated|deleted) successfully./);
     }

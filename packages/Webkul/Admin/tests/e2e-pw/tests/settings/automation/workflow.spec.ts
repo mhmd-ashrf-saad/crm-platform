@@ -76,7 +76,7 @@ test.describe("Workflow Management", () => {
     test("should update a workflow", async ({ adminPage }) => {
         await adminPage.goto("admin/settings/workflows");
 
-        await adminPage.locator("span.icon-edit").first().click();
+        await adminPage.getByTestId("datagrid.action.edit").first().click();
 
         const nameInput = adminPage.getByRole("textbox", { name: "Name" });
 
@@ -96,7 +96,7 @@ test.describe("Workflow Management", () => {
     test("should delete a workflow", async ({ adminPage }) => {
         await adminPage.goto("admin/settings/workflows");
 
-        await adminPage.locator("span.icon-delete").first().click();
+        await adminPage.getByTestId("datagrid.action.delete").first().click();
 
         await adminPage.getByRole("button", { name: "Agree", exact: true }).click();
 

@@ -52,6 +52,7 @@
                                     >
 
                                     <span
+                                        data-testid="datagrid.select-all"
                                         class="icon-checkbox-outline cursor-pointer rounded-md text-2xl text-gray-500 peer-checked:text-brandColor"
                                         :class="[
                                             applied.massActions.meta.mode === 'all' ? 'peer-checked:icon-checkbox-select peer-checked:text-brandColor ' : (
@@ -194,6 +195,8 @@
                             <!-- Desktop View -->
                             <div
                                 class="row grid items-center gap-2.5 border-b px-4 py-4 text-black transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-xl:hidden"
+                                data-testid="datagrid.row"
+                                :data-row-id="record[available.meta.primary_column]"
                                 v-for="record in available.records"
                                 :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                             >
@@ -231,6 +234,7 @@
                                 >
                                     <span
                                         class="cursor-pointer inline-flex h-11 w-12 items-center justify-center rounded-md text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
+                                        :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
                                         :class="action.icon"
                                         v-text="! action.icon ? action.title : ''"
                                         v-for="action in record.actions"
@@ -277,6 +281,7 @@
                                         >
                                             <span
                                                 class="dark:hover:bg-gray-80 cursor-pointer inline-flex h-11 w-12 items-center justify-center rounded-md text-2xl transition-all hover:bg-gray-200"
+                                                :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
                                                 :class="action.icon"
                                                 v-text="! action.icon ? action.title : ''"
                                                 v-for="action in record.actions"

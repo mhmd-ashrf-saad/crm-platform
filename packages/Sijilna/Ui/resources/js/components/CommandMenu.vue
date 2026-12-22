@@ -182,6 +182,7 @@ defineExpose({ moveActive, activateActive, activeOptionId });
     <div
         ref="rootEl"
         class="t-command-menu"
+        data-testid="command-menu"
         :class="[`t-command-menu--${mode}`]"
         :data-command-menu-mode="mode"
     >
@@ -191,6 +192,8 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                 :key="tab.key"
                 type="button"
                 class="t-command-menu__tab"
+                data-testid="command-menu.tab"
+                :data-tab="tab.key"
                 :class="{ 't-command-menu__tab--active': tab.key === activeTab }"
                 role="tab"
                 :aria-selected="String(tab.key === activeTab)"
@@ -229,8 +232,8 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                 </div>
             </div>
 
-            <div v-else-if="! visibleGroups.length" class="t-command-menu__empty">
-                <p class="t-command-menu__empty-text">{{ labels.emptyResults }}</p>
+            <div v-else-if="! visibleGroups.length" class="t-command-menu__empty" data-testid="command-menu.empty">
+                <p class="t-command-menu__empty-text" data-testid="command-menu.empty-text">{{ labels.emptyResults }}</p>
 
                 <a
                     v-if="activeExplore"
@@ -243,6 +246,7 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                 v-else
                 :id="`${id}-listbox`"
                 class="t-command-menu__list"
+                data-testid="command-menu.list"
                 role="listbox"
                 :aria-label="labels.title"
             >
@@ -250,6 +254,8 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                     v-for="group in visibleGroups"
                     :key="group.key"
                     class="t-command-menu__group"
+                    data-testid="command-menu.group"
+                    :data-group="group.key"
                     role="group"
                     :aria-labelledby="`${id}-group-${group.key}`"
                 >
@@ -264,6 +270,7 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                         :key="item._optionId"
                         :href="item.url || '#'"
                         class="t-command-menu__item"
+                        data-testid="command-menu.item"
                         :class="{ 't-command-menu__item--active': item._flatIndex === activeIndex }"
                         role="option"
                         :aria-selected="String(item._flatIndex === activeIndex)"
@@ -291,6 +298,7 @@ defineExpose({ moveActive, activateActive, activeOptionId });
                     <a
                         v-if="group.explore"
                         class="t-command-menu__explore"
+                        data-testid="command-menu.explore"
                         :href="group.explore.url"
                     >{{ group.explore.label }}</a>
                 </div>

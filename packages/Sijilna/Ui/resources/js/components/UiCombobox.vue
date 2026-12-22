@@ -11,6 +11,7 @@ const props = defineProps({
     canAddNew: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     id: { type: String, default: '' },
+    testid: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue', 'selected']);
 
@@ -143,9 +144,10 @@ function onFocusOut(event) {
 </script>
 
 <template>
-    <div class="t-lookup" @focusout="onFocusOut" @keydown="onKeydown">
+    <div class="t-lookup" :data-testid="testid || undefined" @focusout="onFocusOut" @keydown="onKeydown">
         <button
             :id="id || undefined"
+            :data-testid="testid ? testid + '.control' : undefined"
             type="button"
             class="t-lookup__control"
             :disabled="disabled"
@@ -159,12 +161,13 @@ function onFocusOut(event) {
             <UiGlyph :name="open ? 'chevron-up' : 'chevron-down'" :size="16" />
         </button>
 
-        <div v-if="open" class="t-lookup__panel">
+        <div v-if="open" class="t-lookup__panel" :data-testid="testid ? testid + '.panel' : undefined">
             <input
                 ref="input"
                 v-model="query"
                 type="text"
                 class="t-input"
+                :data-testid="testid ? testid + '.search' : undefined"
                 :placeholder="labels.search || placeholder"
                 :aria-label="labels.search || placeholder"
             />
@@ -174,6 +177,7 @@ function onFocusOut(event) {
                     <button
                         type="button"
                         role="option"
+                        :data-testid="testid ? testid + '.option' : undefined"
                         class="t-lookup__option"
                         :class="{ 't-lookup__option--active': index === activeIndex }"
                         :aria-selected="index === activeIndex"

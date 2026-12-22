@@ -23,6 +23,7 @@
             <button
                 type="button"
                 class="t-date-range__control"
+                data-testid="date-range.control"
                 @click.stop="isOpen = ! isOpen"
             >
                 <i class="icon-calendar t-date-range__icon"></i>
@@ -48,6 +49,7 @@
                     <button
                         type="button"
                         class="t-date-range__preset"
+                        :data-testid="'date-range.preset.' + preset.key"
                         :class="{ 't-date-range__preset--active': activePreset === preset.key }"
                         v-for="preset in presets"
                         :key="preset.key"

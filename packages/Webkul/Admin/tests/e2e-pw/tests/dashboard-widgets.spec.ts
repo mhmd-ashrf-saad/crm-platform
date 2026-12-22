@@ -69,24 +69,26 @@ test.describe("dashboard widgets", () => {
             "revenue-by-sources",
             "revenue-by-types",
         ]) {
-            await expect(widgetHost(adminPage, name).locator(".t-widget-card").first()).toBeVisible();
+            await expect(
+                widgetHost(adminPage, name).getByTestId("widget-card").or(widgetHost(adminPage, name).getByTestId("chart-card")).first()
+            ).toBeVisible();
         }
 
-        await expect(adminPage.locator(".t-dashboard-card")).toHaveCount(8);
-        await expect(adminPage.locator(".t-chart canvas")).toHaveCount(5);
-        await expect(adminPage.locator(".t-data-table")).toHaveCount(2);
-        await expect(adminPage.locator(".t-chart table.t-sr-only")).toHaveCount(5);
-        await expect(adminPage.locator(".t-empty-state")).toHaveCount(0);
+        await expect(adminPage.getByTestId("dashboard-card")).toHaveCount(8);
+        await expect(adminPage.getByTestId("chart-card.chart.canvas")).toHaveCount(5);
+        await expect(adminPage.getByTestId("data-table")).toHaveCount(2);
+        await expect(adminPage.getByTestId("chart-card.chart.table")).toHaveCount(5);
+        await expect(adminPage.getByTestId("chart-card.empty")).toHaveCount(0);
 
         for (const name of ["top-persons", "top-selling-products"]) {
             await expect(
-                widgetHost(adminPage, name).locator(".t-data-table tbody tr").first(),
+                widgetHost(adminPage, name).getByTestId("data-table.row").first(),
                 `the ${ name } widget should render seeded rows`
             ).toBeVisible();
         }
 
         const sizes = await adminPage.evaluate(() =>
-            [...document.querySelectorAll(".t-chart canvas")].map((canvas: any) => ({
+            [...document.querySelectorAll('[data-testid="chart-card.chart.canvas"]')].map((canvas: any) => ({
                 width: canvas.width,
                 height: canvas.height,
                 type: canvas.dataset.chartType,
@@ -119,11 +121,11 @@ test.describe("dashboard widgets", () => {
         await adminPage.goto("admin/dashboard");
         await allWidgetsReady(adminPage);
 
-        const empty = widgetHost(adminPage, "revenue-by-sources").locator(".t-empty-state");
+        const empty = widgetHost(adminPage, "revenue-by-sources").getByTestId("chart-card.empty");
         await expect(empty).toBeVisible();
-        await expect(empty.locator(".t-empty-state__title")).toHaveText("No Data Available");
-        await expect(empty.locator(".t-empty-state__description")).toBeVisible();
-        await expect(empty.locator(".t-empty-state__actions a")).toHaveAttribute(
+        await expect(empty.getByTestId("chart-card.empty.title")).toHaveText("No Data Available");
+        await expect(empty.getByTestId("chart-card.empty.description")).toBeVisible();
+        await expect(empty.getByTestId("chart-card.empty.actions").getByRole("link")).toHaveAttribute(
             "href",
             /\/admin\/leads/
         );
@@ -135,7 +137,7 @@ test.describe("dashboard widgets", () => {
 
         const chartColors = () =>
             adminPage.evaluate(() => {
-                const canvas = document.querySelector(".t-chart canvas") as HTMLCanvasElement | null;
+                const canvas = document.querySelector('[data-testid="chart-card.chart.canvas"]') as HTMLCanvasElement | null;
                 const chart = canvas ? (window as any).Chart?.getChart(canvas) : null;
 
                 return chart
@@ -149,7 +151,7 @@ test.describe("dashboard widgets", () => {
         const before = await chartColors();
         expect(before).not.toBeNull();
 
-        await adminPage.locator(".t-theme-toggle").click();
+        await adminPage.getByTestId("theme-toggle").click();
 
         await expect(adminPage.locator("html")).toHaveClass(/dark/);
 

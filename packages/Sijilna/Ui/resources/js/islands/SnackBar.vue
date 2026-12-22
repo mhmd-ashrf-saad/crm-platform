@@ -21,6 +21,8 @@ function dismiss(index) {
                 <div
                     v-if="!dismissed.includes(index)"
                     class="t-snackbar"
+                    data-testid="flash.message"
+                    :data-type="message.type || 'info'"
                     :class="`t-snackbar--${message.type || 'info'}`"
                     role="status"
                 >

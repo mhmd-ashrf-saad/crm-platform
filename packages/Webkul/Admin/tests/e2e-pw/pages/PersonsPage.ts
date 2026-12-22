@@ -42,7 +42,7 @@ export default class PersonsPage extends CoreLocators {
     constructor(page: Page) {
         super(page),
             this.page = page
-            this.firstPerson = page.locator('.t-datagrid__row').first();
+            this.firstPerson = page.getByTestId("datagrid.row").first();
     }
 
     async navigageToPersonsPage() {
@@ -91,7 +91,7 @@ export default class PersonsPage extends CoreLocators {
         await this.savePersonButton.click();
         await this.searchInputExact.fill(personData.name);
         await this.page.keyboard.press('Enter');
-        await expect(this.page.getByText(personData.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(personData.name);
 
     }
     async updatePerson(personData: PersonData) {
@@ -119,7 +119,8 @@ export default class PersonsPage extends CoreLocators {
         // Save person
         await this.savePersonButton.click();
         await this.searchInputExact.fill(personData.name);
-        await expect(this.page.getByText(personData.name).first()).toBeVisible();
+        await this.page.keyboard.press('Enter');
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(personData.name);
 
     }
     async personDelete() {

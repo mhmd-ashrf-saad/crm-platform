@@ -23,7 +23,7 @@ const movable = computed(() => props.stages.filter((stage) => !['won', 'lost'].i
 </script>
 
 <template>
-    <div class="t-record-board" role="list">
+    <div class="t-record-board" data-testid="record-board" role="list">
         <RecordBoardColumn
             v-for="stage in stages"
             :key="stage.id"

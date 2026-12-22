@@ -31,6 +31,7 @@ onMounted(apply);
     <button
         type="button"
         class="t-icon-btn t-theme-toggle"
+        data-testid="theme-toggle"
         :aria-label="isDark ? labels.light : labels.dark"
         :title="isDark ? labels.light : labels.dark"
         :aria-pressed="String(isDark)"

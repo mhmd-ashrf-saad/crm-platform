@@ -5,12 +5,13 @@ defineProps({
     rowKey: { type: String, default: 'id' },
     caption: { type: String, default: '' },
     emptyText: { type: String, default: '' },
+    testid: { type: String, default: 'data-table' },
 });
 </script>
 
 <template>
-    <div class="t-data-table-wrap">
-        <table class="t-data-table">
+    <div class="t-data-table-wrap" :data-testid="testid">
+        <table class="t-data-table" :data-testid="testid + '.table'">
             <caption v-if="caption" class="t-data-table__caption">{{ caption }}</caption>
             <thead>
                 <tr>
@@ -25,7 +26,7 @@ defineProps({
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(row, rowIndex) in rows" :key="row[rowKey] ?? rowIndex">
+                <tr v-for="(row, rowIndex) in rows" :key="row[rowKey] ?? rowIndex" :data-testid="testid + '.row'">
                     <td
                         v-for="column in columns"
                         :key="column.key"
@@ -37,7 +38,7 @@ defineProps({
                     </td>
                 </tr>
                 <tr v-if="!rows.length">
-                    <td :colspan="columns.length" class="t-data-table__empty">
+                    <td :colspan="columns.length" class="t-data-table__empty" :data-testid="testid + '.empty'">
                         {{ emptyText }}
                     </td>
                 </tr>

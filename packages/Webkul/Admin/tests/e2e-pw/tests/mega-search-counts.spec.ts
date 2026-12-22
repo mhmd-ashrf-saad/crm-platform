@@ -367,7 +367,7 @@ test.describe("mega search section counts", () => {
          * drawn alongside the records, so it is excluded by scoping to the grid's body.
          */
         await expect
-            .poll(() => adminPage.locator(".row").count(), {
+            .poll(() => adminPage.locator('[data-testid="datagrid.row"]').count(), {
                 message: "the listing should render the matching records",
             })
             .toBeGreaterThan(1);

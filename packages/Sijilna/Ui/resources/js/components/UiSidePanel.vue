@@ -11,6 +11,7 @@ const props = defineProps({
     labels: { type: Object, default: () => ({}) },
     width: { type: [Number, String], default: null },
     sticky: { type: Boolean, default: true },
+    testid: { type: String, default: 'side-panel' },
 });
 
 const emit = defineEmits(['update:open', 'close']);
@@ -152,6 +153,7 @@ onBeforeUnmount(() => {
 
                 <aside
                     ref="panel"
+                    :data-testid="testid"
                     class="t-side-panel t-side-panel--open"
                     role="dialog"
                     aria-modal="true"
@@ -176,6 +178,7 @@ onBeforeUnmount(() => {
                         <button
                             type="button"
                             class="t-icon-btn t-icon-btn--sm"
+                            :data-testid="testid + '.close'"
                             :aria-label="labels.close || 'Close'"
                             :title="labels.close || 'Close'"
                             @click="close"
@@ -198,6 +201,7 @@ onBeforeUnmount(() => {
 
     <aside
         v-else
+        :data-testid="testid"
         class="t-side-panel t-side-panel--inline"
         :class="{ 't-side-panel--sticky': sticky }"
         :style="panelStyle"

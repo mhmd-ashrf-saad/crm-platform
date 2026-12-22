@@ -63,7 +63,7 @@ function onSelect(action) {
 </script>
 
 <template>
-    <article class="t-mail-thread__item">
+    <article class="t-mail-thread__item" data-testid="mail.thread.item">
         <span v-html="markers.itemBefore"></span>
 
         <header class="t-mail-thread__head">
@@ -111,7 +111,7 @@ function onSelect(action) {
         </header>
 
         <span v-html="markers.bodyBefore"></span>
-        <div class="t-mail-thread__body" v-html="safeBody"></div>
+        <div class="t-mail-thread__body" data-testid="mail.thread.body" v-html="safeBody"></div>
         <span v-html="markers.bodyAfter"></span>
 
         <div v-if="attachments.length" class="t-mail-thread__attachments">
@@ -125,18 +125,18 @@ function onSelect(action) {
         </div>
 
         <span v-html="markers.replyBarBefore"></span>
-        <footer class="t-mail-thread__bar">
-            <button type="button" class="t-mail-thread__action" @click="emit('reply', 'reply', item)">
+        <footer class="t-mail-thread__bar" data-testid="mail.thread.bar">
+            <button type="button" class="t-mail-thread__action" data-testid="mail.thread.reply" @click="emit('reply', 'reply', item)">
                 <UiIcon name="reply" :size="16" :stroke-width="1.8" directional />
                 <span>{{ labels.reply || 'Reply' }}</span>
             </button>
 
-            <button type="button" class="t-mail-thread__action" @click="emit('reply', 'reply-all', item)">
+            <button type="button" class="t-mail-thread__action" data-testid="mail.thread.reply-all" @click="emit('reply', 'reply-all', item)">
                 <UiIcon name="reply-all" :size="16" :stroke-width="1.8" directional />
                 <span>{{ labels.replyAll || 'Reply all' }}</span>
             </button>
 
-            <button type="button" class="t-mail-thread__action" @click="emit('reply', 'forward', item)">
+            <button type="button" class="t-mail-thread__action" data-testid="mail.thread.forward" @click="emit('reply', 'forward', item)">
                 <UiIcon name="forward" :size="16" :stroke-width="1.8" directional />
                 <span>{{ labels.forward || 'Forward' }}</span>
             </button>

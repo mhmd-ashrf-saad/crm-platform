@@ -51,7 +51,7 @@ export class CampaignsPage extends SettingsPage {
         this.campaignSubjectInput = page.getByRole('textbox', { name: 'Subject *' });
         this.emailTemplateDropdown = page.locator('#marketing_template_id');
         this.eventDropdown = page.getByLabel('Event');
-        this.activeToggle = page.locator('.peer.h-5');
+        this.activeToggle = page.getByTestId("form.toggle.status");
         /**
          * `Save Campaign`, not `Save Activity`.
          *
@@ -65,8 +65,8 @@ export class CampaignsPage extends SettingsPage {
          */
         this.saveCampaignButton = page.getByRole('button', { name: 'Save Campaign' });
 
-        this.firstCampaignEditButton = page.locator('.row > div:nth-child(6) > a').first();
-        this.firstCampaignDeleteButton = page.locator('xpath=(//span[contains(@class, "icon-delete")])[1]');
+        this.firstCampaignEditButton = page.getByTestId("datagrid.action.edit").first();
+        this.firstCampaignDeleteButton = page.getByTestId("datagrid.action.delete").first();
         this.confirmDeleteButton = page.getByRole('button', { name: 'Agree', exact: true });
 
         this.successCreatedMessage = this.flash(/(created) successfully\./).first();
@@ -113,7 +113,7 @@ export class CampaignsPage extends SettingsPage {
         await this.saveCampaignButton.click();
         await expect(this.successCreatedMessage).toBeVisible();
         await this.searchByName(data.name);
-        await expect(this.page.getByText(data.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(data.name);
     }
 
     async editCampaign(data: CampaignData) {
@@ -136,7 +136,7 @@ export class CampaignsPage extends SettingsPage {
         await expect(this.successUpdatedMessage).toBeVisible();
         await this.searchInputExact.fill(data.name);
         await this.page.keyboard.press('Enter');
-        await expect(this.page.getByText(data.name).first()).toBeVisible();
+        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(data.name);
     }
 
     async deleteCampaign() {

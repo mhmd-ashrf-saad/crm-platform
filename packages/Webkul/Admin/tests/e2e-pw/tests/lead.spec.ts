@@ -30,7 +30,7 @@ test.describe("lead management", () => {
 
         await leadPage.createLead(leadData);
 
-        const leadCard = adminPage.locator('.t-record-board__card', { hasText: leadData.title }).first();
+        const leadCard = adminPage.getByRole('link', { name: leadData.title }).first();
         await expect(leadCard).toBeVisible();
 
         await leadCard.focus();
@@ -42,11 +42,11 @@ test.describe("lead management", () => {
         await expect(leadCard).toBeVisible();
 
         await leadCard.click();
-        await expect(adminPage.locator('.t-record-show')).toBeVisible();
-        await expect(adminPage.locator('.t-record-show__title')).toHaveText(leadData.title);
-        await expect(adminPage.locator('.t-stages')).toBeVisible();
-        await expect(adminPage.locator('.t-record-attributes')).toBeVisible();
-        await expect(adminPage.locator('.t-timeline__item').first()).toBeVisible();
+        await expect(adminPage.getByTestId('record-show')).toBeVisible();
+        await expect(adminPage.getByTestId('record-show.title')).toHaveText(leadData.title);
+        await expect(adminPage.getByTestId('lead.stages')).toBeVisible();
+        await expect(adminPage.getByTestId('record-show.attributes')).toBeVisible();
+        await expect(adminPage.getByTestId('timeline.item').first()).toBeVisible();
 
 
 
