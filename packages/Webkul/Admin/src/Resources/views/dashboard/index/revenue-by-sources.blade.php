@@ -2,7 +2,7 @@
 
 <x-sijilna-ui::island
     name="dashboard-revenue-by-sources"
-    :config="\Sijilna\Ui\Support\DashboardConfig::widget('revenue-by-sources')"
+    :config="\Sijilna\Ui\Support\DashboardConfig::widget('revenue-by-sources', $startDate, $endDate)"
     class="t-widget-host"
     style="--si-widget-cols: 4; --si-widget-rows: 4;"
     data-widget="revenue-by-sources"

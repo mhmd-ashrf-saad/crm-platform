@@ -2,7 +2,7 @@
 
 <x-sijilna-ui::island
     name="dashboard-over-all"
-    :config="\Sijilna\Ui\Support\DashboardConfig::widget('over-all')"
+    :config="\Sijilna\Ui\Support\DashboardConfig::widget('over-all', $startDate, $endDate)"
     class="t-widget-host t-widget-host--kpi"
     data-widget="over-all"
 >

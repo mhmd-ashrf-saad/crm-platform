@@ -2,7 +2,7 @@
 
 <x-sijilna-ui::island
     name="dashboard-top-selling-products"
-    :config="\Sijilna\Ui\Support\DashboardConfig::widget('top-selling-products')"
+    :config="\Sijilna\Ui\Support\DashboardConfig::widget('top-selling-products', $startDate, $endDate)"
     class="t-widget-host"
     style="--si-widget-cols: 6; --si-widget-rows: 6;"
     data-widget="top-selling-products"

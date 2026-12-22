@@ -151,9 +151,10 @@ const MOBILE_SIDEBAR_DRAWER = ".t-app-drawer--open";
  * teaches people to re-baseline on reflex.
  *
  * `AbstractReporting::setStartDate()` reads `request()->date('start')` and `request()->date('end')`,
- * so the window is pinned the same way the product's own date filter pins it. The dates are fixed
- * literals in the past: `setEndDate()` refuses a future end date and would silently clamp it to
- * `now()`, which would put today back into the baseline.
+ * and the server embeds the resolved dates in every dashboard island's config so the widget's first
+ * stats fetch carries the same window. The dates are fixed literals in the past: `setEndDate()`
+ * refuses a future end date and would silently clamp it to `now()`, which would put today back into
+ * the baseline.
  */
 const DASHBOARD_WINDOW = { start: "2026-10-01", end: "2026-10-31" };
 

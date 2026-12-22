@@ -549,11 +549,7 @@ it('opens the dashboard on a window that covers the dataset it seeds', function 
     expect($reporting->getDefaultStartDate())->toEqual(now()->subMonths(3)->startOfDay())
         ->and($reporting->getDefaultStartDate()->lessThanOrEqualTo(now()->subDays(75)))->toBeTrue();
 
-    /**
-     * And the numbers the dashboard reports on that untouched first load are the ones the tiles
-     * print: nothing here passes a `start` or `end`, exactly as a browser that lands on
-     * `/admin/dashboard` passes none.
-     */
+    // The islands send the same server-resolved default window; these calls pass no start/end and resolve that default server-side.
     $dashboard = app(Dashboard::class);
 
     $revenue = $dashboard->getRevenueStats();

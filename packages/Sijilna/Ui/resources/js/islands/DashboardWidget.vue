@@ -10,6 +10,7 @@ import { formatDecimal, formatNumber } from '../lib/format.js';
 const props = defineProps({
     widget: { type: String, required: true },
     statsUrl: { type: String, required: true },
+    filters: { type: Object, default: () => ({}) },
     labels: { type: Object, default: () => ({}) },
     links: { type: Object, default: () => ({}) },
     trend: { type: Object, default: () => ({ up: '', down: '' }) },
@@ -23,6 +24,7 @@ const state = reactive({
 
 let sequence = 0;
 let controller = null;
+let activeFilters = {};
 
 const listWidgets = ['top-persons', 'top-selling-products', 'revenue-by-sources', 'revenue-by-types', 'open-leads-by-states'];
 
@@ -156,8 +158,10 @@ function emailsOf(item) {
     return (item.emails || []).map((email) => email.value).filter(Boolean).join(', ');
 }
 
-async function load(filters = {}) {
+async function load(filters = activeFilters) {
     const current = ++sequence;
+
+    activeFilters = filters;
 
     state.loading = true;
     state.failed = false;
@@ -216,7 +220,7 @@ function onFilters(filters) {
 }
 
 onMounted(() => {
-    load();
+    load(props.filters);
 
     if (window.emitter && typeof window.emitter.on === 'function') {
         window.emitter.on('reporting-filter-updated', onFilters);
