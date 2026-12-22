@@ -90,7 +90,7 @@ stated in the reply, with what is needed to restart it.
 ### In scope, under annual maintenance
 
 Whatever is in the maintenance line and nothing beyond it — updates, security
-patches, upgrade assistance and support (`docs/sales/pricing.md` §2):
+patches, upgrade assistance and support (`docs/sales/internal/pricing.md` §2):
 
 - Diagnosing and fixing defects in the delivered installation.
 - Restoring service after an outage caused by the software or by our operation.
@@ -109,7 +109,7 @@ patches, upgrade assistance and support (`docs/sales/pricing.md` §2):
 | **Third-party services**: hosting, IMAP/SMTP provider, domain, TLS certificate, Google, Cloudflare | We can see the error and name it; we cannot change their system. §4a |
 | **The client's mail deliverability** | Spam filtering, SPF/DKIM/DMARC at the client's provider, and "why did my email go to junk" belong to whoever runs the mail service |
 | **Data entry correction in bulk** | Manual work becomes a priced engagement |
-| **Training beyond what the setup fee included** | An on-site training day is an add-on (`docs/sales/pricing.md` §4) |
+| **Training beyond what the setup fee included** | An on-site training day is an add-on (`docs/sales/internal/pricing.md` §4) |
 | **Custom features, changes to the shipped screens, new reports** | Add-on, quoted in writing (§4 of the pricing file) |
 | **Reading the client's business data for them** — "how many deals did we close in Q3" | The client has the dashboard; we do not act as their analyst |
 | **Recovering data that was deleted by a user and is older than the retained backups** | The recovery window equals the backup retention in [../legal/data-residency.md](../legal/data-residency.md) §4. Say the window, not "we'll try" |
@@ -242,5 +242,5 @@ That is a complete, honest answer under this SLA. Silence is not.
 - `docs/client-guide/_internal/facts.md` §5 — the two silent failures.
 - `docs/client-guide/ar/16-limits-and-provider.md` — provider services, handover
   sheet, product limits.
-- `docs/sales/pricing.md` §2, §4 — what maintenance covers and what is an add-on.
+- `docs/sales/internal/pricing.md` §2, §4 — what maintenance covers and what is an add-on.
 - `AGENTS.md` — hard rules.

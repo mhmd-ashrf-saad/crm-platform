@@ -19,6 +19,7 @@ npm-debug.log
 # public/admin/build are only reproducible when the dependency graph is pinned.
 # Rebuild with `npm ci`, never `npm install`.
 /docs/*
+!/docs/README.md
 !/docs/client-guide/
 !/docs/sales/
 !/docs/ops/

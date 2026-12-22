@@ -12,9 +12,9 @@ remaining operator work. Nothing here is done by the code change itself.
   (`config/sijilna.php`). Everywhere else the root keeps redirecting to the
   admin login, so a client instance shows no marketing page at its root.
 - `/offer` carries the decided prices and the honest limits. Prices are copied
-  from `docs/sales/pricing.md`, the single source of truth: change them there
+  from `docs/sales/internal/pricing.md`, the single source of truth: change them there
   first, then here (`packages/Sijilna/Brand/resources/views/marketing/offer.blade.php`) and in
-  `docs/sales/offer-sheet-ar.md`.
+  `docs/sales/client-sheets/offer-sheet-ar.md`.
 - `/contact` turns a submission into a lead on the default pipeline (first
   stage), after validation, a honeypot field and a 10/minute/IP throttle.
   There is no mail involved, so nothing can be used to send outbound mail.

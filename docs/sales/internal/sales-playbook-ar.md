@@ -7,7 +7,7 @@
   المصطلحات: المصطلحات المعتمدة في .agents/context/guides/arabic-terminology.md،
   وهي نفسها المطبّقة في offer-sheet-ar.md وproposal-ar.md وscope-of-work-ar.md.
   أسماء الشاشات والأزرار بين «...» هي الأسماء التي تظهر في الواجهة العربية اليوم.
-  النسخة المطبوعة: docx/sales-playbook-ar.docx — وتُصحَّح نصوصها عند تعديل هذا المصدر.
+  النسخة المطبوعة: docs/sales/docx/sales-playbook-ar.docx — وتُصحَّح نصوصها عند تعديل هذا المصدر.
   مبني على وثائق المبيعات الداخلية — أكتوبر 2026.
 -->
 

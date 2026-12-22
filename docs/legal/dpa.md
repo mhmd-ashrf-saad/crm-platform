@@ -66,7 +66,7 @@ mechanism.
 | Encryption in transit | TLS at the ingress; on the demo the ingress is a Cloudflare Tunnel (.agents/context/operations/deployment-homelab.md) |
 | Encryption at rest of the database volume | **No** — the MySQL volume is not encrypted by the product. Disk-level encryption is the host operator's choice: **DECISION** |
 | Encryption of selected columns | Yes, with `APP_KEY` — stored in `.env` on the same disk as the data ([data-residency.md](data-residency.md) §2) |
-| Patch currency | **Not currently current**: 16 open advisories across 9 packages, one critical — [../ops/security-review.md](../ops/security-review.md) §2–§4. The annual maintenance line in `docs/sales/pricing.md` §2 is what pays for closing them |
+| Patch currency | **Not currently current**: 16 open advisories across 9 packages, one critical — [../ops/security-review.md](../ops/security-review.md) §2–§4. The annual maintenance line in `docs/sales/internal/pricing.md` §2 is what pays for closing them |
 | Backups, and whether a restore has been rehearsed | Pre-deploy dumps (10 kept); a restore **has not been rehearsed** — [../ops/incident-response.md](../ops/incident-response.md) §6 |
 | Audit log of vendor access | **No.** Server and application logs exist; there is no vendor-access trail |
 
@@ -199,5 +199,5 @@ be decided together.
 - `docs/client-guide/ar/16-limits-and-provider.md`
 - `.agents/context/operations/deployment-homelab.md`,
   `.agents/context/operations/database.md`
-- `docs/sales/pricing.md` §2 (maintenance covers updates and security patches)
+- `docs/sales/internal/pricing.md` §2 (maintenance covers updates and security patches)
 - `docs/ops/security-review.md`, `docs/ops/incident-response.md` (this change)

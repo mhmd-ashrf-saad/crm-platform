@@ -35,7 +35,7 @@ An Egyptian business buyer asks five things, in this order. One file answers eac
 2. **A commitment the operator has not made is a `DECISION` block**, never a
    default and never a plausible-sounding sentence. Twenty-six of them are listed
    in [`../ops/decisions-to-confirm.md`](../ops/decisions-to-confirm.md).
-3. **No price ever appears here.** `docs/sales/pricing.md` is the single source for
+3. **No price ever appears here.** `docs/sales/internal/pricing.md` is the single source for
    money; contracts carry the numbers in a signed order form. A price restated in
    a legal document is a second source of truth that will drift.
 4. **No client name, no credential, no real domain password** is written into any
@@ -62,5 +62,5 @@ An Egyptian business buyer asks five things, in this order. One file answers eac
   terms incorporate by reference.
 - [`../ops/security-review.md`](../ops/security-review.md) — the evidence behind
   every security sentence here.
-- `docs/sales/pricing.md` — the commercial model these terms describe.
+- `docs/sales/internal/pricing.md` — the commercial model these terms describe.
 - `AGENTS.md` — the hard rules on secrets, databases and destructive commands.

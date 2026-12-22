@@ -5,7 +5,7 @@
   بأي ترتيب، وعلى الشاشة إيه، وإيه اللي يتبعت، وإيه اللي مخرجش من الفريق أبداً.
   الجمهور: المالك وحده — داخلي، ممنوع يتعرض على الشاشة أو يتبعت للشريك.
   اللغة: عربي (مصري عامي في الكلام)، وأسماء الملفات والأوامر لاتيني.
-  الأرقام كلها منقولة من docs/sales/pricing.md — لو اتغيرت، تتغير هناك الأول.
+  الأرقام كلها منقولة من docs/sales/internal/pricing.md — لو اتغيرت، تتغير هناك الأول.
   الورقة دي فهرس، مش نسخة تالتة من ورقة السعر.
 -->
 
@@ -29,12 +29,12 @@
 1. [`meeting-cheat-sheet.md`](meeting-cheat-sheet.md) — زي فوق.
 2. [`friend-meeting-script-ar.md`](friend-meeting-script-ar.md) — **قسم «30 – 38 · الفلوس» بالظبط**: الباقات، بعدها المؤسس، وبعدهم الـ15%. عشر دقايق قراية.
 3. [`pricing.md`](pricing.md) — **§10 بس**: عمولة الإحالة، وقاعدة «الترخيص المحصّل وحده»، وقاعدة «الأسبق في التسجيل يفوز». ربع ساعة.
-4. [`partner-program-ar.md`](partner-program-ar.md) و[`real-estate-offer-ar.md`](real-estate-offer-ar.md) — دول اللي هيقعد قدامه. اقراهم بعينه، مش بعينك (عشر دقايق). **لو فوّتت المجموعة دي:** هتعرض عمولتك قبل الباقات — فتبان بيّاع مرة واحدة وتضيع فكرة «شريك». أو هتقول عرض مؤسس برقم مش موجود.
+4. [`partner-program-ar.md`](../client-sheets/partner-program-ar.md) و[`real-estate-offer-ar.md`](../client-sheets/real-estate-offer-ar.md) — دول اللي هيقعد قدامه. اقراهم بعينه، مش بعينك (عشر دقايق). **لو فوّتت المجموعة دي:** هتعرض عمولتك قبل الباقات — فتبان بيّاع مرة واحدة وتضيع فكرة «شريك». أو هتقول عرض مؤسس برقم مش موجود.
 
 ### لو عندك وقت أطول
 
 الفصول اللي بتغطي شاشة المشاركة بالظبط، وفصل الحدود. كلهم في `docs/client-guide/ar/`:
-[`04-leads-pipeline.md`](../client-guide/ar/04-leads-pipeline.md) · [`05-lead-record.md`](../client-guide/ar/05-lead-record.md) · [`06-contacts.md`](../client-guide/ar/06-contacts.md) · [`08-quotes.md`](../client-guide/ar/08-quotes.md) · [`11-team-admin.md`](../client-guide/ar/11-team-admin.md) (نطاق البيانات) · [`16-limits-and-provider.md`](../client-guide/ar/16-limits-and-provider.md).
+[`04-leads-pipeline.md`](../../client-guide/ar/04-leads-pipeline.md) · [`05-lead-record.md`](../../client-guide/ar/05-lead-record.md) · [`06-contacts.md`](../../client-guide/ar/06-contacts.md) · [`08-quotes.md`](../../client-guide/ar/08-quotes.md) · [`11-team-admin.md`](../../client-guide/ar/11-team-admin.md) (نطاق البيانات) · [`16-limits-and-provider.md`](../../client-guide/ar/16-limits-and-provider.md).
 والدليل عربي **مكتوب** — 17 فصل، مش فيديو، ومفيش صور لحد الآن.
 
 ## افتح على الشاشة
@@ -57,14 +57,14 @@
 
 وبعدين الفلوس: بدّل على تابين محضّرين من الأول — الورقتين في المتصفح (`docs/sales/html/`) — وقول الأرقام وهو بيبص على الورقة.
 
-**متعملش seed للديمو.** `DemoSeeder` بيمسح الجداول كلها الأول — مش الصفوف اللي كتبها، كل الصفوف — والتفاصيل في [`docs/ops/demo-dataset.md`](../ops/demo-dataset.md) §2. **ده قرار المالك، مش خطوة تحضير.**
+**متعملش seed للديمو.** `DemoSeeder` بيمسح الجداول كلها الأول — مش الصفوف اللي كتبها، كل الصفوف — والتفاصيل في [`docs/ops/demo-dataset.md`](../../ops/demo-dataset.md) §2. **ده قرار المالك، مش خطوة تحضير.**
 
 
 ## اطبع أو حوّل PDF
 
 - افتح `docs/sales/html/partner-program-ar.html` و`docs/sales/html/real-estate-offer-ar.html` في المتصفح → `Ctrl+P` → حفظ كـ PDF. التنسيق جاهز من `docs/sales/html/print.css` (A4، هوامش 15 مم، من اليمين لليسار) — **صفحة A4 واحدة لكل ورقة**.
 - **الورقتين فيهم `TODO(المالك)`** لاسم الشركة المسجّل وعنوانها، وقناة التواصل الحقيقية (بريد أو هاتف) وساعات العمل. وهي **تعليقات في مصدر الـHTML** — يعني مش ظاهرة على الورقة، والسطرين دول **مش موجودين في الصفحة المطبوعة خالص، مفيش فراغ تكتب فيه بإيدك**. لازم تتعبّأ في الملف نفسه قبل الطباعة أو الإرسال، ومفيش حد غيرك يعرفها.
-- **الـPDFات جاهزة** في `docs/sales/pdf/` — تتبعت زي ما هي، ومن غير أي خطوة زيادة. بس لو عدّلت في الورقة، لازم تعيد تصديرها من الـHTML: الـPDF مش بيتحدّث لوحده.
+- **الـPDFات جاهزة** في `docs/sales/client-pack/` — تتبعت زي ما هي، ومن غير أي خطوة زيادة. بس لو عدّلت في الورقة، لازم تعيد تصديرها من الـHTML: الـPDF مش بيتحدّث لوحده.
 - ملفات `docs/sales/docx/` (`offer-sheet-ar.docx` و`proposal-ar.docx` و`sales-playbook-ar.docx` و`scope-of-work-ar.docx`) **أوراق مشتري، مش أوراق شريك** — احتياطي بس، ومتحوّلهاش لورقة شريك.
 
 
@@ -72,8 +72,8 @@
 
 **حاجتين بالترتيب ده، مش أكتر:**
 
-1. [`docs/sales/html/real-estate-offer-ar.html`](html/real-estate-offer-ar.html) (أو الـPDF) — دي اللي هيحوّلها للمكتب اللي بيرشّحه، فتبقى إيده.
-2. [`docs/sales/html/partner-program-ar.html`](html/partner-program-ar.html) (أو الـPDF) — دي بتاعته: الـ15%، وإمتى تتقبض، وإزاي تتسجّل، وسطر التوقيع.
+1. [`docs/sales/html/real-estate-offer-ar.html`](../html/real-estate-offer-ar.html) (أو الـPDF) — دي اللي هيحوّلها للمكتب اللي بيرشّحه، فتبقى إيده.
+2. [`docs/sales/html/partner-program-ar.html`](../html/partner-program-ar.html) (أو الـPDF) — دي بتاعته: الـ15%، وإمتى تتقبض، وإزاي تتسجّل، وسطر التوقيع.
 
 **والرسايل مكتوبة بالفعل** — خمس رسايل واتساب في آخر [`friend-meeting-script-ar.md`](friend-meeting-script-ar.md)، تتبعت **حرفياً**: رقم ٢ بعد المكالمة على طول (الورقتين)، رقم ٣ بعد تلات أيام (الأسماء)، رقم ٤ في لحظة ما يسمّي حد (تسجيل الترشيح كتابةً)، رقم ٥ بعد ما ترشيح يتقفل. متعيدش كتابتهم.
 
@@ -87,7 +87,7 @@
 
 ## لو سأل عن حاجة مش في الورق
 
-افتح [`docs/client-guide/ar/16-limits-and-provider.md`](../client-guide/ar/16-limits-and-provider.md) — دي قايمة الحدود الصادقة، لكل حد فيها مخرج عملي.
+افتح [`docs/client-guide/ar/16-limits-and-provider.md`](../../client-guide/ar/16-limits-and-provider.md) — دي قايمة الحدود الصادقة، لكل حد فيها مخرج عملي.
 
 وتلات حاجات **ممنوعة في المكالمة دي**:
 
@@ -100,15 +100,15 @@
 
 | الملف | الدور | إمتى |
 | --- | --- | --- |
-| `docs/sales/meeting-cheat-sheet.md` | داخلي | آخر 10 دقايق، وقبل ما تفتح الكاميرا |
-| `docs/sales/friend-meeting-script-ar.md` | داخلي (مقاطع الواتساب تتبعت حرفياً) | أثناء المكالمة، وبعدها |
-| `docs/sales/pricing.md` (§10) | داخلي | قبل ما تقول أي رقم |
-| `docs/sales/partner-program-ar.md` | للشريك | يتطبع ويتبعت بعد المكالمة |
-| `docs/sales/real-estate-offer-ar.md` | للعميل (المكتب المُرشَّح) | يتطبع ويتبعت قبل التانية |
+| `docs/sales/internal/meeting-cheat-sheet.md` | داخلي | آخر 10 دقايق، وقبل ما تفتح الكاميرا |
+| `docs/sales/internal/friend-meeting-script-ar.md` | داخلي (مقاطع الواتساب تتبعت حرفياً) | أثناء المكالمة، وبعدها |
+| `docs/sales/internal/pricing.md` (§10) | داخلي | قبل ما تقول أي رقم |
+| `docs/sales/client-sheets/partner-program-ar.md` | للشريك | يتطبع ويتبعت بعد المكالمة |
+| `docs/sales/client-sheets/real-estate-offer-ar.md` | للعميل (المكتب المُرشَّح) | يتطبع ويتبعت قبل التانية |
 | `docs/sales/html/partner-program-ar.html` | للشريك | دي اللي بتتطبع PDF |
 | `docs/sales/html/real-estate-offer-ar.html` | للعميل | دي اللي بتتطبع PDF |
 | `docs/sales/html/print.css` | تنسيق الورقتين | بيتحمّل تلقائي، متفتحهوش لوحده |
-| `docs/sales/offer-sheet-ar.md` | للعميل (للمشتري) | مش في المكالمة دي — لو حب يشتري لنفسه |
+| `docs/sales/client-sheets/offer-sheet-ar.md` | للعميل (للمشتري) | مش في المكالمة دي — لو حب يشتري لنفسه |
 | `docs/sales/docx/` | أوراق مشتري | احتياطي |
 | `docs/client-guide/ar/16-limits-and-provider.md` | للعميل | لو سأل عن حد أو عن المزوّد |
 | `docs/sales/README.md` | داخلي | قبل أي تعديل على ملف في الفولدر |

@@ -2,7 +2,7 @@
 
 **Status:** internal. These are the decided numbers for the Egyptian market as of
 2026-10. If a price changes, it changes **here first**, then in
-[`offer-sheet-ar.md`](offer-sheet-ar.md). Any other document that quotes a price
+[`offer-sheet-ar.md`](../client-sheets/offer-sheet-ar.md). Any other document that quotes a price
 is quoting this file.
 
 All prices are in **Egyptian pounds (EGP)**. A Sijilna installation holds exactly
@@ -188,7 +188,7 @@ about the norm. Our licence does not — it sits far below 3× the SaaS equivale
 free trial is high.** Sadat City has roughly 2,000 operating factories across
 seven industrial zones and produces about 15% of Egypt's non-oil exports, with an
 active Sadat City Investors Association and a public industrial portal carrying a
-business directory. That is why the cadence in [`README.md`](README.md) is ten
+business directory. That is why the cadence in [`README.md`](../README.md) is ten
 first meetings a week — visits are cheap here. It is also why
 `offer-sheet-ar.md` carries no free trial or pilot: with a self-hosted product a
 trial means a real installation and real training hours, and the 4,000/month
@@ -250,7 +250,7 @@ client and the client signs — is paid a fee for that introduction. There is no
 exception for a client we already have, so §6's founding client earns on his own
 introductions (§ *A founding client's own three introductions* below). This
 section exists for one reason:
-[`README.md`](README.md) names three **named introductions** per closed client as
+[`README.md`](../README.md) names three **named introductions** per closed client as
 the growth engine, and this is what those introductions cost. It is a **cost of
 acquisition paid out of our revenue**, not a price and not a discount. §9's no-
 discounting rule is not affected by it, and the reconciliation is spelled out below.

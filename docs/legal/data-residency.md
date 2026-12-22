@@ -21,7 +21,7 @@ and the only copies that leave it are the backups described in §4.**
 That sentence is the product claim, and it is also the reason the hosted
 per-seat subscription model was rejected: it would have made us the operator of
 every client's server, which contradicts the claim
-(`docs/sales/pricing.md` §2, the rejected-models table).
+(`docs/sales/internal/pricing.md` §2, the rejected-models table).
 
 It is true **only in the default deployment mode**. The two modes are not the
 same product from a data-protection point of view, so they are separated below.
@@ -34,7 +34,7 @@ same product from a data-protection point of view, so they are separated below.
 | **Managed hosting (optional add-on)** | The operator. The identical stack runs on a server the operator pays for, and the client reaches it over HTTPS. | "Your data is on a server we operate in `<country/region>`; here is who can reach it and here is what happens if you leave." |
 
 Managed hosting is an optional line in the commercial model
-(`docs/sales/pricing.md` §2), not the default. **A buyer's residency question
+(`docs/sales/internal/pricing.md` §2), not the default. **A buyer's residency question
 must be answered for the mode they are actually buying** — answering the
 client-hosted answer while selling managed hosting is a misrepresentation.
 
@@ -198,6 +198,6 @@ review is in progress" — never "we are compliant".
   AI and IMAP, retention and scheduled tasks.
 - `docs/client-guide/ar/16-limits-and-provider.md` — what the product does not
   do, and what stays with the provider.
-- `docs/sales/pricing.md` §2 — why hosting is not the default model.
+- `docs/sales/internal/pricing.md` §2 — why hosting is not the default model.
 - `deploy/docker/nginx.conf`, `deploy/docker-compose.yml`,
   `deploy/.env.deploy.example`, `deploy/deploy.sh`.

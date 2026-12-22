@@ -24,7 +24,7 @@ written.
 | D10 | **Warranty period** after go-live (propose 30 days) | `legal/terms-of-service.md` §8.4 | Signing the terms | open |
 | D11 | **Liability cap**, exclusions, per-year vs aggregate, non-excludable carve-outs | `legal/terms-of-service.md` §9.1, `legal/dpa.md` §10 | Signing anything. The DPA cap and the contract cap must be the same number | open |
 | D12 | **Payment terms** — deposit, invoice date, due date, late-payment consequence | `legal/terms-of-service.md` §2.3 | The order form | open |
-| D13 | **What happens to the data of a monthly-fallback client who stops paying after month 12** | `docs/sales/pricing.md` §5 (existing owner TODO), `legal/terms-of-service.md` §2.3 | Offering the monthly model in writing | open |
+| D13 | **What happens to the data of a monthly-fallback client who stops paying after month 12** | `docs/sales/internal/pricing.md` §5 (existing owner TODO), `legal/terms-of-service.md` §2.3 | Offering the monthly model in writing | open |
 | D14 | **Notice period** for non-renewal of maintenance or managed hosting | `legal/terms-of-service.md` §10.1 | The renewal clause | open |
 | D15 | **Reinstatement rule** after lapsed maintenance, if any | `legal/terms-of-service.md` §10.4 | The honest answer to "we'll come back next year" | open |
 | D16 | **Governing law, forum, contract language, escalation step** | `legal/terms-of-service.md` §11.1 | Signing | open |
@@ -46,7 +46,7 @@ written.
 | D32 | **Does the operator retain a client's administrator password after handover, or is it changed to one only the client holds?** Retaining it is remote access nobody granted; surrendering it means the vendor cannot support the instance without being given access each time. Whatever is chosen must be the same answer in the DPA's support-access clause | [`secrets-handling.md`](secrets-handling.md) §3h (DECISION) | `legal/data-residency.md` §3 and the DPA clause that says support access is an instruction, not a default | open |
 | D33 | **Where are each client's secret values stored at all** — a named password manager, an encrypted file, a hardware token? Nothing in this repository records a store, so every rotation instruction ends at "put it somewhere safe", which is not an instruction | [`secrets-handling.md`](secrets-handling.md) §4c (DECISION) | Every rotation and leak-response procedure; D27, D29, D30 and D32 all assume an answer | open |
 | D34 | **Which `.env` mode and ownership is authoritative — `640` owner `deploy-user` group `33`, or `600` owner `uid 33`?** Both are group- or owner-readable only and both boot, so neither value was ever the defect: four documents each named one value without saying which instance they described. **New instance: `640`, owner the deploy user, group `33`; the existing live instance: `600` owned by uid `33`, the accepted exception** | `deploy/README.md`, `deploy/provision-instance.sh` (`harden_env_file`), `.agents/context/operations/deployment-homelab.md`, [`security-review.md`](security-review.md) F15, [`../legal/data-residency.md`](../legal/data-residency.md) §3 | Provisioning any second client instance, and any security questionnaire that asks how the secret file is protected | 2026-12-01 — resolved, `crm-st3`, below |
-| D35 | **Does ETA e-invoicing ship in v1, or as a later paid add-on?** It is not a differentiator this product can sell yet, and it is a compliance surface — certificate-signed documents accepted by the Egyptian Tax Authority — not a feature toggle. **Later paid add-on: not in v1, no roadmap date, built when a signed client needs it** | this file, [D35 below](#d35--eta-e-invoicing-is-a-later-paid-add-on-not-a-v1-differentiator); the v1 position is [`../sales/pricing.md`](../sales/pricing.md) §1 | Any scope conversation that could read as a v1 promise, and the price of the add-on | 2026-12-01 — decided, `crm-ytp`, below |
+| D35 | **Does ETA e-invoicing ship in v1, or as a later paid add-on?** It is not a differentiator this product can sell yet, and it is a compliance surface — certificate-signed documents accepted by the Egyptian Tax Authority — not a feature toggle. **Later paid add-on: not in v1, no roadmap date, built when a signed client needs it** | this file, [D35 below](#d35--eta-e-invoicing-is-a-later-paid-add-on-not-a-v1-differentiator); the v1 position is [`../sales/internal/pricing.md`](../sales/internal/pricing.md) §1 | Any scope conversation that could read as a v1 promise, and the price of the add-on | 2026-12-01 — decided, `crm-ytp`, below |
 
 D27–D33 remain open and no agent may answer them. D34 was a documented
 contradiction rather than a missing value and D35 was a scope question, and the
@@ -146,7 +146,7 @@ moves the estimate by a multiple, which is why this line has no number in it.
 
 **Operator action, not taken here:** if the customer-facing material should carry
 it as roadmap, that line belongs in `docs/sales/` — a working set this change does
-not touch. Nothing there needs correcting today: `docs/sales/pricing.md` §1, the
+not touch. Nothing there needs correcting today: `docs/sales/internal/pricing.md` §1, the
 meeting cheat sheet and the target list all state the v1 position, which this
 decision leaves unchanged.
 
@@ -163,11 +163,11 @@ unused Sanctum endpoint.
 Recorded so this file does not reopen settled ground:
 
 - The commercial model: perpetual licence + paid setup + **mandatory** annual
-  maintenance, managed hosting optional (`docs/sales/pricing.md` §2).
+  maintenance, managed hosting optional (`docs/sales/internal/pricing.md` §2).
 - Hosting is **not** the default: it was rejected because it contradicts the claim
   that the database sits on the client's server.
 - The product is a sales register, not accounting: no e-invoicing, no tax
-  authority integration **in v1** (`docs/sales/pricing.md` §1). ETA e-invoicing
+  authority integration **in v1** (`docs/sales/internal/pricing.md` §1). ETA e-invoicing
   is a later paid add-on, never a v1 promise — D35 above.
 - The restore rehearsal is **outstanding**, and until it is done no restore time is
   quoted to a client (`ops/incident-response.md` §6).

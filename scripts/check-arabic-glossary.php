@@ -81,6 +81,8 @@ const DOC_GLOBS = [
     'docs/client-guide/_internal/*.md',
     'brand/*.md',
     'docs/sales/*.md',
+    'docs/sales/client-sheets/*.md',
+    'docs/sales/internal/*.md',
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -1022,7 +1024,7 @@ const EXEMPTIONS = [
         'why' => 'a change-log line that records the old name ("مغلق: كان «…»") — a record of what changed, not shipped prose. The concept-`*` entry above already covers this line for every rule; this entry makes the coverage explicit for this one.',
     ],
     [
-        'file' => 'docs/sales/discovery-script-ar.md',
+        'file' => 'docs/sales/internal/discovery-script-ar.md',
         'match' => '«دي كل الصفقات',
         'concept' => 'deal, in documents (the صفقة family)',
         'why' => 'a verbatim client quotation: the discovery script prints the sentence the rep says out loud, in Egyptian colloquial, inside «…», and الصفقة is the word the client hears himself say. The instruction text around a quotation is NOT exempt — a line that says «انقل الصفقة لمفاوضات» beside a quoted sentence is still a violation.',
@@ -1034,7 +1036,7 @@ const EXEMPTIONS = [
         'why' => 'the internal README records the shipped contradiction by quoting both labels («العروض» beside «عروض الأسعار») — a defect record that tells a writer not to re-decide, in the same class as `_internal/conventions.md`\'s do-not-write rule. Widening DOC_GLOBS to `docs/client-guide/**` brought the file into scope; the record line stays legitimate even though the tree now ships the fix (§4.3 quotes: `العروض` measures 0 in `A`), which is reported rather than exempted away.',
     ],
     [
-        'file' => 'docs/sales/discovery-script-ar.md',
+        'file' => 'docs/sales/internal/discovery-script-ar.md',
         'match' => '«زي ما إنت شايف',
         'concept' => 'deal, in documents (the صفقة family)',
         'why' => 'the same verbatim client quotation, second quoted line of the demo script.',

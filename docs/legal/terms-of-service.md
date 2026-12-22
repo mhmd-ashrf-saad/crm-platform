@@ -5,7 +5,7 @@
 > **Claims rule:** every statement about the product is traceable to a repository
 > file, cited inline. Blocks marked **DECISION** are commercial or legal
 > commitments only the operator can make. **Prices never appear here** — they
-> appear in the signed order form, and `docs/sales/pricing.md` is the internal
+> appear in the signed order form, and `docs/sales/internal/pricing.md` is the internal
 > single source for them. A price quoted in this document would be a second
 > source of truth and would drift.
 > **Companion documents:** [dpa.md](dpa.md),
@@ -21,7 +21,7 @@ client.
 1.2 **The licence is perpetual.** On payment of the licence fee the client owns
 its installation and may keep running it indefinitely. What ends if maintenance
 lapses is updates and support — **not the software**
-(`docs/sales/pricing.md` §2).
+(`docs/sales/internal/pricing.md` §2).
 
 1.3 **Setup and training are a one-time service per installation**: installation,
 configuration, Arabic locale and currency, mail configuration, and initial
@@ -39,7 +39,7 @@ consequences in [data-residency.md](data-residency.md) §1.
 and follow-up. It has **no accounting, no general ledger, no payroll, no purchase
 cycle, no financial statements, no e-invoicing and no connection to the Egyptian
 Tax Authority.** That code does not exist in this product and no statement in any
-meeting or message adds it (`docs/sales/pricing.md` §1;
+meeting or message adds it (`docs/sales/internal/pricing.md` §1;
 `docs/client-guide/ar/16-limits-and-provider.md`).
 
 ## 2. The order form decides the commercial terms
@@ -51,11 +51,11 @@ add-ons, the payment schedule and the term dates.
 2.2 The tier caps users — up to 5, up to 15, up to 40 multi-branch — and an extra
 user above a cap is a one-time add-on that does not move the client into another
 tier and does not change the maintenance fee
-(`docs/sales/pricing.md` §3, §4).
+(`docs/sales/internal/pricing.md` §3, §4).
 
 2.3 **DECISION** — payment terms: deposit percentage, invoice date, due date, and
 the consequence of late payment. Not recorded in this repository and not to be
-invented in a contract. `docs/sales/pricing.md` §5 also records an open owner
+invented in a contract. `docs/sales/internal/pricing.md` §5 also records an open owner
 decision on what happens to the data if a monthly-fallback client stops paying
 after month 12 — resolve it here before offering that model.
 
@@ -108,7 +108,7 @@ in the product, and a request for one is a priced add-on (see §5).
 5.1 A custom module, a data migration from another system, an on-site training
 day and a major-version upgrade are **priced add-ons**, quoted in writing before
 work starts, never agreed verbally in a meeting
-(`docs/sales/pricing.md` §4).
+(`docs/sales/internal/pricing.md` §4).
 
 5.2 A custom module is a separate engagement from maintenance. It does not become
 part of the maintained product unless that is written into the add-on.
@@ -215,7 +215,7 @@ lawyer's review before first signature —
 | --- | --- |
 | Client legal name, address, registration | *(at signature)* |
 | Vendor legal name, address, registration | **DECISION** |
-| Tier and user count | *(at signature, per `docs/sales/pricing.md` §3)* |
+| Tier and user count | *(at signature, per `docs/sales/internal/pricing.md` §3)* |
 | Fees, payment schedule | *(at signature — order form only)* |
 | Managed hosting bought | yes / no |
 | Support contact both ways | *(at signature, per [../ops/support-sla.md](../ops/support-sla.md) §1)* |
@@ -225,7 +225,7 @@ lawyer's review before first signature —
 
 ## Sources
 
-- `docs/sales/pricing.md` §1–§5 — model, tiers, add-ons, maintenance, opening
+- `docs/sales/internal/pricing.md` §1–§5 — model, tiers, add-ons, maintenance, opening
   decisions.
 - `docs/client-guide/ar/16-limits-and-provider.md` — product limits, provider
   services, the handover sheet.
