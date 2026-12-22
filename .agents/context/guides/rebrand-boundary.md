@@ -155,6 +155,15 @@ safe since `crm-lob`: the command skips the poll for a driver with no pollable m
 default) and exits 0 — see [../errors/observability-alert-traps.md](../errors/observability-alert-traps.md). `Health` itself lives
 in `app/Listeners/CheckDependencies.php`, outside core. Each change is in `CHANGELOG.md`.
 
+## Core edits outside the rebrand — session-safe lookup searches (crm-hmwh.1.1)
+
+`bootstrap/app.php` replaces the framework `Illuminate\Session\Middleware\StartSession` in the `web`
+group with `App\Http\Middleware\StartSession`, which skips `saveSession()` for `*.search` lookup
+routes: a debounced search XHR is read-only and must not age or overwrite the flash a redirect
+carries. `packages/Webkul/Admin/src/Resources/views/mail/index.blade.php` drops the duplicate `title`
+and `subject` keys from the `mail-inbox` island labels so the list keeps its folder title and the
+composer still reads `composeTitle`; both are recorded in `CHANGELOG.md`.
+
 ## Core edits outside the rebrand — the quote PDF line-item widths (crm-7d9)
 
 `quotes/pdf.blade.php` declares its eight line-item columns in mm (22/54/21/16/21/22/21/24, summing
