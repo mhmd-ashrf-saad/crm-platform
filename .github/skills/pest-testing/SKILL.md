@@ -125,8 +125,8 @@ Prefer specific response helpers:
 it('has valid emails', function (string $email) {
     expect($email)->toContain('@');
 })->with([
-    'james' => 'james@sijilna.com',
-    'john'  => 'john@sijilna.com',
+    'james' => 'james@mohamedlabs.com',
+    'john'  => 'john@mohamedlabs.com',
 ]);
 ```
 

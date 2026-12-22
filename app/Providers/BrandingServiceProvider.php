@@ -432,7 +432,7 @@ class BrandingServiceProvider extends ServiceProvider
              * fallbacks only fire if the Brand constants failed to load.
              */
             'sijilna.name' => config('sijilna.name') ?? (class_exists(Brand::class) ? Brand::NAME : 'Sijilna'),
-            'sijilna.domain' => class_exists(Brand::class) ? Brand::DOMAIN : 'sijilna.com',
+            'sijilna.domain' => class_exists(Brand::class) ? Brand::DOMAIN : 'mohamedlabs.com',
 
             /*
              * The approved identity colour, so the fork's own blades carry a

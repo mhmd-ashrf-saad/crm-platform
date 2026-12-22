@@ -21,7 +21,7 @@ final class Brand
     /**
      * Approved primary domain.
      */
-    public const DOMAIN = 'sijilna.com';
+    public const DOMAIN = 'mohamedlabs.com';
 
     /**
      * Register blue, the approved identity colour (brand/palette.md).
@@ -171,19 +171,9 @@ final class Brand
      */
     public const FOOTER_CREDIT = 'مدعوم من Sijilna.';
 
-    /**
-     * The English footer credit this product shipped before {@see self::FOOTER_CREDIT}
-     * became the Arabic wording.
-     *
-     * Nothing renders it any more. It is kept because it is the historical record of
-     * what an untouched row in an existing installation may still hold:
-     * `2026_11_05_170000_repair_stale_change_log_labels_and_footer.php` matches on
-     * exactly that value (as stored, i.e. after `core()->sanitizeHtml()`) to decide
-     * whether the footer row is the shipped wording or an operator's own edit, and
-     * `2026_12_20_000000_drop_website_link_from_footer_credit.php` matches it to drop
-     * the hyperlink. A row that no longer carries it is an edit and is never rewritten.
-     */
-    public const FOOTER_CREDIT_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://sijilna.com" target="_blank">Sijilna</a></span>.';
+    // Migrations match both this owned-domain form and the legacy-host form (repeating these
+    // strings rather than reading Brand, so keep them in step by hand).
+    public const FOOTER_CREDIT_EN = 'Powered by <span style="color: rgb(11, 60, 93);"><a href="https://mohamedlabs.com" target="_blank">Sijilna</a></span>.';
 
     /**
      * The cream paper surface the primary colour is read as text on.
