@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1280, initial-scale=1">
+    <title>Sijilna Ui kit — component visual fixture</title>
+    <link rel="stylesheet" href="/fonts/web/fonts.css">
+    <link rel="stylesheet" href="/ui.css">
+    <style>
+        *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+            caret-color: transparent !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--t-background-secondary);
+            color: var(--t-font-color-primary);
+            font-family: var(--t-font-family);
+        }
+
+        .vr-page {
+            inline-size: 1200px;
+            padding: 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .vr-sheet {
+            inline-size: 1120px;
+            padding: 24px;
+            box-sizing: border-box;
+            border: 1px solid var(--t-border-color-light);
+            border-radius: var(--t-border-radius-md);
+            background: var(--t-background-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .vr-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .vr-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .vr-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .vr-title {
+            margin: 0;
+            font-size: var(--t-font-size-md);
+            font-weight: var(--t-font-weight-semi-bold);
+            color: var(--t-font-color-primary);
+        }
+
+        .vr-caption {
+            margin: 0;
+            font-size: var(--t-font-size-xs);
+            color: var(--t-font-color-secondary);
+        }
+
+        .vr-panel {
+            padding: 16px;
+            border: 1px solid var(--t-border-color-light);
+            border-radius: var(--t-border-radius-md);
+            background: var(--t-background-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .vr-board {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--t-spacing-3);
+        }
+
+        .vr-modal-host {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 16px;
+            border-radius: var(--t-border-radius-md);
+            background: var(--t-background-overlay-primary);
+        }
+
+        .vr-side-host {
+            display: flex;
+            align-items: stretch;
+            min-block-size: 260px;
+        }
+    </style>
+</head>
+<body>
+<div class="vr-page">
+
+    <section class="vr-sheet" data-vr-surface="controls">
+        <h2 class="vr-title">الأزرار والحقول والعناصر المصاحبة</h2>
+
+        <div class="vr-row">
+            <button type="button" class="t-btn t-btn--primary">إضافة عميل</button>
+            <button type="button" class="t-btn t-btn--secondary">حفظ</button>
+            <button type="button" class="t-btn t-btn--tertiary">إلغاء</button>
+            <button type="button" class="t-btn t-btn--danger">حذف</button>
+            <button type="button" class="t-btn t-btn--secondary" disabled>معطّل</button>
+            <button type="button" class="t-btn t-btn--primary t-btn--sm">صغير</button>
+            <button type="button" class="t-btn t-btn--secondary t-btn--lg">كبير</button>
+        </div>
+
+        <div class="vr-form-grid">
+            <div class="t-field">
+                <label class="t-field__label" for="vr-name">الاسم الأول</label>
+                <input class="t-input" id="vr-name" type="text" value="أحمد" placeholder="اكتب الاسم">
+                <p class="t-field__hint">يظهر في القائمة والبحث.</p>
+            </div>
+
+            <div class="t-field">
+                <label class="t-field__label" for="vr-stage">المرحلة</label>
+                <select class="t-select" id="vr-stage">
+                    <option selected>تواصل أولي</option>
+                    <option>عرض سعر</option>
+                    <option>مؤكد</option>
+                </select>
+            </div>
+
+            <div class="t-field">
+                <label class="t-field__label" for="vr-email">البريد الإلكتروني</label>
+                <input class="t-input" id="vr-email" type="email" value="not-an-email" placeholder="name@example.test">
+                <p class="t-field__error">البريد الإلكتروني غير صالح.</p>
+            </div>
+
+            <div class="t-field">
+                <label class="t-field__label" for="vr-phone">رقم الجوال</label>
+                <input class="t-input" id="vr-phone" type="text" placeholder="+966 5X XXX XXXX" disabled>
+            </div>
+
+            <div class="t-field">
+                <label class="t-field__label" for="vr-notes">ملاحظات</label>
+                <textarea class="t-textarea" id="vr-notes" rows="3">متابعة العرض مع فريق المشتريات.</textarea>
+            </div>
+
+            <div class="vr-panel">
+                <div class="vr-row">
+                    <span class="t-badge"><span class="t-badge__dot"></span>نشط</span>
+                    <span class="t-badge" style="--si-tag-bg: var(--t-tag-background-green); --si-tag-text: var(--t-tag-text-green);">مؤكد</span>
+                    <span class="t-badge" style="--si-tag-bg: var(--t-tag-background-amber); --si-tag-text: var(--t-tag-text-amber);">معلّق</span>
+                    <span class="t-badge" style="--si-tag-bg: var(--t-tag-background-red); --si-tag-text: var(--t-tag-text-red);">ملغي</span>
+                </div>
+                <div class="vr-row">
+                    <span class="t-avatar" style="--si-avatar-size: 32px">أح</span>
+                    <span class="t-avatar" style="--si-avatar-size: 36px">سم</span>
+                    <span class="t-avatar" style="--si-avatar-size: 40px">نو</span>
+                    <span class="t-kbd">Ctrl</span>
+                    <span class="t-kbd">K</span>
+                    <span class="t-kbd">⌘</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="vr-sheet" data-vr-surface="surfaces">
+        <h2 class="vr-title">البطاقات والوسوم وحالة الفراغ</h2>
+
+        <div class="vr-grid-2">
+            <div class="t-card">
+                <h3 class="vr-title">بطاقة الفرصة</h3>
+                <p class="vr-caption">عميل محتمل من قطاع التجزئة، القيمة المتوقعة ٤٥٬٠٠٠ ريال.</p>
+                <div class="vr-row">
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-blue); --si-tag-text: var(--t-tag-text-blue);">جديد</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-green); --si-tag-text: var(--t-tag-text-green);">مؤكد</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-gray); --si-tag-text: var(--t-tag-text-gray);">متابعة</span>
+                </div>
+                <div class="vr-row">
+                    <button type="button" class="t-btn t-btn--primary t-btn--sm">فتح</button>
+                    <button type="button" class="t-btn t-btn--secondary t-btn--sm">تعديل</button>
+                </div>
+            </div>
+
+            <div class="vr-panel">
+                <p class="vr-caption">عيّنة ألوان الوسوم</p>
+                <div class="vr-row">
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-gray); --si-tag-text: var(--t-tag-text-gray);">رمادي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-red); --si-tag-text: var(--t-tag-text-red);">أحمر</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-orange); --si-tag-text: var(--t-tag-text-orange);">برتقالي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-amber); --si-tag-text: var(--t-tag-text-amber);">كهرماني</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-yellow); --si-tag-text: var(--t-tag-text-yellow);">أصفر</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-green); --si-tag-text: var(--t-tag-text-green);">أخضر</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-cyan); --si-tag-text: var(--t-tag-text-cyan);">سماوي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-blue); --si-tag-text: var(--t-tag-text-blue);">أزرق</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-purple); --si-tag-text: var(--t-tag-text-purple);">بنفسجي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-pink); --si-tag-text: var(--t-tag-text-pink);">وردي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-brown); --si-tag-text: var(--t-tag-text-brown);">بنّي</span>
+                    <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-gold); --si-tag-text: var(--t-tag-text-gold);">ذهبي</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="vr-panel">
+            <div class="t-empty-state">
+                <span class="t-empty-state__icon" aria-hidden="true">+</span>
+                <div class="t-empty-state__content">
+                    <h3 class="t-empty-state__title">لا توجد سجلات بعد</h3>
+                    <p class="t-empty-state__description">أضف أول عميل محتمل لتبدأ متابعة المراحل والفرص.</p>
+                </div>
+                <div class="t-empty-state__actions">
+                    <button type="button" class="t-btn t-btn--primary">إضافة عميل محتمل</button>
+                    <button type="button" class="t-btn t-btn--secondary">استيراد ملف</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="vr-sheet" data-vr-surface="data">
+        <h2 class="vr-title">الجدول ولوحة المراحل</h2>
+
+        <div class="t-datagrid">
+            <div class="t-datagrid__toolbar">
+                <div class="t-datagrid__toolbar-left">
+                    <div class="t-datagrid__search">
+                        <input class="t-datagrid__search-input" type="search" placeholder="بحث في النتائج" value="تجديد">
+                    </div>
+                    <button type="button" class="t-btn t-btn--secondary t-btn--sm t-datagrid__filter-btn">تصفية</button>
+                </div>
+                <div class="t-datagrid__toolbar-right">
+                    <span class="t-datagrid__pagination">1–3 من 3</span>
+                </div>
+            </div>
+
+            <div class="t-datagrid__scroll">
+                <div class="t-datagrid__table">
+                    <div class="t-datagrid__row t-datagrid__head" style="--t-grid-template: var(--t-table-checkbox-column-width) minmax(var(--sijilna-ui-col-min-name), 1fr) minmax(var(--sijilna-ui-col-min), 1fr) minmax(var(--sijilna-ui-col-min-money), 1fr) 64px;">
+                        <div class="t-datagrid__checkbox-cell"><span class="t-checkbox" aria-hidden="true"></span></div>
+                        <div class="t-datagrid__head-cell t-datagrid__identity-head">
+                            <button type="button" class="t-datagrid__sort">
+                                <span class="t-datagrid__head-label">الاسم</span>
+                            </button>
+                        </div>
+                        <div class="t-datagrid__head-cell"><span class="t-datagrid__head-label">المرحلة</span></div>
+                        <div class="t-datagrid__head-cell"><span class="t-datagrid__head-label">القيمة</span></div>
+                        <div class="t-datagrid__head-cell t-datagrid__actions-head"><span class="t-datagrid__head-label">إجراءات</span></div>
+                    </div>
+
+                    <div class="t-datagrid__row" style="--t-grid-template: var(--t-table-checkbox-column-width) minmax(var(--sijilna-ui-col-min-name), 1fr) minmax(var(--sijilna-ui-col-min), 1fr) minmax(var(--sijilna-ui-col-min-money), 1fr) 64px;">
+                        <div class="t-datagrid__checkbox-cell"><span class="t-checkbox t-checkbox--checked" aria-hidden="true"></span></div>
+                        <div class="t-datagrid__cell t-datagrid__identity-cell"><span class="t-datagrid__cell-value"><a href="#">تجديد رخصة إدارة العملاء</a></span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">عرض سعر</span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">45,000</span></div>
+                        <div class="t-datagrid__cell t-datagrid__actions-cell"><span class="t-datagrid__action">تعديل</span></div>
+                    </div>
+
+                    <div class="t-datagrid__row t-datagrid__row--selected" style="--t-grid-template: var(--t-table-checkbox-column-width) minmax(var(--sijilna-ui-col-min-name), 1fr) minmax(var(--sijilna-ui-col-min), 1fr) minmax(var(--sijilna-ui-col-min-money), 1fr) 64px;">
+                        <div class="t-datagrid__checkbox-cell"><span class="t-checkbox t-checkbox--checked" aria-hidden="true"></span></div>
+                        <div class="t-datagrid__cell t-datagrid__identity-cell"><span class="t-datagrid__cell-value"><a href="#">تجديد سنوي و5 مستخدمين</a></span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">تواصل أولي</span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">12,500</span></div>
+                        <div class="t-datagrid__cell t-datagrid__actions-cell"><span class="t-datagrid__action">تعديل</span></div>
+                    </div>
+
+                    <div class="t-datagrid__row" style="--t-grid-template: var(--t-table-checkbox-column-width) minmax(var(--sijilna-ui-col-min-name), 1fr) minmax(var(--sijilna-ui-col-min), 1fr) minmax(var(--sijilna-ui-col-min-money), 1fr) 64px;">
+                        <div class="t-datagrid__checkbox-cell"><span class="t-checkbox" aria-hidden="true"></span></div>
+                        <div class="t-datagrid__cell t-datagrid__identity-cell"><span class="t-datagrid__cell-value"><a href="#">تجديد عقد الصيانة</a></span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">مؤكد</span></div>
+                        <div class="t-datagrid__cell"><span class="t-datagrid__cell-value">28,000</span></div>
+                        <div class="t-datagrid__cell t-datagrid__actions-cell"><span class="t-datagrid__action">تعديل</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="vr-board">
+            <section class="t-record-board__column">
+                <header class="t-record-board__header">
+                    <div class="t-record-board__title-row">
+                        <div class="t-record-board__title-group">
+                            <h2 class="t-record-board__title">عرض سعر</h2>
+                            <span class="t-record-board__count">3</span>
+                        </div>
+                    </div>
+                    <div class="t-record-board__meta">
+                        <span>85,000</span>
+                        <div class="t-record-board__progress" aria-hidden="true">
+                            <div class="t-record-board__progress-bar" style="width: 62%"></div>
+                        </div>
+                    </div>
+                </header>
+                <div class="t-record-board__cards">
+                    <div class="t-record-board__card-wrap">
+                        <div class="t-record-board__card-shell">
+                            <a class="t-record-board__card" href="#">
+                                <div class="t-record-board__card-head">
+                                    <div class="t-record-board__person">
+                                        <span class="t-avatar" style="--si-avatar-size: 32px">أح</span>
+                                        <div class="t-record-board__person-copy">
+                                            <span class="t-record-board__person-name">أحمد الحربي</span>
+                                            <span class="t-record-board__person-org">شركة النخبة</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <h3 class="t-record-board__card-title">تجديد رخصة إدارة العملاء</h3>
+                                <div class="t-record-board__chips">
+                                    <span class="t-record-board__chip">متابعة</span>
+                                    <span class="t-record-board__chip">45,000</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="t-record-board__column t-record-board__column--pending">
+                <header class="t-record-board__header">
+                    <div class="t-record-board__title-row">
+                        <div class="t-record-board__title-group">
+                            <h2 class="t-record-board__title">تواصل أولي</h2>
+                            <span class="t-record-board__count">1</span>
+                        </div>
+                    </div>
+                    <div class="t-record-board__meta">
+                        <span>12,500</span>
+                        <div class="t-record-board__progress" aria-hidden="true">
+                            <div class="t-record-board__progress-bar" style="width: 18%"></div>
+                        </div>
+                    </div>
+                </header>
+                <div class="t-record-board__cards">
+                    <div class="t-record-board__empty">
+                        <p class="t-record-board__empty-title">لا توجد فرص هنا</p>
+                        <p class="t-record-board__empty-text">اسحب بطاقة أو أضف عميلًا محتملًا جديدًا.</p>
+                        <button type="button" class="t-btn t-btn--secondary t-btn--sm">إضافة</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <section class="vr-sheet" data-vr-surface="overlays">
+        <h2 class="vr-title">النافذة واللوحة الجانبية</h2>
+
+        <div class="vr-grid-2">
+            <div class="vr-modal-host">
+                <div class="t-modal t-modal--md" role="dialog" aria-modal="true" aria-label="تأكيد الحذف">
+                    <header class="t-modal__header">
+                        <h2 class="t-modal__title">تأكيد الحذف</h2>
+                        <button type="button" class="t-icon-btn t-icon-btn--sm" aria-label="إغلاق">×</button>
+                    </header>
+                    <div class="t-modal__body">
+                        <div class="t-field">
+                            <label class="t-field__label" for="vr-reason">سبب الحذف</label>
+                            <input class="t-input" id="vr-reason" type="text" placeholder="اختياري">
+                        </div>
+                        <p class="t-confirm__message">سيتم نقل السجل إلى المحذوفات، ويمكن استعادته لاحقًا.</p>
+                    </div>
+                    <footer class="t-modal__footer">
+                        <button type="button" class="t-btn t-btn--secondary">إلغاء</button>
+                        <button type="button" class="t-btn t-btn--danger">حذف</button>
+                    </footer>
+                </div>
+            </div>
+
+            <div class="vr-side-host">
+                <aside class="t-side-panel t-side-panel--inline" style="--si-side-panel-width: 100%;" aria-label="تفاصيل العميل">
+                    <header class="t-side-panel__head">
+                        <h2 class="t-side-panel__title">تفاصيل العميل</h2>
+                        <button type="button" class="t-icon-btn t-icon-btn--sm" aria-label="إغلاق">×</button>
+                    </header>
+                    <div class="t-side-panel__body">
+                        <div class="t-field">
+                            <label class="t-field__label" for="vr-panel-name">الاسم</label>
+                            <input class="t-input" id="vr-panel-name" type="text" value="شركة النخبة">
+                        </div>
+                        <div class="vr-row">
+                            <span class="t-badge" style="--si-tag-bg: var(--t-tag-background-blue); --si-tag-text: var(--t-tag-text-blue);">عميل</span>
+                            <span class="t-tag" style="--si-tag-bg: var(--t-tag-background-amber); --si-tag-text: var(--t-tag-text-amber);">قيد المتابعة</span>
+                        </div>
+                    </div>
+                    <footer class="t-side-panel__foot">
+                        <div class="vr-row">
+                            <button type="button" class="t-btn t-btn--primary t-btn--sm">حفظ</button>
+                            <button type="button" class="t-btn t-btn--secondary t-btn--sm">إلغاء</button>
+                        </div>
+                    </footer>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

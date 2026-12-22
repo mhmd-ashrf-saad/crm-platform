@@ -47,3 +47,8 @@ node_modules/
 /test-results/
 /blob-report/
 /playwright/.cache/
+
+# Visual-regression screenshots are CI artifacts, never committed.
+packages/Webkul/Admin/tests/e2e-pw/visual/baselines/
+packages/Webkul/Admin/tests/e2e-pw/visual/components/baselines/
+packages/Webkul/Admin/test-results/

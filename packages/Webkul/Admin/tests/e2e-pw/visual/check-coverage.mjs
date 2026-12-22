@@ -4,9 +4,9 @@
  *
  *     npm run vr:coverage
  *
- * This is the third command of the harness, and the only one that needs no browser. It reads
- * `inventory.json` — written by `inventory.spec.ts` from the same registry the captures use — and
- * answers three questions with an exit code:
+ * This is the third command of the operator-run whole-page harness, and the only one that needs no
+ * browser. It reads `inventory.json` — written by `inventory.spec.ts` from the same registry the
+ * captures use — and answers three questions with an exit code:
  *
  * 1. Does every declared cell exist on disk, and is it a real image rather than a zero-byte file?
  * 2. Is the cross-product what the registry claims (surfaces × widths × modes), and which surfaces
@@ -42,6 +42,14 @@ if (! fs.existsSync(INVENTORY)) {
     fail([
         `No inventory at ${ path.relative(process.cwd(), INVENTORY) }.`,
         "Run `npm run vr:baseline` (or `npm run vr:compare`) once so inventory.spec.ts writes it.",
+    ]);
+}
+
+if (! fs.existsSync(BASELINES) || ! fs.statSync(BASELINES).isDirectory()) {
+    fail([
+        `No local whole-page baselines at ${ path.relative(process.cwd(), BASELINES) }.`,
+        "The whole-page set is an operator-run design-review harness; its PNGs are not committed.",
+        "Run `npm run vr:baseline` against a demo-seeded instance, then rerun `npm run vr:coverage`.",
     ]);
 }
 

@@ -4,6 +4,8 @@
 
 Locale: **ar** (asserted on every capture, never pinned — see `visual/surfaces.ts`).
 Widths: 360, 768, 1440 px. Colour modes: light, dark.
+The whole-page PNGs are **not committed**: this ledger is the declaration, and `npm run vr:baseline`
+captures the images locally against a demo-seeded instance for the operator-run review harness.
 
 **70 baselines** across **13 of 13 surfaces**
 (78 cells if every surface existed at every width; 0 declared
@@ -50,7 +52,8 @@ Both baselines exist and they are different images, but for a reason other than 
 
 ## Baselines, by cell
 
-`check-coverage.mjs` verifies every path below exists and is non-empty:
+`check-coverage.mjs` verifies every path below exists locally after `npm run vr:baseline` (and
+names the missing directory instead of passing when no local set exists):
 
 - `baselines/ar-login-360-light.png`
 - `baselines/ar-login-360-dark.png`

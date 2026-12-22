@@ -1,0 +1,115 @@
+name: Visual | Component Gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: &ui-paths
+      - 'packages/Sijilna/Ui/**'
+      - 'packages/Sijilna/Brand/resources/**'
+      - 'packages/Webkul/*/src/Resources/**'
+      - 'packages/**/tailwind.config.js'
+      - 'tailwind.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'packages/**/package-lock.json'
+      - 'packages/Webkul/Admin/tests/e2e-pw/playwright.components.config.ts'
+      - 'packages/Webkul/Admin/tests/e2e-pw/visual/**'
+      - '.github/workflows/visual.yml'
+  pull_request:
+    branches: ['main']
+    paths: *ui-paths
+
+concurrency:
+  group: visual-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Set Up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.13.1'
+
+      - name: Build Ui Kit CSS
+        working-directory: packages/Sijilna/Ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Playwright Chromium
+        working-directory: packages/Webkul/Admin
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Capture Component Baselines
+        if: github.event_name != 'pull_request'
+        run: npm run vr:components:baseline
+
+      - name: Upload Component Baselines
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-components-baseline
+          path: packages/Webkul/Admin/tests/e2e-pw/visual/components/baselines
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Resolve Latest Main Baseline Run
+        if: github.event_name == 'pull_request'
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$(
+            gh run list \
+              --workflow=visual.yml \
+              --branch=main \
+              --event=push \
+              --status=success \
+              --json databaseId \
+              --limit 1 \
+              --jq '.[0].databaseId // empty'
+          )"
+          if [ -z "$run_id" ]; then
+            echo "No successful main run of visual.yml yet." >&2
+            echo "Push a UI path to main (or dispatch visual.yml on main)" >&2
+            echo "once so the baseline artifact exists." >&2
+            exit 1
+          fi
+          echo "run-id=${run_id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Download Main Component Baselines
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: visual-components-baseline
+          path: packages/Webkul/Admin/tests/e2e-pw/visual/components/baselines
+          run-id: ${{ steps.baseline.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Compare Component Baselines
+        if: github.event_name == 'pull_request'
+        run: npm run vr:components
+
+      - name: Upload Component Diff
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-components-diff
+          path: packages/Webkul/Admin/test-results/components
+          if-no-files-found: ignore
+          retention-days: 7

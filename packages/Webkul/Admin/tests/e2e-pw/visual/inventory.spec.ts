@@ -11,7 +11,8 @@ import { MODES, SURFACES, VR_LOCALE, WIDTHS, declaredCells } from "./surfaces";
  * Two files, both committed:
  *
  * - `inventory.json` — every surface × width × mode cell, with the exact baseline path it must exist
- *   at. This is what `check-coverage.mjs` holds the disk to.
+ *   at. This is what `check-coverage.mjs` holds a locally captured set to; the PNGs themselves are
+ *   not committed.
  * - `INVENTORY.md` — the same matrix in a form a human reads, plus the ragged edges: which surfaces
  *   are not captured at every width, and why.
  *
@@ -89,6 +90,8 @@ test("write the baseline inventory", () => {
 
 Locale: **${ VR_LOCALE }** (asserted on every capture, never pinned — see \`visual/surfaces.ts\`).
 Widths: ${ WIDTHS.join(", ") } px. Colour modes: ${ MODES.join(", ") }.
+The whole-page PNGs are **not committed**: this ledger is the declaration, and \`npm run vr:baseline\`
+captures the images locally against a demo-seeded instance for the operator-run review harness.
 
 **${ captured.length } baselines** across **${ SURFACES.length - skippedSurfaces.length } of ${
         SURFACES.length
@@ -124,7 +127,8 @@ ${ skippedSurfaces.length ? skippedSurfaces.join("\n") : "- none" }
 
 ## Baselines, by cell
 
-\`check-coverage.mjs\` verifies every path below exists and is non-empty:
+\`check-coverage.mjs\` verifies every path below exists locally after \`npm run vr:baseline\` (and
+names the missing directory instead of passing when no local set exists):
 
 ${ captured.map((cell) => `- \`${ cell.file }\``).join("\n") }
 `;

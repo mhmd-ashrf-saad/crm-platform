@@ -112,6 +112,30 @@ clickable; neither is a spacing decision, so neither moves when the layout does.
 `locator/CoreLocators.ts`, `pages/settings/TagsPage.ts` and the webhook specs
 hold the pattern to copy.
 
+## Visual gates
+
+Two screenshots gates exist outside the 15-shard e2e config; neither is discovered by
+`playwright.config.ts`.
+
+- **Component gate (CI, data-free):** `npm run vr:components` compares 8 PNGs (4 Ui kit surfaces ×
+  light/dark, fixed 1280px width, Arabic RTL) from `visual/components/fixture.html` against the
+  `visual-components-baseline` artifact produced by `.github/workflows/visual.yml` on `main`.
+  `npm run vr:components:baseline` writes them locally. The harness loads only the built
+  `public/sijilna-ui/build/ui.css` and vendored fonts through an in-process route — no PHP, MySQL,
+  server, login or demo data. Baselines are gitignored under `visual/components/baselines/`.
+  Run `make assets` first when the built CSS is absent.
+- **Whole-page harness (operator-run):** `npm run vr:baseline` captures the 70 cells (13 surfaces ×
+  widths 360/768/1440 × light/dark, Arabic RTL) against a demo-seeded instance with a signed-in
+  administrator; `npm run vr:compare` compares; `npm run vr:coverage` checks the local set against
+  `visual/inventory.json` and names the missing `baselines/` directory (run `npm run vr:baseline`)
+  rather than silently passing. The whole-page PNGs are no longer committed — the set was 4.9 MB
+  and took 10 recapture commits in 7 days, so it lives as an operator artifact, not git churn.
+  Determinism and thresholds are recorded in `tests/e2e-pw/visual/README.md`.
+
+When a UI change alters a kit primitive on purpose, the `main` push produces a new artifact; a pull
+request compares against the latest successful `main` run. Do not weaken or skip the comparison to
+make a PR green; fix the CSS or accept the new baseline through a `main` run.
+
 ## The e2e suite in CI
 
 CI installs from scratch (`php artisan sijilna:install --skip-env-check

@@ -36,6 +36,8 @@ export default defineConfig({
     /** The inventory and the captures share one registry, so both live under one directory. */
     testMatch: "**/*.spec.ts",
 
+    testIgnore: "components/**",
+
     /**
      * Sized for the whole matrix rather than for one cell: a capture is a page load (measured at
      * 0.5-2.5s against `php artisan serve`) plus a settle plus the encode of a full-page PNG.

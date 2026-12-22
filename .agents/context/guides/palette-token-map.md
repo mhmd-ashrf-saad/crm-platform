@@ -524,8 +524,9 @@ because the stage Vue classes paint the reached-stage fill by name (`ltr:after:b
 was added, so a reached stage in dark Arabic no longer draws a light cut-out. `.custom-select` keeps
 `background-position-x` (CSS has no logical background-position) with the RTL override reading `10px`.
 
-**How LTR was proved untouched:** no committed baseline is LTR (all 72 baselines under
-`tests/e2e-pw/visual/baselines` are `ar-*`), so the proof is a 43-element static fixture rendered
+**How LTR was proved untouched:** no whole-page baseline is LTR (all 72 cells in the operator-run
+`tests/e2e-pw/visual` matrix are `ar-*`; the PNGs are local/CI artifacts, not committed), so the
+proof is a 43-element static fixture rendered
 `dir="ltr"` in Chromium against the HEAD bundle + HEAD token stylesheet and then against the rebuilt
 ones: **0 computed-style differences** across every longhand property of every element and its
 `::before`/`::after`, and a byte-identical screenshot. On the dashboard, routing the token stylesheet
