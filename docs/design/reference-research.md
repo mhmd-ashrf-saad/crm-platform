@@ -57,7 +57,7 @@ density, scales, token naming and RTL behaviour is directly usable.
 
 Named and rejected: **Pipedrive** (interface not available in Arabic; RTL only inside email/note
 composers), **SuiteCRM** ([demo](https://demo.suiteondemand.com/) - legacy UI, restates what we
-already have), **Krayin itself** (the baseline we forked, worthless as a reference).
+already have), **the upstream CRM we forked** (the baseline, worthless as a reference).
 
 ## 3. Per-reference detail
 

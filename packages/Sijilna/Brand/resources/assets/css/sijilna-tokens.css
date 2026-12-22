@@ -38,7 +38,7 @@
  * `.dark` block at the bottom restates every token whose MEANING changes between
  * modes: the four semantic triples, the surface/border/text aliases, the action,
  * link, focus, table, header, tag and elevation tokens. The two scales are
- * deliberately MODE-NEUTRAL: Krayin's views already carry `dark:` variants that
+ * deliberately MODE-NEUTRAL: the admin views already carry `dark:` variants that
  * select a different step for dark (`bg-gray-100 dark:bg-gray-900`,
  * `text-gray-600 dark:text-gray-300`), so the same ramp is correct in both
  * modes. Giving each of the 22 steps a second value would double the token

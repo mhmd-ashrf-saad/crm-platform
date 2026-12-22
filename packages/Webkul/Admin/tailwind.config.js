@@ -36,7 +36,7 @@ module.exports = {
                 /*
                  * SIJILNA TOKEN MAP - direction A "Register" (bead crm-7qu.3).
                  *
-                 * Krayin's 206 view files name Tailwind palette utilities 3,625
+                 * The admin's 206 view files name Tailwind palette utilities 3,625
                  * times. Rather than rewrite them, each family they actually use
                  * is redefined here to read the brand package's CSS variables
                  * (`packages/Sijilna/Brand/resources/assets/css/sijilna-tokens.css`),
@@ -305,7 +305,7 @@ module.exports = {
 
     plugins: [
         /**
-         * Krayin's card containers name a `box-shadow` class that app.css never defines, so every
+         * The admin's card containers name a `box-shadow` class that app.css never defines, so every
          * card shipped with its border and no elevation at all. Defining the class here resolves
          * the existing name to the elevation token instead of rewriting the 55 core views that
          * carry it.
