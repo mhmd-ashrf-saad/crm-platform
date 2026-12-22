@@ -166,8 +166,9 @@ class Lead extends Model implements LeadContract
             return 0;
         }
 
-        $rottenDate = $this->created_at->copy()->addDays($this->pipeline->rotten_days);
+        // Calendar days match the datagrid's DATEDIFF filter; Carbon 3's diffInDays() returns a float.
+        $rottenDate = $this->created_at->copy()->startOfDay()->addDays($this->pipeline->rotten_days);
 
-        return max(0, (int) $rottenDate->diffInDays(Carbon::now(), false));
+        return max(0, (int) $rottenDate->diffInDays(Carbon::now()->startOfDay(), false));
     }
 }
