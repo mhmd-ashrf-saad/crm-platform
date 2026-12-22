@@ -12,16 +12,26 @@ const emit = defineEmits(['toggle']);
 
 const open = ref(false);
 const root = ref(null);
+const trigger = ref(null);
+
+function close(returnFocus = false) {
+    open.value = false;
+
+    if (returnFocus) {
+        trigger.value?.focus();
+    }
+}
 
 function onDocumentClick(event) {
     if (root.value && ! root.value.contains(event.target)) {
-        open.value = false;
+        close();
     }
 }
 
 function onKeydown(event) {
-    if (event.key === 'Escape') {
-        open.value = false;
+    if (event.key === 'Escape' && open.value) {
+        event.preventDefault();
+        close(true);
     }
 }
 
@@ -39,11 +49,13 @@ onBeforeUnmount(() => {
 <template>
     <div ref="root" class="t-datagrid__column-settings t-dropdown" data-testid="datagrid.column-settings">
         <button
+            ref="trigger"
             type="button"
             class="t-icon-btn t-icon-btn--sm icon-setting"
             data-testid="datagrid.toolbar.columns"
             :aria-label="labels.columnSettings"
             :title="labels.columnSettings"
+            aria-haspopup="menu"
             :aria-expanded="open ? 'true' : 'false'"
             @click.stop="open = ! open"
         >

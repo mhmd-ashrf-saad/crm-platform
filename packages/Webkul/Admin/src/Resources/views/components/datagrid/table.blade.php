@@ -172,8 +172,6 @@
                                                 tabindex="0"
                                                 role="menuitem"
                                                 @click="sort(column)"
-                                                @keydown.enter.prevent="sort(column)"
-                                                @keydown.space.prevent="sort(column)"
                                             >
                                                 <div class="flex items-center gap-2">
                                                     <span v-html="column.label"></span>

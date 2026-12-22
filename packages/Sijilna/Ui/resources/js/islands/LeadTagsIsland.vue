@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import UiGlyph from '../components/UiGlyph.vue';
 
 const props = defineProps({
@@ -13,6 +13,9 @@ const props = defineProps({
 
 const localTags = ref(props.tags.map((tag) => ({ ...tag })));
 const open = ref(false);
+const confirmOpen = ref(false);
+const popoverId = 'lead-tags-popover';
+const toggleButton = ref(null);
 const query = ref('');
 const results = ref([]);
 const loading = ref(false);
@@ -24,6 +27,42 @@ const palette = ['#FEE2E2', '#FEF3C7', '#DCFCE7', '#DBEAFE', '#EDE9FE', '#FCE7F3
 function emitFlash(type, message) {
     window.emitter?.emit('add-flash', { type, message });
 }
+
+function closePopup(returnFocus = false) {
+    open.value = false;
+
+    if (returnFocus) {
+        nextTick(() => toggleButton.value?.focus());
+    }
+}
+
+function onPopupEscape(event) {
+    if (! open.value || confirmOpen.value) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    closePopup(true);
+}
+
+function onDocumentKeydown(event) {
+    if (event.key === 'Escape') {
+        onPopupEscape(event);
+    }
+}
+
+watch(open, (isOpen) => {
+    if (isOpen) {
+        document.addEventListener('keydown', onDocumentKeydown);
+    } else {
+        document.removeEventListener('keydown', onDocumentKeydown);
+    }
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onDocumentKeydown);
+});
 
 function contrastText(hex) {
     const value = String(hex || '').replace('#', '');
@@ -143,7 +182,16 @@ function detach(tag) {
     };
 
     if (window.emitter?.emit) {
-        window.emitter.emit('open-confirm-modal', { agree: run });
+        confirmOpen.value = true;
+        window.emitter.emit('open-confirm-modal', {
+            agree: () => {
+                confirmOpen.value = false;
+                run();
+            },
+            disagree: () => {
+                confirmOpen.value = false;
+            },
+        });
     } else {
         run();
     }
@@ -151,7 +199,7 @@ function detach(tag) {
 </script>
 
 <template>
-    <div class="t-tag-manager">
+    <div class="t-tag-manager" @keydown.escape="onPopupEscape">
         <span v-if="!localTags.length && !open" class="t-record-person__meta">{{ labels.empty }}</span>
 
         <span
@@ -173,17 +221,20 @@ function detach(tag) {
         </span>
 
         <button
+            ref="toggleButton"
             type="button"
             class="t-tag-manager__toggle"
             :aria-label="labels.settings"
             :title="labels.settings"
+            aria-haspopup="dialog"
             :aria-expanded="open ? 'true' : 'false'"
+            :aria-controls="popoverId"
             @click="open = !open"
         >
             <UiGlyph name="tag" :size="14" />
         </button>
 
-        <div v-if="open" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.settings">
+        <div v-if="open" :id="popoverId" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.settings">
             <input
                 type="search"
                 class="t-input"

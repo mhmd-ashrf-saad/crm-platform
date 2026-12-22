@@ -50,7 +50,10 @@
                                     <a
                                         class="whitespace-no-wrap block rounded-t px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
                                         href="javascript:void(0);"
+                                        role="menuitem"
                                         @click="performMassAction(massAction, option)"
+                                        @keydown.enter.prevent="$event.currentTarget.click()"
+                                        @keydown.space.prevent="$event.currentTarget.click()"
                                     >
                                         @{{ option.label }}
                                     </a>
