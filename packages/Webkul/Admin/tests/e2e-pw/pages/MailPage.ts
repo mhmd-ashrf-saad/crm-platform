@@ -67,9 +67,23 @@ export class MailPage extends CoreLocators {
     async navigateToMailTrashedPage() {
         await this.page.goto("admin/mail/trash");
     }
-    async composeEmail(mailData: MailData, type: emailType) {
+
+    private async openComposer() {
+        await expect(
+            this.page.getByTestId("mail.list"),
+            "the mail island must be mounted before Compose Mail is clicked"
+        ).toBeVisible();
+
         await this.composeEmailButton.click();
-        await this.page.waitForTimeout(500);
+
+        await expect(
+            this.page.getByTestId("mail.composer.modal"),
+            "the composer must open before its controls are used"
+        ).toBeVisible();
+    }
+
+    async composeEmail(mailData: MailData, type: emailType) {
+        await this.openComposer();
 
         if (type === 'cc') {
             await this.ccButton.click();
@@ -135,8 +149,7 @@ export class MailPage extends CoreLocators {
     }
     
     async saveDraftEmail(mailData: MailData, type: emailType) {
-        await this.composeEmailButton.click();
-        await this.page.waitForTimeout(500);
+        await this.openComposer();
 
         if (type === 'cc') {
             await this.ccButton.click();
