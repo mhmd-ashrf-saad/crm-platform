@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from "playwright/test";
 import CoreLocators from "../locator/CoreLocators";
-import { generateFirstName, generateLocation, generateName } from "../utils/faker";
+import { generateLocation, generateName } from "../utils/faker";
 export type OrganizationData = {
     name: string;
     address: string;
@@ -56,12 +56,12 @@ export default class OrganizationPage extends CoreLocators{
     /**
      * The Sales Owner this organization is assigned to: the account the suite is signed in as, read
      * from its own account screen. Reading it visits that screen, so it happens before the form is
-     * reached and the listing is re-opened afterwards. See `currentUserName()`.
+     * reached and the listing is re-opened afterwards. See `currentUserIdentity()`.
      *
      * It used to be the literal "Example", which only matched because `tests/account.spec.ts`
      * renames the signed-in administrator earlier in a full run.
      */
-    const salesOwner = await this.currentUserName();
+    const salesOwner = await this.currentUserIdentity();
 
     await this.navigateToOrganization();
     await this.createOrgLink.click();

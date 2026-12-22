@@ -146,13 +146,21 @@ class AttributeRepository extends Repository
 
                 return $userRepository
                     ->when(! empty($userIds), fn ($queryBuilder) => $queryBuilder->whereIn('users.id', $userIds))
-                    ->when(! empty($query), fn ($queryBuilder) => $queryBuilder->where('users.name', 'like', "%{$query}%"))
+                    ->when(! empty($query), fn ($queryBuilder) => $queryBuilder->where(function ($users) use ($query) {
+                        $users->where('users.name', 'like', "%{$query}%")
+                            ->orWhere('users.email', 'like', "%{$query}%");
+                    }))
                     ->get();
             } elseif ($currentUser?->view_permission === 'individual') {
                 return $userRepository->where('users.id', $currentUser->id)->get();
             }
 
-            return $userRepository->where('users.name', 'like', '%'.urldecode($query).'%')->get();
+            $query = urldecode($query);
+
+            return $userRepository->where(function ($users) use ($query) {
+                $users->where('users.name', 'like', "%{$query}%")
+                    ->orWhere('users.email', 'like', "%{$query}%");
+            })->get();
         }
 
         return app($lookup['repository'])->findWhere([

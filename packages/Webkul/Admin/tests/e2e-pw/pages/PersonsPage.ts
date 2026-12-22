@@ -57,10 +57,10 @@ export default class PersonsPage extends CoreLocators {
          *
          * The picker used to be searched for the literal "Example", a name that existed only because
          * `tests/account.spec.ts` renames the signed-in administrator earlier in a full run. See
-         * `currentUserName()`. It is only needed when the person is being assigned an owner, which
+         * `currentUserIdentity()`. It is only needed when the person is being assigned an owner, which
          * is what `organizationName` gates.
          */
-        const salesOwner = personData.organizationName ? await this.currentUserName() : "";
+        const salesOwner = personData.organizationName ? await this.currentUserIdentity() : null;
 
         await this.navigageToPersonsPage();
         await this.createPersonLink.click();
@@ -85,7 +85,7 @@ export default class PersonsPage extends CoreLocators {
              * this spec to another spec's record - but the picker is now addressed by name and
              * scoped to its own root instead of matching a listitem anywhere on the page.
              */
-            await this.selectSalesOwner(salesOwner);
+            await this.selectSalesOwner(salesOwner!);
         }
         // Save person
         await this.savePersonButton.click();
@@ -96,7 +96,7 @@ export default class PersonsPage extends CoreLocators {
     }
     async updatePerson(personData: PersonData) {
         /** See `createPerson`: the owner comes from the session, not from a hardcoded name. */
-        const salesOwner = personData.organizationName ? await this.currentUserName() : "";
+        const salesOwner = personData.organizationName ? await this.currentUserIdentity() : null;
 
         await this.navigageToPersonsPage();
         await this.searchInputExact.fill(personData.name);
@@ -114,7 +114,7 @@ export default class PersonsPage extends CoreLocators {
 
         // Assign organization (if provided) - Sales Owner lookup, see createPerson above.
         if (personData.organizationName) {
-            await this.selectSalesOwner(salesOwner);
+            await this.selectSalesOwner(salesOwner!);
         }
         // Save person
         await this.savePersonButton.click();
