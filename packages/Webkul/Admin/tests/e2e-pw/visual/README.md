@@ -127,8 +127,13 @@ masks and fixes). Getting there needed:
    handed to `toHaveScreenshot`, with `caret: "hide"` and `animations: "disabled"` in both.
 3. **Deterministic avatars.** `UiAvatar` derives its palette pair from the name hash instead of
    `Math.random()`, so avatar colours are stable and compared rather than masked (`crm-122`).
-4. **A pinned dashboard window.** `?start=2026-10-01&end=2026-10-31` stops every capture being a
-   photograph of "today".
+4. **A pinned dashboard window.** Loading `/admin/dashboard?start=2026-10-01&end=2026-10-31` fixes
+   both the server-rendered range control and every widget's figures to that window: the server
+   resolves the dates from the query string and embeds them in each dashboard island's config
+   (island config and endpoint window pinned by `tests/Feature/DashboardPinnedWindowTest.php`),
+   and the widget sends them on its first stats request (exercised by
+   `tests/e2e-pw/tests/dashboard-date-range.spec.ts`). Without it every capture is a photograph
+   of "today".
 5. **The mega-search modal waits for a settled DOM state and is cropped to its panel.** It fills the
    fixed demo term `تجديد`, waits for all six section badges and the active tab's rows, and captures
    the panel at the fixed viewport height instead of a grown full page.

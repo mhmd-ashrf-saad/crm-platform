@@ -41,20 +41,9 @@ const PRESET_LABELS = {
     },
 } as const;
 
-/**
- * `dashboard.index.export-pdf`, likewise.
- */
-const EXPORT_LABEL = {
-    ar: "تصدير PDF",
-    en: "Export PDF",
-} as const;
-
 type UiLocale = keyof typeof PRESET_LABELS;
 
-/**
- * The separator the control joins the two ends with — space, U+2013 EN DASH, space, exactly as
- * `label()` in `components/flat-picker/date-range.blade.php` builds it.
- */
+// Space, U+2013 EN DASH, space — the separator `label()` in `components/flat-picker/date-range.blade.php` builds.
 const RANGE_SEPARATOR = " – ";
 
 const escapeRegex = (value: string) =>
@@ -184,12 +173,10 @@ const STATS_URL = "/admin/dashboard/stats";
 /**
  * The dashboard's own report fetches, watched so a case can wait for them to finish.
  *
- * Every card component fetches from its own `mounted()` with no filters — `this.getStats({})` in
- * `Resources/views/dashboard/index/*.blade.php`, once per card, so eight requests come out of a
- * single mount: `over-all`, `revenue-stats`, `revenue-by-sources`, `revenue-by-types`, `total-leads`,
- * `top-persons`, `top-selling-products` and `open-leads-by-states`. They carry no `start` and no
- * `end` on purpose: they are the dashboard opening on its default period, and the server fills that
- * period in. They are legitimately range-less.
+ * Every dashboard card fetches once from its own `mounted()` as the eight islands mount:
+ * `over-all`, `revenue-stats`, `revenue-by-sources`, `revenue-by-types`, `total-leads`,
+ * `top-persons`, `top-selling-products` and `open-leads-by-states`. Each request carries the window
+ * the server embedded in its island config — the pinned `?start=&end=` or the default period.
  *
  * What they are not is ordered. They land whenever the network delivers them, so a case that
  * attaches a `request` listener and then asserts on *everything* it collected can collect one of
@@ -271,10 +258,10 @@ test.describe("dashboard date range filter", () => {
 
     test.beforeEach(async ({ adminPage }) => {
         /**
-         * Watched from before the navigation, then waited out. The dashboard issues its own
-         * range-less report fetches as it mounts, and a case must not have to tell those apart from
-         * the ones its own clicks cause: `watchDashboardStats` records why they exist, and why
-         * leaving one in flight is a race rather than a product fault.
+         * Watched from before the navigation, then waited out. The dashboard issues its own mount
+         * report fetches, and a case must not have to tell those apart from the ones its own clicks
+         * cause: `watchDashboardStats` records why they exist, and why leaving one in flight is a
+         * race rather than a product fault.
          */
         const mountFetches = watchDashboardStats(adminPage);
 
@@ -477,12 +464,13 @@ test.describe("dashboard date range filter", () => {
          * fetches out, so everything collected below is a response to the two clicks and the strict
          * "every request carries both ends" assertion below is honest.
          *
-         * Do not move the collection earlier without that wait. Each card fetches once as it mounts,
-         * with no range at all (`this.getStats({})`), and one of those arriving late is exactly what
-         * failed here: the received URL was `.../admin/dashboard/stats?type=revenue-stats`, a request
-         * no click caused. Filtering the assertion down to "at least one request has a range" would
-         * hide the race instead of removing it, and would stop detecting the defect this case exists
-         * for — a picked range arriving with `start`/`end` overwritten by `undefined`.
+         * Do not move the collection earlier without that wait. Each card fetches once as it mounts
+         * — now carrying the server-resolved default window embedded in its island config — and
+         * one of those arriving late was exactly what failed here: the received URL was
+         * `.../admin/dashboard/stats?type=revenue-stats`, a request no click caused. Filtering the
+         * assertion down to "at least one request has a range" would hide the race instead of
+         * removing it, and would stop detecting the defect this case exists for — a picked range
+         * arriving with `start`/`end` overwritten by `undefined`.
          */
         adminPage.on("request", (request: any) => {
             if (request.url().includes(STATS_URL)) {

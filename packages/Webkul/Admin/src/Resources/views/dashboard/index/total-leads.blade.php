@@ -2,7 +2,7 @@
 
 <x-sijilna-ui::island
     name="dashboard-total-leads"
-    :config="\Sijilna\Ui\Support\DashboardConfig::widget('total-leads')"
+    :config="\Sijilna\Ui\Support\DashboardConfig::widget('total-leads', $startDate, $endDate)"
     class="t-widget-host"
     style="--si-widget-cols: 6; --si-widget-rows: 6;"
     data-widget="total-leads"

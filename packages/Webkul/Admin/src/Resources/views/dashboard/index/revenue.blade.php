@@ -2,7 +2,7 @@
 
 <x-sijilna-ui::island
     name="dashboard-revenue-stats"
-    :config="\Sijilna\Ui\Support\DashboardConfig::widget('revenue-stats')"
+    :config="\Sijilna\Ui\Support\DashboardConfig::widget('revenue-stats', $startDate, $endDate)"
     class="t-widget-host"
     style="--si-widget-cols: 6; --si-widget-rows: 6;"
     data-widget="revenue-stats"

@@ -2,17 +2,23 @@
 
 namespace Sijilna\Ui\Support;
 
+use Carbon\CarbonInterface;
+
 /**
  * Per-widget config for the dashboard islands (blueprint §B.6): labels and
  * routes come from trans()/route() here so no SFC carries a translated string.
  */
 class DashboardConfig
 {
-    public static function widget(string $type): array
+    public static function widget(string $type, ?CarbonInterface $startDate = null, ?CarbonInterface $endDate = null): array
     {
         return [
             'widget' => $type,
             'statsUrl' => route('admin.dashboard.stats'),
+            'filters' => [
+                'start' => $startDate?->format('Y-m-d') ?? '',
+                'end' => $endDate?->format('Y-m-d') ?? '',
+            ],
             'trend' => [
                 'up' => trans('admin::app.dashboard.index.trend.up'),
                 'down' => trans('admin::app.dashboard.index.trend.down'),
