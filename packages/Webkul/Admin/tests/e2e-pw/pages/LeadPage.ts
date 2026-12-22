@@ -94,7 +94,7 @@ export class LeadPage extends CoreLocators {
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
-        await expect(this.page.getByTestId("datagrid.row").first()).toContainText(leadData.title);
+        await expect(this.page.getByTestId("record-board.card").first()).toContainText(leadData.title);
 
 
         await expect(this.leadSuccessToast).toBeVisible();

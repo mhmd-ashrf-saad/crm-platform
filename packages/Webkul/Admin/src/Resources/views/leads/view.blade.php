@@ -34,10 +34,10 @@
         ];
     @endphp
 
-    <div class="t-record-show">
+    <div class="t-record-show" data-testid="record-show">
         {!! view_render_event('admin.leads.view.left.before', ['lead' => $lead]) !!}
 
-        <aside class="t-record-show__side">
+        <aside class="t-record-show__side" data-testid="record-show.side">
             <section class="t-record-panel t-record-show__head">
                 <div class="t-record-show__breadcrumbs">
                     <x-admin::breadcrumbs
@@ -108,7 +108,7 @@
 
         {!! view_render_event('admin.leads.view.right.before', ['lead' => $lead]) !!}
 
-        <main class="t-record-show__main">
+        <main class="t-record-show__main" data-testid="record-show.main">
             @include ('admin::leads.view.stages')
 
             {!! view_render_event('admin.leads.view.activities.before', ['lead' => $lead]) !!}

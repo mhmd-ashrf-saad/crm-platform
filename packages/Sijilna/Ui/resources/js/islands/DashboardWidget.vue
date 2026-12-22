@@ -453,8 +453,9 @@ onBeforeUnmount(() => {
                 <div
                     v-else
                     class="t-widget-table"
+                    data-testid="data-table"
                 >
-                    <table class="t-data-table">
+                    <table class="t-data-table" data-testid="data-table.table">
                         <thead>
                             <tr>
                                 <th
@@ -469,6 +470,7 @@ onBeforeUnmount(() => {
                             <tr
                                 v-for="item in rows"
                                 :key="item.id"
+                                data-testid="data-table.row"
                             >
                                 <td>
                                     <a
@@ -510,8 +512,9 @@ onBeforeUnmount(() => {
                 <div
                     v-else
                     class="t-widget-table"
+                    data-testid="data-table"
                 >
-                    <table class="t-data-table">
+                    <table class="t-data-table" data-testid="data-table.table">
                         <thead>
                             <tr>
                                 <th
@@ -526,6 +529,7 @@ onBeforeUnmount(() => {
                             <tr
                                 v-for="item in rows"
                                 :key="item.id"
+                                data-testid="data-table.row"
                             >
                                 <td>
                                     <a

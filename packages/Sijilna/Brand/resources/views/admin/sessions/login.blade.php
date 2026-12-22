@@ -95,6 +95,7 @@
 
                             <button
                                 class="primary-button t-auth__submit"
+                                data-testid="login.submit"
                                 aria-label="{{ trans('admin::app.users.login.submit-btn') }}"
                             >
                                 @lang('admin::app.users.login.submit-btn')

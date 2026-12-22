@@ -234,7 +234,7 @@
                                 >
                                     <span
                                         class="cursor-pointer inline-flex h-11 w-12 items-center justify-center rounded-md text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
-                                        :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
+                                        :data-testid="'datagrid.action.' + (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.index || action.icon || action.title)))"
                                         :class="action.icon"
                                         v-text="! action.icon ? action.title : ''"
                                         v-for="action in record.actions"
@@ -281,7 +281,7 @@
                                         >
                                             <span
                                                 class="dark:hover:bg-gray-80 cursor-pointer inline-flex h-11 w-12 items-center justify-center rounded-md text-2xl transition-all hover:bg-gray-200"
-                                                :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
+                                                :data-testid="'datagrid.action.' + (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.index || action.icon || action.title)))"
                                                 :class="action.icon"
                                                 v-text="! action.icon ? action.title : ''"
                                                 v-for="action in record.actions"

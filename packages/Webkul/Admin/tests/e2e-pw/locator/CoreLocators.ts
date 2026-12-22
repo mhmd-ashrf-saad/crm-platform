@@ -505,7 +505,7 @@ export default class CoreLocators {
         this.editLeadButton = page.getByRole('link', { name: 'Edit', exact: true }).first();
         this.listViewButton = page.getByRole('link', { name: 'Table view', exact: true });
         this.agreeButton = page.getByRole('button', { name: 'Agree', exact: true });
-        this.deleteLeadButton = page.locator('.t-datagrid__row .t-datagrid__action.icon-delete').first();
+        this.deleteLeadButton = page.getByTestId("datagrid.action.delete").first();
         this.searchInputField = page.getByRole("textbox", { name: "Search..." });
         this.searchInputExact = page.getByRole("textbox", { name: "Search", exact: true });
 
@@ -721,7 +721,7 @@ export default class CoreLocators {
              * while other grids put the class on the `<label>` itself. Clicking the element that
              * carries the class toggles the input in both shapes.
              */
-            await row.locator('input[name^="mass_action_select_record_"]').first().locator("xpath=..").click();
+            await row.locator('label[for^="mass_action_select_record_"]').first().click();
 
             /**
              * Exactly one record ticked — the header's select-all would tick every record on the

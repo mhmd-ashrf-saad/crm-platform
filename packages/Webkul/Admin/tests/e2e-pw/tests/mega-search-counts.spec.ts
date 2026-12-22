@@ -330,7 +330,7 @@ test.describe("mega search section counts", () => {
          * The row count cannot be compared against the badge directly: the datagrid paginates at
          * ten records a page, so a term matching more than that renders ten rows however many were
          * counted. The grid's own total is what the badge has to agree with, and it is read from
-         * the pagination summary the grid renders; the rows are only checked to be a filled page.
+         * the pagination summary the grid renders; the row count is compared against it below.
          */
         const reportedTotal = async () => {
             const summary = await adminPage
@@ -362,15 +362,30 @@ test.describe("mega search section counts", () => {
                 .toBe(counted);
         }
 
-        /**
-         * A page's worth of rows, or every record when fewer than a page matched. The header row is
-         * drawn alongside the records, so it is excluded by scoping to the grid's body.
-         */
+        const pageSize = 10;
+
+        // Header rows carry no `datagrid.row` hook, so the count is record rows only.
         await expect
-            .poll(() => adminPage.locator('[data-testid="datagrid.row"]').count(), {
-                message: "the listing should render the matching records",
-            })
-            .toBeGreaterThan(1);
+            .poll(
+                async () => {
+                    const total = await reportedTotal();
+
+                    if (total === null) {
+                        return null;
+                    }
+
+                    const rendered = await adminPage.locator('[data-testid="datagrid.row"]').count();
+                    const expected = Math.min(total, pageSize);
+
+                    return rendered === expected
+                        ? "ok"
+                        : `${rendered} rows rendered, expected ${expected} of ${total}`;
+                },
+                {
+                    message: "the listing should render a page of rows, or every record when fewer matched",
+                }
+            )
+            .toBe("ok");
     });
 
     test("clearing the search removes the counts", async ({ adminPage }) => {

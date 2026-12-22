@@ -53,9 +53,7 @@ async function importablePerson(adminPage: Page): Promise<string> {
     await person.navigageToPersonsPage();
     await person.createPerson(data);
 
-    return (await adminPage
-        .getByTestId("datagrid.row")
-        .evaluateAll((rows, name) => rows.find((row) => row.textContent?.includes(name))?.getAttribute("data-row-id") ?? "", data.name)) ?? "";
+    return (await adminPage.getByTestId("datagrid.row").filter({ has: adminPage.getByText(data.name) }).first().getAttribute("data-row-id")) ?? "";
 }
 
 /**
@@ -70,9 +68,7 @@ async function importableOrganization(adminPage: Page): Promise<string> {
     await organization.navigateToOrganization();
     await organization.createOrganization(data);
 
-    return (await adminPage
-        .getByTestId("datagrid.row")
-        .evaluateAll((rows, name) => rows.find((row) => row.textContent?.includes(name))?.getAttribute("data-row-id") ?? "", data.name)) ?? "";
+    return (await adminPage.getByTestId("datagrid.row").filter({ has: adminPage.getByText(data.name) }).first().getAttribute("data-row-id")) ?? "";
 }
 
 /**
@@ -91,9 +87,7 @@ async function importableProduct(adminPage: Page): Promise<string> {
     await product.productForm(data);
     await product.searchProduct(data.name);
 
-    return (await adminPage
-        .getByTestId("datagrid.row")
-        .evaluateAll((rows, name) => rows.find((row) => row.textContent?.includes(name))?.getAttribute("data-row-id") ?? "", data.name)) ?? "";
+    return (await adminPage.getByTestId("datagrid.row").filter({ has: adminPage.getByText(data.name) }).first().getAttribute("data-row-id")) ?? "";
 }
 
 test.describe("data transfer product management", () => {

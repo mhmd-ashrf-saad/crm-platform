@@ -221,7 +221,7 @@ onMounted(() => {
             <UiSearchInput
                 ref="desktopInput"
                 :model-value="store.state.term"
-                testid="command-menu.desktop.input"
+                testid="command-menu.desktop"
                 :placeholder="labels.title"
                 :label="labels.title"
                 :shortcut-label="labels.shortcut"
@@ -292,7 +292,7 @@ onMounted(() => {
                     <UiSearchInput
                         ref="paletteInput"
                         :model-value="store.state.term"
-                        testid="command-menu.palette.input"
+                        testid="command-menu.palette"
                         :placeholder="labels.title"
                         :label="labels.title"
                         :open="true"

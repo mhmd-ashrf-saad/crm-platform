@@ -62,7 +62,7 @@ function iconFor(action) {
                 role="button"
                 tabindex="0"
                 class="t-datagrid__action cursor-pointer"
-                :data-testid="'datagrid.action.' + (action.index || (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.icon || action.title))))"
+                :data-testid="'datagrid.action.' + (action.icon === 'icon-edit' ? 'edit' : (action.icon === 'icon-delete' ? 'delete' : (action.index || action.icon || action.title)))"
                 :data-action="action.icon || action.index || action.title"
                 :class="[action.icon, { 't-datagrid__action--labelled': ! iconFor(action) }]"
                 :title="action.title"

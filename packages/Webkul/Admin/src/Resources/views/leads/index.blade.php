@@ -5,7 +5,7 @@
 
     {!! view_render_event('admin.leads.index.header.before') !!}
 
-    <header class="t-page-header t-leads-header">
+    <header class="t-page-header t-leads-header" data-testid="page-header">
         {!! view_render_event('admin.leads.index.header.left.before') !!}
 
         <div class="t-page-header__copy">

@@ -26,6 +26,7 @@
             @else
                 <img
                     class="t-app-brand__logo t-app-brand__logo--light"
+                    data-testid="header.logo"
                     src="{{ $sijilnaLogoLight }}"
                     id="logo-image"
                     alt="{{ config('app.name') }}"
