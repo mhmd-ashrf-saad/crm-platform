@@ -10,8 +10,9 @@ use Prettus\Repository\Criteria\RequestCriteria;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Product\ProductDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Http\Requests\AttributeForm;
+use Webkul\Admin\Http\Requests\InventoryForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\Admin\Http\Resources\ProductResource;
 use Webkul\Product\Repositories\ProductRepository;
 
@@ -22,10 +23,7 @@ class ProductController extends Controller
      *
      * @return void
      */
-    public function __construct(protected ProductRepository $productRepository)
-    {
-        request()->request->add(['entity_type' => 'products']);
-    }
+    public function __construct(protected ProductRepository $productRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -50,11 +48,13 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AttributeForm $request)
+    public function store(ProductForm $request)
     {
         Event::dispatch('product.create.before');
 
-        $product = $this->productRepository->create($request->all());
+        $product = $this->productRepository->create(array_merge($request->all(), [
+            'entity_type' => 'products',
+        ]));
 
         Event::dispatch('product.create.after', $product);
 
@@ -107,11 +107,13 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(AttributeForm $request, int $id)
+    public function update(ProductForm $request, int $id)
     {
         Event::dispatch('product.update.before', $id);
 
-        $product = $this->productRepository->update($request->all(), $id);
+        $product = $this->productRepository->update(array_merge($request->all(), [
+            'entity_type' => 'products',
+        ]), $id);
 
         Event::dispatch('product.update.after', $product);
 
@@ -129,21 +131,13 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function storeInventories(int $id, ?int $warehouseId = null): JsonResponse
+    public function storeInventories(InventoryForm $request, int $id, ?int $warehouseId = null): JsonResponse
     {
-        $this->validate(request(), [
-            'inventories' => 'array',
-            'inventories.*.warehouse_location_id' => 'required',
-            'inventories.*.warehouse_id' => 'required',
-            'inventories.*.in_stock' => 'required|integer|min:0',
-            'inventories.*.allocated' => 'required|integer|min:0',
-        ]);
-
         $product = $this->productRepository->findOrFail($id);
 
         Event::dispatch('product.update.before', $id);
 
-        $this->productRepository->saveInventories(request()->all(), $id, $warehouseId);
+        $this->productRepository->saveInventories($request->all(), $id, $warehouseId);
 
         Event::dispatch('product.update.after', $product);
 

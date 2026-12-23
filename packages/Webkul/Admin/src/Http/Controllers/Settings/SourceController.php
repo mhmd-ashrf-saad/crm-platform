@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\SourceDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\SourceForm;
 use Webkul\Lead\Repositories\SourceRepository;
 
 class SourceController extends Controller
@@ -35,12 +36,8 @@ class SourceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(SourceForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => ['required', 'unique:lead_sources,name'],
-        ]);
-
         Event::dispatch('settings.source.create.before');
 
         $source = $this->sourceRepository->create(request()->only(['name']));
@@ -68,12 +65,8 @@ class SourceController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(SourceForm $request, int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|unique:lead_sources,name,'.$id,
-        ]);
-
         Event::dispatch('settings.source.update.before', $id);
 
         $source = $this->sourceRepository->update(request()->only(['name']), $id);

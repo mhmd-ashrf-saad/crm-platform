@@ -11,8 +11,8 @@ use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
 use Webkul\Admin\DataGrids\Contact\PersonDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Admin\Http\Requests\PersonForm;
 use Webkul\Admin\Http\Resources\PersonResource;
 use Webkul\Contact\Repositories\PersonRepository;
 
@@ -23,10 +23,7 @@ class PersonController extends Controller
      *
      * @return void
      */
-    public function __construct(protected PersonRepository $personRepository)
-    {
-        request()->request->add(['entity_type' => 'persons']);
-    }
+    public function __construct(protected PersonRepository $personRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -51,11 +48,13 @@ class PersonController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AttributeForm $request): RedirectResponse|JsonResponse
+    public function store(PersonForm $request): RedirectResponse|JsonResponse
     {
         Event::dispatch('contacts.person.create.before');
 
-        $data = $request->all();
+        $data = array_merge($request->all(), [
+            'entity_type' => 'persons',
+        ]);
 
         if (request()->has('quick_add') && empty($data['user_id'])) {
             $data['user_id'] = auth()->guard('user')->user()->id;
@@ -104,13 +103,15 @@ class PersonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(AttributeForm $request, int $id): RedirectResponse|JsonResponse
+    public function update(PersonForm $request, int $id): RedirectResponse|JsonResponse
     {
         $this->preventUnauthorizedAccess($this->personRepository->findOrFail($id)->user_id);
 
         Event::dispatch('contacts.person.update.before', $id);
 
-        $person = $this->personRepository->update($request->all(), $id);
+        $person = $this->personRepository->update(array_merge($request->all(), [
+            'entity_type' => 'persons',
+        ]), $id);
 
         Event::dispatch('contacts.person.update.after', $person);
 

@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\GroupDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\GroupForm;
 use Webkul\User\Repositories\GroupRepository;
 
 class GroupController extends Controller
@@ -36,13 +37,8 @@ class GroupController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(GroupForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|unique:groups,name|max:50',
-            'description' => 'required|max:250',
-        ]);
-
         Event::dispatch('settings.group.create.before');
 
         $group = $this->groupRepository->create(request()->only([
@@ -73,13 +69,8 @@ class GroupController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(GroupForm $request, int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|max:50|unique:groups,name,'.$id,
-            'description' => 'required|max:250',
-        ]);
-
         Event::dispatch('settings.group.update.before', $id);
 
         $group = $this->groupRepository->update(request()->only([

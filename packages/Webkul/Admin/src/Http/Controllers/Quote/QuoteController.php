@@ -15,6 +15,8 @@ use Webkul\Admin\DataGrids\Quote\QuoteDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Admin\Http\Requests\QuoteForm;
+use Webkul\Admin\Http\Requests\UpdateQuoteRequest;
 use Webkul\Admin\Http\Resources\QuoteResource;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Traits\PDFHandler;
@@ -34,9 +36,7 @@ class QuoteController extends Controller
         protected QuoteRepository $quoteRepository,
         protected LeadRepository $leadRepository,
         protected AttributeRepository $attributeRepository
-    ) {
-        request()->request->add(['entity_type' => 'quotes']);
-    }
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -80,17 +80,11 @@ class QuoteController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AttributeForm $request): RedirectResponse|JsonResponse
+    public function store(QuoteForm $request): RedirectResponse|JsonResponse
     {
-        if (! request()->has('quick_add')) {
-            $this->additionalValidation();
-        }
-
-        $this->syncShippingAddressWithBilling($request);
-
         Event::dispatch('quote.create.before');
 
-        $quote = $this->quoteRepository->create($request->all());
+        $quote = $this->quoteRepository->create($this->quoteData($request));
 
         $leadId = request('lead_id');
 
@@ -143,17 +137,24 @@ class QuoteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(AttributeForm $request, int $id): RedirectResponse
+    public function update(UpdateQuoteRequest $request, int $id): RedirectResponse
     {
         $this->preventUnauthorizedAccess($this->quoteRepository->findOrFail($id)->user_id);
 
-        $this->additionalValidation();
-
-        $this->syncShippingAddressWithBilling($request);
+        $this->validate($request, [
+            'items' => 'required|array',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|numeric|min:0',
+            'items.*.price' => 'required|numeric|min:0',
+            'items.*.total' => 'required|numeric|min:0',
+            'items.*.discount_amount' => 'required|numeric|min:0',
+            'items.*.tax_amount' => 'required|numeric|min:0',
+            'items.*.final_total' => 'required|numeric|min:0',
+        ]);
 
         Event::dispatch('quote.update.before', $id);
 
-        $quote = $this->quoteRepository->update($request->all(), $id);
+        $quote = $this->quoteRepository->update($this->quoteData($request), $id);
 
         $quote->leads()->detach();
 
@@ -317,33 +318,17 @@ class QuoteController extends Controller
         return 'Quote-'.$quote->id.$subject.'-'.$quote->created_at->format('d-m-Y');
     }
 
-    /**
-     * Mirror the billing address into the shipping address when "same as billing" is enabled.
-     */
-    private function syncShippingAddressWithBilling(AttributeForm $request): void
+    private function quoteData(AttributeForm $request): array
     {
-        if ($request->boolean('shipping_address_same_as_billing')) {
-            $request->merge([
-                'shipping_address' => $request->input('billing_address'),
-            ]);
-        }
-    }
+        $data = $request->all();
 
-    /**
-     * Additional validation for quote product items.
-     */
-    private function additionalValidation(): void
-    {
-        $this->validate(request(), [
-            'items' => 'required|array',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|numeric|min:0',
-            'items.*.price' => 'required|numeric|min:0',
-            'items.*.total' => 'required|numeric|min:0',
-            'items.*.discount_amount' => 'required|numeric|min:0',
-            'items.*.tax_amount' => 'required|numeric|min:0',
-            'items.*.final_total' => 'required|numeric|min:0',
-        ]);
+        if ($request->boolean('shipping_address_same_as_billing')) {
+            $data['shipping_address'] = $request->input('billing_address');
+        }
+
+        $data['entity_type'] = 'quotes';
+
+        return $data;
     }
 
     /**

@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Mail\EmailDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\EmailForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\EmailResource;
@@ -140,16 +141,8 @@ class EmailController extends Controller
      *
      * @return Response
      */
-    public function store()
+    public function store(EmailForm $request)
     {
-        $this->validate(request(), [
-            'reply_to' => 'required|array|min:1',
-            'reply_to.*' => 'email',
-            'reply' => 'required',
-            'attachments' => 'sometimes|array',
-            'attachments.*' => 'file|max:'.config('uploads.mail_attachment_max_kb'),
-        ]);
-
         Event::dispatch('email.create.before');
 
         $email = $this->emailRepository->create(request()->all());

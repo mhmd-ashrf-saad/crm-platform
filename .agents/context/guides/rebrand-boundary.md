@@ -518,3 +518,28 @@ and `Admin/src/Http/Controllers/Settings/TagController.php`; and the datagrids
 `Admin/src/DataGrids/Settings/TagDataGrid.php` and `Admin/src/DataGrids/Settings/UserDataGrid.php`.
 The shared base controller, Bouncer, providers and every repository/datagrid/controller in the query
 path are core classes with no view or config override seam.
+
+## Core edits outside the rebrand — thin controllers and explicit input requests (crm-e0ck)
+
+Deliberate core edits recorded in `CHANGELOG.md`: 27 new FormRequest classes under
+`packages/Webkul/Admin/src/Http/Requests/` (`AccountForm`, `ActivityForm`, `ApiTokenForm`,
+`AttributeDefinitionForm`, `CampaignForm`, `EmailForm`, `EmailTemplateForm`,
+`GoogleContactExportForm`, `GroupForm`, `ImportForm`, `InventoryForm`, `LoginForm`,
+`MarketingEventForm`, `OrganizationForm`, `PersonForm`, `ProductForm`, `QuoteForm`, `RoleForm`,
+`SavedFilterForm`, `SourceForm`, `StoreUserRequest`, `TagForm`, `TypeForm`, `UpdateQuoteRequest`,
+`WarehouseForm`, `WebFormSettingsForm`, `WorkflowForm`) now own the admin store/update validation
+that sat inline in controller bodies, and `AttributeForm` and its entity-specific subclasses carry
+the attribute rules and `entity_type` scoping; the Admin controllers that type-hint them — quote,
+product, person, organization, warehouse, activity, mail and lead mail, attribute, import, user,
+role, group, tag, source, type, email template, web form, workflow, marketing campaign and event,
+saved filter, API token, Google contact export, account and session — take the request instead of
+calling `$this->validate(request(), …)`. The quote, product, person, organization and warehouse
+controllers no longer write `entity_type` into the shared request in their constructors and add it
+to the payload they hand their repository instead, so a nested or later request cannot inherit
+another controller's entity type; `AttributeDefinitionForm`'s update `code` uniqueness rule scopes
+to the stored attribute's `entity_type` and ignores the edited row. Validation for user update and
+import update stays inline after their privilege and existence guards, and quote update item
+validation stays after the ownership guard, so an invalid payload still gets 401/404 first.
+The controllers, the request classes and the repositories they call are core classes with no view,
+config or provider seam: validation rules and request mutation live inside controller bodies that
+a package override cannot wrap.

@@ -3,10 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Settings;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\ApiTokenForm;
 use Webkul\Admin\Support\ApiAbilities;
 
 class ApiTokenController extends Controller
@@ -33,14 +32,9 @@ class ApiTokenController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ApiTokenForm $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'abilities' => ['required', 'array', 'min:1'],
-            'abilities.*' => ['string', Rule::in(ApiAbilities::names())],
-            'expires_in_days' => ['nullable', 'integer', Rule::in(ApiAbilities::expiryDays())],
-        ]);
+        $data = $request->validated();
 
         $expiresAt = empty($data['expires_in_days'])
             ? null

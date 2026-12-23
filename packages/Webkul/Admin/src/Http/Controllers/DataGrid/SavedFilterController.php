@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\DataGrid;
 
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\SavedFilterForm;
 use Webkul\DataGrid\Repositories\SavedFilterRepository;
 
 class SavedFilterController extends Controller
@@ -16,13 +17,9 @@ class SavedFilterController extends Controller
     /**
      * Save filters to the database.
      */
-    public function store()
+    public function store(SavedFilterForm $request)
     {
         $userId = auth()->guard()->user()->id;
-
-        $this->validate(request(), [
-            'name' => 'required|unique:datagrid_saved_filters,name,NULL,id,src,'.request('src').',user_id,'.$userId,
-        ]);
 
         Event::dispatch('datagrid.saved_filter.create.before');
 
@@ -57,14 +54,8 @@ class SavedFilterController extends Controller
     /**
      * Update the saved filter.
      */
-    public function update(int $id)
+    public function update(SavedFilterForm $request, int $id)
     {
-        $userId = auth()->guard()->user()->id;
-
-        $this->validate(request(), [
-            'name' => 'required|unique:datagrid_saved_filters,name,'.$id.',id,src,'.request('src').',user_id,'.$userId,
-        ]);
-
         $savedFilter = $this->savedFilterRepository->findOneWhere([
             'id' => $id,
             'user_id' => auth()->guard()->user()->id,

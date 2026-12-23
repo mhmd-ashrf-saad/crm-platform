@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AccountForm;
 
 class AccountController extends Controller
 {
@@ -28,20 +29,11 @@ class AccountController extends Controller
      *
      * @return Response
      */
-    public function update()
+    public function update(AccountForm $request)
     {
         $user = auth()->guard('user')->user();
 
-        $this->validate(request(), [
-            'name' => 'required',
-            'email' => 'email|unique:users,email,'.$user->id,
-            'password' => 'nullable|min:6|confirmed',
-            'current_password' => 'required|min:6',
-            'image.*' => 'nullable|mimes:bmp,jpeg,jpg,png,webp',
-            'ui_row_height' => 'nullable|in:32,44',
-        ]);
-
-        $data = request()->only([
+        $data = $request->only([
             'name',
             'email',
             'password',

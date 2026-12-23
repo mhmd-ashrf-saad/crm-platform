@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\EmailTemplateDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\EmailTemplateForm;
 use Webkul\Automation\Helpers\Entity;
 use Webkul\EmailTemplate\Repositories\EmailTemplateRepository;
 
@@ -51,14 +52,8 @@ class EmailTemplateController extends Controller
     /**
      * Store a newly created email templates in storage.
      */
-    public function store(): RedirectResponse
+    public function store(EmailTemplateForm $request): RedirectResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|unique:email_templates,name',
-            'subject' => 'required',
-            'content' => 'required',
-        ]);
-
         Event::dispatch('settings.email_templates.create.before');
 
         $emailTemplate = $this->emailTemplateRepository->create(request()->all());
@@ -85,14 +80,8 @@ class EmailTemplateController extends Controller
     /**
      * Update the specified email template in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(EmailTemplateForm $request, int $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|unique:email_templates,name,'.$id,
-            'subject' => 'required',
-            'content' => 'required',
-        ]);
-
         Event::dispatch('settings.email_templates.update.before', $id);
 
         $emailTemplate = $this->emailTemplateRepository->update(request()->all(), $id);

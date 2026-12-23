@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Controllers\Lead;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Webkul\Admin\Http\Controllers\Mail\EmailController as BaseEmailController;
+use Webkul\Admin\Http\Requests\EmailForm;
 use Webkul\Admin\Http\Resources\ActivityResource;
 
 class EmailController extends BaseEmailController
@@ -14,9 +15,9 @@ class EmailController extends BaseEmailController
      *
      * @return Response
      */
-    public function store()
+    public function store(EmailForm $request)
     {
-        $response = json_decode(parent::store()->getContent(), true);
+        $response = json_decode(parent::store($request)->getContent(), true);
 
         return response()->json([
             'data' => $this->transformToActivity($response['data']),

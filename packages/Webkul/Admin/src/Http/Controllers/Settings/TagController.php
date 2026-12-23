@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\TagDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Admin\Http\Requests\TagForm;
 use Webkul\Admin\Http\Resources\TagResource;
 use Webkul\Tag\Repositories\TagRepository;
 
@@ -38,12 +39,8 @@ class TagController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): JsonResponse
+    public function store(TagForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => ['required', 'unique:tags,name', 'max:50'],
-        ]);
-
         Event::dispatch('settings.tag.create.before');
 
         $tag = $this->tagRepository->create(array_merge(request()->only([
@@ -78,12 +75,8 @@ class TagController extends Controller
     /**
      * Update the specified tag in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(TagForm $request, int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|max:50|unique:tags,name,'.$id,
-        ]);
-
         $this->preventUnauthorizedAccess($this->tagRepository->findOrFail($id)->user_id);
 
         Event::dispatch('settings.tag.update.before', $id);

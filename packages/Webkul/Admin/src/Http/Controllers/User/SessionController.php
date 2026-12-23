@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\LoginForm;
 use Webkul\Core\Menu\MenuItem;
 
 class SessionController extends Controller
@@ -43,13 +44,8 @@ class SessionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|Response
+    public function store(LoginForm $request): RedirectResponse|Response
     {
-        $this->validate(request(), [
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
         $this->ensureIsNotRateLimited();
 
         if (! auth()->guard('user')->attempt(request(['email', 'password']), request('remember'))) {
