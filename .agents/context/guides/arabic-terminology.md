@@ -368,7 +368,7 @@ should read first: `yes` means the shipped Arabic changes, `no` means it is conf
 > | surface | key | before | after |
 > | --- | --- | --- | --- |
 > | the lead record's panel heading, above **one** attached contact | `leads.view.persons.title` (`A`:2050) | `حول الأشخاص` | **`حول جهة الاتصال`** |
-> | the quotes grid column (renders `persons.name` through `quotes.person_id` — `QuoteDataGrid.php`:32–38) | `quotes.index.datagrid.person` (`A`:409) | `الشخص` | **`جهة الاتصال`** |
+> | the quotes grid column (renders `persons.name` through `quotes.person_id` — `Queries/DataGrid/QuoteQuery.php`:26–31) | `quotes.index.datagrid.person` (`A`:409) | `الشخص` | **`جهة الاتصال`** |
 > | the quote `PDF` label for the same field | `quotes.index.pdf.person` (`A`:428) | `شخص` | **`جهة الاتصال`** |
 >
 > *Why these three and not every `شخص` in the file:* the heading sits over a single record whose own
@@ -706,7 +706,7 @@ and nothing else does.
 
 | key | file:line | shipped | approved | English source |
 | --- | --- | --- | --- | --- |
-| `quotes.index.datagrid.adjustment` | `A`:413 | `التعديل` | **`تعديل المبلغ`** | `Adjustment` — the grid column (`QuoteDataGrid.php`:142) |
+| `quotes.index.datagrid.adjustment` | `A`:413 | `التعديل` | **`تعديل المبلغ`** | `Adjustment` — the grid column (`QuoteDataGrid.php`:127) |
 | `quotes.index.pdf.adjustment` | `A`:420 | `التعديل` | **`تعديل المبلغ`** | `Adjustment` — the PDF row (`quotes/pdf.blade.php`:442) |
 | `quotes.create.total-adjustment` | `A`:465 | `التعديل (:symbol)` | **`تعديل المبلغ (:symbol)`** | `Adjustment (:symbol)` — the totals row (`quotes/create.blade.php`:426) |
 | `quotes.edit.total-adjustment` | `A`:495 | `التعديل (:symbol)` | **`تعديل المبلغ (:symbol)`** | `Adjustment (:symbol)` — the edit screen renders `quotes.create.total-adjustment` (`quotes/edit.blade.php`:421), so this key is the twin that keeps the pair in step |
