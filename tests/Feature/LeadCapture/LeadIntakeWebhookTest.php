@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Contact\Models\Person;
 use Webkul\Lead\Models\Lead;
@@ -314,11 +315,18 @@ it('throttles intake beyond sixty requests per minute per form and ip', function
     $key = generateIntakeKey($webForm);
     $ip = '203.0.113.'.random_int(2, 254);
 
-    $last = null;
+    // A slow loop must not outlast the limiter's 60-second window.
+    Carbon::setTestNow(Carbon::now());
 
-    for ($i = 1; $i <= 61; $i++) {
-        $last = postIntake($webForm, intakePayload('Throttle intake '.$i.'-'.bin2hex(random_bytes(3))), $key, [], $ip);
+    try {
+        $last = null;
+
+        for ($i = 1; $i <= 61; $i++) {
+            $last = postIntake($webForm, intakePayload('Throttle intake '.$i.'-'.bin2hex(random_bytes(3))), $key, [], $ip);
+        }
+
+        $last->assertStatus(429);
+    } finally {
+        Carbon::setTestNow();
     }
-
-    $last->assertStatus(429);
 });
