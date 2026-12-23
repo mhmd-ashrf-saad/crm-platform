@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Contact\Models\Organization;
@@ -331,7 +332,72 @@ it('renders web form edit attributes supplied by the controller', function () {
     $response->assertSee('"code":"'.$attribute->code.'"', false);
 });
 
-it('does not resolve repositories or relationship queries inside blade views', function () {
+function bladeViewDataQueryCount(callable $work): int
+{
+    $count = 0;
+    $counting = false;
+
+    DB::listen(function () use (&$count, &$counting) {
+        if ($counting) {
+            $count++;
+        }
+    });
+
+    $counting = true;
+
+    try {
+        $work();
+    } finally {
+        $counting = false;
+    }
+
+    return $count;
+}
+
+it('keeps create-page and web-form query counts bounded as attribute rows grow', function () {
+    $admin = getDefaultAdmin();
+
+    // textarea attributes skip the automation placeholder query, isolating each page's own render.
+    $leadAttributes = [];
+    $quoteAttributes = [];
+
+    foreach (range(1, 12) as $index) {
+        $leadAttributes[] = adminViewDataAttribute('leads', 'View Data Budget Lead '.$index, ['type' => 'textarea']);
+        $quoteAttributes[] = adminViewDataAttribute('quotes', 'View Data Budget Quote '.$index, ['type' => 'textarea']);
+    }
+
+    $this->actingAs($admin, 'user')->get(route('admin.leads.create'))->assertOk();
+    $this->actingAs($admin, 'user')->get(route('admin.quotes.create'))->assertOk();
+
+    $leadQueries = bladeViewDataQueryCount(fn () => test()->actingAs($admin, 'user')->get(route('admin.leads.create'))->assertOk());
+    $quoteQueries = bladeViewDataQueryCount(fn () => test()->actingAs($admin, 'user')->get(route('admin.quotes.create'))->assertOk());
+
+    expect($leadQueries)->toBeLessThanOrEqual(55)
+        ->and($quoteQueries)->toBeLessThanOrEqual(62);
+
+    $options = ['View Data Budget Option One', 'View Data Budget Option Two'];
+    $formAttributes = [];
+
+    foreach (range(1, 8) as $index) {
+        $formAttributes[] = adminViewDataOptionAttribute('leads', 'View Data Budget Form '.$index, $options);
+    }
+
+    Source::create(['name' => 'View Data Budget Source '.uniqid()]);
+    $formAttributes[] = adminViewDataLookupAttribute('leads', 'View Data Budget Lookup', 'lead_sources');
+    $webForm = adminViewDataWebForm($formAttributes);
+
+    $this->get(route('admin.settings.web_forms.preview', $webForm->form_id))->assertOk();
+    $previewQueries = bladeViewDataQueryCount(fn () => $this->get(route('admin.settings.web_forms.preview', $webForm->form_id))->assertOk());
+
+    $textForm = adminViewDataWebForm($leadAttributes);
+    $this->actingAs($admin, 'user')->get(route('admin.settings.web_forms.edit', $textForm->id))->assertOk();
+    $editQueries = bladeViewDataQueryCount(fn () => $this->actingAs($admin, 'user')->get(route('admin.settings.web_forms.edit', $textForm->id))->assertOk());
+
+    expect($previewQueries)->toBeLessThanOrEqual(15)
+        ->and($editQueries)->toBeLessThanOrEqual(69);
+});
+
+it('lints blade views for direct repository calls and relationship query chains', function () {
     $violations = [];
 
     foreach ([base_path('packages/Webkul'), base_path('packages/Sijilna')] as $packagePath) {
@@ -346,8 +412,12 @@ it('does not resolve repositories or relationship queries inside blade views', f
                 $violations[] = $file->getRelativePathname().' (relationship query)';
             }
 
-            if (preg_match("/app\\(\\s*['\"]Webkul\\\\\\\\[^'\"]*Repository['\"]\\s*\\)/", $contents)) {
+            if (preg_match('/app\(\s*(?:[\'\"]Webkul\\\\[^\'\"]*Repository[\'\"]|\\\\?[A-Za-z_][A-Za-z0-9_\\\\]*Repository::class)\s*\)/', $contents)) {
                 $violations[] = $file->getRelativePathname();
+            }
+
+            if (preg_match('/\b[A-Z][A-Za-z0-9_]*::(?:query|where|find|findOrFail|all|get|first|count|exists|pluck|paginate|with)\s*\(/', $contents)) {
+                $violations[] = $file->getRelativePathname().' (model query)';
             }
         }
     }

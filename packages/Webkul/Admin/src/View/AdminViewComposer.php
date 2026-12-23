@@ -203,8 +203,8 @@ class AdminViewComposer
             ]),
 
             'web_form::settings.web-forms.controls' => $view->with(
-                'webFormAttributeOptions',
-                $this->attributeData->webFormOptions($data['webForm'] ?? null)
+                'webFormControlRows',
+                $this->attributeData->webFormControlRows($data['webForm'] ?? null)
             ),
 
             default => null,

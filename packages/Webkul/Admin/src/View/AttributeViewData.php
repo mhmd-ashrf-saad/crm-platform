@@ -46,22 +46,48 @@ class AttributeViewData
         return $this->attributeRepository->getLookUpEntity($attribute->lookup_type, $value);
     }
 
-    public function webFormOptions(mixed $webForm): array
+    public function webFormControlRows(mixed $webForm): array
     {
-        $options = [];
+        if (! $webForm) {
+            return [];
+        }
 
-        foreach ($webForm?->attributes ?? [] as $webFormAttribute) {
+        $webFormAttributes = $webForm->attributes()
+            ->with(['attribute.options' => fn ($query) => $query->orderBy('sort_order')])
+            ->get();
+
+        $lookupOptions = [];
+        $rows = [];
+
+        foreach ($webFormAttributes as $webFormAttribute) {
             $parentAttribute = $webFormAttribute->attribute;
 
             if (! $parentAttribute) {
                 continue;
             }
 
+            $options = collect();
+
             if (in_array($parentAttribute->type, ['checkbox', 'select', 'lookup', 'multiselect'], true)) {
-                $options[$parentAttribute->id] = $this->optionsFor($parentAttribute);
+                if ($parentAttribute->lookup_type) {
+                    $lookupOptions[$parentAttribute->lookup_type] ??= $this->attributeRepository
+                        ->getLookUpOptions($parentAttribute->lookup_type);
+
+                    $options = $lookupOptions[$parentAttribute->lookup_type];
+                } else {
+                    $options = $parentAttribute->options;
+                }
             }
+
+            $rows[] = [
+                'webFormAttribute' => $webFormAttribute,
+                'attribute' => $parentAttribute,
+                'fieldName' => $parentAttribute->entity_type.'['.$parentAttribute->code.']',
+                'validations' => $webFormAttribute->is_required ? 'required' : '',
+                'options' => $options,
+            ];
         }
 
-        return $options;
+        return $rows;
     }
 }

@@ -1,10 +1,10 @@
-@foreach ($webForm->attributes as $attribute)
+@foreach ($webFormControlRows as $row)
     @php
-        $parentAttribute = $attribute->attribute;
-
-        $fieldName = $parentAttribute->entity_type . '[' . $parentAttribute->code . ']';
-
-        $validations = $attribute->is_required ? 'required' : '';
+        $attribute = $row['webFormAttribute'];
+        $parentAttribute = $row['attribute'];
+        $fieldName = $row['fieldName'];
+        $validations = $row['validations'];
+        $options = $row['options'];
     @endphp
 
     <x-web_form::form.control-group>
@@ -81,10 +81,6 @@
                 @break
 
             @case('checkbox')
-                @php
-                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
-                @endphp
-
                 @foreach ($options as $option)
                     <x-web_form::form.control-group class="!mb-2 flex select-none items-center gap-2.5">
                         <x-web_form::form.control-group.control
@@ -171,10 +167,6 @@
 
             @case('select')
             @case('lookup')
-                @php
-                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
-                @endphp
-
                 <x-web_form::form.control-group.control
                     type="select"
                     :name="$fieldName"
@@ -193,10 +185,6 @@
                 @break
 
             @case('multiselect')
-                @php
-                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
-                @endphp
-
                 <x-web_form::form.control-group.control
                     type="select"
                     id="{{ $fieldName }}"
@@ -216,10 +204,6 @@
 
             @case('checkbox')
                 <div class="checkbox-control">
-                    @php
-                        $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
-                    @endphp
-
                     @foreach ($options as $option)
                         <span class="checkbox">
                             <input

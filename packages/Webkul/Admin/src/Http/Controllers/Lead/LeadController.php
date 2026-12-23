@@ -651,6 +651,7 @@ class LeadController extends Controller
         ];
     }
 
+    /** Create lead with specified AI. */
     public function createByAI()
     {
         $leadData = [];
