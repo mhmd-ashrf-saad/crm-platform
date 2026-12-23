@@ -99,7 +99,7 @@ class LeadRepository extends Repository
                     return $query->whereBetween('leads.created_at', $createdAtRange);
                 })
                 ->where(function ($query) {
-                    if ($userIds = bouncer()->getAuthorizedUserIds()) {
+                    if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
                         $query->whereIn('leads.user_id', $userIds);
                     }
                 });

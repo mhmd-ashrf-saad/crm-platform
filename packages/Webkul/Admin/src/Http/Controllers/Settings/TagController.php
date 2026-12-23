@@ -141,7 +141,9 @@ class TagController extends Controller
          * their group owns). Without this, search returned every tag and leaked the ids of records
          * hidden from the scoped listing, which the edit/update/delete handlers could then act on.
          */
-        $tags = ($userIds = bouncer()->getAuthorizedUserIds())
+        $userIds = bouncer()->getAuthorizedUserIds();
+
+        $tags = $userIds !== null
             ? $tagRepository->findWhereIn('user_id', $userIds)
             : $tagRepository->all();
 

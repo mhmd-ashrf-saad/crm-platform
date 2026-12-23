@@ -16,6 +16,7 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\EmailResource;
+use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Email\Enums\SupportedFolderEnum;
 use Webkul\Email\InboundEmailProcessor\SendgridEmailProcessor;
 use Webkul\Email\Mails\Email;
@@ -72,22 +73,10 @@ class EmailController extends Controller
         ]));
     }
 
-    /**
-     * Deny a write against a mail that is linked to a lead or person outside the acting user's data
-     * scope. Unlinked mail is left alone, matching the read path in `view()`.
-     *
-     * `preventUnauthorizedAccess()` is not used directly because it denies on an empty owner list,
-     * which would make shared, unlinked mail unwritable for restricted users.
-     */
     protected function preventUnauthorizedMailAccess($email): void
     {
-        $ownerIds = $this->emailOwnerIds($email);
-
-        if (! $ownerIds) {
-            return;
-        }
-
-        $this->preventUnauthorizedAccess($ownerIds);
+        // Unlinked mail is shared, so allowUnowned keeps it writable for a restricted user.
+        app(RecordAccessPolicy::class)->authorize($this->recordAccessUser(), $this->emailOwnerIds($email), allowUnowned: true);
     }
 
     /**
@@ -97,17 +86,12 @@ class EmailController extends Controller
      */
     protected function filterAuthorizedMails($mails)
     {
-        $userIds = bouncer()->getAuthorizedUserIds();
-
-        if ($userIds === null) {
-            return $mails;
-        }
-
-        return $mails->filter(function ($email) use ($userIds) {
-            $ownerIds = $this->emailOwnerIds($email);
-
-            return ! $ownerIds || ! empty(array_intersect($ownerIds, $userIds));
-        })->values();
+        return app(RecordAccessPolicy::class)->filter(
+            $this->recordAccessUser(),
+            $mails,
+            fn ($email) => $this->emailOwnerIds($email),
+            allowUnowned: true
+        );
     }
 
     /**

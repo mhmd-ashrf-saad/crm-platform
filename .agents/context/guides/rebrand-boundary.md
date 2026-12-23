@@ -488,3 +488,29 @@ an eventual `failed_jobs` row while the request or scheduled command reports suc
 swallow is kept (the transport still logs at `ERROR` before re-throwing), while the campaign
 command's failure has to reach the scheduler's `sentryMonitor()`. No config, view or provider
 seam can change a `Mail::queue()` call inside these helpers or the exit code of the command.
+
+## Core edits outside the rebrand — record-level authorization policy (crm-0u4g)
+
+Deliberate core edits recorded in `CHANGELOG.md`: new `packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php`
+centralises the authorized-user-id scope, single-record `allows()`/`authorize()` and collection `filter()`
+with an `allowUnowned` flag for unlinked mail; `Admin/src/Providers/AdminServiceProvider.php` registers
+the policy's `access-record` gate ability; `Admin/src/Bouncer.php` accepts an optional acting user
+(`getAuthorizedUserIds(?User $user = null)`), returns `[]` with no signed-in user, and delegates group
+scope to the user-aware `User/src/Repositories/UserRepository.php::getCurrentUserGroupsUserIds($user = null)`.
+`Admin/src/Http/Controllers/Controller.php` delegates `preventUnauthorizedAccess()` and
+`filterAuthorizedRecords()` to the policy with a `recordAccessUser()` seam; `Admin/src/Http/Controllers/Mail/EmailController.php`
+delegates `preventUnauthorizedMailAccess()` and `filterAuthorizedMails()` with `allowUnowned: true` so
+unlinked mail stays writable; and `Admin/src/Http/Controllers/Api/LeadApiController.php` drops its private
+scope duplicate and asks the policy for the token-authenticated user's ids. Fail-closed scope guards
+now compare the authorized-user-id result against `null` instead of truthiness, so an empty scope (`[]`)
+still applies `whereIn` instead of unrestricted access in the repositories `Activity/src/Repositories/ActivityRepository.php`,
+`Attribute/src/Repositories/AttributeRepository.php` and `Lead/src/Repositories/LeadRepository.php`;
+the controllers `Admin/src/Http/Controllers/Contact/Persons/PersonController.php`,
+`Admin/src/Http/Controllers/Lead/LeadController.php`, `Admin/src/Http/Controllers/Quote/QuoteController.php`
+and `Admin/src/Http/Controllers/Settings/TagController.php`; and the datagrids
+`Admin/src/DataGrids/Activity/ActivityDataGrid.php`, `Admin/src/DataGrids/Contact/OrganizationDataGrid.php`,
+`Admin/src/DataGrids/Contact/PersonDataGrid.php`, `Admin/src/DataGrids/Lead/LeadDataGrid.php`,
+`Admin/src/DataGrids/Quote/QuoteDataGrid.php`, `Admin/src/DataGrids/Settings/RoleDataGrid.php`,
+`Admin/src/DataGrids/Settings/TagDataGrid.php` and `Admin/src/DataGrids/Settings/UserDataGrid.php`.
+The shared base controller, Bouncer, providers and every repository/datagrid/controller in the query
+path are core classes with no view or config override seam.

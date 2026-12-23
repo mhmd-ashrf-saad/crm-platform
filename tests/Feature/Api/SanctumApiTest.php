@@ -398,3 +398,29 @@ it('scopes the leads endpoint to the user view permission and requires the leads
     $viewOnlyToken = $viewOnly->createToken('view-only', [ApiAbilities::LEADS_READ])->plainTextToken;
     sanctumBearerRequest($viewOnlyToken)->getJson('/api/v1/leads')->assertForbidden();
 });
+
+it('scopes a group user to their own leads as well as their group members\'', function () {
+    $manager = sanctumTokenUser(['leads'], 'group');
+    $teammate = sanctumTokenUser(['leads'], 'individual');
+    $outsider = sanctumTokenUser(['leads'], 'individual');
+
+    $group = Group::create(['name' => 'Sanctum Group '.bin2hex(random_bytes(4))]);
+
+    DB::table('user_groups')->insert([
+        ['user_id' => $manager->id, 'group_id' => $group->id],
+        ['user_id' => $teammate->id, 'group_id' => $group->id],
+    ]);
+
+    $ownLead = sanctumTokenLead($manager, 'Group manager own lead');
+    $teammateLead = sanctumTokenLead($teammate, 'Group manager teammate lead');
+    $outsiderLead = sanctumTokenLead($outsider, 'Group manager outsider lead');
+
+    $token = $manager->createToken('group-own', [ApiAbilities::LEADS_READ])->plainTextToken;
+
+    $ids = collect(sanctumBearerRequest($token)->getJson('/api/v1/leads')->assertOk()->json('data'))
+        ->pluck('id')
+        ->all();
+
+    expect($ids)->toContain($ownLead->id, $teammateLead->id)
+        ->and($ids)->not->toContain($outsiderLead->id);
+});

@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin;
 
+use Webkul\User\Models\User;
 use Webkul\User\Repositories\UserRepository;
 
 class Bouncer
@@ -38,21 +39,21 @@ class Bouncer
         }
     }
 
-    /**
-     * This function will return user ids of current user's groups
-     *
-     * @return array|null
-     */
-    public function getAuthorizedUserIds()
+    public function getAuthorizedUserIds(?User $user = null)
     {
-        $user = auth()->guard('user')->user();
+        // API token requests authenticate through their own guard, so they pass the user in.
+        $user ??= auth()->guard('user')->user();
+
+        if (! $user) {
+            return [];
+        }
 
         if ($user->view_permission == 'global') {
             return null;
         }
 
         if ($user->view_permission == 'group') {
-            return app(UserRepository::class)->getCurrentUserGroupsUserIds();
+            return app(UserRepository::class)->getCurrentUserGroupsUserIds($user);
         } else {
             return [$user->id];
         }

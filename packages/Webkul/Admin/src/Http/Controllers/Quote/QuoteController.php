@@ -188,7 +188,7 @@ class QuoteController extends Controller
          * billing and shipping address, totals, and the linked person's contact details — to any
          * user with quote access, regardless of who owned the record.
          */
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $quotes = $quoteRepository->findWhereIn('user_id', $userIds);
         } else {
             $quotes = $quoteRepository->all();

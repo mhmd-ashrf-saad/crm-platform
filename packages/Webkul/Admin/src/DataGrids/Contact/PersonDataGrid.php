@@ -62,7 +62,7 @@ class PersonDataGrid extends DataGrid
             }
         }
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->whereIn('persons.user_id', $userIds);
         }
 

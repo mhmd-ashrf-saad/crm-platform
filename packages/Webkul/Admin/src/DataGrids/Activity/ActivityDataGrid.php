@@ -34,7 +34,7 @@ class ActivityDataGrid extends DataGrid
             ->leftJoin('users', 'activities.user_id', '=', 'users.id')
             ->whereIn('type', ['call', 'meeting', 'lunch'])
             ->where(function ($query) {
-                if ($userIds = bouncer()->getAuthorizedUserIds()) {
+                if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
                     $query->whereIn('activities.user_id', $userIds)
                         ->orWhereIn('activity_participants.user_id', $userIds);
                 }
