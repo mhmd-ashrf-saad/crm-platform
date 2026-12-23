@@ -2,25 +2,16 @@
 
 use App\Providers\MailDeliveryServiceProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Webkul\Admin\Notifications\Common;
 
-/**
- * A send that cannot leave the building has to be visible.
- *
- * Sijilna swallows mail failures in upstream code that this fork may not edit: six
- * `catch (\Exception $e) {}` blocks around `Mail::queue()` in
- * `packages/Webkul/Automation/src/Helpers/Entity/{Lead,Quote,Activity}.php`, which is the
- * workflow "send email to person / sales owner" action. Those files are upstream, so the
- * swallow itself cannot be removed without a core edit that collides on every `2.2` merge.
- * `app/Support/Mail/ReportingTransport` therefore fixes the consequence: the transport
- * reports the failure before re-throwing it, so a swallow still leaves an error in the log.
- *
- * These tests drive a real SMTP connection that is refused rather than a fake, because the
- * behaviour under test is what happens to the exception the transport actually throws.
- */
+// ReportingTransport reports a failed send before re-throwing, so a swallowed
+// exception still leaves a log line from the workflow mail action.
+uses(DatabaseTransactions::class);
 beforeEach(function () {
     /**
      * Loopback port 2: nothing ever listens there, so the connection is refused immediately.
@@ -69,12 +60,14 @@ it('reports the failure even when the caller swallows it, the way the workflow e
 
     app()->instance(ExceptionHandler::class, $handler);
 
-    /**
-     * The exact shape of packages/Webkul/Automation/src/Helpers/Entity/Lead.php:139-141:
-     * a workflow email action queued inside an empty catch block.
-     */
+    config(['queue.default' => 'database']);
+
+    $jobsBefore = DB::table('jobs')->count();
+    $failedBefore = DB::table('failed_jobs')->count();
+
+    // The exact shape of the workflow mail action: send inside an empty catch block.
     try {
-        Mail::queue(new Common([
+        Mail::send(new Common([
             'to' => ['probe@example.invalid'],
             'subject' => 'Workflow email',
             'body' => 'Probe',
@@ -84,6 +77,8 @@ it('reports the failure even when the caller swallows it, the way the workflow e
 
     expect($reported)->toHaveCount(1);
     expect($reported[0])->toBeInstanceOf(TransportExceptionInterface::class);
+    expect(DB::table('jobs')->count())->toBe($jobsBefore);
+    expect(DB::table('failed_jobs')->count())->toBe($failedBefore);
 });
 
 it('logs a critical warning when production is configured with a mailer that never delivers', function () {

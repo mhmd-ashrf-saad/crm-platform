@@ -227,7 +227,10 @@ runs `schedule:run`, and `app` itself starts no scheduler. **A deployed instance
 without a per-minute tick looks healthy and does nothing on
 schedule** — the queue is not involved, so no job fails and no error is logged;
 the campaigns simply never send and the mailbox never refreshes.
-`QUEUE_CONNECTION=sync` does not cover this.
+
+The queue worker does not cover this either: a healthy `worker` with a
+`database` queue does not run `schedule:run`, so scheduled work still needs the
+scheduler tick.
 
 What the app registers today (`php artisan schedule:list`):
 
@@ -358,8 +361,9 @@ runs `package:discover`, runs `migrate --force`, and on a box with no
 `migrate:fresh`. A worker replica inheriting that entrypoint would race `app`
 through all of it on every start, so the worker starts `php` directly.
 
-`--tries=1` is deliberate: the queued work here is mail and data transfer, and a
-retry re-sends the message instead of recovering it. `--timeout=60` sits under
+`--tries=1` is deliberate: the queued work here is data-transfer imports,
+Google Contact exports and WhatsApp replies, and a retry re-runs a batch or
+re-sends a reply instead of recovering it. `--timeout=60` sits under
 `config/queue.php`'s `retry_after` of 90 s, so the queue can never hand a job
 that is still running to a second worker; `--memory=192` sits under `php.ini`'s
 256M, so the worker stops itself rather than the kernel. `stop_grace_period` is
@@ -377,9 +381,39 @@ and a hung job is never recovered. `deploy/docker/php.Dockerfile` installs it in
 the same `docker-php-ext-install` line as `bcmath`/`intl`/`pdo_mysql`, and
 `tests/Feature/Deploy/DeployConfigTest.php` fails if it is dropped.
 
-The worker does nothing until `QUEUE_CONNECTION` is `database`: with the `sync`
-default every job still runs inside the request that dispatched it. Switching the
-driver is a separate deploy window, deliberately not part of this change.
+`QUEUE_CONNECTION=database` in `deploy/.env.deploy.example` is what makes the
+worker do work: data-transfer imports with Process In Queue, Google Contact
+exports and free-form WhatsApp replies land in the `jobs` table and `worker`
+consumes them. Outbound mail is not queued: every mail call site sends
+synchronously with `Mail::send()`, so a broken relay fails in the request or the
+scheduled command that sent it instead of becoming a `failed_jobs` row (see
+"Mail: sending as a real domain").
+
+### Failed queue jobs
+
+When a worker gives up on a job (one attempt, `--tries=1`), Laravel records it in
+`failed_jobs` and `App\Listeners\ReportFailedQueueJob` writes one structured
+`ERROR` line to the application log — job class, connection, queue, exception
+class and the exception's first line, never the serialized job payload. That is
+deliberately a log line, not a Sentry error event: a transient provider refusal
+is an operational condition, and reporting every failed job would turn noise
+into pages (`.agents/context/errors/observability-alert-traps.md`).
+
+Inspect failures without changing anything, from the deployed stack:
+
+```bash
+sudo docker compose -f deploy/docker-compose.yml exec app php artisan sijilna:queue-failed
+# id, uuid, connection, queue, job class, failed_at, first exception line
+# exits 1 while any failed job exists, so it works as a check; no payload printed
+
+sudo docker compose -f deploy/docker-compose.yml exec app php artisan queue:failed
+# Laravel's listing of the same rows (ID, connection, queue, class, failed_at)
+```
+
+`grep 'Queued job failed' storage/logs/laravel-*.log` finds the same event with
+the exception message. After fixing the cause, retry or flush only
+deliberately: `queue:retry <uuid>` re-runs the job and `queue:flush` deletes every
+failed row.
 
 ## Logs, retention, uploads and disk growth
 
@@ -912,7 +946,7 @@ one bug but three layers of silence, all now removed:
 | ----- | ----------- | ----------------- |
 | `MAIL_MAILER=log` in this template | the `log` driver **cannot fail**: the message is written to `storage/logs/laravel.log`, the send returns success, and nothing is delivered | this template now ships `smtp`, and a production instance booted with `log`/`array`/`null` writes a **critical** log line on every boot |
 | `MAIL_HOST=mailhog`, a container that was never created | every send was a connection refusal | the development `.env` points at a real relay |
-| `catch (\Exception $e) {}` around `Mail::queue()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. The vendor files stay untouched |
+| `catch (\Exception $e) {}` around `Mail::send()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. The vendor files stay untouched |
 
 `storage/logs/laravel.log` is now where a broken transport shows up, at `ERROR`, with
 the mail server's own words — the same text `make mail-test` prints.
@@ -947,9 +981,12 @@ domain matters until this passes.
 verified sender at the provider, or its domain is not authenticated yet (next
 section).
 
-Keep `QUEUE_CONNECTION=sync`. With a real queue driver, `Mail::queue()` only
-enqueues: a send that fails later lands in `failed_jobs`, which nobody reads, and
-the failure stops being loud again.
+Mail is synchronous and `QUEUE_CONNECTION` does not affect it: every
+application call site uses `Mail::send()`, so a broken relay fails in the
+request (or the scheduled `campaign:process` run) and `ReportingTransport`
+writes the transport error to the application log at `ERROR` before re-throwing.
+The `database` queue is for non-mail jobs only — see "The queue worker" and
+"Failed queue jobs".
 
 ### Prove delivery
 

@@ -125,12 +125,19 @@ only visible once a page breaks.
 
 ## Queue worker and scheduler
 
-`QUEUE_CONNECTION=database` in production, so `worker` is part of the runtime:
-uid 33, `entrypoint: ['php']`, `queue:work database`, healthcheck on
-`/proc/1/cmdline`, full definition in `deploy/docker-compose.yml`. Outbound mail
-is queued, so **a dead worker means mail waits silently**. `/up` checks the queue
-*backend*, not the worker; a dead worker is caught by its own healthcheck and the
-deploy health gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
+`QUEUE_CONNECTION=database` in production (`deploy/.env.deploy.example`), so
+`worker` is part of the runtime: uid 33, `entrypoint: ['php']`,
+`queue:work database`, healthcheck on `/proc/1/cmdline`, full definition in
+`deploy/docker-compose.yml`. Non-mail queued work — data-transfer imports,
+Google Contact exports and WhatsApp replies — runs on that queue; outbound mail
+is sent synchronously, so a dead worker delays those jobs but not mail. A failed
+job writes one payload-free `ERROR` line (`Queued job failed.`) via
+`App\Listeners\ReportFailedQueueJob`, keeps its row in `failed_jobs`, and is
+listed with `php artisan sijilna:queue-failed` (exit 1 while any exist) or
+`queue:failed`; that log line is deliberate and not a Sentry event
+(../errors/observability-alert-traps.md). `/up` checks the queue *backend*, not
+the worker; a dead worker is caught by its own healthcheck and the deploy health
+gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
 
 The scheduler is a **system** systemd unit pair,
 `/etc/systemd/system/sijilna-schedule.{service,timer}` (templates in
@@ -167,8 +174,8 @@ alert is sent, the state file does not advance and the next tick retries.
   /var/www/.config/psysh is not allowed`; pass
   `XDG_CONFIG_HOME=/var/www/html/storage/app/.psysh-config` (remove it afterwards)
   or pipe a bootstrap script to `php` over stdin.
-- Outbound mail is queued, so a dead relay is silent and worker health proves
-  nothing about mail leaving: see
+- Outbound mail is sent synchronously and a failed send logs at ERROR before
+  re-throwing, so a dead relay is loud in the request or scheduled command; see
   [../errors/brevo-smtp-unauthorized-ip.md](../errors/brevo-smtp-unauthorized-ip.md).
 
 ## Open risks

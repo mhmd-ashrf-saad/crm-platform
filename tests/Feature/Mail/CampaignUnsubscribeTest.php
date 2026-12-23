@@ -192,6 +192,21 @@ it('sends to nobody and logs critical when explicit mail_to parses to no valid a
         ->atLeast()->once();
 });
 
+it('sends campaign mail synchronously even when the database queue is configured', function () {
+    config(['queue.default' => 'database']);
+
+    unsubscribeMakeCampaign('vip@acme.test');
+
+    $jobsBefore = DB::table('jobs')->count();
+    $failedBefore = DB::table('failed_jobs')->count();
+
+    app(CampaignHelper::class)->process();
+
+    expect(collect(unsubscribeSentHeaders())->pluck('to')->implode(' '))->toContain('vip@acme.test')
+        ->and(DB::table('jobs')->count())->toBe($jobsBefore)
+        ->and(DB::table('failed_jobs')->count())->toBe($failedBefore);
+});
+
 it('skips a suppressed explicit mail_to address', function () {
     DB::table('marketing_suppressions')->insert([
         'email' => 'vip@acme.test',

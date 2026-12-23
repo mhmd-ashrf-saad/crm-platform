@@ -229,7 +229,7 @@ class Activity extends AbstractEntity
                     }
 
                     try {
-                        Mail::queue(new Common([
+                        Mail::send(new Common([
                             'to' => $activity->user->email,
                             'subject' => $this->replacePlaceholders($activity, $emailTemplate->subject),
                             'body' => $this->replacePlaceholders($activity, $emailTemplate->content),
@@ -255,7 +255,7 @@ class Activity extends AbstractEntity
 
                     try {
                         foreach ($activity->participants as $participant) {
-                            Mail::queue(new Common([
+                            Mail::send(new Common([
                                 'to' => $participant->user
                                     ? $participant->user->email
                                     : data_get($participant->person->emails, '*.value'),

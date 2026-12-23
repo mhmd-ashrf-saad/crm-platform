@@ -13,8 +13,10 @@ production.ERROR: Failed to authenticate on SMTP server with username
 "525 5.7.1 Unauthorized IP address"." …
 ```
 
-All three authenticators report the same 525. `failed_jobs` fills with
-`Webkul\Marketing\Mail\CampaignMail` rows, one per recipient per night.
+All three authenticators report the same 525. With synchronous mail the failure
+is an `ERROR` log line and the scheduled `campaign:process` run fails; older
+queued builds filled `failed_jobs` with `Webkul\Marketing\Mail\CampaignMail`
+rows, one per recipient per night (rows still there are historical).
 
 ## Cause
 
@@ -25,10 +27,11 @@ wrong credential gets.
 
 `packages/Webkul/Marketing/src/Providers/MarketingServiceProvider.php` schedules
 `campaign:process` `->daily()`, i.e. 00:00 in `APP_TIMEZONE`. That command fires
-every `marketing_campaigns` row with `status = 1` and `Mail::queue`s one
-`CampaignMail` per person address, so the failure lands in the queue worker and
-the job table rather than in the request path — which is why nothing looks broken
-until someone opens `failed_jobs`.
+every `marketing_campaigns` row with `status = 1` and sends one `CampaignMail`
+per person address synchronously with `Mail::send()`, so the refusal fails the
+command and logs at `ERROR` rather than filling `failed_jobs`. A queued build
+used to enqueue each mail and leave the failure in the job table, where nothing
+looked broken until someone opened `failed_jobs`.
 
 `Campaign` mails every `persons.emails` value and never reads
 `marketing_campaigns.mail_to`, so the demo's `@example.com` contacts bound the

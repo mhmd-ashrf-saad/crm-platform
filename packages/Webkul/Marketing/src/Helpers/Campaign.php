@@ -47,7 +47,7 @@ class Campaign
 
         collect($campaigns)->each(function ($campaign) use ($suppressed) {
             collect($this->getCampaignEmails($campaign, $suppressed))
-                ->each(fn ($email) => Mail::queue(new CampaignMail($email, $campaign)));
+                ->each(fn ($email) => Mail::send(new CampaignMail($email, $campaign)));
         });
     }
 
