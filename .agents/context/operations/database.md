@@ -76,7 +76,7 @@ wipe cannot disagree about which database is at stake. That also makes a scratch
 target safe:
 `SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... DB_DATABASE=sijilna_scratch
 CONFIRM=sijilna_scratch make db-reset` destroys only that database. It wipes,
-migrates, re-seeds and then runs `scripts/create-admin.php`, so every permitted
+migrates, runs the data patches, re-seeds and then runs `scripts/create-admin.php`, so every permitted
 reset ends fully installed: one administrator row for the supplied email,
 `storage/installed`, and `core_config installation.completed=1` — never a
 half-installed instance. Equivalent route with a new `APP_KEY`:

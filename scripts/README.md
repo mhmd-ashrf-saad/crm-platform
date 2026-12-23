@@ -196,8 +196,8 @@ run to finish and re-run `make test-db`; `--check` reports `active_worker_databa
 can tell beforehand whether an ensure run would refuse.
 
 The script is idempotent, and both targets can be re-run at any time. `make test` migrates, runs the data patches and seeds
-before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
-the schema and seed data a freshly provisioned instance has, administrator row included
+before it runs because the suite uses `DatabaseTransactions` against a migrated, patched, seeded database —
+the schema, data patches and seed data a freshly provisioned instance has, administrator row included
 (`UserSeeder` inserts admin id=1, and `sijilna_test.users` holds exactly that row). The script
 refuses, before it creates or migrates anything, when `bootstrap/cache/config.php` exists (a cached
 config beats both `.env` and `phpunit.xml`) and when the pin names the live database.

@@ -132,10 +132,14 @@ it('builds fresh install data through patches before seeders and keeps forced ru
             ->and(DB::table('lead_pipelines')->where('id', 1)->value('name'))->toBe('Default Pipeline');
 
         expect(Artisan::call('sijilna:data-patches', ['--force' => true]))->toBe(0)
-            ->and(DB::table('lead_pipeline_stages')->where('code', 'new')->value('name'))->toBe('New')
-            ->and(DB::table('lead_sources')->where('id', 1)->value('name'))->toBe('Email')
-            ->and(DB::table('lead_types')->where('id', 1)->value('name'))->toBe('New Business')
-            ->and(DB::table('lead_pipelines')->where('id', 1)->value('name'))->toBe('Default Pipeline');
+            ->and(DB::table('lead_pipeline_stages')->count())->toBe(6)
+            ->and(DB::table('lead_sources')->count())->toBe(5)
+            ->and(DB::table('lead_types')->count())->toBe(2)
+            ->and(DB::table('lead_pipelines')->count())->toBe(1)
+            ->and(DB::table('lead_pipeline_stages')->where('code', 'new')->value('name'))->toBe('جديد')
+            ->and(DB::table('lead_sources')->where('id', 1)->value('name'))->toBe('البريد الإلكتروني')
+            ->and(DB::table('lead_types')->where('id', 1)->value('name'))->toBe('عمل جديد')
+            ->and(DB::table('lead_pipelines')->where('id', 1)->value('name'))->toBe('مسار المبيعات الافتراضي');
 
         foreach (DB::table('roles')->where('permission_type', 'custom')->get() as $role) {
             $permissions = json_decode((string) $role->permissions, true);

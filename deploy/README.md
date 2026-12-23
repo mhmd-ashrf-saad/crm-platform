@@ -77,7 +77,7 @@ On that first start the `app` container waits for MySQL, runs
 `package:discover`, `migrate --force`, `sijilna:data-patches`, then — because
 `storage/installed` does not exist yet — the unattended installer
 (`sijilna:install --skip-env-check --skip-admin-creation --no-interaction`),
-which runs `migrate:fresh`, contacts the data patches again and seeds the install
+which runs `migrate:fresh`, runs the data patches again and seeds the install
 locale, followed by `scripts/create-admin.php`. If the administrator pair was left empty
 the container logs a warning and keeps running; create the account deliberately:
 

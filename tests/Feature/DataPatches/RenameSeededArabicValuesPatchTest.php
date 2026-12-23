@@ -29,6 +29,16 @@ function renameSeededSetLocale(?string $storedLocale, string $appLocale = 'en'):
     config(['app.locale' => $appLocale]);
 }
 
+function renameSeededCountRows(): array
+{
+    return [
+        'lead_pipeline_stages' => DB::table('lead_pipeline_stages')->count(),
+        'lead_sources' => DB::table('lead_sources')->count(),
+        'lead_types' => DB::table('lead_types')->count(),
+        'lead_pipelines' => DB::table('lead_pipelines')->count(),
+    ];
+}
+
 function renameSeededWriteEnglishRows(): void
 {
     $stages = [
@@ -55,7 +65,7 @@ function renameSeededWriteEnglishRows(): void
     DB::table('lead_pipelines')->where('id', 1)->update(['name' => 'Default Pipeline']);
 }
 
-it('renames legacy English seed rows on an existing Arabic install and is idempotent', function () {
+it('renames legacy English seed rows on an existing install and is idempotent', function () {
     renameSeededSetLocale('ar', 'ar');
     renameSeededWriteEnglishRows();
 
@@ -105,47 +115,69 @@ it('renames legacy English seed rows on an existing Arabic install and is idempo
     ])->toBe($snapshot);
 });
 
-it('keeps English seed values on an English install even with a forced patch run', function () {
+it('renames seeded English lead rows on an English install and keeps a forced rerun idempotent', function () {
     renameSeededSetLocale('en', 'en');
     renameSeededWriteEnglishRows();
+
+    $counts = renameSeededCountRows();
 
     expect(Artisan::call('sijilna:data-patches', ['--force' => true]))->toBe(0);
 
     expect(DB::table('lead_pipeline_stages')->pluck('name', 'code')->all())->toMatchArray([
-        'new' => 'New',
-        'follow-up' => 'Follow Up',
-        'prospect' => 'Prospect',
-        'negotiation' => 'Negotiation',
-        'won' => 'Won',
-        'lost' => 'Lost',
+        'new' => 'جديد',
+        'follow-up' => 'متابعة',
+        'prospect' => 'عميل محتمل',
+        'negotiation' => 'مفاوضات',
+        'won' => 'مكتسب',
+        'lost' => 'مفقود',
     ])
         ->and(DB::table('lead_sources')->pluck('name', 'id')->all())->toMatchArray([
-            1 => 'Email',
-            2 => 'Web',
-            3 => 'Web Form',
-            4 => 'Phone',
-            5 => 'Direct',
+            1 => 'البريد الإلكتروني',
+            2 => 'ويب',
+            3 => 'نموذج ويب',
+            4 => 'الهاتف',
+            5 => 'مباشر',
         ])
         ->and(DB::table('lead_types')->pluck('name', 'id')->all())->toMatchArray([
-            1 => 'New Business',
-            2 => 'Existing Business',
+            1 => 'عمل جديد',
+            2 => 'عمل قائم',
         ])
-        ->and(DB::table('lead_pipelines')->where('id', 1)->value('name'))->toBe('Default Pipeline');
+        ->and(DB::table('lead_pipelines')->where('id', 1)->value('name'))->toBe('مسار المبيعات الافتراضي')
+        ->and(renameSeededCountRows())->toBe($counts);
+
+    $snapshot = [
+        DB::table('lead_pipeline_stages')->pluck('name', 'id')->all(),
+        DB::table('lead_sources')->pluck('name', 'id')->all(),
+        DB::table('lead_types')->pluck('name', 'id')->all(),
+        DB::table('lead_pipelines')->pluck('name', 'id')->all(),
+    ];
+
+    expect(Artisan::call('sijilna:data-patches', ['--force' => true]))->toBe(0)
+        ->and(renameSeededCountRows())->toBe($counts)
+        ->and([
+            DB::table('lead_pipeline_stages')->pluck('name', 'id')->all(),
+            DB::table('lead_sources')->pluck('name', 'id')->all(),
+            DB::table('lead_types')->pluck('name', 'id')->all(),
+            DB::table('lead_pipelines')->pluck('name', 'id')->all(),
+        ])->toBe($snapshot);
 });
 
-it('falls back to the application locale when no stored locale row exists', function () {
-    renameSeededSetLocale(null, 'en');
+it('does not duplicate an existing Arabic row or rename a client-edited value', function () {
     renameSeededWriteEnglishRows();
+
+    DB::table('lead_sources')->where('id', 2)->update(['name' => 'ويب']);
+    DB::table('lead_sources')->where('id', 5)->update(['name' => 'Client Direct']);
+
+    $stagesBefore = DB::table('lead_pipeline_stages')->count();
+    $sourcesBefore = DB::table('lead_sources')->count();
 
     $patch = app(RenameSeededArabicValuesPatch::class);
     $patch->apply();
-
-    expect(DB::table('lead_pipeline_stages')->where('code', 'new')->value('name'))->toBe('New')
-        ->and(DB::table('lead_sources')->where('id', 1)->value('name'))->toBe('Email');
-
-    config(['app.locale' => 'ar']);
     $patch->apply();
 
-    expect(DB::table('lead_pipeline_stages')->where('code', 'new')->value('name'))->toBe('جديد')
+    expect(DB::table('lead_pipeline_stages')->count())->toBe($stagesBefore)
+        ->and(DB::table('lead_sources')->count())->toBe($sourcesBefore)
+        ->and(DB::table('lead_sources')->where('name', 'ويب')->count())->toBe(1)
+        ->and(DB::table('lead_sources')->where('id', 5)->value('name'))->toBe('Client Direct')
         ->and(DB::table('lead_sources')->where('id', 1)->value('name'))->toBe('البريد الإلكتروني');
 });

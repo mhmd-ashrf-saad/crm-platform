@@ -647,7 +647,7 @@ test('the live proofs runbook states every operator proof and its evidence', fun
         ->and($doc)->toContain('must never be recorded as closing the bead');
 });
 
-test('deploy.sh treats changed data patches as a rollback dump trigger', function () {
+test('deploy.sh statically wires changed data patches as a rollback dump trigger', function () {
     $script = deploy_source('deploy/deploy.sh');
     $function = deploy_shell_function($script, 'data_patches_changed');
 

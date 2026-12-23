@@ -143,12 +143,12 @@ target with a one-line description, resolved against the live `.env` and
 | `make setup` | Provision this checkout (`scripts/provision-dev.sh`) |
 | `make serve` / `make stop` / `make restart` | Dev server lifecycle |
 | `make status` | Listener pid, HTTP codes, database counts, container state |
-| `make test` | Pest suite against the test database |
-| `make test-db` | Create/grant/migrate/seed the test database |
+| `make test` | Migrate, run data patches and seed the test database, then run the Pest suite |
+| `make test-db` | Create/grant/migrate/patch/seed the test database |
 | `make lint` / `make lint-check` | Pint format / check |
 | `make admin` | Create or update the admin account (credentials required) |
 | `make logs` | Tail the dev server log |
-| `make db-reset` | Destructive; guarded wipe + re-migrate + re-seed + admin recreation (needs `CONFIRM=<database name>` and the `SIJILNA_ADMIN_*` credentials) |
+| `make db-reset` | Destructive; guarded wipe + re-migrate + data patches + re-seed + admin recreation (needs `CONFIRM=<database name>` and the `SIJILNA_ADMIN_*` credentials) |
 | `make db-shell` | MySQL shell on the live database as the `.env` user |
 
 Overridable: `make serve PORT=8001`, `make logs LOG=storage/logs/laravel.log`.
@@ -163,7 +163,7 @@ one. The pin is committed in `phpunit.xml`:
 <env    name="DB_DATABASE" value="sijilna_test" force="true" />
 ```
 
-Run it with **`make test`** (which migrates and seeds `sijilna_test` first).
+Run it with **`make test`** (which migrates, runs the data patches and seeds `sijilna_test` first).
 
 **The double-env trap:** `phpunit.xml` must set **both** the `<env>` and the
 `<server>` form of each connection key. `<env>` sets the process environment and

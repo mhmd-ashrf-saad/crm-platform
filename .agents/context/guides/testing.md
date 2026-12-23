@@ -197,10 +197,10 @@ locally; only if every PDO attempt fails does it fall back to `docker exec` into
 container. No host `mysql` client is required, and when no route works the script exits non-zero
 naming what is missing.
 
-The suite uses `DatabaseTransactions` against a migrated, seeded baseline — the schema and seed data
-a fresh install has, administrator row included (`UserSeeder` inserts admin id=1, and
-`sijilna_test.users` holds exactly that row) — which is why both `make test-db` and `make test`
-migrate and seed before running.
+The suite uses `DatabaseTransactions` against a migrated, patched, seeded baseline — the schema,
+data patches and seed data a fresh install has, administrator row included (`UserSeeder` inserts
+admin id=1, and `sijilna_test.users` holds exactly that row) — which is why both `make test-db` and
+`make test` migrate, run the data patches and seed before running.
 
 Bypassing the Makefile with a bare `php artisan test` is safe but not loud:
 Laravel's `migrate --force` creates a missing MySQL database itself, so the

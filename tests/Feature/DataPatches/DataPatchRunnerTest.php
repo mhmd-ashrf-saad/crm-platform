@@ -24,7 +24,7 @@ class CountingTestDataPatch implements DataPatch
     }
 }
 
-function dataPatchAssertOrderedSteps(string $path, array $steps): void
+function dataPatchAssertStaticWiring(string $path, array $steps): void
 {
     $source = (string) file_get_contents(base_path($path));
     $offset = 0;
@@ -101,37 +101,37 @@ it('applies an unrecorded patch once and re-runs it only with force', function (
         ->and(DB::table(DataPatchRunner::TABLE)->where('patch', (new CountingTestDataPatch)->key())->count())->toBe(1);
 });
 
-it('orders migrations before data patches before seeders on every provisioning path', function () {
-    dataPatchAssertOrderedSteps('Makefile', [
+it('statically wires migrations before data patches before seeders on every provisioning path', function () {
+    dataPatchAssertStaticWiring('Makefile', [
         'php artisan migrate --force',
         'php artisan sijilna:data-patches',
         'php artisan db:seed --force',
     ]);
 
-    dataPatchAssertOrderedSteps('scripts/prepare-test-db.sh', [
+    dataPatchAssertStaticWiring('scripts/prepare-test-db.sh', [
         'php artisan migrate --force',
         'php artisan sijilna:data-patches',
         'php artisan db:seed --force',
     ]);
 
-    dataPatchAssertOrderedSteps('tests/TestCase.php', [
+    dataPatchAssertStaticWiring('tests/TestCase.php', [
         "Artisan::call('sijilna:data-patches')",
         "Artisan::call('db:seed'",
     ]);
 
-    dataPatchAssertOrderedSteps('deploy/docker/entrypoint.sh', [
+    dataPatchAssertStaticWiring('deploy/docker/entrypoint.sh', [
         'run_artisan migrate --force',
         'run_artisan sijilna:data-patches',
         'run_artisan sijilna:install',
     ]);
 
-    dataPatchAssertOrderedSteps('packages/Webkul/Installer/src/Console/Commands/Installer.php', [
+    dataPatchAssertStaticWiring('packages/Webkul/Installer/src/Console/Commands/Installer.php', [
         '$this->call(\'migrate:fresh\')',
         '$this->call(\'sijilna:data-patches\')',
         'SijilnaDatabaseSeeder::class',
     ]);
 
-    dataPatchAssertOrderedSteps('packages/Webkul/Installer/src/Helpers/DatabaseManager.php', [
+    dataPatchAssertStaticWiring('packages/Webkul/Installer/src/Helpers/DatabaseManager.php', [
         "Artisan::call('migrate:fresh')",
         "Artisan::call('sijilna:data-patches')",
         'SijilnaDatabaseSeeder::class',
