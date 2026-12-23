@@ -349,6 +349,7 @@ return [
                 'save-btn' => '태그 저장',
                 'placeholder' => '태그를 검색하려면 입력하세요',
                 'add-tag' => '\\":term\\" 추가...',
+                'remove' => '태그 제거',
                 'aquarelle-red' => '아쿠아렐 레드',
                 'crushed-cashew' => '크러쉬드 캐슈',
                 'beeswax' => '비즈왁스',

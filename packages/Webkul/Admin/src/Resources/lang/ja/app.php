@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'タグを保存',
                 'placeholder' => '入力してタグを検索',
                 'add-tag' => '「:term」を追加...',
+                'remove' => 'タグを削除',
                 'aquarelle-red' => 'アクアレルレッド',
                 'crushed-cashew' => 'クラッシュドカシュー',
                 'beeswax' => 'ビーズワックス',

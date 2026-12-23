@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'Etiketi Kaydet',
                 'placeholder' => 'Etiketleri aramak için yazın',
                 'add-tag' => '\\" :term \\" Ekle...',
+                'remove' => 'Etiketi kaldır',
                 'aquarelle-red' => 'Aquarelle Kırmızı',
                 'crushed-cashew' => 'Ezilmiş Antep Fıstığı',
                 'beeswax' => 'Abeş Mum',

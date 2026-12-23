@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'حفظ الوسم',
                 'placeholder' => 'اكتب للبحث عن الوسوم',
                 'add-tag' => 'إضافة ":term"...',
+                'remove' => 'إزالة الوسم',
                 'aquarelle-red' => 'أحمر مائي',
                 'crushed-cashew' => 'كاجو مطحون',
                 'beeswax' => 'شمع العسل',

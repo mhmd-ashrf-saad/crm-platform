@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'ذخیره برچسب',
                 'placeholder' => 'برای جستجوی برچسب‌ها تایپ کنید',
                 'add-tag' => 'اضافه کردن ":term"...',
+                'remove' => 'حذف برچسب',
                 'aquarelle-red' => 'قرمز آبرنگی',
                 'crushed-cashew' => 'بادام هندی خرد شده',
                 'beeswax' => 'موم عسل',

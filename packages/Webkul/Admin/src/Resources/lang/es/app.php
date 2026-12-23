@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'Guardar Etiqueta',
                 'placeholder' => 'Escribe para buscar etiquetas',
                 'add-tag' => 'Agregar \\":term\\"...',
+                'remove' => 'Eliminar etiqueta',
                 'aquarelle-red' => 'Rojo Aquarelle',
                 'crushed-cashew' => 'Anacardo Triturado',
                 'beeswax' => 'Cera de Abejas',
