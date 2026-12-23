@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'API Tokens',
         'whatsapp' => 'WhatsApp',
         'help' => 'Help',
         'leads' => 'Leads',
@@ -768,6 +769,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'API Tokens',
+                'create-btn' => 'Create Token',
+                'create-success' => 'API token created successfully.',
+                'revoke-success' => 'API token revoked successfully.',
+                'empty' => 'No API tokens yet.',
+                'token-created' => 'Copy this token now; it will not be shown again:',
+                'name' => 'Name',
+                'abilities' => 'Abilities',
+                'created-at' => 'Created',
+                'last-used' => 'Last used',
+                'expires-at' => 'Expires',
+                'never' => 'Never',
+                'revoke' => 'Revoke',
+            ],
+            'create' => [
+                'title' => 'Create Token',
+                'name' => 'Name',
+                'name-placeholder' => 'Token name',
+                'abilities' => 'Abilities',
+                'abilities-info' => 'Choose what this token can do.',
+                'expires-in' => 'Expires in',
+                'never' => 'Never',
+                'days-30' => '30 days',
+                'days-90' => '90 days',
+                'days-365' => '1 year',
+                'save-btn' => 'Create Token',
+                'back-btn' => 'Back',
+            ],
+            'abilities' => [
+                'user-read' => 'Read your profile',
+                'leads-read' => 'Read leads',
+            ],
+        ],
         'title' => 'Settings',
         'groups' => [
             'index' => [
@@ -2645,6 +2681,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'API Tokens',
+        'api-tokens-info' => 'Create and revoke personal API tokens for your account.',
         'app-version' => 'Version: :version',
         'dashboard' => 'Dashboard',
         'help' => 'Help & Resources',

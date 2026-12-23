@@ -343,6 +343,21 @@ return [
         'route' => ['admin.settings.users.delete', 'admin.settings.users.mass_delete'],
         'sort' => 3,
     ], [
+        'key' => 'settings.user.api_tokens',
+        'name' => 'admin::app.acl.api-tokens',
+        'route' => 'admin.settings.api_tokens.index',
+        'sort' => 4,
+    ], [
+        'key' => 'settings.user.api_tokens.create',
+        'name' => 'admin::app.acl.create',
+        'route' => ['admin.settings.api_tokens.create', 'admin.settings.api_tokens.store'],
+        'sort' => 1,
+    ], [
+        'key' => 'settings.user.api_tokens.delete',
+        'name' => 'admin::app.acl.delete',
+        'route' => 'admin.settings.api_tokens.destroy',
+        'sort' => 2,
+    ], [
         'key' => 'settings.lead',
         'name' => 'admin::app.acl.lead',
         'route' => ['admin.settings.pipelines.index', 'admin.settings.sources.index', 'admin.settings.types.index'],

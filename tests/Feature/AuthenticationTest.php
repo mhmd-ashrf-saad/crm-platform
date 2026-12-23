@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Route;
 
 uses(DatabaseTransactions::class);
 
@@ -34,4 +35,12 @@ it('can logout from the admin panel', function () {
 it('rejects a wrong password with 401 and keeps the guest signed out', function () {
     $admin = getDefaultAdmin();
     test()->post(route('admin.session.store'), ['email' => $admin->email, 'password' => 'wrong-password'])->assertStatus(401);
+});
+
+it('redirects a non-api guest to the admin login', function () {
+    config(['app.debug' => false]);
+
+    Route::middleware(['web', 'auth'])->get('/guest-redirect-probe', fn () => 'ok');
+
+    test()->get('/guest-redirect-probe')->assertRedirect(route('admin.session.create'));
 });

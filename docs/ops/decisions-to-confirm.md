@@ -156,7 +156,8 @@ These need a bead, not a signature. They are listed in
 [security-review.md](security-review.md) §4 items 6–11: security headers, the
 session cookie flag, the `.env.example` debug trap, the unvalidated `file`
 attribute upload, the missing ACL guards on mass delete and export, and the
-unused Sanctum endpoint.
+API token endpoints, which shipped in `crm-wbjd` with `docs/integrations/api.md`
+(keep the `api` guard absent until F1 is patched).
 
 ## Already decided — do not re-litigate
 

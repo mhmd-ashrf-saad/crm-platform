@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'توکن‌های API',
         'whatsapp' => 'WhatsApp',
         'help' => 'راهنما',
         'leads' => 'سرنخ‌ها',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'توکن‌های API',
+                'create-btn' => 'ایجاد توکن',
+                'create-success' => 'توکن API با موفقیت ایجاد شد.',
+                'revoke-success' => 'توکن API با موفقیت لغو شد.',
+                'empty' => 'هنوز توکن API وجود ندارد.',
+                'token-created' => 'این توکن را اکنون کپی کنید؛ دوباره نمایش داده نمی‌شود:',
+                'name' => 'نام',
+                'abilities' => 'اختیارات',
+                'created-at' => 'ایجاد شده',
+                'last-used' => 'آخرین استفاده',
+                'expires-at' => 'انقضا',
+                'never' => 'هرگز',
+                'revoke' => 'لغو',
+            ],
+            'create' => [
+                'title' => 'ایجاد توکن',
+                'name' => 'نام',
+                'name-placeholder' => 'نام توکن',
+                'abilities' => 'اختیارات',
+                'abilities-info' => 'مشخص کنید این توکن چه کاری می‌تواند انجام دهد.',
+                'expires-in' => 'انقضا در',
+                'never' => 'هرگز',
+                'days-30' => '۳۰ روز',
+                'days-90' => '۹۰ روز',
+                'days-365' => '۱ سال',
+                'save-btn' => 'ایجاد توکن',
+                'back-btn' => 'بازگشت',
+            ],
+            'abilities' => [
+                'user-read' => 'خواندن پروفایل شما',
+                'leads-read' => 'خواندن سرنخ‌ها',
+            ],
+        ],
         'title' => 'تنظیمات',
         'groups' => [
             'index' => [
@@ -2571,6 +2607,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'توکن‌های API',
+        'api-tokens-info' => 'توکن‌های API شخصی حساب خود را ایجاد و لغو کنید.',
         'app-version' => 'نسخه: :version',
         'dashboard' => 'داشبورد',
         'help' => 'راهنما و منابع',

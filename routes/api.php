@@ -1,19 +1,16 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Webkul\Admin\Http\Controllers\Api\LeadApiController;
+use Webkul\Admin\Http\Controllers\Api\UserApiController;
+use Webkul\Admin\Http\Middleware\EnsureApiUserActive;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+Route::middleware(['auth:sanctum', EnsureApiUserActive::class, 'abilities:user.read', 'throttle:api-tokens'])
+    ->get('/user', [UserApiController::class, 'show'])
+    ->name('api.user');
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::middleware(['auth:sanctum', EnsureApiUserActive::class, 'abilities:leads.read', 'throttle:api-tokens'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('leads', [LeadApiController::class, 'index'])->name('api.v1.leads.index');
+    });

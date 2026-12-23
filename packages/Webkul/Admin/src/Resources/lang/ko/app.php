@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'API 토큰',
         'whatsapp' => 'WhatsApp',
         'help' => '도움말',
         'leads' => '리드',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'API 토큰',
+                'create-btn' => '토큰 생성',
+                'create-success' => 'API 토큰이 생성되었습니다.',
+                'revoke-success' => 'API 토큰이 폐기되었습니다.',
+                'empty' => '아직 API 토큰이 없습니다.',
+                'token-created' => '이 토큰을 지금 복사하세요. 다시 표시되지 않습니다:',
+                'name' => '이름',
+                'abilities' => '권한',
+                'created-at' => '생성일',
+                'last-used' => '마지막 사용',
+                'expires-at' => '만료일',
+                'never' => '없음',
+                'revoke' => '폐기',
+            ],
+            'create' => [
+                'title' => '토큰 생성',
+                'name' => '이름',
+                'name-placeholder' => '토큰 이름',
+                'abilities' => '권한',
+                'abilities-info' => '이 토큰으로 할 수 있는 작업을 선택하세요.',
+                'expires-in' => '만료 기간',
+                'never' => '없음',
+                'days-30' => '30일',
+                'days-90' => '90일',
+                'days-365' => '1년',
+                'save-btn' => '토큰 생성',
+                'back-btn' => '뒤로',
+            ],
+            'abilities' => [
+                'user-read' => '프로필 읽기',
+                'leads-read' => '리드 읽기',
+            ],
+        ],
         'title' => '설정',
         'groups' => [
             'index' => [
@@ -2568,6 +2604,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'API 토큰',
+        'api-tokens-info' => '계정의 개인 API 토큰을 생성하고 폐기합니다.',
         'app-version' => '버전: :version',
         'dashboard' => '대시보드',
         'help' => '도움말 및 리소스',

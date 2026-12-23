@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -76,11 +77,11 @@ class Handler extends ExceptionHandler
      */
     protected function unauthenticated($request, AuthenticationException $exception)
     {
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json(['message' => $this->jsonErrorMessages[401]], 401);
         }
 
-        return redirect()->guest(route('customer.session.index'));
+        return redirect()->guest(route('admin.session.create'));
     }
 
     /**
@@ -98,6 +99,14 @@ class Handler extends ExceptionHandler
          */
         if ($exception instanceof TokenMismatchException) {
             return $this->response(419);
+        }
+
+        if ($exception instanceof AuthenticationException) {
+            return $this->unauthenticated(request(), $exception);
+        }
+
+        if ($exception instanceof AuthorizationException) {
+            return $this->response(403);
         }
 
         if ($exception instanceof HttpException) {
@@ -133,7 +142,7 @@ class Handler extends ExceptionHandler
      */
     private function response($errorCode)
     {
-        if (request()->expectsJson()) {
+        if (request()->expectsJson() || request()->is('api/*')) {
             return response()->json([
                 'message' => isset($this->jsonErrorMessages[$errorCode])
                     ? $this->jsonErrorMessages[$errorCode]

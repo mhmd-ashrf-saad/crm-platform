@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'رموز API',
         'whatsapp' => 'واتساب',
         'help' => 'المساعدة',
         'leads' => 'الفرص',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'رموز API',
+                'create-btn' => 'إنشاء رمز',
+                'create-success' => 'تم إنشاء رمز API بنجاح.',
+                'revoke-success' => 'تم إلغاء رمز API بنجاح.',
+                'empty' => 'لا توجد رموز API بعد.',
+                'token-created' => 'انسخ هذا الرمز الآن؛ لن يُعرض مرة أخرى:',
+                'name' => 'الاسم',
+                'abilities' => 'الصلاحيات',
+                'created-at' => 'تاريخ الإنشاء',
+                'last-used' => 'آخر استخدام',
+                'expires-at' => 'تاريخ الانتهاء',
+                'never' => 'أبدًا',
+                'revoke' => 'إلغاء',
+            ],
+            'create' => [
+                'title' => 'إنشاء رمز',
+                'name' => 'الاسم',
+                'name-placeholder' => 'اسم الرمز',
+                'abilities' => 'الصلاحيات',
+                'abilities-info' => 'اختر ما يمكن لهذا الرمز فعله.',
+                'expires-in' => 'ينتهي خلال',
+                'never' => 'أبدًا',
+                'days-30' => '30 يومًا',
+                'days-90' => '90 يومًا',
+                'days-365' => 'سنة واحدة',
+                'save-btn' => 'إنشاء رمز',
+                'back-btn' => 'رجوع',
+            ],
+            'abilities' => [
+                'user-read' => 'قراءة ملفك الشخصي',
+                'leads-read' => 'قراءة الفرص',
+            ],
+        ],
         'title' => 'الإعدادات',
         'groups' => [
             'index' => [
@@ -2601,6 +2637,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'رموز API',
+        'api-tokens-info' => 'أنشئ رموز API الشخصية لحسابك وألغِ صلاحيتها.',
         'app-version' => 'الإصدار: :version',
         'dashboard' => 'لوحة المعلومات',
         'help' => 'المساعدة والموارد',
