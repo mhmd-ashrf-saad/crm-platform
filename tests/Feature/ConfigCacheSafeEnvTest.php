@@ -91,7 +91,7 @@ it('resolves installer prompt defaults from configuration', function () {
 it('exempts the configured admin path from CSRF validation', function () {
     config(['app.admin_path' => 'backoffice']);
 
-    new AppServiceProvider($this->app)->boot();
+    (new AppServiceProvider($this->app))->boot();
 
     expect(app(ValidateCsrfToken::class)->getExcludedPaths())
         ->toContain('backoffice/mail/inbound-parse')
