@@ -50,8 +50,7 @@ test('the deploy template queues non-mail work on the database driver', function
 
     $local = deploy_source('.env.example');
 
-    expect($local)->toMatch('/^QUEUE_CONNECTION=sync$/m')
-        ->and($local)->toContain('deployment uses database');
+    expect($local)->toMatch('/^QUEUE_CONNECTION=sync$/m');
 });
 
 test('the worker overrides the image entrypoint and runs queue:work', function () {

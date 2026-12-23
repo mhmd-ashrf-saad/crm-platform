@@ -136,7 +136,7 @@
 | `APP_ADMIN_PATH` | فارغ → `admin` | مسار لوحة الإدارة (`config/app.php:67`) |
 | `NOTIFICATION_DRIVER` | `polling` | `polling \| reverb \| pusher` (`config/notifications.php:34`) |
 | `NOTIFICATION_POLL_INTERVAL` | `30` | ثواني بين طلبات المتصفح |
-| `QUEUE_CONNECTION` | `sync` محلياً / `database` في النشر | البريد يُرسل داخل الطلب دائماً؛ `database` يشغّل `worker` لجobs الاستيراد وتصدير Google Contacts وردود واتساب |
+| `QUEUE_CONNECTION` | `sync` محلياً / `database` في النشر | البريد يُرسل داخل الطلب دائماً؛ `database` يشغّل `worker` لمهام الاستيراد وتصدير Google Contacts وردود واتساب |
 | `MAIL_RECEIVER_DRIVER` | `sendgrid` | بلا `MAIL_RECEIVER_INBOUND_TOKEN` يبقى الويب هوك 503 |
 
 - **الافتراضيات مفاتيح `config/app.php`:** التوقيت السطر 103، اللغة 117، العملة 166، مسار الإدارة 88.

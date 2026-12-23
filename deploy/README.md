@@ -453,11 +453,15 @@ into pages (`.agents/context/errors/observability-alert-traps.md`).
 Inspect failures without changing anything, from the deployed stack:
 
 ```bash
-sudo docker compose -f deploy/docker-compose.yml exec app php artisan sijilna:queue-failed
+sudo docker compose -p sijilna -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan sijilna:queue-failed
 # id, uuid, connection, queue, job class, failed_at, first exception line
 # exits 1 while any failed job exists, so it works as a check; no payload printed
 
-sudo docker compose -f deploy/docker-compose.yml exec app php artisan queue:failed
+sudo docker compose -p sijilna -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan queue:failed
 # Laravel's listing of the same rows (ID, connection, queue, class, failed_at)
 ```
 
@@ -997,7 +1001,7 @@ one bug but three layers of silence, all now removed:
 | ----- | ----------- | ----------------- |
 | `MAIL_MAILER=log` in this template | the `log` driver **cannot fail**: the message is written to `storage/logs/laravel.log`, the send returns success, and nothing is delivered | this template now ships `smtp`, and a production instance booted with `log`/`array`/`null` writes a **critical** log line on every boot |
 | `MAIL_HOST=mailhog`, a container that was never created | every send was a connection refusal | the development `.env` points at a real relay |
-| `catch (\Exception $e) {}` around `Mail::send()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. Those six core Automation files were deliberately edited to call `Mail::send()` instead of `Mail::queue()`, alongside `packages/Webkul/Marketing/src/Helpers/Campaign.php`, `packages/Webkul/Marketing/src/Console/Commands/CampaignCommand.php` and `packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php`, and recorded in `.agents/context/guides/rebrand-boundary.md` |
+| `catch (\Exception $e) {}` around `Mail::send()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. Four core Automation files (`packages/Webkul/Automation/src/Helpers/Entity/{Activity,Lead,Person,Quote}.php`, seven call sites) were deliberately edited to call `Mail::send()` instead of `Mail::queue()`, alongside `packages/Webkul/Marketing/src/Helpers/Campaign.php` and `packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php` (one each, nine call sites in all); `packages/Webkul/Marketing/src/Console/Commands/CampaignCommand.php` separately now returns exit 1 when processing throws. All are recorded in `.agents/context/guides/rebrand-boundary.md` |
 
 `storage/logs/laravel.log` is now where a broken transport shows up, at `ERROR`, with
 the mail server's own words — the same text `make mail-test` prints.
