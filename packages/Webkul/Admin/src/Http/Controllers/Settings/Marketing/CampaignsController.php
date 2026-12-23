@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\Marketing\CampaignDatagrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\CampaignForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\EmailTemplate\Repositories\EmailTemplateRepository;
 use Webkul\Marketing\Repositories\CampaignRepository;
@@ -63,15 +64,9 @@ class CampaignsController extends Controller
     /**
      * Store a newly created marketing campaign in storage.
      */
-    public function store(): JsonResponse
+    public function store(CampaignForm $request): JsonResponse
     {
-        $validatedData = $this->validate(request(), [
-            'name' => 'required|string|max:255',
-            'subject' => 'required|string|max:255',
-            'marketing_template_id' => 'required|exists:email_templates,id',
-            'marketing_event_id' => 'required|exists:marketing_events,id',
-            'status' => 'sometimes|required|in:0,1',
-        ]);
+        $validatedData = $request->validated();
 
         Event::dispatch('settings.marketing.campaigns.create.before');
 
@@ -99,15 +94,9 @@ class CampaignsController extends Controller
     /**
      * Update the specified marketing campaign in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(CampaignForm $request, int $id): JsonResponse
     {
-        $validatedData = $this->validate(request(), [
-            'name' => 'required|string|max:255',
-            'subject' => 'required|string|max:255',
-            'marketing_template_id' => 'required|exists:email_templates,id',
-            'marketing_event_id' => 'required|exists:marketing_events,id',
-            'status' => 'sometimes|required|in:0,1',
-        ]);
+        $validatedData = $request->validated();
 
         Event::dispatch('settings.marketing.campaigns.update.before', $id);
 

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\WebFormSettingsForm;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Lead\Repositories\LeadRepository;
@@ -82,18 +83,8 @@ class WebFormController extends Controller
     /**
      * Store a newly created email templates in storage.
      */
-    public function store(): RedirectResponse
+    public function store(WebFormSettingsForm $request): RedirectResponse
     {
-        $this->validate(request(), [
-            'title' => 'required',
-            'submit_button_label' => 'required',
-            'submit_success_action' => 'required',
-            'submit_success_content' => 'required',
-            'lead_pipeline_id' => 'nullable|integer|exists:lead_pipelines,id',
-            'lead_source_id' => 'nullable|integer|exists:lead_sources,id',
-            'user_id' => 'nullable|integer|exists:users,id',
-        ]);
-
         Event::dispatch('settings.web_forms.create.before');
 
         $data = request()->all();
@@ -132,18 +123,8 @@ class WebFormController extends Controller
     /**
      * Update the specified email template in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(WebFormSettingsForm $request, int $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'title' => 'required',
-            'submit_button_label' => 'required',
-            'submit_success_action' => 'required',
-            'submit_success_content' => 'required',
-            'lead_pipeline_id' => 'nullable|integer|exists:lead_pipelines,id',
-            'lead_source_id' => 'nullable|integer|exists:lead_sources,id',
-            'user_id' => 'nullable|integer|exists:users,id',
-        ]);
-
         Event::dispatch('settings.web_forms.update.before', $id);
 
         $data = request()->all();

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Product\ProductDataGrid;
 use Webkul\Admin\DataGrids\Settings\WarehouseDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Http\Requests\AttributeForm;
+use Webkul\Admin\Http\Requests\WarehouseForm;
 use Webkul\Warehouse\Repositories\WarehouseRepository;
 
 class WarehouseController extends Controller
@@ -21,10 +21,7 @@ class WarehouseController extends Controller
      *
      * @return void
      */
-    public function __construct(protected WarehouseRepository $warehouseRepository)
-    {
-        request()->request->add(['entity_type' => 'warehouses']);
-    }
+    public function __construct(protected WarehouseRepository $warehouseRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -75,11 +72,13 @@ class WarehouseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AttributeForm $request): RedirectResponse
+    public function store(WarehouseForm $request): RedirectResponse
     {
         Event::dispatch('settings.warehouse.create.before');
 
-        $warehouse = $this->warehouseRepository->create($request->all());
+        $warehouse = $this->warehouseRepository->create(array_merge($request->all(), [
+            'entity_type' => 'warehouses',
+        ]));
 
         Event::dispatch('settings.warehouse.create.after', $warehouse);
 
@@ -114,11 +113,13 @@ class WarehouseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(AttributeForm $request, int $id): RedirectResponse|JsonResponse
+    public function update(WarehouseForm $request, int $id): RedirectResponse|JsonResponse
     {
         Event::dispatch('settings.warehouse.update.before', $id);
 
-        $warehouse = $this->warehouseRepository->update($request->all(), $id);
+        $warehouse = $this->warehouseRepository->update(array_merge($request->all(), [
+            'entity_type' => 'warehouses',
+        ]), $id);
 
         Event::dispatch('settings.warehouse.update.after', $warehouse);
 

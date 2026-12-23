@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\Marketing\EventDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\MarketingEventForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Marketing\Repositories\EventRepository;
 
@@ -50,13 +51,9 @@ class EventController extends Controller
     /**
      * Store a newly created marketing event in storage.
      */
-    public function store(): JsonResponse
+    public function store(MarketingEventForm $request): JsonResponse
     {
-        $validatedData = $this->validate(request(), [
-            'name' => 'required|max:60',
-            'description' => 'required',
-            'date' => 'required|date|after_or_equal:today',
-        ]);
+        $validatedData = $request->validated();
 
         Event::dispatch('settings.marketing.events.create.before');
 
@@ -73,13 +70,9 @@ class EventController extends Controller
     /**
      * Update the specified marketing event in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(MarketingEventForm $request, int $id): JsonResponse
     {
-        $validatedData = $this->validate(request(), [
-            'name' => 'required|max:60',
-            'description' => 'required',
-            'date' => 'required|date|after_or_equal:today',
-        ]);
+        $validatedData = $request->validated();
 
         Event::dispatch('settings.marketing.events.update.before', $id);
 

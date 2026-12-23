@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\WorkflowDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\WorkflowForm;
 use Webkul\Automation\Repositories\WorkflowRepository;
 
 class WorkflowController extends Controller
@@ -43,12 +44,8 @@ class WorkflowController extends Controller
     /**
      * Store a newly created workflow in storage.
      */
-    public function store(): RedirectResponse
+    public function store(WorkflowForm $request): RedirectResponse
     {
-        $this->validate(request(), [
-            'name' => 'required',
-        ]);
-
         Event::dispatch('settings.workflow.create.before');
 
         $workflow = $this->workflowRepository->create(request()->all());
@@ -73,12 +70,8 @@ class WorkflowController extends Controller
     /**
      * Update the specified workflow in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(WorkflowForm $request, int $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'name' => 'required',
-        ]);
-
         Event::dispatch('settings.workflow.update.before', $id);
 
         $workflow = $this->workflowRepository->update(request()->all(), $id);

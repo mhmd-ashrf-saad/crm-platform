@@ -78,7 +78,7 @@ class AttributeForm extends FormRequest
     {
         $attributes = $this->attributeRepository->scopeQuery(function ($query) {
             $query = $query->whereIn('code', array_keys(request()->all()))
-                ->where('entity_type', request('entity_type'));
+                ->where('entity_type', $this->entityType());
 
             return $query;
         })->get();
@@ -95,7 +95,7 @@ class AttributeForm extends FormRequest
     {
         $attributes = $this->attributeRepository->scopeQuery(function ($query) {
             $query = $query->whereIn('code', array_keys(request()->all()))
-                ->where('entity_type', request('entity_type'));
+                ->where('entity_type', $this->entityType());
 
             if (request()->has('quick_add')) {
                 $query = $query->where('quick_add', 1);
@@ -187,6 +187,11 @@ class AttributeForm extends FormRequest
         }
 
         return $this->rules;
+    }
+
+    protected function entityType(): ?string
+    {
+        return request('entity_type');
     }
 
     /**

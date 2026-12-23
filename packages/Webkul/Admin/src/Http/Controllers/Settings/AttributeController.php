@@ -10,10 +10,10 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\AttributeDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AttributeDefinitionForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
-use Webkul\Core\Contracts\Validations\Code;
 
 class AttributeController extends Controller
 {
@@ -50,15 +50,8 @@ class AttributeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(AttributeDefinitionForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'code' => ['required', 'unique:attributes,code,NULL,NULL,entity_type,'.request('entity_type'), new Code],
-            'name' => 'required',
-            'type' => 'required',
-            'validation' => 'nullable|in:numeric,email,decimal,url',
-        ]);
-
         Event::dispatch('settings.attribute.create.before');
 
         $attribute = $this->attributeRepository->create(request()->all());
@@ -90,15 +83,8 @@ class AttributeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update($id): RedirectResponse
+    public function update(AttributeDefinitionForm $request, $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'code' => ['required', 'unique:attributes,code,NULL,NULL,entity_type,'.$id, new Code],
-            'name' => 'required',
-            'type' => 'required',
-            'validation' => 'nullable|in:numeric,email,decimal,url',
-        ]);
-
         Event::dispatch('settings.attribute.update.before', $id);
 
         $quickAdd = request()->has('quick_add') ? 1 : 0;

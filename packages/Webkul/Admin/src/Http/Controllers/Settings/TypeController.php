@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\TypeDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\TypeForm;
 use Webkul\Lead\Repositories\TypeRepository;
 
 class TypeController extends Controller
@@ -34,12 +35,8 @@ class TypeController extends Controller
     /**
      * Store a newly created type in storage.
      */
-    public function store(): JsonResponse
+    public function store(TypeForm $request): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => ['required', 'unique:lead_types,name'],
-        ]);
-
         Event::dispatch('settings.type.create.before');
 
         $type = $this->typeRepository->create(request()->only(['name']));
@@ -67,12 +64,8 @@ class TypeController extends Controller
     /**
      * Update the specified type in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(TypeForm $request, int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required|unique:lead_types,name,'.$id,
-        ]);
-
         Event::dispatch('settings.type.update.before', $id);
 
         $type = $this->typeRepository->update(request()->only(['name']), $id);

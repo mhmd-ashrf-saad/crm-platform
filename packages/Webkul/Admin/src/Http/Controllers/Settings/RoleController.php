@@ -9,7 +9,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\RoleDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Rules\MenuPermissionWithParent;
+use Webkul\Admin\Http\Requests\RoleForm;
 use Webkul\User\Contracts\Role;
 use Webkul\User\Repositories\RoleRepository;
 
@@ -45,22 +45,8 @@ class RoleController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(RoleForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'required',
-            'permission_type' => 'required|in:all,custom',
-            'description' => 'required',
-        ]);
-
-        if (request('permission_type') == 'custom') {
-            $this->validate(request(), [
-                'permissions' => ['required', new MenuPermissionWithParent],
-            ], [
-                'permissions.required' => trans('admin::app.settings.roles.index.permissions-required'),
-            ]);
-        }
-
         /**
          * A non-administrator may neither create a full-administrator role nor grant permissions
          * beyond their own, so role management cannot be used to escalate privileges. The denial is
@@ -133,23 +119,8 @@ class RoleController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(RoleForm $request, int $id): RedirectResponse
     {
-        $this->validate(request(), [
-            'name' => 'required',
-            'permission_type' => 'required|in:all,custom',
-            'description' => 'required',
-            'permissions' => 'required_if:permission_type,custom',
-        ], [
-            'permissions.required_if' => trans('admin::app.settings.roles.index.permissions-required'),
-        ]);
-
-        if (request('permission_type') === 'custom') {
-            $this->validate(request(), [
-                'permissions' => [new MenuPermissionWithParent],
-            ]);
-        }
-
         $role = $this->roleRepository->findOrFail($id);
 
         /**

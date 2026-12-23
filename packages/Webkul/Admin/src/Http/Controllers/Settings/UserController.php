@@ -14,6 +14,8 @@ use Webkul\Admin\DataGrids\Settings\UserDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
+use Webkul\Admin\Http\Requests\StoreUserRequest;
+use Webkul\Admin\Http\Requests\UpdateUserRequest;
 use Webkul\Admin\Http\Resources\UserResource;
 use Webkul\Admin\Notifications\User\Create as UserCreatedNotification;
 use Webkul\User\Contracts\User;
@@ -79,19 +81,9 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): View|JsonResponse
+    public function store(StoreUserRequest $request): View|JsonResponse
     {
-        $validated = $this->validate(request(), [
-            'email' => 'required|email|unique:users,email',
-            'name' => 'required',
-            'password' => 'nullable',
-            'confirm_password' => 'nullable|required_with:password|same:password',
-            'role_id' => 'required|integer|exists:roles,id',
-            'status' => 'boolean|in:0,1',
-            'view_permission' => 'string|in:global,group,individual',
-            'groups' => 'required_if:view_permission,group|array',
-            'groups.*' => 'integer|exists:groups,id',
-        ]);
+        $validated = $request->validated();
 
         /**
          * Reject any role that grants privileges beyond the acting user's own, so an administrator
@@ -170,7 +162,7 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(int $id): JsonResponse
+    public function update(UpdateUserRequest $request, int $id): JsonResponse
     {
         $authUser = auth()->guard('user')->user();
 
@@ -189,17 +181,7 @@ class UserController extends Controller
             $this->preventManagingHigherPrivilegedUser($targetUser);
         }
 
-        $validated = $this->validate(request(), [
-            'email' => 'required|email|unique:users,email,'.$id,
-            'name' => 'required|string',
-            'password' => 'nullable|string|min:6',
-            'confirm_password' => 'nullable|required_with:password|same:password',
-            'role_id' => 'required|integer|exists:roles,id',
-            'status' => 'nullable|boolean|in:0,1',
-            'view_permission' => 'required|string|in:global,group,individual',
-            'groups' => 'required_if:view_permission,group|array',
-            'groups.*' => 'integer|exists:groups,id',
-        ]);
+        $validated = $request->validated();
 
         /**
          * A user may never escalate their own account: reject — with a clear error rather than a

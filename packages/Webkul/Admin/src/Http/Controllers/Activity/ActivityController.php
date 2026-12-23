@@ -14,6 +14,7 @@ use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Activity\Repositories\FileRepository;
 use Webkul\Admin\DataGrids\Activity\ActivityDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\ActivityForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\ActivityResource;
@@ -78,16 +79,8 @@ class ActivityController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse|JsonResponse
+    public function store(ActivityForm $request): RedirectResponse|JsonResponse
     {
-        $this->validate(request(), [
-            'type' => 'required',
-            'comment' => 'required_if:type,note',
-            'schedule_from' => 'required_unless:type,note,file',
-            'schedule_to' => 'required_unless:type,note,file',
-            'file' => 'required_if:type,file',
-        ]);
-
         if (request('type') === 'meeting') {
             /**
              * Check if meeting is overlapping with other meetings.

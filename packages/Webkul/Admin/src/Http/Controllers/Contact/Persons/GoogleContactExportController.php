@@ -3,9 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Contact\Persons;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Webkul\Admin\DataGrids\Contact\PersonDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\GoogleContactExportForm;
 use Webkul\GoogleContact\Jobs\Export\PrepareExportBatch;
 use Webkul\GoogleContact\Models\ContactExportBatch;
 use Webkul\GoogleContact\Repositories\ContactExportBatchRepository;
@@ -28,13 +28,8 @@ class GoogleContactExportController extends Controller
      * filters/sort (mirrors the CSV/XLS export, not a row-selection action)
      * to the current user's connected Google account.
      */
-    public function store(Request $request, PersonDataGrid $personDataGrid): JsonResponse
+    public function store(GoogleContactExportForm $request, PersonDataGrid $personDataGrid): JsonResponse
     {
-        $request->validate([
-            'filters' => ['sometimes', 'array'],
-            'sort' => ['sometimes', 'array'],
-        ]);
-
         $userId = auth()->guard('user')->id();
 
         if (! $this->googleContactAccountRepository->findOneByField('user_id', $userId)) {

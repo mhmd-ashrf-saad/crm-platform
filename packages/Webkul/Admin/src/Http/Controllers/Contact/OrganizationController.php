@@ -9,8 +9,8 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Contact\OrganizationDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
+use Webkul\Admin\Http\Requests\OrganizationForm;
 use Webkul\Contact\Repositories\OrganizationRepository;
 
 class OrganizationController extends Controller
@@ -20,10 +20,7 @@ class OrganizationController extends Controller
      *
      * @return void
      */
-    public function __construct(protected OrganizationRepository $organizationRepository)
-    {
-        request()->request->add(['entity_type' => 'organizations']);
-    }
+    public function __construct(protected OrganizationRepository $organizationRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -48,11 +45,13 @@ class OrganizationController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(AttributeForm $request): RedirectResponse|JsonResponse
+    public function store(OrganizationForm $request): RedirectResponse|JsonResponse
     {
         Event::dispatch('contacts.organization.create.before');
 
-        $organization = $this->organizationRepository->create(request()->all());
+        $organization = $this->organizationRepository->create(array_merge($request->all(), [
+            'entity_type' => 'organizations',
+        ]));
 
         Event::dispatch('contacts.organization.create.after', $organization);
 
@@ -83,13 +82,15 @@ class OrganizationController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(AttributeForm $request, int $id): RedirectResponse
+    public function update(OrganizationForm $request, int $id): RedirectResponse
     {
         $this->preventUnauthorizedAccess($this->organizationRepository->findOrFail($id)->user_id);
 
         Event::dispatch('contacts.organization.update.before', $id);
 
-        $organization = $this->organizationRepository->update(request()->all(), $id);
+        $organization = $this->organizationRepository->update(array_merge($request->all(), [
+            'entity_type' => 'organizations',
+        ]), $id);
 
         Event::dispatch('contacts.organization.update.after', $organization);
 

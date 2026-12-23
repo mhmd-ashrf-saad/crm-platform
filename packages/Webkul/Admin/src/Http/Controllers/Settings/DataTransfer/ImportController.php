@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Webkul\Admin\DataGrids\Settings\DataTransfer\ImportDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\ImportForm;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\DataTransfer\Helpers\Import;
 use Webkul\DataTransfer\Repositories\ImportRepository;
@@ -50,19 +51,8 @@ class ImportController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(): RedirectResponse
+    public function store(ImportForm $request): RedirectResponse
     {
-        $importers = array_keys(config('importers'));
-
-        $this->validate(request(), [
-            'type' => 'required|in:'.implode(',', $importers),
-            'action' => 'required:in:append,delete',
-            'validation_strategy' => 'required:in:stop-on-errors,skip-errors',
-            'allowed_errors' => 'required|integer|min:0',
-            'field_separator' => 'required',
-            'file' => 'required|mimes:csv,xls,xlsx,txt',
-        ]);
-
         Event::dispatch('data_transfer.imports.create.before');
 
         $data = request()->only([
@@ -115,20 +105,9 @@ class ImportController extends Controller
     /**
      * Update a resource in storage.
      */
-    public function update(int $id): RedirectResponse
+    public function update(ImportForm $request, int $id): RedirectResponse
     {
-        $importers = array_keys(config('importers'));
-
         $import = $this->importRepository->findOrFail($id);
-
-        $this->validate(request(), [
-            'type' => 'required|in:'.implode(',', $importers),
-            'action' => 'required:in:append,delete',
-            'validation_strategy' => 'required:in:stop-on-errors,skip-errors',
-            'allowed_errors' => 'required|integer|min:0',
-            'field_separator' => 'required',
-            'file' => 'mimes:csv,xls,xlsx,txt',
-        ]);
 
         Event::dispatch('data_transfer.imports.update.before');
 
