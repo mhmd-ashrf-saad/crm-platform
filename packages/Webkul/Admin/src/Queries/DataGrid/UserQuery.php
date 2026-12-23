@@ -25,7 +25,8 @@ class UserQuery
             ->leftJoin('groups', 'user_groups.group_id', '=', 'groups.id')
             ->groupBy('users.id');
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        // Scope to the acting user's data scope; `null` is global, an empty scope hides every user.
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->where(function ($query) use ($userIds) {
                 $query->whereIn('users.created_by', $userIds)
                     ->orWhereIn('users.id', $userIds);

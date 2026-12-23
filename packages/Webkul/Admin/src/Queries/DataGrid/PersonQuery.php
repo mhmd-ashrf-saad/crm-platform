@@ -26,6 +26,7 @@ class PersonQuery
             ->leftJoin('tags', 'tags.id', '=', 'person_tags.tag_id')
             ->groupBy('persons.id');
 
+        // Custom attribute values live in the EAV table; the grid hides them and only export selects them.
         if ($customAttributes->isNotEmpty()) {
             $tablePrefix = DB::getTablePrefix();
 
@@ -43,7 +44,8 @@ class PersonQuery
             }
         }
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        // Scope to the acting user's data scope; `null` is global, an empty scope hides every person.
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->whereIn('persons.user_id', $userIds);
         }
 

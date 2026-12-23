@@ -17,7 +17,9 @@ class RoleQuery
                 'roles.permission_type'
             );
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        // Data scope: `null` is global; an empty scope still hides every role except the user's own.
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
+            // The user's own role stays visible so they can see the role they belong to.
             $ownRoleId = auth()->guard('user')->user()?->role_id;
 
             $queryBuilder->where(function ($query) use ($userIds, $ownRoleId) {

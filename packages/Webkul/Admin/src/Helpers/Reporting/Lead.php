@@ -420,9 +420,6 @@ class Lead extends AbstractReporting
         return $intervals;
     }
 
-    /**
-     * Get the SQL group column based on period
-     */
     protected function formatDateForGrouping(Carbon $date, string $period): string
     {
         switch ($period) {
