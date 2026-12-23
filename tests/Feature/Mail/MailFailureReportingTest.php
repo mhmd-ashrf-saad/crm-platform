@@ -3,6 +3,7 @@
 use App\Providers\MailDeliveryServiceProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -79,6 +80,62 @@ it('reports the failure even when the caller swallows it, the way the workflow e
     expect($reported[0])->toBeInstanceOf(TransportExceptionInterface::class);
     expect(DB::table('jobs')->count())->toBe($jobsBefore);
     expect(DB::table('failed_jobs')->count())->toBe($failedBefore);
+});
+
+it('exits non-zero when campaign processing cannot send through the broken relay', function () {
+    DB::table('marketing_campaigns')->update(['status' => 0]);
+
+    $templateId = DB::table('email_templates')->insertGetId([
+        'name' => 'failure-test-'.uniqid(),
+        'subject' => 'Template',
+        'content' => '<p>probe</p>',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    DB::table('marketing_campaigns')->insert([
+        'name' => 'failure-test-'.uniqid(),
+        'subject' => 'Offer',
+        'status' => 1,
+        'type' => 'email',
+        'mail_to' => 'probe@example.invalid',
+        'marketing_template_id' => $templateId,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    expect(Artisan::call('campaign:process'))->toBe(1);
+});
+
+it('creates a user and reports the failed welcome notification without failing the request', function () {
+    $reported = [];
+
+    $handler = Mockery::mock(ExceptionHandler::class);
+    $handler->shouldIgnoreMissing();
+    $handler->shouldReceive('report')->andReturnUsing(function (Throwable $e) use (&$reported) {
+        $reported[] = $e;
+    });
+
+    app()->instance(ExceptionHandler::class, $handler);
+
+    $admin = getDefaultAdmin();
+    $email = 'welcome-probe-'.uniqid().'@example.test';
+
+    test()
+        ->actingAs($admin, 'user')
+        ->postJson(route('admin.settings.users.store'), [
+            'name' => 'Welcome Probe',
+            'email' => $email,
+            'password' => 'secret-probe-1',
+            'confirm_password' => 'secret-probe-1',
+            'role_id' => $admin->role_id,
+            'status' => 1,
+            'view_permission' => 'global',
+        ])
+        ->assertOk();
+
+    expect(DB::table('users')->where('email', $email)->exists())->toBeTrue()
+        ->and(collect($reported)->contains(fn ($e) => $e instanceof TransportExceptionInterface))->toBeTrue();
 });
 
 it('logs a critical warning when production is configured with a mailer that never delivers', function () {

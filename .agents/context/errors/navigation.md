@@ -15,7 +15,7 @@ and the check that catches each one.
 | [artisan-as-root-breaks-storage.md](artisan-as-root-breaks-storage.md) | `docker compose exec` enters as root, artisan writes `0:0` cache directories, and every uid-33 artisan command then fails with `Permission denied` |
 | [observability-alert-traps.md](observability-alert-traps.md) | Health failures reported as error events (1,440/day at a 60 s poll) and cron monitors on a command that fails by design (288/day) |
 | [nginx-caches-upstream-ip.md](nginx-caches-upstream-ip.md) | A recreated `app` container gets a new IP, nginx keeps proxying to the old one, and `/admin/login` 502s until `nginx -s reload` |
-| [brevo-smtp-unauthorized-ip.md](brevo-smtp-unauthorized-ip.md) | The SMTP key's authorized-IP restriction makes Brevo answer `525 5.7.1 Unauthorized IP address`, which Laravel reports as a failed authentication; nightly `CampaignMail` rows pile into `failed_jobs` |
+| [brevo-smtp-unauthorized-ip.md](brevo-smtp-unauthorized-ip.md) | The SMTP key's authorized-IP restriction makes Brevo answer `525 5.7.1 Unauthorized IP address`; synchronous `CampaignMail` sends now log `ERROR` and fail `campaign:process` (older queued builds piled `CampaignMail` rows into `failed_jobs`) |
 | [dashboard-kpi-percentages.md](dashboard-kpi-percentages.md) | `getPercentageChange()` renders a zero baseline as `100%` and a zero current as `−100%`, so window choice alone decides whether every KPI card looks broken |
 | [ci-playwright-red-blocks-deploy-tag.md](ci-playwright-red-blocks-deploy-tag.md) | A red `Admin \| Playwright Tests` run silently blocks the `deploy-<sha>` tag, so `main` never reaches the homelab; the five failure classes the Twenty-clone swap exposed |
 

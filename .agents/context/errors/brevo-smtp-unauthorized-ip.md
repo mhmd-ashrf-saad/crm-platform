@@ -14,7 +14,7 @@ production.ERROR: Failed to authenticate on SMTP server with username
 ```
 
 All three authenticators report the same 525. With synchronous mail the failure
-is an `ERROR` log line and the scheduled `campaign:process` run fails; older
+is an `ERROR` log line and the scheduled `campaign:process` run exits 1; older
 queued builds filled `failed_jobs` with `Webkul\Marketing\Mail\CampaignMail`
 rows, one per recipient per night (rows still there are historical).
 
@@ -35,8 +35,8 @@ looked broken until someone opened `failed_jobs`.
 
 `Campaign` mails every `persons.emails` value and never reads
 `marketing_campaigns.mail_to`, so the demo's `@example.com` contacts bound the
-damage. The backlog is still the problem: hundreds of rows a night hide a real
-queue failure behind noise.
+damage. In the older queued build the backlog was the problem: hundreds of rows
+a night hid a real queue failure behind noise.
 
 ## Check
 
@@ -77,8 +77,10 @@ so no `artisan`, `.env` or container change can repair this; the dashboard is th
 only lever, and it is not in this repository.
 
 Then prove the transport with one real send (`Mail::raw` via `tinker`, or a
-`campaign:process` run) and confirm `failed_jobs` stops growing —
-`SELECT COUNT(*) FROM failed_jobs;` before and after.
+`campaign:process` run): the send should succeed and `campaign:process` should
+exit 0, with no new `ERROR` line in `storage/logs/laravel-*.log`. `failed_jobs`
+is no longer where this failure lands — any `CampaignMail` rows already in it are
+historical.
 
 ## Note
 
@@ -89,5 +91,5 @@ send is proven.
 
 ## Related
 
-- Queue worker, scheduler and the silent-mail failure mode → [../operations/deployment-homelab.md](../operations/deployment-homelab.md)
+- Queue worker, scheduler and the mail-failure contract → [../operations/deployment-homelab.md](../operations/deployment-homelab.md)
 - Queue and mail configuration in the local checkout → [../operations/environment-and-deployment.md](../operations/environment-and-deployment.md)

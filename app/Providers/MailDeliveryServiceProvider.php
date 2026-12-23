@@ -17,10 +17,10 @@ use Illuminate\Support\ServiceProvider;
  * that, the workflow paths that send mail (`packages/Webkul/Automation/src/Helpers/Entity/*`)
  * swallow the exception in an empty catch block, so even a real SMTP failure left no trace.
  *
- * Two things are fixed here, both outside `packages/` so the `2.2` merge stays clean:
+ * Two things are fixed here:
  *
  *  1. Every mailer is built with a transport that reports a failed send before re-throwing
- *     it ({@see ReportingTransport}), so no catch block anywhere can hide it.
+ *     it ({@see ReportingTransport}), so callers that catch the exception still log it.
  *  2. A production instance configured with a driver that never delivers says so once per
  *     boot, at critical level, instead of silently accepting every message.
  *
