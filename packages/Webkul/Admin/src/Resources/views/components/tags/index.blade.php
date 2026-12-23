@@ -175,7 +175,7 @@
                                                         class="icon-cross-large flex cursor-pointer rounded-md p-1 text-xl text-gray-600 transition-all hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800"
                                                         role="button"
                                                         tabindex="0"
-                                                        aria-label="@lang('admin::app.common.remove-item')"
+                                                        aria-label="@lang('admin::app.components.tags.index.remove')"
                                                         data-testid="tags.detach"
                                                         v-show="! isRemoving[tag.id]"
                                                         @click="detachFromEntity(tag)"

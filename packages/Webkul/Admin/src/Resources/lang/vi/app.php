@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'Lưu Thẻ',
                 'placeholder' => 'Nhập để tìm thẻ',
                 'add-tag' => 'Thêm ":term"...',
+                'remove' => 'Xóa thẻ',
                 'aquarelle-red' => 'Đỏ Aquarelle',
                 'crushed-cashew' => 'Hạt điều nghiền',
                 'beeswax' => 'Sáp ong',

@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'Save Tag',
                 'placeholder' => 'Type to search tags',
                 'add-tag' => 'Add \":term\"...',
+                'remove' => 'Remove tag',
                 'aquarelle-red' => 'Aquarelle Red',
                 'crushed-cashew' => 'Crushed Cashew',
                 'beeswax' => 'Beeswax',

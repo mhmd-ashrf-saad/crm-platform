@@ -349,6 +349,7 @@ return [
                 'save-btn' => 'Salvar Tag',
                 'placeholder' => 'Digite para procurar tags',
                 'add-tag' => 'Adicionar \":term\"...',
+                'remove' => 'Remover etiqueta',
                 'aquarelle-red' => 'Vermelho',
                 'crushed-cashew' => 'Castanho',
                 'beeswax' => 'Amarelado',

@@ -349,6 +349,7 @@ return [
                 'save-btn' => '保存标签',
                 'placeholder' => '输入以搜索标签',
                 'add-tag' => '添加 \\":term\\"……',
+                'remove' => '移除标签',
                 'aquarelle-red' => '水彩红',
                 'crushed-cashew' => '腰果棕',
                 'beeswax' => '蜂蜡黄',
