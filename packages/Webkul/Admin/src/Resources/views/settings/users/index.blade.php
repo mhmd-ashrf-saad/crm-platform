@@ -97,7 +97,9 @@
                             </div>
 
                             <!-- Users Id -->
-                            <p role="gridcell">@{{ record.id }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.id }}</p>
+                            </div>
 
                             <!-- Users Name and Profile -->
                             <div class="flex items-center gap-2.5" role="gridcell">
@@ -122,14 +124,17 @@
                             <!-- An address is one left-to-right run; inside the right-to-left paragraph
                                  it was truncated from its logical start, keeping the domain and
                                  discarding the local part. -->
-                            <p
-                                class="truncate text-end"
-                                role="gridcell"
-                                dir="ltr"
-                            >@{{ record.email }}</p>
+                            <div role="gridcell">
+                                <p
+                                    class="truncate text-end"
+                                    dir="ltr"
+                                >@{{ record.email }}</p>
+                            </div>
 
                             <!-- Associated Group -->
-                            <p class="truncate" role="gridcell">@{{ record.group_name }}</p>
+                            <div role="gridcell">
+                                <p class="truncate">@{{ record.group_name }}</p>
+                            </div>
 
                             <!-- Users Status -->
                             <span
@@ -140,7 +145,9 @@
                             </span>
 
                             <!-- Users Creation Date -->
-                            <p role="gridcell">@{{ record.created_at }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.created_at }}</p>
+                            </div>
 
                             <!-- Actions -->
                             <div class="flex justify-end" role="gridcell">

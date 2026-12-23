@@ -75,10 +75,14 @@
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                         >
                             <!-- Type ID -->
-                            <p role="gridcell">@{{ record.id }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.id }}</p>
+                            </div>
         
                             <!-- Type Name -->
-                            <p role="gridcell">@{{ record.name }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.name }}</p>
+                            </div>
 
                             <!-- Actions -->
                             <div class="flex justify-end" role="gridcell">

@@ -181,6 +181,8 @@ it('renders grid rows and keyboard-operable card actions on every legacy datagri
         expect($xpath->query('//*[@role="row"]')->length)->toBeGreaterThanOrEqual(2);
         expect($xpath->query('//*[@role="gridcell"]')->length)->toBeGreaterThan(0);
         expect($xpath->query('//*[@role="gridcell"]//*[@role="gridcell"]')->length)->toBe(0);
+        expect($xpath->query('//p[@role="gridcell"]')->length)->toBe(0);
+        expect($xpath->query('//*[@role="gridcell"]//p')->length)->toBeGreaterThan(0);
 
         $actions = $xpath->query('//a[@*[starts-with(name(), "@click")]]');
         expect($actions->length)->toBe(4);

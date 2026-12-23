@@ -79,10 +79,14 @@
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                         >
                             <!-- Sources ID -->
-                            <p role="gridcell">@{{ record.id }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.id }}</p>
+                            </div>
         
                             <!-- Sources Name -->
-                            <p class="break-words" role="gridcell">@{{ record.name }}</p>
+                            <div role="gridcell">
+                                <p class="break-words">@{{ record.name }}</p>
+                            </div>
 
                             <!-- Actions -->
                             <div class="flex justify-end" role="gridcell">

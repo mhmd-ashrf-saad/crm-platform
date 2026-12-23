@@ -98,16 +98,24 @@
                                 @endif
                                 
                                 <!-- Marketing Event Id -->
-                                <p role="gridcell">@{{ record.id }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.id }}</p>
+                                </div>
             
                                 <!-- Marketing Event Name -->
-                                <p role="gridcell">@{{ record.name }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.name }}</p>
+                                </div>
 
                                 <!-- Marketing Event Description -->
-                                <p role="gridcell">@{{ record.description }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.description }}</p>
+                                </div>
 
                                 <!-- Marketing Event Date -->
-                                <p role="gridcell">@{{ record.date }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.date }}</p>
+                                </div>
 
                                 <!-- Actions -->
                                 <div class="flex justify-end" role="gridcell">

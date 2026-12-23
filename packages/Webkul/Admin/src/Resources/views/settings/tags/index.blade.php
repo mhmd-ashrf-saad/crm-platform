@@ -98,23 +98,29 @@
                             </div>
                             
                             <!-- ID -->
-                            <p role="gridcell">@{{ record.id }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.id }}</p>
+                            </div>
         
                             <!-- Name and Color -->
-                            <p class="flex items-center gap-2" role="gridcell">
+                            <div class="flex items-center gap-2" role="gridcell">
                                 <span 
                                     class="block h-6 w-6 cursor-pointer rounded-full shadow-md transition duration-200 ease-in-out peer-checked:border-4 peer-checked:border-solid peer-checked:border-white"
                                     :style="`background-color: ${record.color}`"
                                 ></span>
 
-                                <span>@{{ record.name }}</span>
-                            </p>
+                                <p>@{{ record.name }}</p>
+                            </div>
 
                             <!-- User Name -->
-                            <p role="gridcell">@{{ record.user_name }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.user_name }}</p>
+                            </div>
 
                             <!-- Created Date -->
-                            <p role="gridcell">@{{ record.created_at }}</p>
+                            <div role="gridcell">
+                                <p>@{{ record.created_at }}</p>
+                            </div>
 
                             <!-- Actions -->
                             <div class="flex justify-end" role="gridcell">
