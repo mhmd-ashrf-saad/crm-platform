@@ -1,4 +1,4 @@
-<!-- Context: operations/demo-dataset.md | Priority: high | Version: 1.4 | Updated: 2026-12-04 -->
+<!-- Context: operations/demo-dataset.md | Priority: high | Version: 1.5 | Updated: 2026-12-23 -->
 
 # Demo dataset
 
@@ -34,7 +34,10 @@ calls only the installer's seeder.
    filename-safe keeps that exact name (`sijilna` → `credentials-sijilna.txt`); a name
    slugging would lose gets the slug plus the first eight hex of `sha1(raw name)`
    (`sijilna$test` → `credentials-sijilna-test-<digest>.txt`), so colliding names stay two
-   files. `DEMO_SEED_CREDENTIALS_PATH` overrides the whole path and skips that naming. Mode
+   files. `DEMO_SEED_CREDENTIALS_PATH` overrides the whole path and skips that naming;
+   it is read into config when configuration loads, so a cached config ignores a shell
+   override until `php artisan config:clear` (or setting it before rebuilding the cache).
+   Mode
    `0600`, never committed, deleted after the demo. The header names the connection and
    database; the old global `credentials.txt` (`LEGACY_PATH`) is named by the seeder in a
    warning and never read, trusted or deleted. The seeder also prints the passwords to the
@@ -126,7 +129,10 @@ docker exec -u 33 sijilna-app env \
 Both parts are load-bearing. The default path is under the container's
 `/var/tmp`, which survives neither a container recreate nor an image rebuild, so
 a re-seed that writes there hands out credentials nobody can read afterwards.
-`storage/` is bind-mounted, so the file outlives both. Running as root instead
+`storage/` is bind-mounted, so the file outlives both. Because the override is
+read at configuration load, clear a cached config (`php artisan config:clear`) or
+set the variable before rebuilding the cache, or the container's cached config
+ignores it. Running as root instead
 leaves root-owned directories the FPM user cannot then write to — see
 [../errors/artisan-as-root-breaks-storage.md](../errors/artisan-as-root-breaks-storage.md).
 

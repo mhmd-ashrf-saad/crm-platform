@@ -26,14 +26,17 @@
 | from the resolved values) are what views read.
 |
 | This file also carries non-brand instance settings — `force_https`, the
-| `installer` prompt defaults and the demo keys below. Those are not
-| brand-null values: each has its own working default, and the brand
-| resolver never reads them.
+| `installer` defaults and the demo keys below. Those are not brand-null
+| values, and the brand resolver never reads them: `force_https` and the
+| installer's application name/URL and database defaults carry fallbacks,
+| while `installer.locale`, `installer.currency` and the demo credentials
+| path are optional nulls filled by the operator or defaulted by the
+| consumer.
 */
 
 return [
 
-    // Instance settings, not brand-null values: force_https and the installer prompt defaults each carry a fallback.
+    // force_https, installer.app_name/app_url and installer.db.* carry fallbacks; installer.locale, installer.currency and demo_credentials_path are optional nulls.
     'force_https' => env('APP_FORCE_HTTPS', false),
 
     'installer' => [
@@ -80,7 +83,7 @@ return [
 
     'demo_reset_at' => env('SIJILNA_DEMO_RESET_AT', '03:00'),
 
-    // Whole-path override for DemoCredentials::path(); empty uses the database-derived name.
+    // Whole-path override for DemoCredentials::path(); null or empty uses the database-derived name.
     'demo_credentials_path' => env('DEMO_SEED_CREDENTIALS_PATH'),
 
     /*
