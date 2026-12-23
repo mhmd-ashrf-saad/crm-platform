@@ -26,7 +26,9 @@ class LeadKanbanBoard
             ->where('leads.lead_pipeline_id', $pipeline->id)
             ->whereIn('leads.lead_pipeline_stage_id', $stages->pluck('id')->all());
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        $userIds = bouncer()->getAuthorizedUserIds();
+
+        if ($userIds !== null) {
             $query->whereIn('leads.user_id', $userIds);
         }
 
@@ -34,6 +36,8 @@ class LeadKanbanBoard
 
         $aggregates = (clone $query)
             ->toBase()
+            ->cloneWithout(['columns', 'orders'])
+            ->cloneWithoutBindings(['select', 'order'])
             ->selectRaw('lead_pipeline_stage_id, COUNT(*) as lead_total, SUM(lead_value) as lead_value_sum')
             ->groupBy('lead_pipeline_stage_id')
             ->get()
@@ -49,7 +53,7 @@ class LeadKanbanBoard
             $aggregate = $aggregates->get($stage->id);
             $total = $aggregate ? (int) $aggregate->lead_total : 0;
             $totals[$stage->id] = $total;
-            $stage->lead_value = $aggregate ? $aggregate->lead_value_sum : 0;
+            $stage->lead_value = $aggregate?->lead_value_sum ?? 0;
 
             $lastPage = max((int) ceil($total / $perPage), 1);
 

@@ -783,7 +783,7 @@
 
                         attributes: @json($attributes),
 
-                        addedAttributes: @json($webForm->attributes()->with('attribute')->get()),
+                        addedAttributes: @json($webFormAttributes),
 
                         attributeCount: 0,
                     }

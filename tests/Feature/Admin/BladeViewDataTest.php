@@ -305,7 +305,33 @@ it('renders web form controls options from view data', function () {
     $response->assertSee('value="'.$checkboxOptionId.'"', false);
 });
 
-it('does not resolve repositories inside blade views', function () {
+it('renders lead quote rows supplied by the view composer', function () {
+    $admin = getDefaultAdmin();
+    $lead = adminViewDataLead();
+    $quote = adminViewDataQuote();
+    $lead->quotes()->attach($quote->id);
+
+    $response = $this->actingAs($admin, 'user')->get(route('admin.leads.view', $lead->id));
+
+    $response->assertOk();
+    $response->assertSee('data-island-config="lead-quotes"', false);
+    $response->assertSee('"id":'.$quote->id, false);
+    $response->assertSee('"subject":"'.$quote->subject.'"', false);
+});
+
+it('renders web form edit attributes supplied by the controller', function () {
+    $admin = getDefaultAdmin();
+    $attribute = adminViewDataAttribute('leads', 'View Data Web Form Edit Field');
+    $webForm = adminViewDataWebForm([$attribute]);
+
+    $response = $this->actingAs($admin, 'user')->get(route('admin.settings.web_forms.edit', $webForm->id));
+
+    $response->assertOk();
+    $response->assertSee('addedAttributes: [', false);
+    $response->assertSee('"code":"'.$attribute->code.'"', false);
+});
+
+it('does not resolve repositories or relationship queries inside blade views', function () {
     $violations = [];
 
     foreach ([base_path('packages/Webkul'), base_path('packages/Sijilna')] as $packagePath) {
@@ -315,6 +341,10 @@ it('does not resolve repositories inside blade views', function () {
             }
 
             $contents = $file->getContents();
+
+            if (preg_match('/->(?!(?:values|keys|map|filter|collect)\(\))[A-Za-z_][A-Za-z0-9_]*\(\)\s*->\s*(?:with|get|first|pluck|orderBy|where|paginate|count|exists|value|all|find|sum)\b/', $contents)) {
+                $violations[] = $file->getRelativePathname().' (relationship query)';
+            }
 
             if (preg_match("/app\\(\\s*['\"]Webkul\\\\\\\\[^'\"]*Repository['\"]\\s*\\)/", $contents)) {
                 $violations[] = $file->getRelativePathname();

@@ -114,8 +114,10 @@ class WebFormController extends Controller
     {
         $webForm = $this->webFormRepository->findOrFail($id);
 
+        $webFormAttributes = $webForm->attributes()->with('attribute')->get();
+
         $attributes = $this->attributeRepository->getWebFormAttributes(
-            $webForm->attributes()->pluck('attribute_id')->toArray()
+            $webFormAttributes->pluck('attribute_id')->toArray()
         );
 
         $pipelines = $this->pipelineRepository->all();
@@ -126,7 +128,7 @@ class WebFormController extends Controller
 
         $users = $this->userRepository->all();
 
-        return view('admin::settings.web-forms.edit', compact('webForm', 'attributes', 'pipelines', 'defaultPipelineId', 'sources', 'users'));
+        return view('admin::settings.web-forms.edit', compact('webForm', 'webFormAttributes', 'attributes', 'pipelines', 'defaultPipelineId', 'sources', 'users'));
     }
 
     /**

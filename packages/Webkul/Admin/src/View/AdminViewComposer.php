@@ -3,6 +3,7 @@
 namespace Webkul\Admin\View;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\Lead\Repositories\PipelineRepository;
 
@@ -31,6 +32,7 @@ class AdminViewComposer
         'admin::settings.warehouses.view.general-information',
         'admin::settings.warehouses.view.contact-information',
         'admin::leads.view.attributes',
+        'admin::leads.view.quotes',
         'admin::leads.common.contact',
         'admin::leads.index.kanban',
         'admin::leads.index.view-switcher',
@@ -152,6 +154,11 @@ class AdminViewComposer
                 ])
             ),
 
+            'admin::leads.view.quotes' => $view->with(
+                'leadQuoteRows',
+                $this->leadQuoteRows($data['lead'] ?? null)
+            ),
+
             'admin::leads.common.contact' => $view->with(
                 'organizationAttribute',
                 $this->attributeData->organizationAttribute()
@@ -212,6 +219,24 @@ class AdminViewComposer
     protected function sortedAttr(array $conditions)
     {
         return $this->attributeData->sortedAttributes($conditions);
+    }
+
+    protected function leadQuoteRows($lead): array
+    {
+        if (! $lead || ! bouncer()->hasPermission('quotes')) {
+            return [];
+        }
+
+        return $lead->quotes()->with(['person', 'user'])->get()->map(fn ($quote) => [
+            'id' => $quote->id,
+            'subject' => $quote->subject,
+            'expired_at' => $quote->expired_at ? Carbon::parse($quote->expired_at)->format('Y-m-d') : '',
+            'sub_total' => $quote->sub_total,
+            'discount_amount' => $quote->discount_amount,
+            'tax_amount' => $quote->tax_amount,
+            'adjustment_amount' => $quote->adjustment_amount,
+            'grand_total' => $quote->grand_total,
+        ])->values()->all();
     }
 
     protected function withOptions(View $view, array $data): void

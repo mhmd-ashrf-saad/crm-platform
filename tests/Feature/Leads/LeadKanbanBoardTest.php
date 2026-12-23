@@ -323,6 +323,64 @@ it('keeps search, date range and ownership scope filters', function () {
     expect($scoped[1]['leads']['meta']['total'])->toBe(1);
 });
 
+it('keeps kanban totals when request criteria select and order parameters are supplied', function () {
+    $pipeline = leadKanbanPipeline([[1, 'Criteria stage']]);
+    $stage = $pipeline->stages()->first();
+
+    leadKanbanLead($stage, ['title' => 'Criteria lead one', 'lead_value' => 100]);
+    leadKanbanLead($stage, ['title' => 'Criteria lead two', 'lead_value' => 250]);
+
+    $sqlMode = DB::selectOne('SELECT @@SESSION.sql_mode AS mode')->mode;
+
+    DB::statement("SET SESSION sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+
+    try {
+        $json = leadKanbanGet($pipeline, [
+            'filter' => 'leads.id;leads.title;leads.lead_value',
+            'orderBy' => 'title',
+            'sortedBy' => 'desc',
+            'withCount' => 'tags',
+        ])->assertOk()->json();
+    } finally {
+        DB::statement("SET SESSION sql_mode = '".$sqlMode."'");
+    }
+
+    expect($json[1]['lead_value'])->toBe('350.0000');
+    expect($json[1]['leads']['meta']['total'])->toBe(2);
+    expect(array_column($json[1]['leads']['data'], 'title'))->toBe(['Criteria lead two', 'Criteria lead one']);
+});
+
+it('returns zero lead value when every lead in a stage has no value', function () {
+    $pipeline = leadKanbanPipeline([[1, 'Null value stage']]);
+    $stage = $pipeline->stages()->first();
+
+    leadKanbanLead($stage, ['title' => 'Null value lead', 'lead_value' => null]);
+
+    $json = leadKanbanGet($pipeline)->assertOk()->json();
+
+    expect($json[1]['lead_value'])->toBe(0);
+    expect($json[1]['leads']['meta']['total'])->toBe(1);
+});
+
+it('denies leads when a group-scoped user has no group members', function () {
+    $pipeline = leadKanbanPipeline([[1, 'Empty group stage']]);
+    $stage = $pipeline->stages()->first();
+
+    leadKanbanLead($stage, ['title' => 'Hidden group lead', 'lead_value' => 400]);
+
+    $user = leadKanbanScopeUser('group');
+
+    $json = test()
+        ->actingAs($user, 'user')
+        ->getJson(leadKanbanUrl($pipeline))
+        ->assertOk()
+        ->json();
+
+    expect($json[1]['lead_value'])->toBe(0);
+    expect($json[1]['leads']['meta']['total'])->toBe(0);
+    expect($json[1]['leads']['data'])->toBe([]);
+});
+
 it('keeps the kanban query count bounded as stages and leads grow', function () {
     $pipeline = leadKanbanPipeline([
         [1, 'Stage 1'],
