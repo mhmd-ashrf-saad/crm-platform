@@ -330,6 +330,64 @@ it('keeps the tag update unique rule scoped to the edited tag', function () {
         ->assertSessionHasErrors('name');
 });
 
+it('rejects an attribute update whose code duplicates another attribute in the same entity type', function () {
+    $admin = getDefaultAdmin();
+    $existing = thinControllerMarkerAttribute('persons');
+    $target = thinControllerMarkerAttribute('persons');
+
+    $payload = [
+        'code' => $existing->code,
+        'name' => $target->name,
+        'type' => $target->type,
+        'entity_type' => 'persons',
+    ];
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.attributes.update', $target->id), $payload)
+        ->assertSessionHasErrors('code');
+
+    $payload['entity_type'] = 'leads';
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.attributes.update', $target->id), $payload)
+        ->assertSessionHasErrors('code');
+
+    expect($target->fresh()->code)->toBe($target->code);
+});
+
+it('allows an attribute update that keeps its own code', function () {
+    $admin = getDefaultAdmin();
+    $attribute = thinControllerMarkerAttribute('leads');
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.attributes.update', $attribute->id), [
+            'code' => $attribute->code,
+            'name' => 'P1 Renamed Marker',
+            'type' => $attribute->type,
+            'entity_type' => $attribute->entity_type,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($attribute->fresh()->name)->toBe('P1 Renamed Marker');
+});
+
+it('allows the same attribute code in a different entity type', function () {
+    $admin = getDefaultAdmin();
+    $leads = thinControllerMarkerAttribute('leads');
+    $persons = thinControllerMarkerAttribute('persons');
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.attributes.update', $persons->id), [
+            'code' => $leads->code,
+            'name' => $persons->name,
+            'type' => $persons->type,
+            'entity_type' => 'persons',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($persons->fresh()->code)->toBe($leads->code);
+});
+
 it('checks the higher-privileged target guard before validating a user update', function () {
     $target = getDefaultAdmin();
 
