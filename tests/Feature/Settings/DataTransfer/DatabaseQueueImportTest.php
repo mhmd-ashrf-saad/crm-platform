@@ -96,6 +96,8 @@ it('queues a validated import on the database driver and the worker completes it
         '--stop-when-empty' => true,
         '--sleep' => 0,
         '--tries' => 1,
+        // In-process worker shares Pest's accumulated memory, which can exceed the 128 MB default.
+        '--memory' => 1024,
     ]);
 
     expect($exitCode)->toBe(0)
