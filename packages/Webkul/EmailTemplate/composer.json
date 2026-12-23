@@ -1,0 +1,27 @@
+{
+    "name": "sijilna/laravel-emailtemplate",
+    "license": "MIT",
+    "description": "Email template management and rendering for Sijilna CRM.",
+    "authors": [
+        {
+            "name": "Sijilna"
+        }
+    ],
+    "require": {
+        "sijilna/laravel-core": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\EmailTemplate\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\EmailTemplate\\Providers\\EmailTemplateServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

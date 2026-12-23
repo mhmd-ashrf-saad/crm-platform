@@ -40,14 +40,13 @@ function seedDemoResetReferenceData(): void
 }
 
 beforeEach(function () {
-    $_ENV['DEMO_SEED_CREDENTIALS_PATH'] = demoResetCredentialsPath();
-    $_SERVER['DEMO_SEED_CREDENTIALS_PATH'] = demoResetCredentialsPath();
+    config(['sijilna.demo_credentials_path' => demoResetCredentialsPath()]);
 
     seedDemoResetReferenceData();
 });
 
 afterEach(function () {
-    unset($_ENV['DEMO_SEED_CREDENTIALS_PATH'], $_SERVER['DEMO_SEED_CREDENTIALS_PATH']);
+    config(['sijilna.demo_credentials_path' => null]);
 
     $path = demoResetCredentialsPath();
 

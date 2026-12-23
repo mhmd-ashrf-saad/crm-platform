@@ -157,10 +157,15 @@ on one file — not even two names a filename-safe slug would collapse together.
   and directory, so the derivation can be exercised with the write landing in a directory a
   test owns; `DEFAULT_DIRECTORY` (`/var/tmp/pi-scratch/demo-seed`) is never written by the
   test suite.
-- **Override:** the `DEMO_SEED_CREDENTIALS_PATH` environment variable, read by
-  `DemoCredentials::path()` before either argument, is a **whole path** and wins outright —
-  when it is set, the database-derived name is not used at all (the header still records the
-  connection and database the run wrote for). Pass it on the same command line as the seed, e.g.
+- **Override:** the `DEMO_SEED_CREDENTIALS_PATH` environment variable, read into
+  `config('sijilna.demo_credentials_path')` at configuration load and consulted by
+  `DemoCredentials::path()` before either argument, is a **whole path** and wins
+  outright — when it is set, the database-derived name is not used at all (the header
+  still records the connection and database the run wrote for). Because it is read when
+  configuration loads, a cached config (`bootstrap/cache/config.php`) ignores a shell or
+  CLI override: run `php artisan config:clear`, or set `DEMO_SEED_CREDENTIALS_PATH`
+  before rebuilding the cache with `php artisan config:cache`. Without a cached config,
+  pass it on the same command line as the seed, e.g.
   `DEMO_SEED_CREDENTIALS_PATH=/var/tmp/pi-scratch/demo-seed-2/credentials.txt php artisan db:seed --class='Database\Seeders\Demo\DemoSeeder' --force`.
 - **The old global name is retired.** `DemoCredentials::LEGACY_PATH`
   (`/var/tmp/pi-scratch/demo-seed/credentials.txt`) survives as a constant only so the

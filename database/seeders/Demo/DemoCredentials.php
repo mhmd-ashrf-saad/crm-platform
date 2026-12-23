@@ -129,7 +129,7 @@ class DemoCredentials
      */
     public static function path(?string $database = null, ?string $directory = null): string
     {
-        $override = env('DEMO_SEED_CREDENTIALS_PATH');
+        $override = config('sijilna.demo_credentials_path');
 
         if (filled($override)) {
             return rtrim((string) $override, '/');

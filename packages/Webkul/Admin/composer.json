@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-admin",
     "license": "MIT",
+    "description": "Admin panel, navigation, screens and settings UI for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",
@@ -8,15 +9,26 @@
         }
     ],
     "require": {
+        "sijilna/laravel-activity": "^1.0",
         "sijilna/laravel-attribute": "^1.0",
+        "sijilna/laravel-automation": "^1.0",
         "sijilna/laravel-contact": "^1.0",
         "sijilna/laravel-core": "^1.0",
+        "sijilna/laravel-datagrid": "^1.0",
+        "sijilna/laravel-datatransfer": "^1.0",
         "sijilna/laravel-email": "^1.0",
+        "sijilna/laravel-emailtemplate": "^1.0",
+        "sijilna/laravel-googlecontact": "^1.0",
         "sijilna/laravel-lead": "^1.0",
+        "sijilna/laravel-marketing": "^1.0",
         "sijilna/laravel-product": "^1.0",
+        "sijilna/laravel-quote": "^1.0",
         "sijilna/laravel-tag": "^1.0",
         "sijilna/laravel-ui": "^1.0",
-        "sijilna/laravel-user": "^1.0"
+        "sijilna/laravel-user": "^1.0",
+        "sijilna/laravel-warehouse": "^1.0",
+        "sijilna/laravel-webform": "^1.0",
+        "sijilna/laravel-whatsapp": "^1.0"
     },
     "autoload": {
         "psr-4": {

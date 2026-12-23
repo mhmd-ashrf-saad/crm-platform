@@ -24,9 +24,35 @@
 | Keys without a `SIJILNA_BRAND_*` variable are null here and null in the
 | resolved brand; the provider's own `sijilna.*` defaults (set at boot
 | from the resolved values) are what views read.
+|
+| This file also carries non-brand instance settings — `force_https`, the
+| `installer` defaults and the demo keys below. Those are not brand-null
+| values, and the brand resolver never reads them: `force_https` and the
+| installer's application name/URL and database defaults carry fallbacks,
+| while `installer.locale`, `installer.currency` and the demo credentials
+| path are optional nulls filled by the operator or defaulted by the
+| consumer.
 */
 
 return [
+
+    // force_https, installer.app_name/app_url and installer.db.* carry fallbacks; installer.locale, installer.currency and demo_credentials_path are optional nulls.
+    'force_https' => env('APP_FORCE_HTTPS', false),
+
+    'installer' => [
+        'app_name' => env('APP_NAME', 'Sijilna CRM'),
+        'app_url' => env('APP_URL', 'http://localhost:8000'),
+        'locale' => env('APP_LOCALE'),
+        'currency' => env('APP_CURRENCY'),
+        'db' => [
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', ''),
+            'prefix' => env('DB_PREFIX', ''),
+            'username' => env('DB_USERNAME', ''),
+        ],
+    ],
+
     'name' => env('SIJILNA_BRAND_NAME'),
     'name_ar' => env('SIJILNA_BRAND_NAME_AR'),
     'primary_color' => env('SIJILNA_BRAND_PRIMARY_COLOR'),
@@ -56,6 +82,9 @@ return [
     'demo_instance' => (bool) env('SIJILNA_DEMO_INSTANCE', false),
 
     'demo_reset_at' => env('SIJILNA_DEMO_RESET_AT', '03:00'),
+
+    // Whole-path override for DemoCredentials::path(); null or empty uses the database-derived name.
+    'demo_credentials_path' => env('DEMO_SEED_CREDENTIALS_PATH'),
 
     /*
     | Mailer names that cannot deliver a message outside this instance.

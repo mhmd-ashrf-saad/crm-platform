@@ -246,16 +246,18 @@ class Installer extends Command
      */
     protected function askForApplicationDetails()
     {
+        $defaults = $this->promptDefaults();
+
         $this->updateEnvVariable(
             'APP_NAME',
             'Please enter the application name',
-            env('APP_NAME', 'Sijilna CRM')
+            $defaults['APP_NAME']
         );
 
         $this->updateEnvVariable(
             'APP_URL',
             'Please enter the application URL',
-            env('APP_URL', 'http://localhost:8000')
+            $defaults['APP_URL']
         );
 
         $this->envUpdate(
@@ -288,6 +290,8 @@ class Installer extends Command
      */
     protected function askForDatabaseDetails()
     {
+        $defaults = $this->promptDefaults();
+
         $databaseDetails = [
             'DB_CONNECTION' => select(
                 'Please select the database connection',
@@ -296,25 +300,25 @@ class Installer extends Command
 
             'DB_HOST' => text(
                 label: 'Please enter the database host',
-                default: env('DB_HOST', '127.0.0.1'),
+                default: $defaults['DB_HOST'],
                 required: true
             ),
 
             'DB_PORT' => text(
                 label: 'Please enter the database port',
-                default: env('DB_PORT', '3306'),
+                default: $defaults['DB_PORT'],
                 required: true
             ),
 
             'DB_DATABASE' => text(
                 label: 'Please enter the database name',
-                default: env('DB_DATABASE', ''),
+                default: $defaults['DB_DATABASE'],
                 required: true
             ),
 
             'DB_PREFIX' => text(
                 label: 'Please enter the database prefix',
-                default: env('DB_PREFIX', ''),
+                default: $defaults['DB_PREFIX'],
                 hint: 'or press enter to continue',
                 validate: function ($value) {
                     $input = strlen($value);
@@ -336,7 +340,7 @@ class Installer extends Command
 
             'DB_USERNAME' => text(
                 label: 'Please enter your database username',
-                default: env('DB_USERNAME', ''),
+                default: $defaults['DB_USERNAME'],
                 required: true
             ),
 
@@ -427,7 +431,10 @@ class Installer extends Command
             $this->info('-----------------------------');
             $this->info('Congratulations!');
             $this->info('The installation has been finished and you can now use Sijilna.');
-            $this->info('Go to '.env('APP_URL').'/admin/dashboard'.' and authenticate with:');
+
+            $appUrl = config('app.url') ?: config('sijilna.installer.app_url');
+
+            $this->info('Go to '.$appUrl.'/admin/dashboard'.' and authenticate with:');
             $this->info('Email: '.$adminEmail);
             $this->info('Password: the one you just set.');
             $this->info('Cheers!');
@@ -600,17 +607,27 @@ class Installer extends Command
         $this->envUpdate($key, $input ?: $defaultValue);
     }
 
-    /**
-     * Method for asking choice based on the list of options.
-     *
-     * @return string
-     */
+    protected function promptDefaults(): array
+    {
+        return [
+            'APP_NAME' => (string) config('sijilna.installer.app_name', 'Sijilna CRM'),
+            'APP_URL' => (string) config('sijilna.installer.app_url', 'http://localhost:8000'),
+            'APP_LOCALE' => config('sijilna.installer.locale'),
+            'APP_CURRENCY' => config('sijilna.installer.currency'),
+            'DB_HOST' => (string) config('sijilna.installer.db.host', '127.0.0.1'),
+            'DB_PORT' => (string) config('sijilna.installer.db.port', '3306'),
+            'DB_DATABASE' => (string) config('sijilna.installer.db.database', ''),
+            'DB_PREFIX' => (string) config('sijilna.installer.db.prefix', ''),
+            'DB_USERNAME' => (string) config('sijilna.installer.db.username', ''),
+        ];
+    }
+
     protected function updateEnvChoice(string $key, string $question, array $choices)
     {
         $choice = select(
             label: $question,
             options: $choices,
-            default: env($key)
+            default: $this->promptDefaults()[$key] ?? null
         );
 
         $this->envUpdate($key, $choice);

@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-tag",
     "license": "MIT",
+    "description": "Tagging for Sijilna CRM records.",
     "authors": [
         {
             "name": "Jitendra Singh",

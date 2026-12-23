@@ -1,13 +1,15 @@
 {
     "name": "sijilna/laravel-installer",
     "license": "MIT",
-    "description": "Installer package",
+    "description": "Web and console installer for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"
         }
     ],
-    "require": {},
+    "require": {
+        "sijilna/laravel-core": "^1.0"
+    },
     "autoload": {
         "psr-4": {
             "Webkul\\Installer\\": "src/"

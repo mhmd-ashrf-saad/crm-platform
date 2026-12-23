@@ -170,14 +170,13 @@ function demoLeadTitles(): array
 }
 
 beforeEach(function () {
-    $_ENV['DEMO_SEED_CREDENTIALS_PATH'] = demoCredentialsPath();
-    $_SERVER['DEMO_SEED_CREDENTIALS_PATH'] = demoCredentialsPath();
+    config(['sijilna.demo_credentials_path' => demoCredentialsPath()]);
 
     seedInstallerReferenceData();
 });
 
 afterEach(function () {
-    unset($_ENV['DEMO_SEED_CREDENTIALS_PATH'], $_SERVER['DEMO_SEED_CREDENTIALS_PATH']);
+    config(['sijilna.demo_credentials_path' => null]);
 
     $path = demoCredentialsPath();
 
@@ -639,7 +638,7 @@ it('binds the credentials file to the database it describes', function () {
      * The default directory holds the file a live instance is using right now, so a test that writes
      * and deletes there would re-execute the defect against the directory this feature protects.
      */
-    unset($_ENV['DEMO_SEED_CREDENTIALS_PATH'], $_SERVER['DEMO_SEED_CREDENTIALS_PATH']);
+    config(['sijilna.demo_credentials_path' => null]);
 
     $directory = demoCredentialsDirectory();
     $default = config('database.default');
@@ -664,8 +663,7 @@ it('binds the credentials file to the database it describes', function () {
      * arguments — so the override is pointed at the path this derivation just produced. The run then
      * writes exactly the file the operator would get, in the directory this test owns.
      */
-    $_ENV['DEMO_SEED_CREDENTIALS_PATH'] = $currentPath;
-    $_SERVER['DEMO_SEED_CREDENTIALS_PATH'] = $currentPath;
+    config(['sijilna.demo_credentials_path' => $currentPath]);
 
     $sentinel = '# sentinel: another database\'s credentials'.PHP_EOL;
 
@@ -750,7 +748,7 @@ it('gives every database its own filename, and keeps the current one for a safe 
      * Nothing is written here: the derivation is pure, which is what lets it be checked against a
      * directory that is never created.
      */
-    unset($_ENV['DEMO_SEED_CREDENTIALS_PATH'], $_SERVER['DEMO_SEED_CREDENTIALS_PATH']);
+    config(['sijilna.demo_credentials_path' => null]);
 
     $directory = demoCredentialsDirectory();
 

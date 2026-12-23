@@ -87,7 +87,7 @@ class BrandingServiceProvider extends ServiceProvider
      */
     protected function forceHttpsScheme(): void
     {
-        if (! filter_var(env('APP_FORCE_HTTPS', false), FILTER_VALIDATE_BOOL)) {
+        if (! filter_var(config('sijilna.force_https', false), FILTER_VALIDATE_BOOL)) {
             return;
         }
 

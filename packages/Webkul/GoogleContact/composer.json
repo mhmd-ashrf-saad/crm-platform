@@ -1,0 +1,29 @@
+{
+    "name": "sijilna/laravel-googlecontact",
+    "license": "MIT",
+    "description": "Google Contacts synchronization for Sijilna CRM.",
+    "authors": [
+        {
+            "name": "Sijilna"
+        }
+    ],
+    "require": {
+        "sijilna/laravel-contact": "^1.0",
+        "sijilna/laravel-core": "^1.0",
+        "sijilna/laravel-user": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\GoogleContact\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\GoogleContact\\Providers\\GoogleContactServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

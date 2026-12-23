@@ -1,0 +1,30 @@
+{
+    "name": "sijilna/laravel-warehouse",
+    "license": "MIT",
+    "description": "Warehouses and inventory locations for Sijilna CRM.",
+    "authors": [
+        {
+            "name": "Sijilna"
+        }
+    ],
+    "require": {
+        "sijilna/laravel-activity": "^1.0",
+        "sijilna/laravel-attribute": "^1.0",
+        "sijilna/laravel-core": "^1.0",
+        "sijilna/laravel-tag": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Warehouse\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\Warehouse\\Providers\\WarehouseServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

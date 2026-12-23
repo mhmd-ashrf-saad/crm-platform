@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-attribute",
     "license": "MIT",
+    "description": "Custom attribute definitions and values for Sijilna CRM entities.",
     "authors": [
         {
             "name": "Jitendra Singh",
@@ -8,6 +9,7 @@
         }
     ],
     "require": {
+        "sijilna/laravel-activity": "^1.0",
         "sijilna/laravel-core": "^1.0"
     },
     "autoload": {
