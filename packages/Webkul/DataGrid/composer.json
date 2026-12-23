@@ -1,0 +1,26 @@
+{
+    "name": "sijilna/laravel-datagrid",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sijilna"
+        }
+    ],
+    "require": {
+        "sijilna/laravel-core": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\DataGrid\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\DataGrid\\Providers\\DataGridServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

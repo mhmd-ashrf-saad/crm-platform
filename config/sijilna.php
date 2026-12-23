@@ -27,6 +27,22 @@
 */
 
 return [
+    'force_https' => env('APP_FORCE_HTTPS', false),
+
+    'installer' => [
+        'app_name' => env('APP_NAME', 'Sijilna CRM'),
+        'app_url' => env('APP_URL', 'http://localhost:8000'),
+        'locale' => env('APP_LOCALE'),
+        'currency' => env('APP_CURRENCY'),
+        'db' => [
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', ''),
+            'prefix' => env('DB_PREFIX', ''),
+            'username' => env('DB_USERNAME', ''),
+        ],
+    ],
+
     'name' => env('SIJILNA_BRAND_NAME'),
     'name_ar' => env('SIJILNA_BRAND_NAME_AR'),
     'primary_color' => env('SIJILNA_BRAND_PRIMARY_COLOR'),

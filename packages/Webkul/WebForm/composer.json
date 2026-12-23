@@ -7,7 +7,14 @@
             "email": "jitendra@webkul.com"
         }
     ],
-    "require": {},
+    "require": {
+        "sijilna/laravel-attribute": "^1.0",
+        "sijilna/laravel-contact": "^1.0",
+        "sijilna/laravel-core": "^1.0",
+        "sijilna/laravel-datagrid": "^1.0",
+        "sijilna/laravel-lead": "^1.0",
+        "sijilna/laravel-user": "^1.0"
+    },
     "autoload": {
         "psr-4": {
             "Webkul\\WebForm\\": "src/"
