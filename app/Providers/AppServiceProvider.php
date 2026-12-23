@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api-tokens', function (Request $request) {
-            $tokenId = $request->user()?->currentAccessToken()?->id;
+            // Stateful session requests carry a TransientToken, which has no id.
+            $token = $request->user()?->currentAccessToken();
+            $tokenId = $token instanceof PersonalAccessToken ? $token->id : null;
 
             return Limit::perMinute(60)->by($tokenId ? 'token:'.$tokenId : 'ip:'.$request->ip());
         });
