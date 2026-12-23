@@ -100,13 +100,19 @@
                                 @endif
 
                                 <!-- Id -->
-                                <p role="gridcell">@{{ record.id }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.id }}</p>
+                                </div>
 
                                 <!-- Name -->
-                                <p role="gridcell">@{{ record.name }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.name }}</p>
+                                </div>
 
                                 <!-- Subject -->
-                                <p role="gridcell">@{{ record.subject }}</p>
+                                <div role="gridcell">
+                                    <p>@{{ record.subject }}</p>
+                                </div>
 
                                 <!-- Status -->
                                 <span
