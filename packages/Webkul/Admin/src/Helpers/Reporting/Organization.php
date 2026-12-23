@@ -4,7 +4,7 @@ namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\Reporting\OrganizationReportingQuery;
 use Webkul\Contact\Repositories\OrganizationRepository;
 
 class Organization extends AbstractReporting
@@ -14,8 +14,10 @@ class Organization extends AbstractReporting
      *
      * @return void
      */
-    public function __construct(protected OrganizationRepository $organizationRepository)
-    {
+    public function __construct(
+        protected OrganizationRepository $organizationRepository,
+        protected OrganizationReportingQuery $reportingQuery
+    ) {
         parent::__construct();
     }
 
@@ -52,20 +54,7 @@ class Organization extends AbstractReporting
      */
     public function getTopOrganizationsByRevenue($limit = null): Collection
     {
-        $tablePrefix = DB::getTablePrefix();
-
-        $items = $this->organizationRepository
-            ->resetModel()
-            ->leftJoin('persons', 'organizations.id', '=', 'persons.organization_id')
-            ->leftJoin('leads', 'persons.id', '=', 'leads.person_id')
-            ->select('*', 'persons.id as id')
-            ->addSelect(DB::raw('SUM('.$tablePrefix.'leads.lead_value) as revenue'))
-            ->whereBetween('leads.closed_at', [$this->startDate, $this->endDate])
-            ->having(DB::raw('SUM('.$tablePrefix.'leads.lead_value)'), '>', 0)
-            ->groupBy('organization_id')
-            ->orderBy('revenue', 'DESC')
-            ->limit($limit)
-            ->get();
+        $items = $this->reportingQuery->topOrganizationsByRevenue($this->startDate, $this->endDate, $limit);
 
         $items = $items->map(function ($item) {
             return [

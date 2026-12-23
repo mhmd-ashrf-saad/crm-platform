@@ -3,21 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\SourceQuery;
 use Webkul\DataGrid\DataGrid;
 
 class SourceDataGrid extends DataGrid
 {
+    public function __construct(protected SourceQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('lead_sources')
-            ->addSelect(
-                'lead_sources.id',
-                'lead_sources.name'
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'lead_sources.id');
 

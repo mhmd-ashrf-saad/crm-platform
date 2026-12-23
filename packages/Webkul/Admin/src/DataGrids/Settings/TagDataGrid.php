@@ -3,29 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\TagQuery;
 use Webkul\DataGrid\DataGrid;
 
 class TagDataGrid extends DataGrid
 {
+    public function __construct(protected TagQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('tags')
-            ->addSelect(
-                'tags.id',
-                'tags.name',
-                'tags.color',
-                'tags.created_at',
-                'users.name as user_name',
-            )
-            ->leftJoin('users', 'tags.user_id', '=', 'users.id');
-
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->whereIn('tags.user_id', $userIds);
-        }
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'tags.id');
         $this->addFilter('name', 'tags.name');

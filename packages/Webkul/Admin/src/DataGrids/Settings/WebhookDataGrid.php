@@ -3,24 +3,20 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\WebhookQuery;
 use Webkul\Automation\Helpers\Entity;
 use Webkul\DataGrid\DataGrid;
 
 class WebhookDataGrid extends DataGrid
 {
+    public function __construct(protected WebhookQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('webhooks')
-            ->addSelect(
-                'webhooks.id',
-                'webhooks.name',
-                'webhooks.entity_type',
-                'webhooks.end_point',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'webhooks.id');
         $this->addFilter('entity_type', 'webhooks.entity_type');

@@ -3,38 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\RoleQuery;
 use Webkul\DataGrid\DataGrid;
 
 class RoleDataGrid extends DataGrid
 {
+    public function __construct(protected RoleQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('roles')
-            ->addSelect(
-                'roles.id',
-                'roles.name',
-                'roles.description',
-                'roles.permission_type'
-            );
-
-        /**
-         * Scope the listing to the acting user's data scope. A `global` scope (or a full
-         * administrator) returns null and sees every role; a `group` scope sees the roles created
-         * within their group; an `individual` scope sees only the roles they created. In every case
-         * the user's own assigned role is included, so they can always see the role they belong to.
-         */
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $ownRoleId = auth()->guard('user')->user()?->role_id;
-
-            $queryBuilder->where(function ($query) use ($userIds, $ownRoleId) {
-                $query->whereIn('roles.created_by', $userIds)
-                    ->orWhere('roles.id', $ownRoleId);
-            });
-        }
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'roles.id');
         $this->addFilter('name', 'roles.name');

@@ -3,7 +3,7 @@
 namespace Webkul\Admin\Helpers\Reporting;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\Reporting\LeadReportingQuery;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Lead\Repositories\PipelineRepository;
 use Webkul\Lead\Repositories\StageRepository;
@@ -43,7 +43,8 @@ class Lead extends AbstractReporting
     public function __construct(
         protected LeadRepository $leadRepository,
         protected StageRepository $stageRepository,
-        protected PipelineRepository $pipelineRepository
+        protected PipelineRepository $pipelineRepository,
+        protected LeadReportingQuery $reportingQuery
     ) {
         $this->pipeline = request('pipeline_id')
             ? $this->pipelineRepository->find(request('pipeline_id'))
@@ -307,17 +308,11 @@ class Lead extends AbstractReporting
      */
     public function getTotalWonLeadValueBySources()
     {
-        return $this->leadRepository
-            ->resetModel()
-            ->select(
-                'lead_sources.name',
-                DB::raw('SUM(lead_value) as total')
-            )
-            ->leftJoin('lead_sources', 'leads.lead_source_id', '=', 'lead_sources.id')
-            ->whereIn('lead_pipeline_stage_id', $this->wonStageIds)
-            ->whereBetween('leads.created_at', [$this->startDate, $this->endDate])
-            ->groupBy('lead_source_id')
-            ->get();
+        return $this->reportingQuery->wonLeadValueBySources(
+            $this->wonStageIds,
+            $this->startDate,
+            $this->endDate
+        );
     }
 
     /**
@@ -325,17 +320,11 @@ class Lead extends AbstractReporting
      */
     public function getTotalWonLeadValueByTypes()
     {
-        return $this->leadRepository
-            ->resetModel()
-            ->select(
-                'lead_types.name',
-                DB::raw('SUM(lead_value) as total')
-            )
-            ->leftJoin('lead_types', 'leads.lead_type_id', '=', 'lead_types.id')
-            ->whereIn('lead_pipeline_stage_id', $this->wonStageIds)
-            ->whereBetween('leads.created_at', [$this->startDate, $this->endDate])
-            ->groupBy('lead_type_id')
-            ->get();
+        return $this->reportingQuery->wonLeadValueByTypes(
+            $this->wonStageIds,
+            $this->startDate,
+            $this->endDate
+        );
     }
 
     /**
@@ -343,19 +332,12 @@ class Lead extends AbstractReporting
      */
     public function getOpenLeadsByStates()
     {
-        return $this->leadRepository
-            ->resetModel()
-            ->select(
-                'lead_pipeline_stages.name',
-                DB::raw('COUNT(lead_value) as total')
-            )
-            ->leftJoin('lead_pipeline_stages', 'leads.lead_pipeline_stage_id', '=', 'lead_pipeline_stages.id')
-            ->whereNotIn('lead_pipeline_stage_id', $this->wonStageIds)
-            ->whereNotIn('lead_pipeline_stage_id', $this->lostStageIds)
-            ->whereBetween('leads.created_at', [$this->startDate, $this->endDate])
-            ->groupBy('lead_pipeline_stage_id')
-            ->orderByDesc('total')
-            ->get();
+        return $this->reportingQuery->openLeadsByStates(
+            $this->wonStageIds,
+            $this->lostStageIds,
+            $this->startDate,
+            $this->endDate
+        );
     }
 
     /**
@@ -373,21 +355,15 @@ class Lead extends AbstractReporting
 
         $intervals = $this->generateTimeIntervals($startDate, $endDate, $period);
 
-        $groupColumn = $this->getGroupColumn($dateColumn, $period);
+        $results = $this->reportingQuery->overTimeStats(
+            $this->stageIds,
+            $startDate,
+            $endDate,
+            $valueColumn,
+            $dateColumn,
+            $period
+        );
 
-        $query = $this->leadRepository
-            ->resetModel()
-            ->select(
-                DB::raw("$groupColumn AS date"),
-                DB::raw('COUNT(DISTINCT id) AS count'),
-                DB::raw('SUM('.\DB::getTablePrefix()."$valueColumn) AS total")
-            )
-            ->whereIn('lead_pipeline_stage_id', $this->stageIds)
-            ->whereBetween($dateColumn, [$startDate, $endDate])
-            ->groupBy(DB::raw($groupColumn))
-            ->orderBy(DB::raw($groupColumn));
-
-        $results = $query->get();
         $resultLookup = $results->keyBy('date');
 
         $stats = [];
@@ -444,28 +420,6 @@ class Lead extends AbstractReporting
         return $intervals;
     }
 
-    /**
-     * Get the SQL group column based on period
-     */
-    protected function getGroupColumn(string $dateColumn, string $period): string
-    {
-        switch ($period) {
-            case 'day':
-                return "DATE($dateColumn)";
-            case 'week':
-                return "DATE_FORMAT($dateColumn, '%Y-%u')";
-            case 'month':
-                return "DATE_FORMAT($dateColumn, '%Y-%m')";
-            case 'year':
-                return "YEAR($dateColumn)";
-            default:
-                return "DATE($dateColumn)";
-        }
-    }
-
-    /**
-     * Format date for grouping key
-     */
     protected function formatDateForGrouping(Carbon $date, string $period): string
     {
         switch ($period) {

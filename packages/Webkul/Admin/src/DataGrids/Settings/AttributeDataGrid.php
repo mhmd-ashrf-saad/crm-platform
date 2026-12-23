@@ -3,28 +3,20 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\AttributeQuery;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\DataGrid\DataGrid;
 
 class AttributeDataGrid extends DataGrid
 {
+    public function __construct(protected AttributeQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('attributes')
-            ->select(
-                'attributes.id',
-                'attributes.code',
-                'attributes.name',
-                'attributes.type',
-                'attributes.entity_type',
-                'attributes.quick_add',
-                'attributes.is_user_defined as attribute_type'
-            )
-            ->where('entity_type', '<>', 'locations');
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'attributes.id');
         $this->addFilter('type', 'attributes.type');

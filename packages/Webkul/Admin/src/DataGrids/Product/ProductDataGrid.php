@@ -3,8 +3,8 @@
 namespace Webkul\Admin\DataGrids\Product;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Webkul\Admin\DataGrids\Concerns\FormatsMoneyCells;
+use Webkul\Admin\Queries\DataGrid\ProductQuery;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Tag\Repositories\TagRepository;
 
@@ -12,40 +12,22 @@ class ProductDataGrid extends DataGrid
 {
     use FormatsMoneyCells;
 
+    public function __construct(protected ProductQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $tablePrefix = DB::getTablePrefix();
-
-        $queryBuilder = DB::table('products')
-            ->leftJoin('product_inventories', 'products.id', '=', 'product_inventories.product_id')
-            ->leftJoin('product_tags', 'products.id', '=', 'product_tags.product_id')
-            ->leftJoin('tags', 'tags.id', '=', 'product_tags.tag_id')
-            ->select(
-                'products.id',
-                'products.sku',
-                'products.name',
-                'products.price',
-                'tags.name as tag_name',
-            )
-            ->addSelect(DB::raw('SUM('.$tablePrefix.'product_inventories.in_stock) as total_in_stock'))
-            ->addSelect(DB::raw('SUM('.$tablePrefix.'product_inventories.allocated) as total_allocated'))
-            ->addSelect(DB::raw('SUM('.$tablePrefix.'product_inventories.in_stock - '.$tablePrefix.'product_inventories.allocated) as total_on_hand'))
-            ->groupBy('products.id');
-
-        if (request()->route('id')) {
-            $queryBuilder->where('product_inventories.warehouse_id', request()->route('id'));
-        }
+        $queryBuilder = $this->query->build(request()->route('id'));
 
         $this->addFilter('id', 'products.id');
         $this->addFilter('sku', 'products.sku');
         $this->addFilter('name', 'products.name');
         $this->addFilter('price', 'products.price');
-        $this->addFilter('total_in_stock', DB::raw('SUM('.$tablePrefix.'product_inventories.in_stock'));
-        $this->addFilter('total_allocated', DB::raw('SUM('.$tablePrefix.'product_inventories.allocated'));
-        $this->addFilter('total_on_hand', DB::raw('SUM('.$tablePrefix.'product_inventories.in_stock - '.$tablePrefix.'product_inventories.allocated'));
+        $this->addFilter('total_in_stock', $this->query->totalInStockExpression());
+        $this->addFilter('total_allocated', $this->query->totalAllocatedExpression());
+        $this->addFilter('total_on_hand', $this->query->totalOnHandExpression());
         $this->addFilter('tag_name', 'tags.name');
 
         return $queryBuilder;

@@ -17,7 +17,7 @@ use Webkul\DataTransfer\Helpers\Importers\AbstractImporter;
 use Webkul\DataTransfer\Helpers\Sources\AbstractSource;
 use Webkul\DataTransfer\Helpers\Sources\CSV as CSVSource;
 use Webkul\DataTransfer\Helpers\Sources\Excel as ExcelSource;
-use Webkul\DataTransfer\Repositories\ImportBatchRepository;
+use Webkul\DataTransfer\Queries\ImportBatchSummaryQuery;
 use Webkul\DataTransfer\Repositories\ImportRepository;
 
 class Import
@@ -108,8 +108,8 @@ class Import
      */
     public function __construct(
         protected ImportRepository $importRepository,
-        protected ImportBatchRepository $importBatchRepository,
-        protected Error $errorHelper
+        protected Error $errorHelper,
+        protected ImportBatchSummaryQuery $summaryQuery
     ) {}
 
     /**
@@ -358,16 +358,7 @@ class Import
      */
     public function completed(): void
     {
-        $summary = $this->importBatchRepository
-            ->select(
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."created"\'))) AS created'),
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."updated"\'))) AS updated'),
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."deleted"\'))) AS deleted'),
-            )
-            ->where('import_id', $this->import->id)
-            ->groupBy('import_id')
-            ->first()
-            ->toArray();
+        $summary = $this->summaryQuery->summaryForImport($this->import->id);
 
         $import = $this->importRepository->update([
             'state' => self::STATE_COMPLETED,
@@ -393,17 +384,7 @@ class Import
             ? round($completed / $total * 100)
             : 0;
 
-        $summary = $this->importBatchRepository
-            ->select(
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."created"\'))) AS created'),
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."updated"\'))) AS updated'),
-                DB::raw('SUM(json_unquote(json_extract(summary, \'$."deleted"\'))) AS deleted'),
-            )
-            ->where('import_id', $this->import->id)
-            ->where('state', $state)
-            ->groupBy('import_id')
-            ->first()
-            ?->toArray();
+        $summary = $this->summaryQuery->summaryForImportState($this->import->id, $state);
 
         return [
             'batches' => [

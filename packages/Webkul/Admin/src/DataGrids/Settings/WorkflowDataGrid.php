@@ -3,21 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\WorkflowQuery;
 use Webkul\DataGrid\DataGrid;
 
 class WorkflowDataGrid extends DataGrid
 {
+    public function __construct(protected WorkflowQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('workflows')
-            ->addSelect(
-                'workflows.id',
-                'workflows.name'
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'workflows.id');
 

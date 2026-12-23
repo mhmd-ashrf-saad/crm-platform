@@ -3,21 +3,19 @@
 namespace Webkul\WebForm\DataGrids;
 
 use Illuminate\Contracts\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
+use Webkul\WebForm\Queries\WebFormQuery;
 
 class WebFormDataGrid extends DataGrid
 {
+    public function __construct(protected WebFormQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('web_forms')
-            ->addSelect(
-                'web_forms.id',
-                'web_forms.title',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'web_forms.id');
 
