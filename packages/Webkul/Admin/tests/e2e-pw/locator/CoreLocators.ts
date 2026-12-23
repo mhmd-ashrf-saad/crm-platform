@@ -712,7 +712,7 @@ export default class CoreLocators {
             /**
              * Matched by class only, on whatever element carries it, because the legacy grids in
              * this checkout do not agree on the tag. The events grid renders
-             * `<input class="peer hidden"><span class="icon-checkbox-outline">` inside a label,
+             * `<input class="peer sr-only"><span class="icon-checkbox-outline">` inside a label,
              * while other grids put the class on the `<label>` itself. Clicking the element that
              * carries the class toggles the input in both shapes.
              */

@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Webkul\Product\Models\Product;
+use Webkul\WebForm\Models\WebForm;
 
 uses(DatabaseTransactions::class);
 
@@ -194,7 +195,153 @@ it('renders grid rows and keyboard-operable card actions on every legacy datagri
             expect($action->getAttribute('@keydown.enter.prevent'))->toBe($activation);
             expect($action->getAttribute('@keydown.space.prevent'))->toBe($activation);
         }
+
+        expect($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+
+        $rowInputs = $xpath->query('//input[@type="checkbox" and contains(concat(" ", normalize-space(@class), " "), " peer sr-only ") and @aria-label="'.trans('admin::app.components.datagrid.table.select-record').'"]');
+
+        expect($rowInputs->length)->toBeGreaterThan(0);
     }
+});
+
+it('renders filter and mass-action toolbar controls as keyboard-operable buttons', function () {
+    $html = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/settings/users')
+        ->assertOk()
+        ->getContent();
+
+    $filter = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-datagrid-filter-template'));
+
+    $trigger = $filter->query('//button[@type="button" and @data-testid="datagrid.filters.toggle"]');
+    expect($trigger->length)->toBe(1);
+
+    expect($filter->query('//button[@type="button" and @*[name()="@click" and .="removeAllAppliedFilters()"]]')->length)->toBe(1);
+    expect($filter->query('//button[@type="button" and @aria-label="'.trans('admin::app.components.datagrid.toolbar.filter.back-btn').'" and @*[name()="@click" and .="backToFilters"]]')->length)->toBe(1);
+    expect($filter->query('//button[@type="button" and @*[name()="@click" and .="applySavedFilter(filter)"]]')->length)->toBe(1);
+    expect($filter->query('//button[@type="button" and @aria-label="'.trans('admin::app.components.datagrid.toolbar.filter.delete-filter').'" and @*[name()="@click.stop" and .="deleteSavedFilter(filter)"]]')->length)->toBe(1);
+    expect($filter->query('//button[@type="button" and @*[name()="@click" and .="removeAppliedColumnAllValues(column.index)"]]')->length)->toBe(8);
+    expect($filter->query('//button[@type="button" and @aria-label="'.trans('admin::app.components.datagrid.filters.remove-filter').'"]')->length)->toBe(12);
+    expect($filter->query('//button[@type="button" and @v-text="option.label"]')->length)->toBe(2);
+
+    $clickOnly = $filter->query('//*[(self::div or self::span or self::i or self::p) and not(@role="menuitem") and @*[starts-with(name(), "@click") and (contains(., "backToFilters") or contains(., "removeAllAppliedFilters") or contains(., "removeAppliedColumnAllValues") or contains(., "removeAppliedColumnValue") or contains(., "removeSavedFilterColumnValue") or contains(., "applySavedFilter") or contains(., "deleteSavedFilter") or contains(., "addFilter") or contains(., "selectOption"))]]');
+
+    expect($clickOnly->length)->toBe(0);
+
+    $searchable = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-datagrid-searchable-dropdown-template'));
+    $options = $searchable->query('//p[@role="menuitem" and @tabindex="0"]');
+    expect($options->length)->toBeGreaterThan(0);
+
+    foreach ($options as $option) {
+        expect($option->getAttribute('@click'))->not->toBe('')
+            ->and($option->getAttribute('@keydown.enter.prevent'))->toBe('$event.currentTarget.click()')
+            ->and($option->getAttribute('@keydown.space.prevent'))->toBe('$event.currentTarget.click()');
+    }
+
+    $massAction = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-datagrid-mass-action-template'));
+
+    $clear = $massAction->query('//button[@type="button" and @aria-label="'.trans('admin::app.components.datagrid.table.clear-selection').'" and @*[name()="@click" and .="massActions.indices = []"]]');
+    expect($clear->length)->toBe(1);
+    expect($massAction->query('//*[(self::i or self::span) and @*[starts-with(name(), "@click")]]')->length)->toBe(0);
+
+    $items = $massAction->query('//a[@role="menuitem"]');
+    expect($items->length)->toBeGreaterThan(0);
+
+    foreach ($items as $item) {
+        expect($item->getAttribute('@keydown.enter.prevent'))->toBe('$event.currentTarget.click()')
+            ->and($item->getAttribute('@keydown.space.prevent'))->toBe('$event.currentTarget.click()');
+    }
+});
+
+it('renders the accordion header as a native button wired to its panel', function () {
+    $html = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/settings/users')
+        ->assertOk()
+        ->getContent();
+
+    $filter = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-datagrid-filter-template'));
+
+    $toggles = $filter->query('//button[@type="button" and @*[name()="@click" and .="toggle"] and @*[name()=":aria-expanded" and contains(., "isOpen")] and @*[name()=":aria-controls" and .="contentId"]]');
+
+    expect($toggles->length)->toBe(2);
+    expect($filter->query('//*[(self::span or self::div) and @*[name()="@click" and .="toggle"]]')->length)->toBe(0);
+    expect($filter->query('//*[@*[name()=":id" and .="contentId"] and @v-show="isOpen"]')->length)->toBe(2);
+
+    $accordion = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-accordion-template'));
+
+    foreach (['header', 'content'] as $slot) {
+        expect($accordion->query('//slot[@name="'.$slot.'" and @*[name()=":contentid" and .="contentId"]]')->length)->toBe(1);
+    }
+});
+
+it('renders remaining hidden peer controls as focusable sr-only inputs with accessible names', function () {
+    $tree = file_get_contents(dirname(__DIR__, 2).'/packages/Webkul/Admin/src/Resources/views/components/tree/checkbox.blade.php');
+
+    expect($tree)->toContain('class="peer sr-only"')->not->toContain('peer hidden');
+
+    $radioHtml = (string) $this->blade('<x-admin::tree.radio />@stack(\'scripts\')');
+    $radioXPath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($radioHtml, 'v-tree-radio-template'));
+    $radioInput = $radioXPath->query('//input[@type="radio"]')->item(0);
+
+    expect($radioInput)->not->toBeNull();
+    expect($radioInput->getAttribute('class'))->toContain('peer sr-only')->not->toContain('hidden');
+    expect($radioXPath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+    expect($radioXPath->query('//label[@*[name()=":for" and .="id"]]//input[@type="radio"]')->length)->toBe(1);
+
+    $rolesHtml = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/settings/roles/create')->assertOk()->getContent();
+    $rolesXPath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($rolesHtml, 'v-tree-checkbox-template'));
+
+    expect($rolesXPath->query('//input[@type="checkbox" and contains(concat(" ", normalize-space(@class), " "), " peer sr-only ")]')->length)->toBe(1);
+    expect($rolesXPath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+
+    $isDone = view('admin::activities.datagrid.is-done', ['row' => (object) ['id' => 1, 'is_done' => false]])->render();
+    $isDoneXPath = keyboardAccessibilityXPath($isDone);
+    $isDoneInput = $isDoneXPath->query('//input[@type="checkbox"]')->item(0);
+
+    expect($isDoneInput)->not->toBeNull();
+    expect($isDoneInput->getAttribute('class'))->toContain('peer sr-only')->not->toContain('hidden');
+    expect($isDoneInput->getAttribute('aria-label'))->toBe(trans('admin::app.activities.index.datagrid.is_done'));
+    expect($isDoneXPath->query('//input/following-sibling::span[contains(@class, "peer-checked:")]')->length)->toBe(1);
+
+    $pages = [
+        '/admin/settings/web-forms/create' => ['v-webform-template', 'admin::app.settings.attributes.create.is-required'],
+        '/admin/settings/users' => ['users-settings-template', 'admin::app.components.datagrid.table.select-record'],
+    ];
+
+    foreach ($pages as $url => [$templateId, $labelKey]) {
+        $html = $this->actingAs(getDefaultAdmin(), 'user')->get($url)->assertOk()->getContent();
+        $xpath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, $templateId));
+
+        expect($xpath->query('//input[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+        expect($xpath->query('//input[@type="checkbox" and contains(concat(" ", normalize-space(@class), " "), " peer sr-only ") and @aria-label="'.trans($labelKey).'"]')->length)->toBeGreaterThan(0);
+    }
+
+    $webForm = WebForm::create([
+        'form_id' => bin2hex(random_bytes(8)),
+        'title' => 'Keyboard web form',
+        'submit_button_label' => 'Send',
+        'submit_success_action' => 'message',
+        'submit_success_content' => 'Thanks.',
+        'create_lead' => 1,
+    ]);
+
+    $webFormEditHtml = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get(route('admin.settings.web_forms.edit', $webForm->id))
+        ->assertOk()
+        ->getContent();
+    $webFormXPath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($webFormEditHtml, 'v-webform-template'));
+
+    expect($webFormXPath->query('//input[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+    expect($webFormXPath->query('//input[@type="checkbox" and contains(concat(" ", normalize-space(@class), " "), " peer sr-only ") and @aria-label="'.trans('admin::app.settings.attributes.create.is-required').'"]')->length)->toBeGreaterThan(0);
+
+    $cardSettingsHtml = (string) $this->blade("@include('admin::leads.index.kanban.card-settings')@stack('scripts')");
+    $cardSettingsXPath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($cardSettingsHtml, 'v-kanban-card-settings-template'));
+    $cardInput = $cardSettingsXPath->query('//input[@type="checkbox"]')->item(0);
+
+    expect($cardInput)->not->toBeNull();
+    expect($cardInput->getAttribute('class'))->toContain('peer sr-only')->not->toContain('hidden');
+    expect($cardInput->getAttribute(':aria-label'))->toBe('field.label');
+    expect($cardSettingsXPath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+    expect($cardSettingsHtml)->toContain(trans('admin::app.leads.index.kanban.toolbar.card-settings.contact-person'));
 });
 
 it('makes pagination controls and column settings keyboard-operable', function () {

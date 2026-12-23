@@ -134,7 +134,8 @@
                                                 :name="`mass_action_select_record_${record[available.meta.primary_column]}`"
                                                 :value="record[available.meta.primary_column]"
                                                 :id="`mass_action_select_record_${record[available.meta.primary_column]}`"
-                                                class="peer hidden"
+                                                class="peer sr-only"
+                                                aria-label="@lang('admin::app.components.datagrid.table.select-record')"
                                                 v-model="applied.massActions.indices"
                                             >
     

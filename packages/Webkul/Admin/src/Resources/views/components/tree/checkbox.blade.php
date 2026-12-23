@@ -12,7 +12,7 @@
                 :name="[name + '[]']"
                 :value="value"
                 :id="id"
-                class="peer hidden"
+                class="peer sr-only"
                 :checked="isActive"
                 @change="inputChanged()"
             />

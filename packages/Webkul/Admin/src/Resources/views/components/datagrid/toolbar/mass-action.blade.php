@@ -72,10 +72,13 @@
                     @{{ available.massActions.find(action => action.icon === 'icon-delete')?.title }}
                 </button>
 
-                <i 
+                <button
+                    type="button"
                     class="icon-cross-large cursor-pointer rounded-md p-1 text-2xl text-gray-600 transition-all hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                    aria-label="@lang('admin::app.components.datagrid.table.clear-selection')"
                     @click="massActions.indices = []"
-                ></i>
+                >
+                </button>
             </div>
         </slot>
     </script>

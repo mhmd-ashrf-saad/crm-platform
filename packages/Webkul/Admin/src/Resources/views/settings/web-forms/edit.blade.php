@@ -482,7 +482,8 @@
                                                         :name="'attributes[' + element.id + '][is_required]'"
                                                         :id="'attributes[' + element.id + '][is_required]'"
                                                         :value="1"
-                                                        class="peer hidden"
+                                                        class="peer sr-only"
+                                                        aria-label="@lang('admin::app.settings.attributes.create.is-required')"
                                                         :checked="element.is_required"
                                                         :disabled="['name', 'emails'].includes(element['attribute']['code'])"
                                                     >

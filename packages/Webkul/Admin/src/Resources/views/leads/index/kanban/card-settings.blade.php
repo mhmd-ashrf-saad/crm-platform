@@ -42,7 +42,8 @@
                             type="checkbox"
                             :id="'card-field-' + field.key"
                             :checked="fields[field.key]"
-                            class="peer hidden"
+                            class="peer sr-only"
+                            :aria-label="field.label"
                             @change="toggleField(field.key)"
                         />
 
