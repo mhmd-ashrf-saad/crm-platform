@@ -8,6 +8,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Sentry\Laravel\Integration;
 use Webkul\Installer\Http\Middleware\CanInstall;
@@ -58,6 +60,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
         ]);
+
+        $middleware->alias([
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+        ]);
+
+        // Non-JSON API requests must not be sent through the default route('login') redirect.
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('api/*') ? null : route('admin.session.create')
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // v4 drops the SDK's own listeners and leaves unhandled exceptions to the
@@ -66,4 +78,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // An unhealthy dependency is an ops signal Kuma already pages for, not a defect to fix.
         $exceptions->dontReport(UnhealthyDependency::class);
+
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->expectsJson() || $request->is('api/*')
+        );
     })->create();

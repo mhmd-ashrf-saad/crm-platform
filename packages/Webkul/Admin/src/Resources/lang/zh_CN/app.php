@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'API 令牌',
         'whatsapp' => 'WhatsApp',
         'help' => '帮助',
         'leads' => '线索',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'API 令牌',
+                'create-btn' => '创建令牌',
+                'create-success' => 'API 令牌创建成功。',
+                'revoke-success' => 'API 令牌已撤销。',
+                'empty' => '暂无 API 令牌。',
+                'token-created' => '请立即复制此令牌；它将不会再次显示：',
+                'name' => '名称',
+                'abilities' => '权限',
+                'created-at' => '创建时间',
+                'last-used' => '最后使用',
+                'expires-at' => '过期时间',
+                'never' => '永不过期',
+                'revoke' => '撤销',
+            ],
+            'create' => [
+                'title' => '创建令牌',
+                'name' => '名称',
+                'name-placeholder' => '令牌名称',
+                'abilities' => '权限',
+                'abilities-info' => '选择此令牌可以执行的操作。',
+                'expires-in' => '有效期',
+                'never' => '永不过期',
+                'days-30' => '30 天',
+                'days-90' => '90 天',
+                'days-365' => '1 年',
+                'save-btn' => '创建令牌',
+                'back-btn' => '返回',
+            ],
+            'abilities' => [
+                'user-read' => '读取您的个人资料',
+                'leads-read' => '读取线索',
+            ],
+        ],
         'title' => '设置',
         'groups' => [
             'index' => [
@@ -2568,6 +2604,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'API 令牌',
+        'api-tokens-info' => '为您的账户创建和撤销个人 API 令牌。',
         'app-version' => '版本：:version',
         'dashboard' => '仪表盘',
         'help' => '帮助与资源',

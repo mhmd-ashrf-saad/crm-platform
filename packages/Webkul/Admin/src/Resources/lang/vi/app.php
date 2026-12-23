@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'Mã thông báo API',
         'whatsapp' => 'WhatsApp',
         'help' => 'Trợ giúp',
         'leads' => 'Những Khách hàng tiềm năng',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'Mã thông báo API',
+                'create-btn' => 'Tạo mã thông báo',
+                'create-success' => 'Đã tạo mã thông báo API thành công.',
+                'revoke-success' => 'Đã thu hồi mã thông báo API thành công.',
+                'empty' => 'Chưa có mã thông báo API nào.',
+                'token-created' => 'Sao chép mã thông báo này ngay; nó sẽ không hiển thị lại:',
+                'name' => 'Tên',
+                'abilities' => 'Quyền hạn',
+                'created-at' => 'Đã tạo',
+                'last-used' => 'Dùng lần cuối',
+                'expires-at' => 'Hết hạn',
+                'never' => 'Không bao giờ',
+                'revoke' => 'Thu hồi',
+            ],
+            'create' => [
+                'title' => 'Tạo mã thông báo',
+                'name' => 'Tên',
+                'name-placeholder' => 'Tên mã thông báo',
+                'abilities' => 'Quyền hạn',
+                'abilities-info' => 'Chọn những gì mã thông báo này có thể làm.',
+                'expires-in' => 'Hết hạn sau',
+                'never' => 'Không bao giờ',
+                'days-30' => '30 ngày',
+                'days-90' => '90 ngày',
+                'days-365' => '1 năm',
+                'save-btn' => 'Tạo mã thông báo',
+                'back-btn' => 'Quay lại',
+            ],
+            'abilities' => [
+                'user-read' => 'Đọc hồ sơ của bạn',
+                'leads-read' => 'Đọc khách hàng tiềm năng',
+            ],
+        ],
         'title' => 'Cài đặt',
         'groups' => [
             'index' => [
@@ -2571,6 +2607,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'Mã thông báo API',
+        'api-tokens-info' => 'Tạo và thu hồi mã thông báo API cá nhân cho tài khoản của bạn.',
         'app-version' => 'Phiên Bản : :version',
         'dashboard' => 'Bảng Điều Khiển',
         'help' => 'Trợ giúp & Tài nguyên',

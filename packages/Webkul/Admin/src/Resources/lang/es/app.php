@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'Tokens de API',
         'whatsapp' => 'WhatsApp',
         'help' => 'Ayuda',
         'leads' => 'Clientes potenciales',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'Tokens de API',
+                'create-btn' => 'Crear token',
+                'create-success' => 'Token de API creado correctamente.',
+                'revoke-success' => 'Token de API revocado correctamente.',
+                'empty' => 'Aún no hay tokens de API.',
+                'token-created' => 'Copie este token ahora; no se mostrará de nuevo:',
+                'name' => 'Nombre',
+                'abilities' => 'Permisos',
+                'created-at' => 'Creado',
+                'last-used' => 'Último uso',
+                'expires-at' => 'Expira',
+                'never' => 'Nunca',
+                'revoke' => 'Revocar',
+            ],
+            'create' => [
+                'title' => 'Crear token',
+                'name' => 'Nombre',
+                'name-placeholder' => 'Nombre del token',
+                'abilities' => 'Permisos',
+                'abilities-info' => 'Elija lo que este token puede hacer.',
+                'expires-in' => 'Expira en',
+                'never' => 'Nunca',
+                'days-30' => '30 días',
+                'days-90' => '90 días',
+                'days-365' => '1 año',
+                'save-btn' => 'Crear token',
+                'back-btn' => 'Volver',
+            ],
+            'abilities' => [
+                'user-read' => 'Leer su perfil',
+                'leads-read' => 'Leer clientes potenciales',
+            ],
+        ],
         'title' => 'Configuraciones',
         'groups' => [
             'index' => [
@@ -2571,6 +2607,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'Tokens de API',
+        'api-tokens-info' => 'Cree y revoque tokens de API personales para su cuenta.',
         'app-version' => 'Versión: :version',
         'dashboard' => 'Tablero',
         'help' => 'Ayuda y recursos',

@@ -412,3 +412,20 @@ toggle), and `en`/`ar` `app.php` (new calendar chrome, view-switch and mail-view
 route, controller, AJAX payload and `view_render_event` hook stays in place; the legacy
 `components/activities/actions/{activity,note,file,mail}` modals are still the live create forms and are
 used by the rebuilt timeline.
+
+## Core edits outside the rebrand — personal API tokens (crm-wbjd)
+
+Deliberate core edits for Sanctum personal access tokens and the authenticated API, each recorded in
+`CHANGELOG.md`: `bootstrap/app.php` registers Sanctum's `abilities`/`ability` middleware aliases and
+renders `api/*` exceptions as JSON; `packages/Webkul/Admin/src/Exceptions/Handler.php` passes API
+authentication and authorization failures through as 401/403 JSON; `packages/Webkul/Admin/src/Config/{acl,menu}.php`,
+`Routes/Admin/settings-routes.php`, `routes/breadcrumbs.php` and the ten Admin locale files gain the
+Settings → User → API Tokens screen and its `settings.user.api_tokens*` permissions; new
+`Admin/src/Http/Controllers/{Settings/ApiTokenController,Api/UserApiController,Api/LeadApiController}.php`,
+`Admin/src/Http/Middleware/EnsureApiUserActive.php`, `Admin/src/Support/ApiAbilities.php` and
+`Admin/src/Resources/views/settings/api-tokens/{index,create}.blade.php` carry the screen and endpoints;
+`routes/api.php` replaces the dead `auth:api` route with the two `auth:sanctum` routes, `config/sanctum.php`
+clears the session guard list so the token API is bearer-only, and `app/Providers/AppServiceProvider.php`
+registers the `api-tokens` per-token rate limiter. The settings screen is Admin-only because packages
+without views keep their strings in Admin, and the exceptions handler is the shared exception boundary
+that turned API 401/403 into 500 HTML.

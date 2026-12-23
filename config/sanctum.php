@@ -34,7 +34,8 @@ return [
     |
     */
 
-    'guard' => ['user'],
+    // Bearer tokens only: the token API must not accept the admin session cookie.
+    'guard' => [],
 
     /*
     |--------------------------------------------------------------------------

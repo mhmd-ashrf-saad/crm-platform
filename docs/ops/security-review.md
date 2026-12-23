@@ -83,14 +83,15 @@ given where they differ.
 `TokenGuard`.
 
 **Why it is not exploitable today:** `config/auth.php` defines exactly one guard —
-`'user'`, a *session* driver. There is no `api` guard. `routes/api.php` declares
-its single route behind `auth:api`, so that route cannot authenticate at all and
-fails when called. There is no token guard for the bypass to attack.
+`'user'`, a *session* driver. There is no `api` guard, so the framework
+`TokenGuard` is not in use. `routes/api.php` now authenticates through Sanctum's
+own guard, which hashes personal access tokens and does not go through
+`TokenGuard`, so the advisory's bypass is not reachable. Adding an `api` guard
+before the framework upgrade would make it reachable.
 
 **Why it must still be fixed:** `laravel/sanctum` **4.3.1** is installed and
-auto-discovered. The moment a token-based API is added — the obvious next feature
-— this becomes remote, unauthenticated, administrative-level compromise. It is one
-`config/auth.php` line away from critical.
+auto-discovered; the framework upgrade stays scheduled before any `TokenGuard`
+guard is introduced. It is one `config/auth.php` line away from critical.
 
 ### F2 — `symfony/http-foundation` v7.4.16: ReDoS via the `Cache-Control` request header — advisory high, **app exposure: high, unauthenticated**
 
@@ -292,15 +293,25 @@ exits 1 and crash-loops until the marker is recreated with
 the highest-impact single action available on a live instance;
 [incident-response.md](incident-response.md) §4 #1 is where it is detected.
 
-### F14 — API surface — small today, and one exposure worth naming
+### F14 — API surface — personal access tokens shipped (crm-wbjd)
 
-- `routes/api.php` contains exactly one route, `/api/user`, behind `auth:api` —
-  and no `api` guard exists, so it cannot authenticate. There is **no functional
-  API** in this product.
+- `routes/api.php` registers `GET /api/user` (ability `user.read`) and
+  `GET /api/v1/leads` (ability `leads.read`) behind `auth:sanctum`, an active-user
+  check and Sanctum's ability middleware (`docs/integrations/api.md`), each
+  throttled to 60 requests per minute per token. Sanctum is configured with an
+  empty guard list, and `EnsureApiUserActive` requires a `PersonalAccessToken`,
+  so the admin session cookie is not accepted and the API is bearer-only. Tokens
+  are managed per user in Settings → User → API Tokens under the new
+  `settings.user.api_tokens` ACL permissions; the plain token is shown once and
+  only its SHA-256 hash is stored; revocation and expiry answer 401. The leads
+  endpoint also requires the user's role to hold `leads` (the admin list
+  permission; `leads.view` alone is refused) and scopes by `view_permission`
+  (global/group/individual), so a token cannot widen the user's data scope. API
+  errors render JSON; inactive users answer 403.
+  `tests/Feature/Api/SanctumApiTest.php` pins the matrix.
 - `laravel/sanctum` 4.3.1 is installed and auto-discovered, so
   `/sanctum/csrf-cookie` is registered and answers publicly. It sets a CSRF cookie
-  and exposes nothing else, but a public route that the product never intends to
-  publish should be disabled until an API is actually shipped.
+  and exposes nothing else; the token API is authenticated by bearer token.
 - The genuinely public endpoints that do exist are **web form submissions**
   (`packages/Webkul/WebForm/src/Routes/routes.php`) and the **inbound-mail webhook**
   (`POST /{admin}/mail/inbound-parse`), the latter gated on
@@ -382,7 +393,7 @@ code change are D24 and D25 in
 | 8 | F9 example env | a warning that `.env.example` is not a deploy template | `README.md` — another lane |
 | 9 | F12 uploads | add an extension whitelist to the `file` attribute validation | `packages/**` — core-ish, needs its own bead |
 | 10 | F11 ACL gaps | mass delete guarded in `a43f9545` (`crm-3ef`); export guarded by a per-grid `getExportPermissionKey()` in `DataGrid::processExportRequest()` with six new `*.export` keys (`crm-hb1`) | done on `packages/**` for both halves |
-| 11 | F14 API | do not add an `api` guard until F1 is patched; disable `/sanctum/csrf-cookie` until an API ships | `config/` |
+| 11 | F14 API | token API shipped in `crm-wbjd` with `docs/integrations/api.md`; keep the `api` guard absent until F1 is patched | `config/` |
 | 12 | F16 backups | encrypt the dump set, or separate `APP_KEY` from the snapshot; record the retention window | operator action |
 | 13 | F17 demo admin | rotate the password on the demo instance | operator action |
 

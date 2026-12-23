@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'API Belirteçleri',
         'whatsapp' => 'WhatsApp',
         'help' => 'Yardım',
         'leads' => 'Potansiyeller',
@@ -766,6 +767,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'API Belirteçleri',
+                'create-btn' => 'Belirteç Oluştur',
+                'create-success' => 'API belirteci başarıyla oluşturuldu.',
+                'revoke-success' => 'API belirteci başarıyla iptal edildi.',
+                'empty' => 'Henüz API belirteci yok.',
+                'token-created' => 'Bu belirteci şimdi kopyalayın; bir daha gösterilmeyecek:',
+                'name' => 'Ad',
+                'abilities' => 'Yetkiler',
+                'created-at' => 'Oluşturulma',
+                'last-used' => 'Son kullanım',
+                'expires-at' => 'Bitiş',
+                'never' => 'Asla',
+                'revoke' => 'İptal Et',
+            ],
+            'create' => [
+                'title' => 'Belirteç Oluştur',
+                'name' => 'Ad',
+                'name-placeholder' => 'Belirteç adı',
+                'abilities' => 'Yetkiler',
+                'abilities-info' => 'Bu belirtecin neler yapabileceğini seçin.',
+                'expires-in' => 'Bitiş süresi',
+                'never' => 'Asla',
+                'days-30' => '30 gün',
+                'days-90' => '90 gün',
+                'days-365' => '1 yıl',
+                'save-btn' => 'Belirteç Oluştur',
+                'back-btn' => 'Geri',
+            ],
+            'abilities' => [
+                'user-read' => 'Profilinizi okuyun',
+                'leads-read' => 'Fırsatları okuyun',
+            ],
+        ],
         'title' => 'Ayarlar',
         'groups' => [
             'index' => [
@@ -2571,6 +2607,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'API Belirteçleri',
+        'api-tokens-info' => 'Hesabınız için kişisel API belirteçleri oluşturun ve iptal edin.',
         'app-version' => 'Sürüm: :version',
         'dashboard' => 'Gösterge Paneli',
         'help' => 'Yardım ve Kaynaklar',

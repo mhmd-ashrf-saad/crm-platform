@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Admin\Http\Controllers\Settings\ApiTokenController;
 use Webkul\Admin\Http\Controllers\Settings\AttributeController;
 use Webkul\Admin\Http\Controllers\Settings\DataTransfer\ImportController;
 use Webkul\Admin\Http\Controllers\Settings\EmailTemplateController;
@@ -48,9 +49,16 @@ Route::prefix('settings')->group(function () {
         Route::get('search', 'search')->name('admin.settings.search');
     });
 
-    /**
-     * Groups routes.
-     */
+    Route::controller(ApiTokenController::class)->prefix('api-tokens')->group(function () {
+        Route::get('', 'index')->name('admin.settings.api_tokens.index');
+
+        Route::get('create', 'create')->name('admin.settings.api_tokens.create');
+
+        Route::post('', 'store')->name('admin.settings.api_tokens.store');
+
+        Route::delete('{id}', 'destroy')->name('admin.settings.api_tokens.destroy')->whereNumber('id');
+    });
+
     Route::controller(GroupController::class)->prefix('groups')->group(function () {
         Route::get('', 'index')->name('admin.settings.groups.index');
 

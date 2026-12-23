@@ -164,6 +164,13 @@ return [
         'sort' => 3,
         'icon-class' => 'icon-user',
     ], [
+        'key' => 'settings.user.api_tokens',
+        'name' => 'admin::app.layouts.api-tokens',
+        'info' => 'admin::app.layouts.api-tokens-info',
+        'route' => 'admin.settings.api_tokens.index',
+        'sort' => 4,
+        'icon-class' => 'icon-settings',
+    ], [
         'key' => 'settings.lead',
         'name' => 'admin::app.layouts.lead',
         'info' => 'admin::app.layouts.lead-info',

@@ -2,6 +2,7 @@
 
 return [
     'acl' => [
+        'api-tokens' => 'APIトークン',
         'whatsapp' => 'WhatsApp',
         'help' => 'ヘルプ',
         'leads' => 'リード',
@@ -767,6 +768,41 @@ return [
         ],
     ],
     'settings' => [
+        'api_tokens' => [
+            'index' => [
+                'title' => 'APIトークン',
+                'create-btn' => 'トークンを作成',
+                'create-success' => 'APIトークンを作成しました。',
+                'revoke-success' => 'APIトークンを無効化しました。',
+                'empty' => 'APIトークンはまだありません。',
+                'token-created' => 'このトークンを今すぐコピーしてください。再度表示されることはありません:',
+                'name' => '名前',
+                'abilities' => '権限',
+                'created-at' => '作成日',
+                'last-used' => '最終使用',
+                'expires-at' => '有効期限',
+                'never' => 'なし',
+                'revoke' => '無効化',
+            ],
+            'create' => [
+                'title' => 'トークンを作成',
+                'name' => '名前',
+                'name-placeholder' => 'トークン名',
+                'abilities' => '権限',
+                'abilities-info' => 'このトークンで実行できる内容を選択します。',
+                'expires-in' => '有効期限',
+                'never' => 'なし',
+                'days-30' => '30日',
+                'days-90' => '90日',
+                'days-365' => '1年',
+                'save-btn' => 'トークンを作成',
+                'back-btn' => '戻る',
+            ],
+            'abilities' => [
+                'user-read' => 'プロフィールを読み取る',
+                'leads-read' => 'リードを読み取る',
+            ],
+        ],
         'title' => '設定',
         'groups' => [
             'index' => [
@@ -2573,6 +2609,8 @@ return [
         ],
     ],
     'layouts' => [
+        'api-tokens' => 'APIトークン',
+        'api-tokens-info' => 'アカウントの個人用APIトークンを作成および無効化します。',
         'app-version' => 'バージョン: :version',
         'dashboard' => 'ダッシュボード',
         'help' => 'ヘルプとリソース',

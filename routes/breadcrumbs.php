@@ -200,6 +200,18 @@ Breadcrumbs::for('settings.users', function (BreadcrumbTrail $trail) {
     $trail->push(menu()->getLabel('settings.user.users', 'admin::app.layouts.users'), route('admin.settings.users.index'));
 });
 
+// Settings > API Tokens
+Breadcrumbs::for('settings.api_tokens', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(menu()->getLabel('settings.user.api_tokens', 'admin::app.layouts.api-tokens'), route('admin.settings.api_tokens.index'));
+});
+
+// Settings > API Tokens > Create
+Breadcrumbs::for('settings.api_tokens.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.api_tokens');
+    $trail->push(trans('admin::app.settings.api_tokens.create.title'), route('admin.settings.api_tokens.create'));
+});
+
 // Dashboard > Users > Create Role
 Breadcrumbs::for('settings.users.create', function (BreadcrumbTrail $trail) {
     $trail->parent('settings.users');
