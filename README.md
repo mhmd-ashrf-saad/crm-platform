@@ -123,7 +123,7 @@ during installation (or by `make admin`) with credentials you choose.
 
 Database helpers: `make db-shell` opens a MySQL shell on the live database as the
 `.env` user; `make db-reset` is the only destructive target — it wipes,
-re-migrates, re-seeds and recreates the administrator, and refuses unless
+re-migrates, runs the data patches, re-seeds and recreates the administrator, and refuses unless
 `CONFIRM` is exactly the name of the database it would destroy
 (`make db-reset CONFIRM=<database>`), the administrator credentials are supplied,
 and the target is proven to be this checkout's local development database.
@@ -183,13 +183,13 @@ suite and the provisioning script read that pin, so they cannot disagree about
 which database is at stake.
 
 ```bash
-make test            # migrate + seed the test database, then run the suite
-make test-db         # create/grant/migrate/seed the test database (idempotent)
+make test            # migrate, run data patches and seed the test database, then run the suite
+make test-db         # create/grant/migrate, run data patches and seed the test database (idempotent)
 make lint            # format PHP with Pint
 make lint-check      # check formatting without changing files
 ```
 
-`make test` checks that the test database exists, migrates and seeds it, then
+`make test` checks that the test database exists, migrates, runs the data patches and seeds it, then
 runs `php artisan test --compact`. `make test-db` is the target that creates and
 grants it, through `scripts/prepare-test-db.sh`. `make test` refuses to start
 when the test database is missing, when `phpunit.xml` pins the live database or

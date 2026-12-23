@@ -14,7 +14,7 @@
 #     same variables) and hands exactly that to artisan, so the guard and the action can never
 #     disagree about which database is at stake. It refuses while bootstrap/cache/config.php exists,
 #     because a cached config beats .env and artisan would then wipe whatever the cache names. A
-#     permitted run ends fully installed: the wipe, migrate and seed, then the administrator from
+#     permitted run ends fully installed: the wipe, migrate, data patches and seed, then the administrator from
 #     scripts/create-admin.php (one admin row, storage/installed, installation.completed=1).
 #   * No target uses `pkill -f 'php artisan serve'`. That pattern is unanchored, re-reads the full
 #     command line of every process, and has already killed the shell that mentioned it. Server
@@ -229,7 +229,7 @@ status: ## Show the server, the databases and the app's health
 	    echo "container: $$container missing or stopped (start it with: make setup)"
 	fi
 
-test-db: ## Provision the phpunit.xml-pinned test database (scripts/prepare-test-db.sh; idempotent)
+test-db: ## Provision the phpunit.xml-pinned test database: create/grant, migrate, data patches, seed (scripts/prepare-test-db.sh; idempotent)
 	@cd '$(ROOT)'
 	bash scripts/prepare-test-db.sh
 
@@ -256,7 +256,7 @@ tokens-check: ## Regenerate tokens and fail if any generated token file drifts f
 	    packages/Webkul/Installer/tailwind.config.js \
 	    .agents/context/guides/palette-token-map.md
 
-test: ## Run the Pest suite against the test database (refuses if it would reach the live one)
+test: ## Migrate, run data patches and seed the test database, then run the Pest suite (refuses if it would reach the live one)
 	@cd '$(ROOT)'
 	set -eu
 	test_db='$(TEST_DB)'
@@ -342,7 +342,7 @@ logs: ## Tail the dev server log (LOG=storage/logs/laravel.log for application e
 	printf 'tail -n 50 -f %s  (Ctrl-C to stop)\n' '$(LOG)'
 	tail -n 50 -f '$(LOG)'
 
-db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreate the admin (needs CONFIRM=<db name> and the SIJILNA_ADMIN_* credentials)
+db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, run data patches, re-seed and recreate the admin (needs CONFIRM=<db name> and the SIJILNA_ADMIN_* credentials)
 	@cd '$(ROOT)'
 	set -eu
 	# The connection is resolved once, here, at run time: the caller's environment first (Laravel reads

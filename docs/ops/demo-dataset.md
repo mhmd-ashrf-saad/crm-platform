@@ -280,8 +280,8 @@ same transaction as the dataset.
 
 > ### ⚠ `make db-reset` destroys the named database. There is no undo.
 >
-> It drops **every table** in that database, re-migrates it, re-seeds it and recreates
-> the administrator. The MySQL data lives in the named volume
+> It drops **every table** in that database, re-migrates it, runs the data patches,
+> re-seeds it and recreates the administrator. The MySQL data lives in the named volume
 > `crm-platform-mysql-data`, which is the only copy — a prune deletes it whole, and
 > restoring data without the matching `APP_KEY` leaves encrypted columns unreadable
 > (`.agents/context/operations/database.md`).
