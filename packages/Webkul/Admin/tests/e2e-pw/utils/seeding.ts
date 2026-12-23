@@ -18,6 +18,28 @@ export type SeedLeadInput = {
     product?: { id: number; name: string; price: number; quantity: number };
 };
 
+export type SeedPersonInput = {
+    name: string;
+    email: string;
+};
+
+export type SeedTagInput = {
+    name: string;
+    color?: string;
+};
+
+export type SeedWarehouseInput = {
+    name: string;
+    email: string;
+};
+
+export type SeedQuoteInput = {
+    subject: string;
+    personId: number;
+    product: SeedProductInput & { id: number };
+    price?: number;
+};
+
 /**
  * Creates records through the admin endpoints for specs whose assertions need rows or report
  * values. A fresh install has no demo data, and a populated database only adds rows beside these,
@@ -202,5 +224,91 @@ export class AdminSeeder {
         const data = await this.post("admin/leads/create", form);
 
         return { id: Number(data.id), title: input.title };
+    }
+
+    async createPerson(input: SeedPersonInput): Promise<{ id: number; name: string }> {
+        const data = await this.post("admin/contacts/persons/create", {
+            name: input.name,
+            entity_type: "persons",
+            "emails[0][value]": input.email,
+            "emails[0][label]": "work",
+        });
+
+        return { id: Number(data.id), name: input.name };
+    }
+
+    async createTag(input: SeedTagInput): Promise<{ id: number; name: string }> {
+        const data = await this.post("admin/settings/tags/create", {
+            name: input.name,
+            color: input.color ?? "#FEE2E2",
+        });
+
+        return { id: Number(data.id), name: input.name };
+    }
+
+    async attachTagToLead(leadId: number, tagId: number): Promise<void> {
+        await this.post(`admin/leads/${ leadId }/tags`, { tag_id: String(tagId) });
+    }
+
+    async attachTagToProduct(productId: number, tagId: number): Promise<void> {
+        await this.post(`admin/products/${ productId }/tags`, { tag_id: String(tagId) });
+    }
+
+    async createWarehouse(input: SeedWarehouseInput): Promise<{ name: string }> {
+        const response = await this.context.request.post("admin/settings/warehouses/create", {
+            form: {
+                name: input.name,
+                description: "seeded for the e2e spec",
+                contact_name: input.name,
+                "contact_emails[0][value]": input.email,
+                "contact_emails[0][label]": "work",
+                "contact_address[address]": "1 Warehouse Road",
+                "contact_address[country]": "EG",
+                "contact_address[city]": "Cairo",
+                "contact_address[state]": "ALX",
+                "contact_address[postcode]": "12345",
+            },
+            headers: {
+                ...(await csrfHeaders(this.context)),
+                Accept: "application/json",
+            },
+            failOnStatusCode: false,
+            maxRedirects: 0,
+        });
+
+        if (response.status() < 200 || response.status() >= 400) {
+            throw new Error(`Seed request admin/settings/warehouses/create failed with ${ response.status() }: ${ (await response.text()).slice(0, 500) }`);
+        }
+
+        return { name: input.name };
+    }
+
+    async createQuote(input: SeedQuoteInput): Promise<{ id: number; subject: string }> {
+        const ids = await this.formIds();
+        const price = String(input.price ?? 10);
+        const data = await this.post("admin/quotes/create", {
+            subject: input.subject,
+            description: "seeded for the e2e spec",
+            person_id: String(input.personId),
+            user_id: String(ids.userId),
+            expired_at: "2027-02-01",
+            "billing_address[address]": "1 Test Street",
+            "billing_address[country]": "EG",
+            "billing_address[city]": "Cairo",
+            "billing_address[state]": "ALX",
+            "billing_address[postcode]": "12345",
+            sub_total: price,
+            grand_total: price,
+            "items[0][product_id]": String(input.product.id),
+            "items[0][name]": input.product.name,
+            "items[0][quantity]": "1",
+            "items[0][price]": price,
+            "items[0][total]": price,
+            "items[0][discount_amount]": "0",
+            "items[0][tax_amount]": "0",
+            "items[0][final_total]": price,
+        });
+
+        return { id: Number(data.id), subject: input.subject };
     }
 }
