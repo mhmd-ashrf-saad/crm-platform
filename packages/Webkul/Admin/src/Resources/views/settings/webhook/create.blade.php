@@ -206,11 +206,14 @@
                                         <template v-if="contentType == 'raw'">
                                             <x-admin::dropdown class="rounded-lg dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400">
                                                 <x-slot:toggle>
-                                                    <div class="flex items-center justify-center">
-                                                        <span class="cursor-pointer text-xs font-normal text-brandColor dark:text-gray-300">@{{ rawType }}</span>
+                                                    <button
+                                                        type="button"
+                                                        class="flex cursor-pointer items-center justify-center"
+                                                    >
+                                                        <span class="text-xs font-normal text-brandColor dark:text-gray-300">@{{ rawType }}</span>
 
                                                         <i class="icon-down-arrow -mt-px text-xs text-brandColor"></i>
-                                                    </div>
+                                                    </button>
                                                 </x-slot>
 
                                                 <x-slot:menu class="!p-0 dark:border-gray-800">
@@ -222,7 +225,11 @@
 
                                                     <span
                                                         class="whitespace-no-wrap flex cursor-pointer items-center justify-between gap-1.5 rounded-t px-2 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                                        role="menuitem"
+                                                        tabindex="0"
                                                         @click="rawType = 'json'"
+                                                        @keydown.enter.prevent="$event.currentTarget.click()"
+                                                        @keydown.space.prevent="$event.currentTarget.click()"
                                                     >
                                                         <div class="items flex items-center gap-1.5">
                                                             @lang('admin::app.settings.webhooks.create.json')
@@ -231,7 +238,11 @@
 
                                                     <span
                                                         class="whitespace-no-wrap flex cursor-pointer items-center justify-between gap-1.5 rounded-t px-2 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                                        role="menuitem"
+                                                        tabindex="0"
                                                         @click="rawType = 'text'"
+                                                        @keydown.enter.prevent="$event.currentTarget.click()"
+                                                        @keydown.space.prevent="$event.currentTarget.click()"
                                                     >
                                                         <div class="items flex items-center gap-1.5">
                                                             @lang('admin::app.settings.webhooks.create.text')
@@ -400,11 +411,12 @@
                         <div class="w-1/5">
                             <x-admin::dropdown class="rounded-lg dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400">
                                 <x-slot:toggle>
-                                    <span
+                                    <button
+                                        type="button"
                                         class="cursor-pointer py-2 text-xs text-brandColor hover:text-brandColor hover:underline"
                                     >
                                         @lang('admin::app.settings.webhooks.create.insert-placeholder')
-                                    </span>
+                                    </button>
                                 </x-slot>
 
                                 <x-slot:menu class="max-h-80 overflow-y-auto !p-0 dark:border-gray-800">
@@ -419,7 +431,11 @@
                                             v-for="placeholder in entity.menu"
                                             :key="placeholder.value"
                                             class="whitespace-no-wrap flex cursor-pointer items-center justify-between gap-1.5 rounded-t px-2 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                            role="menuitem"
+                                            tabindex="0"
                                             @click="insertPlaceholder(index, placeholder.value)"
+                                            @keydown.enter.prevent="$event.currentTarget.click()"
+                                            @keydown.space.prevent="$event.currentTarget.click()"
                                         >
                                             <div class="items flex items-center gap-1.5">
                                                 @{{ placeholder.text }}

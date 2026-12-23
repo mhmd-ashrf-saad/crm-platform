@@ -441,3 +441,17 @@ with translated labels on their desktop and card action links). The legacy table
 these settings grids render through `components/datagrid/legacy.blade.php`; a Brand override would fork
 that include tree for every settings screen, and ARIA roles and keyboard handlers belong in the markup
 they describe.
+
+## Core edits outside the rebrand — dropdown keyboard accessibility (crm-w9i4)
+
+Deliberate core view edits recorded in `CHANGELOG.md`: `components/dropdown/index.blade.php`
+(toggle ARIA/keyboard handling, Escape/Tab focus return, arrow navigation on the shared
+`v-dropdown`), `components/dropdown/menu/item.blade.php` (focusable `menuitem` defaults),
+`components/layouts/index.blade.php` (adds the `input.peer:focus-visible+label` focus-ring
+selector, mirrored in the `packages/Sijilna/Brand` layout override),
+`settings/webhook/{create,edit}.blade.php` (non-button toggles to buttons; menu spans to
+focusable menuitems), `settings/web-forms/{create,edit}.blade.php` (focusable menuitems),
+`components/datagrid/toolbar/{filter,mass-action,pagination}.blade.php` and
+`components/datagrid/table.blade.php` (focusable menu options / shared menu-item key
+routing) and `components/tags/index.blade.php` (focusable menu options, search refocus
+and toggle types). Routes, AJAX payloads and `view_render_event` hooks are unchanged.

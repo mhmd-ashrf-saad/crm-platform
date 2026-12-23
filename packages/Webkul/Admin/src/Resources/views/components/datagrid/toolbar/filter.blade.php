@@ -37,7 +37,10 @@
                     ref="filterDrawer"
                 >
                     <x-slot:toggle>
-                        <div class="relative flex cursor-pointer items-center rounded-md bg-sky-100 px-4 py-[9px] font-semibold text-sky-600 dark:bg-brandColor dark:text-white">
+                        <div
+                            class="relative flex cursor-pointer items-center rounded-md bg-sky-100 px-4 py-[9px] font-semibold text-sky-600 dark:bg-brandColor dark:text-white"
+                            data-testid="datagrid.filters.toggle"
+                        >
                             @lang('admin::app.components.datagrid.toolbar.filter.title')
 
                             <span
@@ -1465,8 +1468,12 @@
                                 >
                                     <p
                                         class="cursor-pointer p-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                        role="menuitem"
+                                        tabindex="0"
                                         v-text="option.label"
                                         @click="selectOption(option)"
+                                        @keydown.enter.prevent="$event.currentTarget.click()"
+                                        @keydown.space.prevent="$event.currentTarget.click()"
                                     >
                                     </p>
                                 </li>

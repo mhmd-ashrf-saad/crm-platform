@@ -289,7 +289,11 @@
                                         <span
                                             v-for="attribute in groupedAttributes.leads"
                                             class="whitespace-no-wrap flex cursor-pointer items-center justify-between gap-1.5 rounded-t px-2 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                            role="menuitem"
+                                            tabindex="0"
                                             @click="addAttribute(attribute)"
+                                            @keydown.enter.prevent="$event.currentTarget.click()"
+                                            @keydown.space.prevent="$event.currentTarget.click()"
                                         >
                                             <div class="items flex items-center gap-1.5">
                                                 @{{ attribute.name }}
@@ -302,7 +306,11 @@
                                     <span
                                         v-for="attribute in groupedAttributes.persons"
                                         class="whitespace-no-wrap flex cursor-pointer items-center justify-between gap-1.5 rounded-t px-2 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-950"
+                                        role="menuitem"
+                                        tabindex="0"
                                         @click="addAttribute(attribute)"
+                                        @keydown.enter.prevent="$event.currentTarget.click()"
+                                        @keydown.space.prevent="$event.currentTarget.click()"
                                     >
                                         <div class="items flex items-center gap-1.5">
                                             @{{ attribute.name }}

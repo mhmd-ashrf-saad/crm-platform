@@ -52,6 +52,10 @@ const dialogForm = reactive({ lead_value: '', lost_reason: '', closed_at: '' });
 const dialogSaving = ref(false);
 const dialogError = ref('');
 const dialogPanel = ref(null);
+const filterTrigger = ref(null);
+const cardSettingsTrigger = ref(null);
+const pipelineTrigger = ref(null);
+let dialogTrigger = null;
 
 const cardFieldKeys = [
     'contactPerson',
@@ -127,15 +131,39 @@ onBeforeUnmount(() => {
 });
 
 function onGlobalKeydown(event) {
-    if (event.key === 'Escape') {
-        if (dialog.value) {
-            closeDialog();
-        } else {
-            showFilters.value = false;
-            showCardSettings.value = false;
-            showPipelines.value = false;
-        }
+    if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
     }
+
+    if (dialog.value) {
+        closeDialog(true);
+    } else if (showFilters.value || showCardSettings.value || showPipelines.value) {
+        closePopovers(true);
+    }
+}
+
+function closePopovers(returnFocus = false) {
+    const wasFilters = showFilters.value;
+    const wasCardSettings = showCardSettings.value;
+    const wasPipelines = showPipelines.value;
+
+    showFilters.value = false;
+    showCardSettings.value = false;
+    showPipelines.value = false;
+
+    if (! returnFocus) {
+        return;
+    }
+
+    nextTick(() => {
+        if (wasFilters) {
+            filterTrigger.value?.focus();
+        } else if (wasCardSettings) {
+            cardSettingsTrigger.value?.focus();
+        } else if (wasPipelines) {
+            pipelineTrigger.value?.focus();
+        }
+    });
 }
 
 function boot() {
@@ -457,6 +485,7 @@ function attemptMove(lead, targetStage) {
 }
 
 function openDialog(lead, stage) {
+    dialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog.value = { lead, stage };
     dialogForm.lead_value = lead.lead_value ?? '';
     dialogForm.lost_reason = '';
@@ -468,12 +497,28 @@ function openDialog(lead, stage) {
     });
 }
 
-function closeDialog() {
-    if (dialogSaving.value) {
+function closeDialog(returnFocus = false) {
+    if (dialogSaving.value || ! dialog.value) {
         return;
     }
 
     dialog.value = null;
+
+    if (! returnFocus) {
+        dialogTrigger = null;
+
+        return;
+    }
+
+    const target = dialogTrigger;
+
+    dialogTrigger = null;
+
+    nextTick(() => {
+        if (target && target.isConnected) {
+            target.focus();
+        }
+    });
 }
 
 function submitDialog() {
@@ -500,6 +545,7 @@ function submitDialog() {
         .then((response) => {
             emitFlash('success', response.data.message);
             dialog.value = null;
+            dialogTrigger = null;
         })
         .catch((error) => {
             dialogError.value = error.response?.data?.message || error.message;
@@ -513,7 +559,7 @@ function submitDialog() {
 function onDialogKeydown(event) {
     if (event.key === 'Escape') {
         event.preventDefault();
-        closeDialog();
+        closeDialog(true);
 
         return;
     }
@@ -629,6 +675,7 @@ function pipelineUrl(id) {
 
                 <div class="t-board-popover-anchor">
                     <button
+                        ref="filterTrigger"
                         type="button"
                         class="t-btn t-btn--secondary t-btn--sm t-datagrid__filter-btn"
                         data-testid="board.toolbar.filter"
@@ -637,6 +684,7 @@ function pipelineUrl(id) {
                         :title="labels.filter"
                         :aria-expanded="showFilters ? 'true' : 'false'"
                         aria-haspopup="dialog"
+                        aria-controls="kanban-filters-popover"
                         @click="showFilters = !showFilters; showCardSettings = false; showPipelines = false"
                     >
                         <UiGlyph name="filter" :size="14" :stroke-width="2" />
@@ -644,7 +692,7 @@ function pipelineUrl(id) {
                         <span v-if="activeFilterChips.length" class="t-datagrid__filter-count">{{ activeFilterChips.length }}</span>
                     </button>
 
-                    <div v-if="showFilters" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.filters" @click.stop>
+                    <div v-if="showFilters" id="kanban-filters-popover" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.filters" @click.stop>
                         <h3 class="t-toolbar-popover__title">{{ labels.filters }}</h3>
 
                         <div v-for="column in filterColumns" :key="column.index" class="t-toolbar-popover__group">
@@ -766,6 +814,7 @@ function pipelineUrl(id) {
 
                 <div class="t-board-popover-anchor">
                     <button
+                        ref="cardSettingsTrigger"
                         type="button"
                         class="t-toolbar-button toolbar icon-setting"
                         data-testid="board.toolbar.columns"
@@ -773,12 +822,13 @@ function pipelineUrl(id) {
                         :title="labels.cardSettings"
                         :aria-expanded="showCardSettings ? 'true' : 'false'"
                         aria-haspopup="dialog"
+                        aria-controls="kanban-card-settings-popover"
                         @click="showCardSettings = !showCardSettings; showFilters = false; showPipelines = false"
                     >
                         <UiGlyph name="sliders" :size="16" />
                     </button>
 
-                    <div v-if="showCardSettings" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.cardSettings">
+                    <div v-if="showCardSettings" id="kanban-card-settings-popover" class="t-board-popover t-board-popover--start" role="dialog" :aria-label="labels.cardSettings">
                         <h3 class="t-toolbar-popover__title">{{ labels.cardSettings }}</h3>
 
                         <label v-for="key in cardFieldKeys" :key="key" class="t-check-option">
@@ -797,9 +847,12 @@ function pipelineUrl(id) {
             <div class="t-board-toolbar__right">
                 <div class="t-board-popover-anchor">
                     <button
+                        ref="pipelineTrigger"
                         type="button"
                         class="t-pipeline-select"
                         data-testid="board.pipeline-trigger"
+                        aria-haspopup="menu"
+                        aria-controls="kanban-pipeline-menu"
                         :aria-expanded="showPipelines ? 'true' : 'false'"
                         @click="showPipelines = !showPipelines; showFilters = false; showCardSettings = false"
                     >
@@ -807,7 +860,7 @@ function pipelineUrl(id) {
                         <UiGlyph name="chevron-down" :size="14" />
                     </button>
 
-                    <div v-if="showPipelines" class="t-board-popover t-pipeline-menu" role="menu">
+                    <div v-if="showPipelines" id="kanban-pipeline-menu" class="t-board-popover t-pipeline-menu" role="menu">
                         <span class="t-toolbar-popover__label">{{ labels.allPipelines }}</span>
                         <a
                             v-for="pipeline in pipelines"
@@ -884,7 +937,7 @@ function pipelineUrl(id) {
                 v-if="dialog"
                 class="t-dialog-backdrop"
                 role="presentation"
-                @click.self="closeDialog"
+                @click.self="closeDialog()"
                 @keydown="onDialogKeydown"
             >
                 <div
@@ -901,7 +954,7 @@ function pipelineUrl(id) {
                             class="t-icon-btn t-icon-btn--sm"
                             :aria-label="labels.stageDialog.cancel"
                             :title="labels.stageDialog.cancel"
-                            @click="closeDialog"
+                            @click="closeDialog()"
                         >
                             <UiGlyph name="close" :size="16" />
                         </button>
@@ -931,7 +984,7 @@ function pipelineUrl(id) {
                         <p v-if="dialogError" class="t-form-field__error" role="alert">{{ dialogError }}</p>
 
                         <div class="t-dialog__footer" style="margin-inline: calc(var(--t-spacing-4) * -1); margin-block-end: calc(var(--t-spacing-4) * -1)">
-                            <button type="button" class="t-btn t-btn--tertiary" @click="closeDialog">
+                            <button type="button" class="t-btn t-btn--tertiary" @click="closeDialog()">
                                 {{ labels.stageDialog.cancel }}
                             </button>
                             <button type="submit" class="t-btn t-btn--primary" :disabled="dialogSaving">

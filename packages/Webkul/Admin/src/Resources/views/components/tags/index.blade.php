@@ -33,7 +33,7 @@
                 position="bottom-{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'right' : 'left' }}"
             >
                 <x-slot:toggle>
-                    <button class="icon-settings-tag rounded-md p-1 text-xl transition-all hover:bg-gray-200 dark:hover:bg-gray-950" aria-label="@lang('admin::app.components.tags.index.title')"></button>
+                    <button type="button" class="icon-settings-tag rounded-md p-1 text-xl transition-all hover:bg-gray-200 dark:hover:bg-gray-950" aria-label="@lang('admin::app.components.tags.index.title')"></button>
                 </x-slot>
 
                 <x-slot:content class="!p-0">
@@ -50,6 +50,7 @@
                                 <div class="relative rounded border border-gray-300 p-2 hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:hover:border-gray-400 dark:focus:border-gray-400" role="button">
                                     <input
                                         type="text"
+                                        ref="searchInput"
                                         class="w-full cursor-pointer pe-6 dark:bg-gray-900 dark:text-gray-300"
                                         placeholder="@lang('admin::app.components.tags.index.placeholder')"
                                         v-model.lazy="searchTerm"
@@ -73,11 +74,15 @@
                                     class="absolute z-10 w-full rounded bg-white shadow-[0px_10px_20px_0px_#0000001F] dark:bg-gray-800"
                                     v-if="searchTerm.length >= 2"
                                 >
-                                    <ul class="p-2">
+                                    <ul class="p-2" role="listbox">
                                         <li
                                             class="cursor-pointer break-all rounded-sm px-5 py-2 text-sm text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-950"
                                             v-for="tag in searchedTags"
+                                            role="option"
+                                            tabindex="0"
                                             @click="attachToEntity(tag)"
+                                            @keydown.enter.prevent="attachToEntity(tag)"
+                                            @keydown.space.prevent="attachToEntity(tag)"
                                         >
                                             @{{ tag.name }}
                                         </li>
@@ -86,7 +91,11 @@
                                             <template v-if="! searchedTags.length && ! isSearching">
                                                 <li
                                                     class="cursor-pointer rounded-sm bg-gray-100 px-5 py-2 text-sm text-gray-800 dark:bg-gray-950 dark:text-white"
+                                                    role="option"
+                                                    tabindex="0"
                                                     @click="create"
+                                                    @keydown.enter.prevent="create"
+                                                    @keydown.space.prevent="create"
                                                 >
                                                     @{{ `@lang('admin::app.components.tags.index.add-tag', ['term' => 'replaceTerm'])`.replace('replaceTerm', searchTerm) }}
                                                 </li>
@@ -116,6 +125,7 @@
                                         <!-- Name -->
                                         <span
                                             class="break-all rounded-md bg-rose-100 px-3 py-1.5 text-xs font-medium"
+                                            data-testid="tags.chip"
                                             :style="{
                                                 'background-color': tag.color,
                                                 'color': backgroundColors.find(color => color.background === tag.color)?.text
@@ -129,7 +139,7 @@
                                             @if (bouncer()->hasPermission('settings.other_settings.tags.edit'))
                                                 <x-admin::dropdown position="bottom-right">
                                                     <x-slot:toggle>
-                                                        <button class="flex cursor-pointer items-center gap-1 rounded border border-gray-300 px-2 py-0.5 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:hover:border-gray-400 dark:focus:border-gray-400">
+                                                        <button type="button" class="flex cursor-pointer items-center gap-1 rounded border border-gray-300 px-2 py-0.5 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:hover:border-gray-400 dark:focus:border-gray-400" data-testid="tags.color-trigger">
                                                             <span
                                                                 class="h-4 w-4 break-all rounded-full"
                                                                 :style="'background-color: ' + (tag.color ? tag.color : '#546E7A')"
@@ -163,8 +173,14 @@
                                                 <div class="flex items-center">
                                                     <span
                                                         class="icon-cross-large flex cursor-pointer rounded-md p-1 text-xl text-gray-600 transition-all hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800"
+                                                        role="button"
+                                                        tabindex="0"
+                                                        aria-label="@lang('admin::app.common.remove-item')"
+                                                        data-testid="tags.detach"
                                                         v-show="! isRemoving[tag.id]"
                                                         @click="detachFromEntity(tag)"
+                                                        @keydown.enter.prevent="detachFromEntity(tag)"
+                                                        @keydown.space.prevent="detachFromEntity(tag)"
                                                     ></span>
 
                                                     <span
@@ -266,6 +282,14 @@
                     this.$refs.mailActivityModal.open();
                 },
 
+                focusSearch() {
+                    this.$nextTick(() => {
+                        if (this.$refs.searchInput) {
+                            this.$refs.searchInput.focus();
+                        }
+                    });
+                },
+
                 search() {
                     if (this.searchTerm.length <= 1) {
                         this.searchedTags = [];
@@ -353,6 +377,8 @@
                             self.isStoring = false;
 
                             self.tags.push(params);
+
+                            self.focusSearch();
 
                             self.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
                         })

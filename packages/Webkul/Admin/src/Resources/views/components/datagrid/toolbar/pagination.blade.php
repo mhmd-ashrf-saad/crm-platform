@@ -52,8 +52,6 @@
                                 tabindex="0"
                                 role="menuitem"
                                 @click="changePerPageOption(perPageOption)"
-                                @keydown.enter.prevent="changePerPageOption(perPageOption)"
-                                @keydown.space.prevent="changePerPageOption(perPageOption)"
                             >
                                 @{{ perPageOption }}
                             </x-admin::dropdown.menu.item>

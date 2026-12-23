@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
@@ -10,6 +10,9 @@ const props = defineProps({
 const emit = defineEmits(['page', 'per-page']);
 
 const open = ref(false);
+const trigger = ref(null);
+const menu = ref(null);
+const menuId = 'datagrid-pagination-menu';
 
 const options = computed(() => props.meta.per_page_options || [10, 20, 30, 40, 50]);
 
@@ -25,27 +28,75 @@ function go(delta) {
     }
 }
 
-function choose(option) {
+function toggle() {
+    open.value = ! open.value;
+
+    if (open.value) {
+        nextTick(() => menu.value?.querySelector('[role="menuitem"]')?.focus());
+    }
+}
+
+function close(returnFocus = false) {
     open.value = false;
+
+    if (returnFocus) {
+        trigger.value?.focus();
+    }
+}
+
+function onKeydown(event) {
+    if (event.key === 'Escape' && open.value) {
+        event.preventDefault();
+        close(true);
+
+        return;
+    }
+
+    if (! open.value || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
+        return;
+    }
+
+    const items = Array.from(menu.value?.querySelectorAll('[role="menuitem"]') || []);
+
+    if (! items.length) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const current = items.indexOf(document.activeElement);
+    const previous = current <= 0 ? items.length - 1 : current - 1;
+    const next = event.key === 'ArrowDown'
+        ? (current + 1) % items.length
+        : previous;
+
+    items[next]?.focus();
+}
+
+function choose(option) {
+    close(true);
     emit('per-page', Number(option));
 }
 </script>
 
 <template>
-    <div class="t-datagrid__pagination" data-testid="datagrid.pagination">
+    <div class="t-datagrid__pagination" data-testid="datagrid.pagination" @keydown="onKeydown">
         <div class="t-pagination__per-page">
             <button
+                ref="trigger"
                 type="button"
                 class="t-btn t-btn--secondary t-btn--sm"
                 data-testid="datagrid.pagination.per-page"
                 :aria-label="labels.perPage"
+                aria-haspopup="menu"
                 :aria-expanded="open ? 'true' : 'false'"
-                @click="open = ! open"
+                :aria-controls="menuId"
+                @click="toggle"
             >
                 <span>{{ perPage }}</span>
                 <UiIcon name="chevron-down" :size="12" :stroke-width="2" />
             </button>
-            <ul v-if="open" class="t-pagination__menu" data-testid="datagrid.pagination.per-page-menu" role="menu">
+            <ul v-if="open" ref="menu" :id="menuId" class="t-pagination__menu" data-testid="datagrid.pagination.per-page-menu" role="menu">
                 <li v-for="option in options" :key="option">
                     <button
                         type="button"
