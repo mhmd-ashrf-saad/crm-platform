@@ -4,6 +4,43 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 uses(DatabaseTransactions::class);
 
+function keyboardAccessibilityTemplate(string $html, string $templateId): string
+{
+    expect(preg_match('/<script\b[^>]*id="'.preg_quote($templateId, '/').'"[^>]*>(.*?)<\/script>/s', $html, $matches))->toBe(1);
+
+    return $matches[1];
+}
+
+function keyboardAccessibilityXPath(string $markup): DOMXPath
+{
+    $document = new DOMDocument;
+
+    libxml_use_internal_errors(true);
+    $document->loadHTML('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>'.$markup.'</body></html>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+
+    return new DOMXPath($document);
+}
+
+function keyboardAccessibilitySortState(string $template): Closure
+{
+    expect(preg_match('/sortState\(column\)\s*\{(.*?)\n\s*\},/s', $template, $matches))->toBe(1);
+
+    $php = str_replace(
+        ['this.applied.sort.column', 'this.applied.sort.order', 'column.index'],
+        ["\$applied['sort']['column']", "\$applied['sort']['order']", "\$column['index']"],
+        $matches[1],
+    );
+
+    expect($php)->not->toContain('this.')->not->toContain('column.');
+
+    $evaluator = eval('return function ($column, $applied) { '.$php.' };');
+
+    expect($evaluator)->toBeInstanceOf(Closure::class);
+
+    return $evaluator;
+}
+
 /**
  * Keyboard accessibility pass on the admin UI (crm-uk0).
  *
@@ -69,20 +106,93 @@ it('keeps the skip link and main region in both layout copies', function () {
     }
 });
 
-it('makes sortable datagrid headers and row actions keyboard-operable', function () {
-    $source = file_get_contents(dirname(__DIR__, 2).'/packages/Webkul/Admin/src/Resources/views/components/datagrid/table.blade.php');
+it('renders the shared datagrid with grid, columnheader and aria-sort semantics', function () {
+    $response = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/settings/tags');
 
-    expect($source)
-        ->toContain(':tabindex="column.sortable ? 0 : -1"')
-        ->and($source)->toContain('@keydown.enter.prevent="column.sortable && sort(column)"')
-        ->and($source)->toContain('@keydown.space.prevent="column.sortable && sort(column)"')
-        ->and($source)->toContain('admin::app.common.sorted-ascending')
-        ->and($source)->toContain('admin::app.common.sorted-descending')
-        ->and($source)->toContain(':aria-label="action.title"')
-        ->and($source)->toContain('@keydown.enter.prevent="performAction(action)"')
-        ->and($source)->toContain('@keydown.space.prevent="performAction(action)"')
-        ->and($source)->not->toContain('class="peer hidden"')
-        ->and($source)->toContain('class="peer sr-only"');
+    $response->assertOk();
+
+    $template = keyboardAccessibilityTemplate($response->getContent(), 'v-datagrid-table-template');
+    $xpath = keyboardAccessibilityXPath($template);
+
+    $grids = $xpath->query('//*[@role="grid"]');
+    expect($grids->length)->toBe(1);
+    expect($grids->item(0)->getAttribute('aria-label'))->toBe(trans('admin::app.components.datagrid.table.label'));
+    expect($grids->item(0)->getAttribute(':aria-rowcount'))->not->toBe('');
+
+    expect($xpath->query('//*[@role="grid"]//*[@role="row"]')->length)->toBeGreaterThan(0);
+    expect($xpath->query('//*[@role="grid"]//*[@role="gridcell"]')->length)->toBeGreaterThan(0);
+    expect($xpath->query('//*[@role="gridcell"]//*[@role="gridcell"]')->length)->toBe(0);
+
+    $sortableHeaders = $xpath->query('//*[@role="columnheader" and @*[name()=":aria-sort" and .="sortState(column)"]]');
+    expect($sortableHeaders->length)->toBeGreaterThan(0);
+
+    $sortButtons = $xpath->query('//*[@role="columnheader" and @*[name()=":aria-sort" and .="sortState(column)"]]//button[@type="button"]');
+    expect($sortButtons->length)->toBeGreaterThan(0);
+
+    foreach ($sortButtons as $button) {
+        expect($button->getAttribute('@click'))->toBe('sort(column)');
+    }
+
+    expect($template)
+        ->toContain(trans('admin::app.common.sorted-ascending'))
+        ->toContain(trans('admin::app.common.sorted-descending'))
+        ->not->toContain(':tabindex="column.sortable ? 0 : -1"');
+
+    $actions = $xpath->query('//*[@role="button" and @tabindex="0" and @*[name()=":aria-label" and .="action.title"]]');
+    expect($actions->length)->toBeGreaterThan(0);
+
+    foreach ($actions as $action) {
+        expect($action->getAttribute('@keydown.enter.prevent'))->toBe('performAction(action)');
+        expect($action->getAttribute('@keydown.space.prevent'))->toBe('performAction(action)');
+    }
+
+    expect($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer hidden ")]')->length)->toBe(0);
+    expect($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " peer sr-only ")]')->length)->toBeGreaterThan(0);
+
+    $sortState = keyboardAccessibilitySortState($response->getContent());
+
+    expect($sortState(['index' => 'id'], ['sort' => ['column' => 'name', 'order' => 'asc']]))->toBe('none')
+        ->and($sortState(['index' => 'name'], ['sort' => ['column' => 'name', 'order' => null]]))->toBe('none')
+        ->and($sortState(['index' => 'name'], ['sort' => ['column' => 'name', 'order' => 'asc']]))->toBe('ascending')
+        ->and($sortState(['index' => 'name'], ['sort' => ['column' => 'name', 'order' => 'desc']]))->toBe('descending');
+});
+
+it('renders grid rows and keyboard-operable card actions on every legacy datagrid page', function () {
+    $pages = [
+        '/admin/settings/groups' => 'group-settings-template',
+        '/admin/settings/marketing/campaigns' => 'v-campaigns-template',
+        '/admin/settings/marketing/events' => 'v-marketing-events-template',
+        '/admin/settings/sources' => 'sources-settings-template',
+        '/admin/settings/tags' => 'tag-settings-template',
+        '/admin/settings/types' => 'types-settings-template',
+        '/admin/settings/users' => 'users-settings-template',
+    ];
+
+    foreach ($pages as $url => $templateId) {
+        $response = $this->actingAs(getDefaultAdmin(), 'user')->get($url);
+
+        $response->assertOk();
+
+        $xpath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($response->getContent(), $templateId));
+
+        expect($xpath->query('//*[@role="row"]')->length)->toBeGreaterThanOrEqual(2);
+        expect($xpath->query('//*[@role="gridcell"]')->length)->toBeGreaterThan(0);
+        expect($xpath->query('//*[@role="gridcell"]//*[@role="gridcell"]')->length)->toBe(0);
+
+        $actions = $xpath->query('//a[@*[starts-with(name(), "@click")]]');
+        expect($actions->length)->toBe(4);
+
+        foreach ($actions as $action) {
+            $activation = $action->getAttribute('@click') ?: $action->getAttribute('@click.prevent');
+
+            expect($action->getAttribute('role'))->toBe('button');
+            expect($action->getAttribute('tabindex'))->toBe('0');
+            expect($action->getAttribute('aria-label'))->not->toBe('');
+            expect($activation)->not->toBe('');
+            expect($action->getAttribute('@keydown.enter.prevent'))->toBe($activation);
+            expect($action->getAttribute('@keydown.space.prevent'))->toBe($activation);
+        }
+    }
 });
 
 it('makes pagination controls and column settings keyboard-operable', function () {

@@ -429,3 +429,15 @@ clears the session guard list so the token API is bearer-only, and `app/Provider
 registers the `api-tokens` per-token rate limiter. The settings screen is Admin-only because packages
 without views keep their strings in Admin, and the exceptions handler is the shared exception boundary
 that turned API 401/403 into 500 HTML.
+
+## Core edits outside the rebrand — datagrid grid semantics (crm-42p8)
+
+Deliberate core view edits for the datagrid accessibility follow-up, each recorded in `CHANGELOG.md`:
+`components/datagrid/table.blade.php` (role `grid`/`row`/`columnheader`/`gridcell`, `aria-sort` from a
+`sortState()` method, and a native button inside sortable column headers) and the seven legacy settings
+grid views — `settings/{groups,sources,tags,types,users,marketing/campaigns,marketing/events}/index.blade.php`
+(row/cell roles on their custom body templates and `role="button"` + `tabindex="0"` + Enter/Space handlers
+with translated labels on their desktop and card action links). The legacy table is the shared component
+these settings grids render through `components/datagrid/legacy.blade.php`; a Brand override would fork
+that include tree for every settings screen, and ARIA roles and keyboard handlers belong in the markup
+they describe.

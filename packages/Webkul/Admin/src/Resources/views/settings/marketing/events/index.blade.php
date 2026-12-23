@@ -73,12 +73,13 @@
                                 v-for="record in available.records"
                                 class="row grid items-center gap-2.5 border-b px-4 py-4 text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-xl:hidden"
                                 data-testid="datagrid.row"
+                                role="row"
                                 :data-row-id="record.id"
                                 :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                             >
                                 <!-- Mass Actions, Title and Created By -->
                                 @if (bouncer()->hasPermission('settings.automation.events.mass_delete'))
-                                    <div class="flex select-none items-center gap-16">
+                                    <div class="flex select-none items-center gap-16" role="gridcell">
                                         <input
                                             type="checkbox"
                                             :name="`mass_action_select_record_${record.id}`"
@@ -96,21 +97,30 @@
                                 @endif
                                 
                                 <!-- Marketing Event Id -->
-                                <p>@{{ record.id }}</p>
+                                <p role="gridcell">@{{ record.id }}</p>
             
                                 <!-- Marketing Event Name -->
-                                <p>@{{ record.name }}</p>
+                                <p role="gridcell">@{{ record.name }}</p>
 
                                 <!-- Marketing Event Description -->
-                                <p>@{{ record.description }}</p>
+                                <p role="gridcell">@{{ record.description }}</p>
 
                                 <!-- Marketing Event Date -->
-                                <p>@{{ record.date }}</p>
+                                <p role="gridcell">@{{ record.date }}</p>
 
                                 <!-- Actions -->
-                                <div class="flex justify-end">
+                                <div class="flex justify-end" role="gridcell">
                                     @if (bouncer()->hasPermission('settings.automation.events.edit'))
-                                        <a data-testid="datagrid.action.edit" @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)">
+                                        <a
+                                            data-testid="datagrid.action.edit"
+                                            role="button"
+                                            tabindex="0"
+                                            aria-label="@lang('admin::app.common.edit')"
+                                            title="@lang('admin::app.common.edit')"
+                                            @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                            @keydown.enter.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                            @keydown.space.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                        >
                                             <span
                                                 :class="record.actions.find(action => action.index === 'edit')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -120,7 +130,16 @@
                                     @endif
 
                                     @if (bouncer()->hasPermission('settings.automation.events.delete'))
-                                        <a data-testid="datagrid.action.delete" @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))">
+                                        <a
+                                            data-testid="datagrid.action.delete"
+                                            role="button"
+                                            tabindex="0"
+                                            aria-label="@lang('admin::app.common.delete')"
+                                            title="@lang('admin::app.common.delete')"
+                                            @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                            @keydown.enter.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                            @keydown.space.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                        >
                                             <span
                                                 :class="record.actions.find(action => action.index === 'delete')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -134,9 +153,10 @@
                             <!-- Mobile Card View -->
                             <div
                                 class="hidden border-b px-4 py-4 text-black dark:border-gray-800 dark:text-gray-300 max-xl:block"
+                                role="row"
                                 v-for="record in available.records"
                             >
-                                <div class="mb-2 flex items-center justify-between">
+                                <div class="mb-2 flex items-center justify-between" role="gridcell">
                                     <!-- Mass Actions for Mobile Cards -->
                                     <div class="flex w-full items-center justify-between gap-2">
                                         @if (bouncer()->hasPermission('settings.automation.events.mass_delete'))
@@ -163,7 +183,15 @@
                                             v-if="available.actions.length"
                                         >
                                             @if (bouncer()->hasPermission('settings.automation.events.edit'))
-                                                <a @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)">
+                                                <a
+                                                    role="button"
+                                                    tabindex="0"
+                                                    aria-label="@lang('admin::app.common.edit')"
+                                                    title="@lang('admin::app.common.edit')"
+                                                    @click.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                                    @keydown.enter.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                                    @keydown.space.prevent="actionType = 'edit';edit(record.actions.find(action => action.index === 'edit').url)"
+                                                >
                                                     <span
                                                         :class="record.actions.find(action => action.index === 'edit')?.icon"
                                                         class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -173,7 +201,15 @@
                                             @endif
 
                                             @if (bouncer()->hasPermission('settings.automation.events.delete'))
-                                                <a @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))">
+                                                <a
+                                                    role="button"
+                                                    tabindex="0"
+                                                    aria-label="@lang('admin::app.common.delete')"
+                                                    title="@lang('admin::app.common.delete')"
+                                                    @click.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                                    @keydown.enter.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                                    @keydown.space.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                                >
                                                     <span
                                                         :class="record.actions.find(action => action.index === 'delete')?.icon"
                                                         class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -186,7 +222,7 @@
                                 </div>
 
                                 <!-- Card Content -->
-                                <div class="grid gap-2">
+                                <div class="grid gap-2" role="gridcell">
                                     <template v-for="column in available.columns">
                                         <div class="flex flex-wrap items-baseline gap-x-2">
                                             <span class="text-slate-600 dark:text-gray-300" v-html="column.label + ':'"></span>
