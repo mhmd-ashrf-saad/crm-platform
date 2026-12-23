@@ -13,8 +13,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\DataGrids\Quote\QuoteDataGrid;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Http\Requests\AttributeForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\QuoteForm;
+use Webkul\Admin\Http\Requests\UpdateQuoteRequest;
 use Webkul\Admin\Http\Resources\QuoteResource;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Core\Traits\PDFHandler;
@@ -135,9 +137,20 @@ class QuoteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(QuoteForm $request, int $id): RedirectResponse
+    public function update(UpdateQuoteRequest $request, int $id): RedirectResponse
     {
         $this->preventUnauthorizedAccess($this->quoteRepository->findOrFail($id)->user_id);
+
+        $this->validate($request, [
+            'items' => 'required|array',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|numeric|min:0',
+            'items.*.price' => 'required|numeric|min:0',
+            'items.*.total' => 'required|numeric|min:0',
+            'items.*.discount_amount' => 'required|numeric|min:0',
+            'items.*.tax_amount' => 'required|numeric|min:0',
+            'items.*.final_total' => 'required|numeric|min:0',
+        ]);
 
         Event::dispatch('quote.update.before', $id);
 
@@ -305,7 +318,7 @@ class QuoteController extends Controller
         return 'Quote-'.$quote->id.$subject.'-'.$quote->created_at->format('d-m-Y');
     }
 
-    private function quoteData(QuoteForm $request): array
+    private function quoteData(AttributeForm $request): array
     {
         $data = $request->all();
 

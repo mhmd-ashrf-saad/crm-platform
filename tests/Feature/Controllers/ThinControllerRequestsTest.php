@@ -5,12 +5,47 @@ use Webkul\Attribute\Models\Attribute;
 use Webkul\Attribute\Models\AttributeValue;
 use Webkul\Contact\Models\Organization;
 use Webkul\Contact\Models\Person;
+use Webkul\DataTransfer\Models\Import;
 use Webkul\Product\Models\Product;
 use Webkul\Quote\Models\Quote;
 use Webkul\Tag\Models\Tag;
+use Webkul\User\Models\Role;
+use Webkul\User\Models\User;
 use Webkul\Warehouse\Models\Warehouse;
 
 uses(DatabaseTransactions::class);
+
+function thinControllerCustomRoleUser(array $permissions, string $viewPermission = 'global'): User
+{
+    $role = Role::create([
+        'name' => 'P1 Custom Role '.bin2hex(random_bytes(4)),
+        'description' => 'Created by the thin controller request tests.',
+        'permission_type' => 'custom',
+        'permissions' => $permissions,
+    ]);
+
+    return User::create([
+        'name' => 'P1 Custom User',
+        'email' => 'p1-user-'.bin2hex(random_bytes(5)).'@example.invalid',
+        'password' => bcrypt('secret'),
+        'status' => 1,
+        'role_id' => $role->id,
+        'view_permission' => $viewPermission,
+    ]);
+}
+
+function thinControllerOwnedQuote(User $owner, array $payload): Quote
+{
+    return Quote::create([
+        'subject' => $payload['subject'],
+        'description' => 'P1 ownership quote',
+        'user_id' => $owner->id,
+        'person_id' => $payload['person_id'],
+        'sub_total' => 100,
+        'grand_total' => 100,
+        'expired_at' => now()->addMonth()->toDateString(),
+    ]);
+}
 
 function thinControllerMarkerAttribute(string $entityType): Attribute
 {
@@ -293,4 +328,76 @@ it('keeps the tag update unique rule scoped to the edited tag', function () {
     test()->actingAs($admin, 'user')
         ->put(route('admin.settings.tags.update', $tag->id), ['name' => $other->name])
         ->assertSessionHasErrors('name');
+});
+
+it('checks the higher-privileged target guard before validating a user update', function () {
+    $target = getDefaultAdmin();
+
+    $actor = thinControllerCustomRoleUser(['settings.user.users.edit']);
+
+    test()->actingAs($actor, 'user')
+        ->put(route('admin.settings.users.update', $target->id), ['email' => 'not-an-email'])
+        ->assertStatus(401);
+});
+
+it('checks the user exists before validating a user update', function () {
+    $actor = thinControllerCustomRoleUser(['settings.user.users.edit']);
+
+    test()->actingAs($actor, 'user')
+        ->put(route('admin.settings.users.update', 999999), ['email' => 'not-an-email'])
+        ->assertStatus(404);
+});
+
+it('checks quote ownership before validating quote update items', function () {
+    $attribute = thinControllerMarkerAttribute('quotes');
+    $owner = getDefaultAdmin();
+
+    $actor = thinControllerCustomRoleUser(['quotes.edit'], 'individual');
+
+    $payload = thinControllerQuotePayload($attribute, 'quote marker value', false);
+
+    $quote = thinControllerOwnedQuote($owner, $payload);
+
+    $payload['items'] = [];
+
+    test()->actingAs($actor, 'user')
+        ->put(route('admin.quotes.update', $quote->id), $payload)
+        ->assertStatus(401);
+});
+
+it('checks the quote exists before validating quote update items', function () {
+    $attribute = thinControllerMarkerAttribute('quotes');
+
+    $actor = thinControllerCustomRoleUser(['quotes.edit'], 'individual');
+
+    $payload = thinControllerQuotePayload($attribute, 'quote marker value', false);
+
+    $payload['items'] = [];
+
+    test()->actingAs($actor, 'user')
+        ->put(route('admin.quotes.update', 999999), $payload)
+        ->assertStatus(404);
+});
+
+it('checks the import exists before validating an import update', function () {
+    $admin = getDefaultAdmin();
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.data_transfer.imports.update', 999999), [])
+        ->assertStatus(404);
+
+    $import = Import::create([
+        'state' => 'pending',
+        'process_in_queue' => 0,
+        'type' => 'persons',
+        'action' => 'append',
+        'validation_strategy' => 'skip-errors',
+        'allowed_errors' => 0,
+        'field_separator' => ',',
+        'file_path' => 'imports/p1-import.csv',
+    ]);
+
+    test()->actingAs($admin, 'user')
+        ->put(route('admin.settings.data_transfer.imports.update', $import->id), [])
+        ->assertSessionHasErrors(['type', 'action', 'validation_strategy', 'allowed_errors', 'field_separator']);
 });

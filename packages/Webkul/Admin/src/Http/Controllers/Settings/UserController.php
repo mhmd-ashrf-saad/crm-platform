@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Settings;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
@@ -15,7 +16,6 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Requests\StoreUserRequest;
-use Webkul\Admin\Http\Requests\UpdateUserRequest;
 use Webkul\Admin\Http\Resources\UserResource;
 use Webkul\Admin\Notifications\User\Create as UserCreatedNotification;
 use Webkul\User\Contracts\User;
@@ -162,7 +162,7 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUserRequest $request, int $id): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
         $authUser = auth()->guard('user')->user();
 
@@ -181,7 +181,17 @@ class UserController extends Controller
             $this->preventManagingHigherPrivilegedUser($targetUser);
         }
 
-        $validated = $request->validated();
+        $validated = $this->validate($request, [
+            'email' => 'required|email|unique:users,email,'.$id,
+            'name' => 'required|string',
+            'password' => 'nullable|string|min:6',
+            'confirm_password' => 'nullable|required_with:password|same:password',
+            'role_id' => 'required|integer|exists:roles,id',
+            'status' => 'nullable|boolean|in:0,1',
+            'view_permission' => 'required|string|in:global,group,individual',
+            'groups' => 'required_if:view_permission,group|array',
+            'groups.*' => 'integer|exists:groups,id',
+        ]);
 
         /**
          * A user may never escalate their own account: reject — with a clear error rather than a

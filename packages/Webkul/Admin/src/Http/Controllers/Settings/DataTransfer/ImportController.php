@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\Settings\DataTransfer;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -105,9 +106,20 @@ class ImportController extends Controller
     /**
      * Update a resource in storage.
      */
-    public function update(ImportForm $request, int $id): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $importers = array_keys(config('importers'));
+
         $import = $this->importRepository->findOrFail($id);
+
+        $this->validate($request, [
+            'type' => 'required|in:'.implode(',', $importers),
+            'action' => 'required:in:append,delete',
+            'validation_strategy' => 'required:in:stop-on-errors,skip-errors',
+            'allowed_errors' => 'required|integer|min:0',
+            'field_separator' => 'required',
+            'file' => 'mimes:csv,xls,xlsx,txt',
+        ]);
 
         Event::dispatch('data_transfer.imports.update.before');
 
