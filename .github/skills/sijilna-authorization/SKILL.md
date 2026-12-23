@@ -63,7 +63,8 @@ reading the code.
 | Role model / permissions cast | `packages/Webkul/User/src/Models/Role.php` |
 | User model / `hasPermission()` | `packages/Webkul/User/src/Models/User.php` |
 | Group member ID resolution | `packages/Webkul/User/src/Repositories/UserRepository.php` |
-| Record + collection scope guards | `packages/Webkul/Admin/src/Http/Controllers/Controller.php` |
+| Record access policy (single record + collection) | `packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php` |
+| Record + collection scope guards (delegate to the policy) | `packages/Webkul/Admin/src/Http/Controllers/Controller.php` |
 | Role escalation guards | `packages/Webkul/Admin/src/Http/Controllers/Settings/RoleController.php` |
 | Role/scope assignment guards | `packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php` |
 | Menu vocabulary | `packages/Webkul/Admin/src/Config/menu.php` |
@@ -84,6 +85,9 @@ Middleware\Bouncer::isAllowlistedRoute()
 Middleware\Bouncer::isAuthorizedByFeature()
 Controller::preventUnauthorizedAccess()
 Controller::filterAuthorizedRecords()
+RecordAccessPolicy::ABILITY (the `access-record` gate ability)
+RecordAccessPolicy::allows()
+RecordAccessPolicy::filter()
 RoleController::canManageRole()
 UserController::preventUnauthorizedRoleAssignment()
 UserController::preventUnauthorizedScopeAssignment()
@@ -540,6 +544,11 @@ individual
 
 Important:
 
+`getAuthorizedUserIds(?User $user = null)` resolves for the signed-in admin
+user by default; callers authenticated through another guard, such as the
+leads API token guard, pass the acting user in. No signed-in user yields `[]`
+(no scope), never `null`.
+
 `null` must be interpreted according to the actual call site.
 
 Do not automatically add:
@@ -578,7 +587,11 @@ Potential locations include datagrids and repositories.
 
 ## Single-record authorization
 
-A controller may check ownership before returning a record.
+The shared `RecordAccessPolicy` answers ownership for a record and its
+collection from the acting user's scope; the base controller, the mail write
+checks and the leads API delegate to it (the `access-record` gate ability
+carries the same rule). A controller may check ownership before returning a
+record.
 
 Conceptually:
 

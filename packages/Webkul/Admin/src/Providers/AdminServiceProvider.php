@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\Bouncer;
@@ -16,11 +17,13 @@ use Webkul\Admin\Http\Middleware\ForcePdfContentType;
 use Webkul\Admin\Http\Middleware\Locale;
 use Webkul\Admin\Http\Middleware\SanitizeUrl;
 use Webkul\Admin\Http\Middleware\VerifyInboundEmailToken;
+use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Contact\Models\Organization;
 use Webkul\Contact\Models\Person;
 use Webkul\Lead\Models\Lead;
 use Webkul\Product\Models\Product;
 use Webkul\Quote\Models\Quote;
+use Webkul\User\Models\User;
 use Webkul\Warehouse\Models\Warehouse;
 
 class AdminServiceProvider extends ServiceProvider
@@ -65,6 +68,10 @@ class AdminServiceProvider extends ServiceProvider
         Blade::anonymousComponentPath(__DIR__.'/../Resources/views/components', 'admin');
 
         $this->app->bind(ExceptionHandler::class, Handler::class);
+
+        Gate::define(RecordAccessPolicy::ABILITY, function (?User $user, $ownerIds = null, bool $allowUnowned = false) {
+            return app(RecordAccessPolicy::class)->allows($user, $ownerIds, $allowUnowned);
+        });
 
         Relation::morphMap([
             'leads' => Lead::class,

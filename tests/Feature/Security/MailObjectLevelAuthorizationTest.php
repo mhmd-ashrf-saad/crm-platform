@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Models\Person;
 use Webkul\Email\Models\Email;
 use Webkul\Lead\Models\Lead;
+use Webkul\User\Models\Group;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
 
@@ -227,6 +229,27 @@ it('still allows a restricted user to act on unlinked shared mail', function () 
     expect($response->getStatusCode())->not->toBe(401);
 
     expect($email->fresh()->folders)->toBe(['trash']);
+});
+
+it('allows a group-scoped user to act on mail linked to a teammate record', function () {
+    $owner = makeMailUser('individual');
+    $agent = makeMailUser('group');
+
+    $group = Group::create(['name' => 'Mail Scope Group '.bin2hex(random_bytes(4))]);
+
+    DB::table('user_groups')->insert([
+        ['user_id' => $agent->id, 'group_id' => $group->id],
+        ['user_id' => $owner->id, 'group_id' => $group->id],
+    ]);
+
+    $email = makeOwnedMail($owner);
+
+    $response = test()
+        ->actingAs($agent, 'user')
+        ->put('/admin/mail/edit/'.$email->id, ['is_read' => 1]);
+
+    expect($response->getStatusCode())->not->toBe(401)
+        ->and($email->fresh()->is_read)->toBe(1);
 });
 
 it('still allows a global user to act on any mail', function () {

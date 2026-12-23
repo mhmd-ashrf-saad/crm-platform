@@ -27,18 +27,15 @@ class UserRepository extends Repository
         return 'Webkul\User\Contracts\User';
     }
 
-    /**
-     * This function will return user ids of current user's groups
-     *
-     * @return array
-     */
-    public function getCurrentUserGroupsUserIds()
+    public function getCurrentUserGroupsUserIds($user = null)
     {
-        $userIds = $this->scopeQuery(function ($query) {
+        $user ??= auth()->guard('user')->user();
+
+        $userIds = $this->scopeQuery(function ($query) use ($user) {
             return $query->select('users.*')
                 ->leftJoin('user_groups', 'users.id', '=', 'user_groups.user_id')
                 ->leftJoin('groups', 'user_groups.group_id', 'groups.id')
-                ->whereIn('groups.id', auth()->guard('user')->user()->groups()->pluck('id'));
+                ->whereIn('groups.id', $user->groups()->pluck('id'));
         })->get()->pluck('id')->toArray();
 
         return $userIds;

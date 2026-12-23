@@ -5,6 +5,7 @@ namespace Webkul\Admin\Http\Controllers\Api;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\User\Models\User;
 
@@ -20,7 +21,7 @@ class LeadApiController extends Controller
             abort(403, trans('admin::app.errors.unauthorized'));
         }
 
-        $userIds = $this->authorizedUserIds($user);
+        $userIds = app(RecordAccessPolicy::class)->authorizedUserIds($user);
 
         $leads = $this->leadRepository->scopeQuery(function ($model) use ($userIds) {
             $query = $model->newQuery();
@@ -80,23 +81,5 @@ class LeadApiController extends Controller
         $permissions = (array) ($role->permissions ?? []);
 
         return in_array('leads', $permissions, true);
-    }
-
-    protected function authorizedUserIds(User $user): ?array
-    {
-        if ($user->view_permission === 'global') {
-            return null;
-        }
-
-        if ($user->view_permission === 'group') {
-            $groupIds = $user->groups()->pluck('groups.id');
-
-            return User::query()
-                ->whereHas('groups', fn ($query) => $query->whereIn('groups.id', $groupIds))
-                ->pluck('id')
-                ->all();
-        }
-
-        return [$user->id];
     }
 }
