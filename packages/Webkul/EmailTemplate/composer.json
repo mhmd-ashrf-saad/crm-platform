@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-emailtemplate",
     "license": "MIT",
+    "description": "Email template management and rendering for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

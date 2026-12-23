@@ -1,7 +1,7 @@
 {
     "name": "sijilna/laravel-installer",
     "license": "MIT",
-    "description": "Installer package",
+    "description": "Web and console installer for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

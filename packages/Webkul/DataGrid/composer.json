@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-datagrid",
     "license": "MIT",
+    "description": "Reusable data grid rendering and actions for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-marketing",
     "license": "MIT",
+    "description": "Marketing campaigns, email automation and unsubscribe handling for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

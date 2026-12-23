@@ -24,9 +24,16 @@
 | Keys without a `SIJILNA_BRAND_*` variable are null here and null in the
 | resolved brand; the provider's own `sijilna.*` defaults (set at boot
 | from the resolved values) are what views read.
+|
+| This file also carries non-brand instance settings — `force_https`, the
+| `installer` prompt defaults and the demo keys below. Those are not
+| brand-null values: each has its own working default, and the brand
+| resolver never reads them.
 */
 
 return [
+
+    // Instance settings, not brand-null values: force_https and the installer prompt defaults each carry a fallback.
     'force_https' => env('APP_FORCE_HTTPS', false),
 
     'installer' => [
@@ -72,6 +79,9 @@ return [
     'demo_instance' => (bool) env('SIJILNA_DEMO_INSTANCE', false),
 
     'demo_reset_at' => env('SIJILNA_DEMO_RESET_AT', '03:00'),
+
+    // Whole-path override for DemoCredentials::path(); empty uses the database-derived name.
+    'demo_credentials_path' => env('DEMO_SEED_CREDENTIALS_PATH'),
 
     /*
     | Mailer names that cannot deliver a message outside this instance.

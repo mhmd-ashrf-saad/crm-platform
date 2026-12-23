@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-warehouse",
     "license": "MIT",
+    "description": "Warehouses and inventory locations for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

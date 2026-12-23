@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-googlecontact",
     "license": "MIT",
+    "description": "Google Contacts synchronization for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

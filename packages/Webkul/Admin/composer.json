@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-admin",
     "license": "MIT",
+    "description": "Admin panel, navigation, screens and settings UI for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

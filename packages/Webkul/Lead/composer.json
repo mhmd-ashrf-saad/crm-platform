@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-lead",
     "license": "MIT",
+    "description": "Leads, pipelines, stages and sources for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

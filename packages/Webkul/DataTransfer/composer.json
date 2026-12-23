@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-datatransfer",
     "license": "MIT",
+    "description": "CSV import and export pipelines for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

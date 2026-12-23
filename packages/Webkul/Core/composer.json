@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-core",
     "license": "MIT",
+    "description": "Core helpers, configuration and shared services for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

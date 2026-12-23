@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-quote",
     "license": "MIT",
+    "description": "Quotes and line items management for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"

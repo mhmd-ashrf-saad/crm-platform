@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-product",
     "license": "MIT",
+    "description": "Products and pricing catalog for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

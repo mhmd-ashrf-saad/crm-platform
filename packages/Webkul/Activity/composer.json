@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-activity",
     "license": "MIT",
+    "description": "Activity timeline, notes, files and calendar support for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

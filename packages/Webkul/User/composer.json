@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-user",
     "license": "MIT",
+    "description": "Users, roles, groups and permissions for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

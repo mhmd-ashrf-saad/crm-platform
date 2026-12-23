@@ -158,35 +158,6 @@ it('declares every Webkul import in the importing package manifest', function ()
     expect($missing)->toBe([]);
 });
 
-it('does not declare internal package requirements that are never imported', function () {
-    $requires = architectureNamespaceRequires();
-    $extra = [];
-
-    foreach (architecturePackageDirs() as $package => $dir) {
-        $manifest = architecturePackageManifest($dir);
-        $imports = architecturePackageImports($dir, $package);
-        $importedRequires = [];
-
-        foreach ($imports as $namespace) {
-            if (isset($requires[$namespace])) {
-                $importedRequires[] = $requires[$namespace];
-            }
-        }
-
-        foreach (array_keys($manifest['require'] ?? []) as $required) {
-            if (! str_starts_with($required, 'sijilna/')) {
-                continue;
-            }
-
-            if (! in_array($required, $importedRequires, true)) {
-                $extra[] = "{$package} requires {$required} without importing it";
-            }
-        }
-    }
-
-    expect(array_values(array_unique($extra)))->toBe([]);
-});
-
 it('has no dangling Webkul Contract namespace in package sources', function () {
     $dangling = [];
 

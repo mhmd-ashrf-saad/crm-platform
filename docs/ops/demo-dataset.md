@@ -157,8 +157,9 @@ on one file — not even two names a filename-safe slug would collapse together.
   and directory, so the derivation can be exercised with the write landing in a directory a
   test owns; `DEFAULT_DIRECTORY` (`/var/tmp/pi-scratch/demo-seed`) is never written by the
   test suite.
-- **Override:** the `DEMO_SEED_CREDENTIALS_PATH` environment variable, read by
-  `DemoCredentials::path()` before either argument, is a **whole path** and wins outright —
+- **Override:** the `DEMO_SEED_CREDENTIALS_PATH` environment variable, read into
+  `config('sijilna.demo_credentials_path')` and consulted by `DemoCredentials::path()` before
+  either argument, is a **whole path** and wins outright —
   when it is set, the database-derived name is not used at all (the header still records the
   connection and database the run wrote for). Pass it on the same command line as the seed, e.g.
   `DEMO_SEED_CREDENTIALS_PATH=/var/tmp/pi-scratch/demo-seed-2/credentials.txt php artisan db:seed --class='Database\Seeders\Demo\DemoSeeder' --force`.

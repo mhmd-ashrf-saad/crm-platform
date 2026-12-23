@@ -1,6 +1,9 @@
 <?php
 
+use App\Providers\AppServiceProvider;
 use App\Providers\BrandingServiceProvider;
+use Database\Seeders\Demo\DemoCredentials;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\URL;
 use Webkul\Installer\Console\Commands\Installer;
 
@@ -85,10 +88,30 @@ it('resolves installer prompt defaults from configuration', function () {
     ]);
 });
 
-it('keeps runtime env calls out of the branding provider and installer command', function () {
+it('exempts the configured admin path from CSRF validation', function () {
+    config(['app.admin_path' => 'backoffice']);
+
+    new AppServiceProvider($this->app)->boot();
+
+    expect(app(ValidateCsrfToken::class)->getExcludedPaths())
+        ->toContain('backoffice/mail/inbound-parse')
+        ->toContain('backoffice/web-forms/forms/*');
+});
+
+it('reads the demo credentials path override from configuration', function () {
+    config(['sijilna.demo_credentials_path' => '/var/tmp/pi-scratch/example/credentials.txt']);
+
+    expect(DemoCredentials::path('sijilna', storage_path('unused')))
+        ->toBe('/var/tmp/pi-scratch/example/credentials.txt');
+});
+
+it('keeps runtime env calls out of bootstrap, branding, installer and demo credentials', function () {
     foreach ([
+        'bootstrap/app.php',
+        'app/Providers/AppServiceProvider.php',
         'app/Providers/BrandingServiceProvider.php',
         'packages/Webkul/Installer/src/Console/Commands/Installer.php',
+        'database/seeders/Demo/DemoCredentials.php',
     ] as $path) {
         expect(configCacheEnvCalls(base_path($path)))->toBe([], $path.' still calls env() at runtime');
     }

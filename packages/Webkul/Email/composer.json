@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-email",
     "license": "MIT",
+    "description": "Email model, folders and inbox integration for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

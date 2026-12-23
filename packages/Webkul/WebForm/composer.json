@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-webform",
     "license": "MIT",
+    "description": "Public web forms for lead capture in Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

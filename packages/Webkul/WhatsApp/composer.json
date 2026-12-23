@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-whatsapp",
     "license": "MIT",
+    "description": "WhatsApp channel integration for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna",

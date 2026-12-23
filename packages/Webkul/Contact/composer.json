@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-contact",
     "license": "MIT",
+    "description": "Persons and organizations management for Sijilna CRM.",
     "authors": [
         {
             "name": "Jitendra Singh",

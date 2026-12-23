@@ -1,6 +1,7 @@
 {
     "name": "sijilna/laravel-automation",
     "license": "MIT",
+    "description": "Workflow automation rules, triggers and actions for Sijilna CRM.",
     "authors": [
         {
             "name": "Sijilna"
