@@ -130,7 +130,7 @@ class Quote extends AbstractEntity
                     }
 
                     try {
-                        Mail::queue(new Common([
+                        Mail::send(new Common([
                             'to' => data_get($quote->person->emails, '*.value'),
                             'subject' => $this->replacePlaceholders($quote, $emailTemplate->subject),
                             'body' => $this->replacePlaceholders($quote, $emailTemplate->content),
@@ -148,7 +148,7 @@ class Quote extends AbstractEntity
                     }
 
                     try {
-                        Mail::queue(new Common([
+                        Mail::send(new Common([
                             'to' => $quote->user->email,
                             'subject' => $this->replacePlaceholders($quote, $emailTemplate->subject),
                             'body' => $this->replacePlaceholders($quote, $emailTemplate->content),

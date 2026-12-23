@@ -2,6 +2,8 @@
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Webkul\Contact\Models\Person;
@@ -228,6 +230,43 @@ it('refuses an actor whose data scope excludes the conversation owner', function
     Http::assertNothingSent();
 
     Queue::assertNothingPushed();
+});
+
+it('sends a database-queued reply through the worker and records the sent sidecar', function () {
+    config(['queue.default' => 'database']);
+
+    Http::fake([
+        'graph.facebook.com/*' => Http::response([
+            'messaging_product' => 'whatsapp',
+            'messages' => [['id' => 'wamid.outbound-db-1']],
+        ], 200),
+    ]);
+
+    $actor = outboundReplyUser();
+
+    $email = outboundReplyConversation();
+
+    app(OutboundReplyService::class)->queueReply($actor, $email->id, 'Queued on database.');
+
+    Http::assertNothingSent();
+
+    expect(DB::table('jobs')->count())->toBe(1);
+
+    expect(Artisan::call('queue:work', [
+        'connection' => 'database',
+        '--once' => true,
+        '--tries' => 1,
+    ]))->toBe(0);
+
+    Http::assertSent(fn ($request) => $request['text']['body'] === 'Queued on database.');
+
+    $this->assertDatabaseHas('whatsapp_messages', [
+        'wamid' => 'wamid.outbound-db-1',
+        'direction' => 'outbound',
+        'email_id' => $email->id,
+        'body' => 'Queued on database.',
+        'status' => 'sent',
+    ]);
 });
 
 it('allows the owning user to reply to their own conversation', function () {

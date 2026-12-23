@@ -34,16 +34,20 @@ class CampaignCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $this->info('🚀 Starting campaign processing...');
 
         try {
             $this->campaignHelper->process();
-
-            $this->info('✅ Campaign processing completed successfully!');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->error('❌ An error occurred during campaign processing: '.$e->getMessage());
+
+            return self::FAILURE;
         }
+
+        $this->info('✅ Campaign processing completed successfully!');
+
+        return self::SUCCESS;
     }
 }

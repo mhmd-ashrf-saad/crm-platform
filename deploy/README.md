@@ -227,7 +227,10 @@ runs `schedule:run`, and `app` itself starts no scheduler. **A deployed instance
 without a per-minute tick looks healthy and does nothing on
 schedule** — the queue is not involved, so no job fails and no error is logged;
 the campaigns simply never send and the mailbox never refreshes.
-`QUEUE_CONNECTION=sync` does not cover this.
+
+The queue worker does not cover this either: a healthy `worker` with a
+`database` queue does not run `schedule:run`, so scheduled work still needs the
+scheduler tick.
 
 What the app registers today (`php artisan schedule:list`):
 
@@ -358,8 +361,9 @@ runs `package:discover`, runs `migrate --force`, and on a box with no
 `migrate:fresh`. A worker replica inheriting that entrypoint would race `app`
 through all of it on every start, so the worker starts `php` directly.
 
-`--tries=1` is deliberate: the queued work here is mail and data transfer, and a
-retry re-sends the message instead of recovering it. `--timeout=60` sits under
+`--tries=1` is deliberate: the queued work here is data-transfer imports,
+Google Contact exports and WhatsApp replies, and a retry re-runs a batch or
+re-sends a reply instead of recovering it. `--timeout=60` sits under
 `config/queue.php`'s `retry_after` of 90 s, so the queue can never hand a job
 that is still running to a second worker; `--memory=192` sits under `php.ini`'s
 256M, so the worker stops itself rather than the kernel. `stop_grace_period` is
@@ -377,9 +381,94 @@ and a hung job is never recovered. `deploy/docker/php.Dockerfile` installs it in
 the same `docker-php-ext-install` line as `bcmath`/`intl`/`pdo_mysql`, and
 `tests/Feature/Deploy/DeployConfigTest.php` fails if it is dropped.
 
-The worker does nothing until `QUEUE_CONNECTION` is `database`: with the `sync`
-default every job still runs inside the request that dispatched it. Switching the
-driver is a separate deploy window, deliberately not part of this change.
+`QUEUE_CONNECTION=database` in `deploy/.env.deploy.example` is what new
+instances are written with by `deploy/provision-instance.sh`. An existing
+instance's `.env` is gitignored and never rewritten by `deploy.sh` or by
+re-running provisioning, so the live instance stays on `sync` (all dispatches
+inline, the `worker` idle) until the operator performs the rollout below. Once
+rolled out, data-transfer imports with Process In Queue, Google Contact exports
+and free-form WhatsApp replies land in the `jobs` table and `worker` consumes
+them. Outbound mail is not queued: every mail call site sends synchronously with
+`Mail::send()`, and `ReportingTransport` logs a failed send at `ERROR` before
+re-throwing it, so a broken relay is loud instead of becoming a `failed_jobs`
+row (see "Mail: sending as a real domain" for how each caller handles the
+re-thrown failure).
+
+### Rolling an existing instance onto the database queue
+
+Editing `deploy/.env.deploy.example` reaches no running instance: it is the
+template a new instance's `.env` is written from. The live instance's
+`/opt/sijilna/app/.env` was created while the template still said `sync`, and
+neither `deploy.sh` (which checks out tags and recreates containers) nor a
+re-run of `deploy/provision-instance.sh` (which never rewrites an existing
+`.env`) changes it. Until the operator runs this rollout, `QUEUE_CONNECTION`
+stays `sync` there: every dispatch runs inline and the `worker` idles.
+
+On the host, from the instance directory (use `-p <project>` for another
+instance):
+
+```bash
+cd /opt/sijilna/app
+sudo python3 - <<'PY'
+import re
+from pathlib import Path
+env = Path('/opt/sijilna/app/.env')
+env.write_text(re.sub(r'^QUEUE_CONNECTION=.*$', 'QUEUE_CONNECTION=database', env.read_text(), flags=re.M))
+PY
+sudo docker compose -p sijilna -f deploy/docker-compose.yml \
+  up -d --force-recreate app worker
+sudo docker exec sijilna-web nginx -s reload
+```
+
+The in-place rewrite keeps the file's own inode, owner and mode; a `sed -i`
+run as root can replace it with a root-owned file that breaks the container's
+read of `.env`. Both `app` and `worker` have to be recreated: compose reads
+`.env` at container creation, and the recreated `app` gets a new IP that nginx
+only re-resolves on a reload. `up -d` alone keeps the old environment. Prove the
+running container carries the value (never dump the whole environment):
+
+```bash
+sudo docker inspect sijilna-app \
+  --format '{{range .Config.Env}}{{println .}}{{end}}' \
+  | grep -E '^QUEUE_CONNECTION='
+sudo docker compose -p sijilna -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan tinker --execute="echo config('queue.default'), PHP_EOL;"
+```
+
+The first prints `QUEUE_CONNECTION=database`, the second `database`; `app`'s
+scheduler and dispatch path and the `worker` both read that value. Freshly
+provisioned instances already have it from the template.
+
+### Failed queue jobs
+
+When a worker gives up on a job (one attempt, `--tries=1`), Laravel records it in
+`failed_jobs` and `App\Listeners\ReportFailedQueueJob` writes one structured
+`ERROR` line to the application log — job class, connection, queue, exception
+class and the exception's first line, never the serialized job payload. That is
+deliberately a log line, not a Sentry error event: a transient provider refusal
+is an operational condition, and reporting every failed job would turn noise
+into pages (`.agents/context/errors/observability-alert-traps.md`).
+
+Inspect failures without changing anything, from the deployed stack:
+
+```bash
+sudo docker compose -p sijilna -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan sijilna:queue-failed
+# id, uuid, connection, queue, job class, failed_at, first exception line
+# exits 1 while any failed job exists, so it works as a check; no payload printed
+
+sudo docker compose -p sijilna -f deploy/docker-compose.yml exec -T app \
+  setpriv --reuid=www-data --regid=www-data --clear-groups \
+  php artisan queue:failed
+# Laravel's listing of the same rows (ID, connection, queue, class, failed_at)
+```
+
+`grep 'Queued job failed' storage/logs/laravel-*.log` finds the same event with
+the exception message. After fixing the cause, retry or flush only
+deliberately: `queue:retry <uuid>` re-runs the job and `queue:flush` deletes every
+failed row.
 
 ## Logs, retention, uploads and disk growth
 
@@ -912,7 +1001,7 @@ one bug but three layers of silence, all now removed:
 | ----- | ----------- | ----------------- |
 | `MAIL_MAILER=log` in this template | the `log` driver **cannot fail**: the message is written to `storage/logs/laravel.log`, the send returns success, and nothing is delivered | this template now ships `smtp`, and a production instance booted with `log`/`array`/`null` writes a **critical** log line on every boot |
 | `MAIL_HOST=mailhog`, a container that was never created | every send was a connection refusal | the development `.env` points at a real relay |
-| `catch (\Exception $e) {}` around `Mail::queue()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. The vendor files stay untouched |
+| `catch (\Exception $e) {}` around `Mail::send()` in `packages/Webkul/Automation/src/Helpers/Entity/*` | the workflow "send email to person / sales owner" action threw the failure away: no log line, no failed job, no session flash | `app/Support/Mail/ReportingTransport` reports the failure at error level *before* re-throwing it, so a swallow can no longer hide it. Four core Automation files (`packages/Webkul/Automation/src/Helpers/Entity/{Activity,Lead,Person,Quote}.php`, seven call sites) were deliberately edited to call `Mail::send()` instead of `Mail::queue()`, alongside `packages/Webkul/Marketing/src/Helpers/Campaign.php` and `packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php` (one each, nine call sites in all); `packages/Webkul/Marketing/src/Console/Commands/CampaignCommand.php` separately now returns exit 1 when processing throws. All are recorded in `.agents/context/guides/rebrand-boundary.md` |
 
 `storage/logs/laravel.log` is now where a broken transport shows up, at `ERROR`, with
 the mail server's own words — the same text `make mail-test` prints.
@@ -947,9 +1036,21 @@ domain matters until this passes.
 verified sender at the provider, or its domain is not authenticated yet (next
 section).
 
-Keep `QUEUE_CONNECTION=sync`. With a real queue driver, `Mail::queue()` only
-enqueues: a send that fails later lands in `failed_jobs`, which nobody reads, and
-the failure stops being loud again.
+Mail is synchronous and `QUEUE_CONNECTION` does not affect it: every
+application call site uses `Mail::send()`, and `ReportingTransport` writes the
+transport error to the application log at `ERROR` before re-throwing it. The
+failure contract after that re-throw differs by caller:
+
+- `campaign:process` exits non-zero (exit 1), so the scheduler's
+  `sentryMonitor()` sees the failure.
+- Workflow mail actions (`packages/Webkul/Automation/src/Helpers/Entity/*`)
+  keep their upstream empty catch, so the action does not fail; the failure
+  still appears at `ERROR` in the log.
+- Creating a user catches the failure, `report()`s it, and still returns
+  success — the account exists even when the notification cannot be sent.
+
+The `database` queue is for non-mail jobs only — see "The queue worker" and
+"Failed queue jobs".
 
 ### Prove delivery
 

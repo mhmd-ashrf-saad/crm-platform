@@ -132,7 +132,7 @@ class UserController extends Controller
         $admin->groups()->sync($data['groups'] ?? []);
 
         try {
-            Mail::queue(new UserCreatedNotification($admin));
+            Mail::send(new UserCreatedNotification($admin));
         } catch (\Exception $e) {
             report($e);
         }

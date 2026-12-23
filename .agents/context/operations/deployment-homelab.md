@@ -125,12 +125,50 @@ only visible once a page breaks.
 
 ## Queue worker and scheduler
 
-`QUEUE_CONNECTION=database` in production, so `worker` is part of the runtime:
-uid 33, `entrypoint: ['php']`, `queue:work database`, healthcheck on
-`/proc/1/cmdline`, full definition in `deploy/docker-compose.yml`. Outbound mail
-is queued, so **a dead worker means mail waits silently**. `/up` checks the queue
-*backend*, not the worker; a dead worker is caught by its own healthcheck and the
-deploy health gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
+The queue runtime matches the code only after a one-time operator rollout. The
+host's live `/opt/sijilna/app/.env` predates `deploy/.env.deploy.example`'s
+`QUEUE_CONNECTION=database` and is gitignored, so neither `deploy.sh` nor a
+re-run of `deploy/provision-instance.sh` rewrites it: until the rollout below,
+production stays on `sync` — every dispatch runs inline and `worker` idles. New
+instances provisioned from the current template get `database` from the start.
+`worker` is part of the runtime either way: uid 33, `entrypoint: ['php']`,
+`queue:work database`, healthcheck on `/proc/1/cmdline`, full definition in
+`deploy/docker-compose.yml`.
+
+**Rollout (operator step, not yet performed as of 2026-12-23):**
+
+```bash
+cd /opt/sijilna/app
+sudo python3 - <<'PY'
+import re
+from pathlib import Path
+env = Path('/opt/sijilna/app/.env')
+env.write_text(re.sub(r'^QUEUE_CONNECTION=.*$', 'QUEUE_CONNECTION=database', env.read_text(), flags=re.M))
+PY
+sudo docker compose -p sijilna -f deploy/docker-compose.yml \
+  up -d --force-recreate app worker
+sudo docker exec sijilna-web nginx -s reload
+```
+
+`up -d` alone keeps the old environment because compose reads `.env` only at
+container creation, and the recreated `app` gets a new IP that nginx only
+re-resolves after a reload (see "Recreating containers and running commands by
+hand" below). Confirm with `docker inspect sijilna-app --format '{{range
+.Config.Env}}{{println .}}{{end}}' | grep ^QUEUE_CONNECTION=` and with
+`config('queue.default')` read as uid 33; both should say `database`. Canonical
+steps: `deploy/README.md` → "Rolling an existing instance onto the database
+queue".
+
+Once on `database`, non-mail queued work — data-transfer imports, Google Contact
+exports and WhatsApp replies — runs on that queue; outbound mail is sent
+synchronously, so a dead worker delays those jobs but not mail. A failed job
+writes one payload-free `ERROR` line (`Queued job failed.`) via
+`App\Listeners\ReportFailedQueueJob`, keeps its row in `failed_jobs`, and is
+listed with `php artisan sijilna:queue-failed` (exit 1 while any exist) or
+`queue:failed`; that log line is deliberate and not a Sentry event
+(../errors/observability-alert-traps.md). `/up` checks the queue *backend*, not
+the worker; a dead worker is caught by its own healthcheck and the deploy health
+gate (it is in `deploy.sh`'s `CONTAINERS`), never by `/up`.
 
 The scheduler is a **system** systemd unit pair,
 `/etc/systemd/system/sijilna-schedule.{service,timer}` (templates in
@@ -167,8 +205,11 @@ alert is sent, the state file does not advance and the next tick retries.
   /var/www/.config/psysh is not allowed`; pass
   `XDG_CONFIG_HOME=/var/www/html/storage/app/.psysh-config` (remove it afterwards)
   or pipe a bootstrap script to `php` over stdin.
-- Outbound mail is queued, so a dead relay is silent and worker health proves
-  nothing about mail leaving: see
+- Outbound mail is sent synchronously and a failed send logs at ERROR before
+  re-throwing. `campaign:process` then exits non-zero so its `sentryMonitor()`
+  sees the failure; workflow mail actions catch after the log; creating a user
+  catches, reports and still returns success. A dead relay is therefore loud in
+  the log, and a failed campaign run is loud in the scheduler check; see
   [../errors/brevo-smtp-unauthorized-ip.md](../errors/brevo-smtp-unauthorized-ip.md).
 
 ## Open risks

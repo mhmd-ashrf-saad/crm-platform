@@ -471,3 +471,20 @@ turns the accordion header into a native button with `aria-expanded`/`aria-contr
 Routes, AJAX payloads and
 `view_render_event` hooks are unchanged. New verification: `tests/Feature/KeyboardAccessibilityTest.php`
 rendered-DOM cases and `packages/Webkul/Admin/tests/e2e-pw/tests/keyboard-controls.spec.ts`.
+
+## Core edits outside the rebrand — synchronous mail (crm-ky3s)
+
+Deliberate core edits recorded in `CHANGELOG.md`: six files replace `Mail::queue()` with
+synchronous `Mail::send()` — `packages/Webkul/Automation/src/Helpers/Entity/{Activity,Lead,Person,Quote}.php`
+(seven call sites: two each in `Activity`, `Lead` and `Quote`, one in `Person`),
+`packages/Webkul/Marketing/src/Helpers/Campaign.php` and
+`packages/Webkul/Admin/src/Http/Controllers/Settings/UserController.php` (one each, nine in
+total) — and
+`packages/Webkul/Marketing/src/Console/Commands/CampaignCommand.php` now returns
+`Command::FAILURE` (exit 1) when campaign processing throws instead of swallowing the error
+and exiting 0. The call sites are the send path itself: queued mail hides a broken relay as
+an eventual `failed_jobs` row while the request or scheduled command reports success, and
+`Mail::send()` is the only way to make delivery happen in that caller; the Automation
+swallow is kept (the transport still logs at `ERROR` before re-throwing), while the campaign
+command's failure has to reach the scheduler's `sentryMonitor()`. No config, view or provider
+seam can change a `Mail::queue()` call inside these helpers or the exit code of the command.

@@ -171,7 +171,7 @@ services:
       - database
       - --queue=default
       - --sleep=3
-      # --tries=1: a retry re-sends the mail; it does not recover it.
+      # --tries=1: a retry re-runs a batch or resends a reply; no recovery.
       - --tries=1
       # Under the 90s retry_after, so the queue never re-delivers a live job.
       - --timeout=60

@@ -44,12 +44,22 @@ test('the image installs pcntl, which queue:work needs to handle SIGTERM', funct
         ->and($installed)->toContain('pdo_mysql');
 });
 
+test('the deploy template queues non-mail work on the database driver', function () {
+    expect(deploy_source('deploy/.env.deploy.example'))
+        ->toMatch('/^QUEUE_CONNECTION=database$/m');
+
+    $local = deploy_source('.env.example');
+
+    expect($local)->toMatch('/^QUEUE_CONNECTION=sync$/m');
+});
+
 test('the worker overrides the image entrypoint and runs queue:work', function () {
     $worker = deploy_service('worker');
 
     // The image ENTRYPOINT runs migrate --force and, on a fresh box, migrate:fresh.
     expect($worker['entrypoint'])->toBe(['php'])
         ->and($worker['command'])->toContain('queue:work')
+        ->and($worker['command'])->toContain('database')
         ->and($worker['command'])->toContain('--queue=default')
         ->and($worker['command'])->toContain('--tries=1')
         ->and($worker['command'])->toContain('--timeout=60')
