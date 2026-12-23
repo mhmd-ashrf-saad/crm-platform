@@ -37,7 +37,8 @@
                     ref="filterDrawer"
                 >
                     <x-slot:toggle>
-                        <div
+                        <button
+                            type="button"
                             class="relative flex cursor-pointer items-center rounded-md bg-sky-100 px-4 py-[9px] font-semibold text-sky-600 dark:bg-brandColor dark:text-white"
                             data-testid="datagrid.filters.toggle"
                         >
@@ -48,7 +49,7 @@
                                 v-if="hasAnyAppliedColumn()"
                             >
                             </span>
-                        </div>
+                        </button>
                     </x-slot>
 
                     <x-slot:header class="p-3.5">
@@ -61,22 +62,25 @@
                                 @lang('admin::app.components.datagrid.filters.title')
                             </p>
 
-                            <div
+                            <button
                                 v-if="hasAnyAppliedColumn() || isFilterDirty"
+                                type="button"
                                 class="cursor-pointer text-xs font-medium leading-8 text-brandColor hover:underline ms-11 ltr:me-11"
                                 @click="removeAllAppliedFilters()"
                             >
                                 @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                            </div>
+                            </button>
                         </div>
 
                         <!-- Save Filter Title -->
                         <div v-else class="flex items-center gap-x-1">
-                            <i
+                            <button
+                                type="button"
                                 class="icon-left-arrow rtl:icon-right-arrow mt-0.5 cursor-pointer text-[26px] !font-bold hover:rounded-md hover:bg-gray-100 dark:hover:bg-gray-950"
+                                aria-label="@lang('admin::app.components.datagrid.toolbar.filter.back-btn')"
                                 @click="backToFilters"
                             >
-                            </i>
+                            </button>
 
                             <p class="text-xl font-semibold text-gray-800 dark:text-white">
                                 @{{ applied.savedFilterId ? '@lang('admin::app.components.datagrid.toolbar.filter.update-filter')' : '@lang('admin::app.components.datagrid.toolbar.filter.save-filter')' }}
@@ -102,17 +106,24 @@
                                         <!-- Listing of Quick Filters (Saved Filters) -->
                                         <div v-for="(filter,index) in savedFilters.available">
                                             <div
-                                                class="flex cursor-pointer items-center justify-between px-4 py-1.5 text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-gray-950"
+                                                class="flex items-center justify-between px-4 py-1.5 text-gray-700 hover:bg-gray-50 dark:text-white dark:hover:bg-gray-950"
                                                 :class="{ 'bg-gray-50 dark:bg-gray-950 font-semibold': applied.savedFilterId == filter.id }"
-                                                @click="applySavedFilter(filter)"
                                             >
-                                                <span class="text-xs font-medium text-gray-800 dark:text-white">@{{ filter.name }}</span>
+                                                <button
+                                                    type="button"
+                                                    class="flex-1 cursor-pointer text-start text-xs font-medium text-gray-800 dark:text-white"
+                                                    @click="applySavedFilter(filter)"
+                                                >
+                                                    @{{ filter.name }}
+                                                </button>
 
-                                                <span
-                                                    class="icon-cross-large rounded p-1.5 text-lg hover:bg-gray-200 dark:hover:bg-gray-800"
+                                                <button
+                                                    type="button"
+                                                    class="icon-cross-large cursor-pointer rounded p-1.5 text-lg hover:bg-gray-200 dark:hover:bg-gray-800"
+                                                    aria-label="@lang('admin::app.components.datagrid.toolbar.filter.delete-filter')"
                                                     @click.stop="deleteSavedFilter(filter)"
                                                 >
-                                                </span>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -142,17 +153,14 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="mb-2 mt-1.5">
@@ -203,11 +211,13 @@
                                                                 <!-- Retrieving the label from the options based on the applied column value. -->
                                                                 <span v-text="column.filterable_options.find((option => option.value == appliedColumnValue)).label"></span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </template>
                                                     </div>
@@ -228,21 +238,19 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="mt-1.5 grid grid-cols-2 gap-1.5">
-                                                        <p
+                                                        <button
+                                                            type="button"
                                                             class="cursor-pointer rounded-md border px-3 py-2 text-center text-sm font-medium leading-6 text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:text-gray-300 dark:hover:border-gray-400"
                                                             v-for="option in column.filterable_options"
                                                             v-text="option.label"
@@ -252,7 +260,7 @@
                                                                 { quickFilter: { isActive: true, selectedFilter: option } }
                                                             )"
                                                         >
-                                                        </p>
+                                                        </button>
 
                                                         <x-admin::flat-picker.date ::allow-input="false">
                                                             <input
@@ -295,11 +303,13 @@
                                                                     @{{ getFormattedDates(findAppliedColumn(column.index)) }}
                                                                 </span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -314,17 +324,14 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="mt-1.5 grid gap-1.5">
@@ -349,11 +356,13 @@
                                                                     @{{ getFormattedDates(findAppliedColumn(column.index)) }}
                                                                 </span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -371,21 +380,19 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="my-4 grid grid-cols-2 gap-1.5">
-                                                        <p
+                                                        <button
+                                                            type="button"
                                                             class="cursor-pointer rounded-md border px-3 py-2 text-center text-sm font-medium leading-6 text-gray-600 transition-all hover:border-gray-400 dark:border-gray-800 dark:text-gray-300 dark:hover:border-gray-400"
                                                             v-for="option in column.filterable_options"
                                                             v-text="option.label"
@@ -395,7 +402,7 @@
                                                                 { quickFilter: { isActive: true, selectedFilter: option } }
                                                             )"
                                                         >
-                                                        </p>
+                                                        </button>
 
                                                         <x-admin::flat-picker.datetime ::allow-input="false">
                                                             <input
@@ -438,11 +445,13 @@
                                                                     @{{ getFormattedDates(findAppliedColumn(column.index)) }}
                                                                 </span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -457,17 +466,14 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="my-4 grid">
@@ -492,11 +498,13 @@
                                                                     @{{ getFormattedDates(findAppliedColumn(column.index)) }}
                                                                 </span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -514,17 +522,14 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="mb-2 mt-1.5">
@@ -575,11 +580,13 @@
                                                                 <!-- Retrieving the label from the options based on the applied column value. -->
                                                                 <span v-text="column.filterable_options.find((option => option.value == appliedColumnValue)).label"></span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </template>
                                                     </div>
@@ -593,17 +600,14 @@
                                                         >
                                                         </p>
                                     
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-blue-600"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-blue-600"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
                                     
                                                     <div class="mb-2 mt-1.5">
@@ -622,11 +626,13 @@
                                                         >
                                                             <span v-text="appliedColumnValue"></span>
                                     
-                                                            <span
+                                                            <button
+                                                                type="button"
                                                                 class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                 @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                             >
-                                                            </span>
+                                                            </button>
                                                         </p>
                                                     </div>
                                                 </template>
@@ -640,17 +646,14 @@
                                                         >
                                                         </p>
 
-                                                        <div
-                                                            class="flex items-center gap-x-1.5"
+                                                        <button
+                                                            type="button"
+                                                            class="flex items-center gap-x-1.5 cursor-pointer text-xs font-medium leading-6 text-brandColor"
+                                                            v-if="hasAnyAppliedColumnValues(column.index)"
                                                             @click="removeAppliedColumnAllValues(column.index)"
                                                         >
-                                                            <p
-                                                                class="cursor-pointer text-xs font-medium leading-6 text-brandColor"
-                                                                v-if="hasAnyAppliedColumnValues(column.index)"
-                                                            >
-                                                                @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
-                                                            </p>
-                                                        </div>
+                                                            @lang('admin::app.components.datagrid.filters.custom-filters.clear-all')
+                                                        </button>
                                                     </div>
 
                                                     <div class="mb-2 mt-1.5 grid gap-1.5">
@@ -672,11 +675,13 @@
                                                             >
                                                                 <span v-text="appliedColumnValue"></span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index, appliedColumnValue)"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </template>
 
@@ -688,11 +693,13 @@
                                                             >
                                                                 <span v-text="getAppliedColumnValues(column.index)"></span>
 
-                                                                <span
+                                                                <button
+                                                                    type="button"
                                                                     class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                    aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                     @click="removeAppliedColumnValue(column.index, getAppliedColumnValues(column.index))"
                                                                 >
-                                                                </span>
+                                                                </button>
                                                             </p>
                                                         </template>
                                                     </div>
@@ -778,11 +785,13 @@
                                                                             @{{ getFormattedDates(column) }}
                                                                         </span>
 
-                                                                        <span
+                                                                        <button
+                                                                            type="button"
                                                                             class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                            aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                             @click="removeSavedFilterColumnValue(column, appliedColumnValue)"
                                                                         >
-                                                                        </span>
+                                                                        </button>
                                                                     </p>
                                                                 </template>
 
@@ -798,11 +807,13 @@
                                                                                 @{{ appliedColumnValue }}
                                                                             </span>
 
-                                                                            <span
+                                                                            <button
+                                                                                type="button"
                                                                                 class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                                aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                                 @click="removeSavedFilterColumnValue(column, appliedColumnValue)"
                                                                             >
-                                                                            </span>
+                                                                            </button>
                                                                         </p>
                                                                     </template>
 
@@ -813,11 +824,13 @@
                                                                                 @{{ column.value }}
                                                                             </span>
 
-                                                                            <span
+                                                                            <button
+                                                                                type="button"
                                                                                 class="icon-cross-large cursor-pointer text-lg text-white ms-1.5"
+                                                                                aria-label="@lang('admin::app.components.datagrid.filters.remove-filter')"
                                                                                 @click="removeSavedFilterColumnValue(column, column.value)"
                                                                             >
-                                                                            </span>
+                                                                            </button>
                                                                         </p>
                                                                     </template>
                                                                 </template>

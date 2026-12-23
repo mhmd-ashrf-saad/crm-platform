@@ -455,3 +455,19 @@ focusable menuitems), `settings/web-forms/{create,edit}.blade.php` (focusable me
 `components/datagrid/table.blade.php` (focusable menu options / shared menu-item key
 routing) and `components/tags/index.blade.php` (focusable menu options, search refocus
 and toggle types). Routes, AJAX payloads and `view_render_event` hooks are unchanged.
+
+## Core edits outside the rebrand — hidden controls keyboard accessibility (crm-lts2)
+
+Deliberate core view edits recorded in `CHANGELOG.md`: `components/tree/{checkbox,radio}.blade.php`,
+`activities/datagrid/is-done.blade.php`, `leads/index/kanban/card-settings.blade.php`,
+`settings/web-forms/{create,edit}.blade.php` and the settings index views `settings/{groups,tags,types,sources,users,marketing/events,marketing/campaigns}/index.blade.php`
+convert the remaining `peer hidden` inputs to `peer sr-only` and add translated `aria-label`s where no
+visible label provides the name; `components/datagrid/toolbar/filter.blade.php` turns its click-only
+filter trigger, clear-all wrappers, back arrow, saved-filter row/delete, remove-value icons and quick
+filter options into native buttons with translated labels; `components/datagrid/toolbar/mass-action.blade.php`
+turns its clear-selection icon into a labeled native button; `components/datagrid/table.blade.php` adds the
+translated select-record label to its desktop and mobile row checkboxes; `components/accordion/index.blade.php`
+turns the accordion header into a native button with `aria-expanded`/`aria-controls` and unique panel ids.
+Routes, AJAX payloads and
+`view_render_event` hooks are unchanged. New verification: `tests/Feature/KeyboardAccessibilityTest.php`
+rendered-DOM cases and `packages/Webkul/Admin/tests/e2e-pw/tests/keyboard-controls.spec.ts`.

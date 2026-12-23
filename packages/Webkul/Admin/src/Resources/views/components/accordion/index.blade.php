@@ -10,22 +10,28 @@
         <x-admin::shimmer.accordion class="h-[271px] w-[360px]" />
 
         @isset($header)
-            <template v-slot:header="{ toggle, isOpen }">
-                <div {{ $header->attributes->merge(['class' => 'flex items-center justify-between p-1.5']) }}>
+            <template v-slot:header="{ toggle, isOpen, contentId }">
+                <button
+                    type="button"
+                    {{ $header->attributes->merge(['class' => 'flex w-full cursor-pointer items-center justify-between p-1.5 text-start']) }}
+                    :aria-expanded="isOpen ? 'true' : 'false'"
+                    :aria-controls="contentId"
+                    @click="toggle"
+                >
                     {{ $header }}
 
                     <span
                         :class="`cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950 ${isOpen ? 'icon-up-arrow' : 'icon-down-arrow'}`"
-                        @click="toggle"
                     ></span>
-                </div>
+                </button>
             </template>
         @endisset
 
         @isset($content)
-            <template v-slot:content="{ isOpen }">
+            <template v-slot:content="{ isOpen, contentId }">
                 <div
                     {{ $content->attributes->merge(['class' => 'px-4 pb-4']) }}
+                    :id="contentId"
                     v-show="isOpen"
                 >
                     {{ $content }}
@@ -45,6 +51,7 @@
                 name="header"
                 :toggle="toggle"
                 :isOpen="isOpen"
+                :contentId="contentId"
             >
                 Default Header
             </slot>
@@ -52,6 +59,7 @@
             <slot
                 name="content"
                 :isOpen="isOpen"
+                :contentId="contentId"
             >
                 Default Content
             </slot>
@@ -59,6 +67,8 @@
     </script>
 
     <script type="module">
+        let vAccordionCounter = 0;
+
         app.component('v-accordion', {
             template: '#v-accordion-template',
 
@@ -69,6 +79,8 @@
             data() {
                 return {
                     isOpen: this.isActive,
+
+                    contentId: 'v-accordion-content-' + (++vAccordionCounter),
                 };
             },
 
