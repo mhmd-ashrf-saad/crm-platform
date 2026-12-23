@@ -1,4 +1,4 @@
-<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.2 | Updated: 2026-12-20 -->
+<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.2 | Updated: 2026-12-23 -->
 
 # Rebrand Boundary
 
@@ -185,6 +185,10 @@ attachment) pass it, and `quotes/pdf.blade.php` right-aligns its English totals 
 (`margin-left: auto`, 280px). The English quote document drew with dompdf, which filled a wrapped
 Arabic value's lines left to right so it read backwards; mPDF orders the lines. No override can
 reach the branch — it sits in the shared trait both quote controllers inherit.
+
+## Core edits outside the rebrand — P3/P8 view data and Kanban read model (crm-dkbh.1)
+
+`packages/Webkul/Admin/src/Providers/AdminServiceProvider.php` registers `AdminViewComposer` for the admin and web-form views; `packages/Webkul/Admin/src/Http/Controllers/Lead/LeadController.php` delegates `get()` to the new `LeadKanbanBoard` read model and sets `entity_type` explicitly in `store()`, `update()` and `updateAttributes()`. The 28 Admin/WebForm Blade views now read composer-injected view data instead of calling repositories or Eloquent relationships inline. No override could reach these: the repository calls sat in shared page and component views, and the Kanban query and serialization contract live in the controller/read model. Full details and verification are in `CHANGELOG.md`.
 
 ### Why the locale values are edited in place
 

@@ -60,10 +60,7 @@
 
                 <div class="t-form-grid t-form-grid--wide">
                     <x-admin::attributes
-                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                            ['code', 'NOTIN', ['organization_id']],
-                            'entity_type' => 'persons',
-                        ])"
+                        :custom-attributes="$personAttributes"
                         :custom-validations="[
                             'name' => [
                                 'min:2',
@@ -92,10 +89,7 @@
         >
             <div>
                 <x-admin::attributes
-                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                        ['code', 'IN', ['organization_id']],
-                        'entity_type' => 'persons',
-                    ])"
+                    :custom-attributes="$personOrganizationAttributes"
                 />
 
                 <template v-if="organizationName">

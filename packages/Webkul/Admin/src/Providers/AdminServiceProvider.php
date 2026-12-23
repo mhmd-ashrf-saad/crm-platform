@@ -8,6 +8,7 @@ use Illuminate\Foundation\AliasLoader;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\Bouncer;
 use Webkul\Admin\Exceptions\Handler;
@@ -16,6 +17,7 @@ use Webkul\Admin\Http\Middleware\ForcePdfContentType;
 use Webkul\Admin\Http\Middleware\Locale;
 use Webkul\Admin\Http\Middleware\SanitizeUrl;
 use Webkul\Admin\Http\Middleware\VerifyInboundEmailToken;
+use Webkul\Admin\View\AdminViewComposer;
 use Webkul\Contact\Models\Organization;
 use Webkul\Contact\Models\Person;
 use Webkul\Lead\Models\Lead;
@@ -61,6 +63,8 @@ class AdminServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'admin');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'admin');
+
+        View::composer(AdminViewComposer::VIEWS, AdminViewComposer::class);
 
         Blade::anonymousComponentPath(__DIR__.'/../Resources/views/components', 'admin');
 

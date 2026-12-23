@@ -1,8 +1,4 @@
 @if (isset($attribute))
-    @php
-        $lookUpEntityData = app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpEntity($attribute->lookup_type, old($attribute->code) ?: $value);
-    @endphp
-
     <v-lookup-component
         :attribute="{{ json_encode($attribute) }}"
         :validations="'{{ $validations }}'"

@@ -16,10 +16,9 @@ use Webkul\Admin\Http\Requests\LeadForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\LeadResource;
-use Webkul\Admin\Http\Resources\StageResource;
+use Webkul\Admin\Support\LeadKanbanBoard;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Contact\Repositories\PersonRepository;
-use Webkul\DataGrid\ColumnTypes\Date as DateColumn;
 use Webkul\DataGrid\Enums\DateRangeOptionEnum;
 use Webkul\Lead\Helpers\MagicAI;
 use Webkul\Lead\Repositories\LeadRepository;
@@ -58,9 +57,7 @@ class LeadController extends Controller
         protected QuoteItemRepository $quoteItemRepository,
         protected QuoteRepository $quoteRepository,
         protected PersonRepository $personRepository
-    ) {
-        request()->request->add(['entity_type' => 'leads']);
-    }
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -100,54 +97,7 @@ class LeadController extends Controller
             $stages = $pipeline->stages;
         }
 
-        foreach ($stages as $stage) {
-            /**
-             * We have to create a new instance of the lead repository every time, which is
-             * why we're not using the injected one.
-             */
-            $query = app(LeadRepository::class)
-                ->pushCriteria(app(RequestCriteria::class))
-                ->where([
-                    'lead_pipeline_id' => $pipeline->id,
-                    'lead_pipeline_stage_id' => $stage->id,
-                ]);
-
-            if ($userIds = bouncer()->getAuthorizedUserIds()) {
-                $query->whereIn('leads.user_id', $userIds);
-            }
-
-            $this->applyDateRangeFilters($query);
-
-            $stage->lead_value = (clone $query)->sum('lead_value');
-
-            $data[$stage->sort_order] = (new StageResource($stage))->jsonSerialize();
-
-            $data[$stage->sort_order]['leads'] = [
-                'data' => LeadResource::collection($paginator = $query->with([
-                    'tags',
-                    'type',
-                    'source',
-                    'user',
-                    'person',
-                    'person.organization',
-                    'pipeline',
-                    'pipeline.stages',
-                    'stage',
-                    'attribute_values',
-                ])->orderBy('updated_at', 'desc')->paginate(10)),
-
-                'meta' => [
-                    'current_page' => $paginator->currentPage(),
-                    'from' => $paginator->firstItem(),
-                    'last_page' => $paginator->lastPage(),
-                    'per_page' => $paginator->perPage(),
-                    'to' => $paginator->lastItem(),
-                    'total' => $paginator->total(),
-                ],
-            ];
-        }
-
-        return response()->json($data);
+        return response()->json(app(LeadKanbanBoard::class)->build($pipeline, $stages));
     }
 
     /**
@@ -177,6 +127,8 @@ class LeadController extends Controller
         $data = $request->all();
 
         $data['status'] = 1;
+
+        $data['entity_type'] = 'leads';
 
         if (request()->has('quick_add') && empty($data['user_id'])) {
             $data['user_id'] = auth()->guard('user')->user()->id;
@@ -275,6 +227,8 @@ class LeadController extends Controller
 
         $data = $request->all();
 
+        $data['entity_type'] = 'leads';
+
         if (isset($data['lead_pipeline_stage_id'])) {
             $stage = $this->stageRepository->findOrFail($data['lead_pipeline_stage_id']);
 
@@ -316,6 +270,8 @@ class LeadController extends Controller
         $this->preventUnauthorizedAccess($this->leadRepository->findOrFail($id)->user_id);
 
         $data = request()->all();
+
+        $data['entity_type'] = 'leads';
 
         $attributes = $this->attributeRepository->findWhere([
             'entity_type' => 'leads',
@@ -695,53 +651,6 @@ class LeadController extends Controller
         ];
     }
 
-    /**
-     * Apply the kanban date range filters to the given lead query. These filters are sent as a
-     * dedicated parameter rather than through the search string, so they are applied here.
-     *
-     * The datagrid's date column type is reused to resolve the requested value, which keeps the
-     * quick filter options, the partial ranges and the day boundaries consistent between the
-     * kanban and the lead listing.
-     *
-     * @param  mixed  $query
-     */
-    private function applyDateRangeFilters($query): void
-    {
-        foreach ($this->getKanbanDateColumns() as $index => $columnName) {
-            $requestedDates = request($index);
-
-            if (empty($requestedDates)) {
-                continue;
-            }
-
-            $column = new DateColumn([
-                'index' => $index,
-                'label' => $index,
-                'type' => 'date',
-                'filterable' => true,
-                'filterable_type' => 'date_range',
-            ]);
-
-            $column->setColumnName($columnName);
-
-            $column->processFilter($query, $requestedDates);
-        }
-    }
-
-    /**
-     * Returns the kanban date columns, mapped to their qualified table column name.
-     */
-    private function getKanbanDateColumns(): array
-    {
-        return [
-            'expected_close_date' => 'leads.expected_close_date',
-            'created_at' => 'leads.created_at',
-        ];
-    }
-
-    /**
-     * Create lead with specified AI.
-     */
     public function createByAI()
     {
         $leadData = [];

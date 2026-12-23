@@ -49,10 +49,7 @@
                         {!! view_render_event('admin.products.create.attributes.before') !!}
 
                         <x-admin::attributes
-                            :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                'entity_type' => 'products',
-                                ['code', 'NOTIN', ['price', 'quantity']],
-                            ])"
+                            :custom-attributes="$productAttributes"
                         />
 
                         {!! view_render_event('admin.products.create.attributes.after') !!}
@@ -76,10 +73,7 @@
                         {!! view_render_event('admin.products.create.accordion.content.attributes.before') !!}
 
                         <x-admin::attributes
-                            :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                'entity_type' => 'products',
-                                ['code', 'IN', ['price', 'quantity']],
-                            ])"
+                            :custom-attributes="$productPricingAttributes"
                         />
 
                         {!! view_render_event('admin.products.create.accordion.content.attributes.after') !!}

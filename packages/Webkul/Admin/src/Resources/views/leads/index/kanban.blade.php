@@ -55,7 +55,7 @@
         'lookupUrl' => route('admin.leads.kanban.look_up'),
         'indexUrl' => route('admin.leads.index'),
         'pipelineId' => $pipeline->id,
-        'pipelines' => app('Webkul\Lead\Repositories\PipelineRepository')->all()->map(fn ($item) => [
+        'pipelines' => $pipelines->map(fn ($item) => [
             'id' => $item->id,
             'name' => $item->name,
         ])->values()->all(),

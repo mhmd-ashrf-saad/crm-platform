@@ -97,10 +97,7 @@
 
                                                 <div class="grid gap-4 max-sm:flex-wrap">
                                                     <x-admin::attributes
-                                                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                                            'entity_type' => 'leads',
-                                                            'quick_add' => 1,
-                                                        ])"
+                                                        :custom-attributes="$quickAddLeadAttributes"
                                                     />
                                                 </div>
                                             </form>
@@ -129,10 +126,7 @@
 
                                                 <div class="grid gap-4 max-sm:flex-wrap">
                                                     <x-admin::attributes
-                                                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                                            'entity_type' => 'quotes',
-                                                            'quick_add' => 1,
-                                                        ])"
+                                                        :custom-attributes="$quickAddQuoteAttributes"
                                                     />
                                                 </div>
                                             </form>
@@ -155,10 +149,7 @@
                                                 <input type="hidden" name="entity_type" value="persons" />
 
                                                 <x-admin::attributes
-                                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                                        'entity_type' => 'persons',
-                                                        'quick_add' => 1,
-                                                    ])"
+                                                    :custom-attributes="$quickAddPersonAttributes"
                                                 />
                                             </form>
                                         </x-admin::form>
@@ -180,10 +171,7 @@
                                                 <input type="hidden" name="entity_type" value="organizations" />
 
                                                 <x-admin::attributes
-                                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                                        'entity_type' => 'organizations',
-                                                        'quick_add' => 1,
-                                                    ])"
+                                                    :custom-attributes="$quickAddOrganizationAttributes"
                                                 />
                                             </form>
                                         </x-admin::form>
@@ -205,10 +193,7 @@
                                                 <input type="hidden" name="entity_type" value="products" />
 
                                                 <x-admin::attributes
-                                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                                        'entity_type' => 'products',
-                                                        'quick_add' => 1,
-                                                    ])"
+                                                    :custom-attributes="$quickAddProductAttributes"
                                                 />
                                             </form>
                                         </x-admin::form>

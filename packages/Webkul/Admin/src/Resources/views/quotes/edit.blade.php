@@ -184,10 +184,7 @@
                         <div class="t-quote-form-grid">
                             <div class="t-quote-section-stack">
                                 <x-admin::attributes
-                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                        'entity_type' => 'quotes',
-                                        ['code', 'IN', ['subject']],
-                                    ])"
+                                    :custom-attributes="$quoteSubjectAttributes"
                                     :custom-validations="[
                                         'expired_at' => [
                                             'required',
@@ -199,10 +196,7 @@
                                 />
 
                                 <x-admin::attributes
-                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                        'entity_type' => 'quotes',
-                                        ['code', 'IN', ['description']],
-                                    ])"
+                                    :custom-attributes="$quoteDescriptionAttributes"
                                     :custom-validations="[
                                         'expired_at' => [
                                             'required',
@@ -215,10 +209,7 @@
 
                                 <div class="t-form-grid">
                                     <x-admin::attributes
-                                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                            'entity_type' => 'quotes',
-                                            ['code', 'IN', ['expired_at', 'user_id']],
-                                        ])->sortBy('sort_order')"
+                                        :custom-attributes="$quoteOwnerAttributes"
                                         :custom-validations="[
                                             'expired_at' => [
                                                 'required',
@@ -231,10 +222,7 @@
                                 </div>
 
                                 <x-admin::attributes
-                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                        'entity_type' => 'quotes',
-                                        ['code', 'IN', ['person_id']],
-                                    ])->sortBy('sort_order')"
+                                    :custom-attributes="$quotePersonAttributes"
                                     :custom-validations="[
                                         'expired_at' => [
                                             'required',
@@ -251,10 +239,7 @@
                                 />
 
                                 <x-admin::attributes
-                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                        'entity_type' => 'quotes',
-                                        'is_user_defined' => 1,
-                                    ])->sortBy('sort_order')"
+                                    :custom-attributes="$quoteCustomAttributes"
                                     :custom-validations="[
                                         'expired_at' => [
                                             'required',
@@ -289,10 +274,7 @@
                         <div class="t-quote-form-grid">
                             <div class="t-quote-section-stack">
                                 <x-admin::attributes
-                                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                        'entity_type' => 'quotes',
-                                        ['code', 'IN', ['billing_address']],
-                                    ])"
+                                    :custom-attributes="$quoteBillingAttributes"
                                     :custom-validations="[
                                         'billing_address' => [
                                             'max:100',
@@ -326,10 +308,7 @@
                                     @if ($sameAsBilling) hidden @endif
                                 >
                                     <x-admin::attributes
-                                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                                            'entity_type' => 'quotes',
-                                            ['code', 'IN', ['shipping_address']],
-                                        ])"
+                                        :custom-attributes="$quoteShippingAttributes"
                                         :custom-validations="[
                                             'shipping_address' => [
                                                 'max:100',

@@ -82,9 +82,7 @@
 
             @case('checkbox')
                 @php
-                    $options = $parentAttribute->lookup_type
-                        ? app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpOptions($parentAttribute->lookup_type)
-                        : $parentAttribute->options()->orderBy('sort_order')->get();
+                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
                 @endphp
 
                 @foreach ($options as $option)
@@ -174,9 +172,7 @@
             @case('select')
             @case('lookup')
                 @php
-                    $options = $parentAttribute->lookup_type
-                        ? app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpOptions($parentAttribute->lookup_type)
-                        : $parentAttribute->options()->orderBy('sort_order')->get();
+                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
                 @endphp
 
                 <x-web_form::form.control-group.control
@@ -198,9 +194,7 @@
 
             @case('multiselect')
                 @php
-                    $options = $parentAttribute->lookup_type
-                        ? app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpOptions($parentAttribute->lookup_type)
-                        : $parentAttribute->options()->orderBy('sort_order')->get();
+                    $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
                 @endphp
 
                 <x-web_form::form.control-group.control
@@ -223,9 +217,7 @@
             @case('checkbox')
                 <div class="checkbox-control">
                     @php
-                        $options = $parentAttribute->lookup_type
-                            ? app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpOptions($parentAttribute->lookup_type)
-                            : $parentAttribute->options()->orderBy('sort_order')->get();
+                        $options = $webFormAttributeOptions[$parentAttribute->id] ?? collect();
                     @endphp
 
                     @foreach ($options as $option)
