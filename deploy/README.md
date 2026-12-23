@@ -74,10 +74,11 @@ sudo docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
 On that first start the `app` container waits for MySQL, runs
-`package:discover`, `migrate --force`, then — because `storage/installed` does
-not exist yet — the unattended installer
-(`sijilna:install --skip-env-check --skip-admin-creation --no-interaction`)
-followed by `scripts/create-admin.php`. If the administrator pair was left empty
+`package:discover`, `migrate --force`, `sijilna:data-patches`, then — because
+`storage/installed` does not exist yet — the unattended installer
+(`sijilna:install --skip-env-check --skip-admin-creation --no-interaction`),
+which runs `migrate:fresh`, contacts the data patches again and seeds the install
+locale, followed by `scripts/create-admin.php`. If the administrator pair was left empty
 the container logs a warning and keeps running; create the account deliberately:
 
 ```bash
@@ -353,9 +354,9 @@ user: '33:33'
 
 Both the entrypoint and the command are overridden, and that is not tidiness.
 The image's ENTRYPOINT is `deploy/docker/entrypoint.sh`: it chowns `storage/`,
-runs `package:discover`, runs `migrate --force`, and on a box with no
-`storage/installed` marker runs the installer — whose first step is
-`migrate:fresh`. A worker replica inheriting that entrypoint would race `app`
+runs `package:discover`, runs `migrate --force` and `sijilna:data-patches`, and
+on a box with no `storage/installed` marker runs the installer — whose first
+step is `migrate:fresh`, then data patches and seeders. A worker replica inheriting that entrypoint would race `app`
 through all of it on every start, so the worker starts `php` directly.
 
 `--tries=1` is deliberate: the queued work here is mail and data transfer, and a
@@ -1147,9 +1148,9 @@ git checkout --detach deploy-49995a8        # a tag, never a branch
 sudo docker compose -p sijilna -f deploy/docker-compose.yml up -d --build
 ```
 
-Migrations run automatically at container start (`migrate --force`), and the
-installer never runs again because `storage/installed` survives in the
-bind-mounted `storage/`. Configuration is deliberately **not** cached, but a
+Migrations and data patches run automatically at container start (`migrate
+--force`, then `sijilna:data-patches`), and the installer never runs again because
+`storage/installed` survives in the bind-mounted `storage/`. Configuration is deliberately **not** cached, but a
 `.env` edit still needs the app container **recreated**, not restarted:
 
 ```bash
@@ -1166,8 +1167,9 @@ recreated" below.
 **Restarting the stack is safe and idempotent.** Every step in `entrypoint.sh`
 checks before it acts: it re-applies `storage/` and `bootstrap/cache/`
 ownership, skips `storage:link` when the link exists, re-runs
-`package:discover` and `migrate --force` (a no-op when the schema is current),
-skips the installer while `storage/installed` exists, and re-seeds the brand
+`package:discover`, `migrate --force` and `sijilna:data-patches` (both a no-op
+when the schema and recorded patches are current), skips the installer while
+`storage/installed` exists, and re-seeds the brand
 rows idempotently (`sijilna:brand` rewrites the footer credit and creates every
 other row only when it is absent). `restart`, `stop && start`, `up -d` and
 `up -d --build` therefore all land in the same state; none of them re-runs
@@ -1280,7 +1282,7 @@ this box, so there is no deploy credential in CI and no SSH key on a runner.
                    (a stale nginx answers the same 200) -- fail-closed
       7  either    commit: state file = the tag, runner refreshed, exit 0
          or        rollback: previous ref + previous image, restore the
-                   pre-deploy dump if this deploy added migrations, re-verify,
+                   pre-deploy dump if this deploy added migrations or changed data patches, re-verify,
                    one Telegram alert, exit 1
 ```
 
@@ -1386,9 +1388,9 @@ gone. A rollback therefore costs seconds, not the six minutes a rebuild would �
 which matters, because the moment a rollback runs is the moment the site is
 already unhealthy.
 
-If the failed deploy **added migration files**, the rollback also restores the
-dump taken before it and restarts `app`, because the new code has already run
-`migrate --force`. A dump that will not restore turns the rollback into a loud
+If the failed deploy **added migration files or changed data patches**, the
+rollback also restores the dump taken before it and restarts `app`, because the
+new code has already run `migrate --force` and `sijilna:data-patches`. A dump that will not restore turns the rollback into a loud
 failure rather than a silent half-migrated state. The database volume is never
 touched by a rollback: `down -v`, `volume prune` and `rm -rf` do not appear in the
 script at all.

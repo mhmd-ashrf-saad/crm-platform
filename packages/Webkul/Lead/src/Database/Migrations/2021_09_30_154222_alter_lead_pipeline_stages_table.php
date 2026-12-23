@@ -4,14 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Webkul\Core\DataPatch\DataPatchRunner;
+use Webkul\Lead\DataPatches\BackfillLeadPipelineStageNamesPatch;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
         $tablePrefix = DB::getTablePrefix();
@@ -21,12 +18,7 @@ return new class extends Migration
             $table->string('name')->after('code')->nullable();
         });
 
-        DB::table('lead_pipeline_stages')
-            ->join('lead_stages', 'lead_pipeline_stages.lead_stage_id', '=', 'lead_stages.id')
-            ->update([
-                'lead_pipeline_stages.code' => DB::raw($tablePrefix.'lead_stages.code'),
-                'lead_pipeline_stages.name' => DB::raw($tablePrefix.'lead_stages.name'),
-            ]);
+        app(DataPatchRunner::class)->run(BackfillLeadPipelineStageNamesPatch::class);
 
         Schema::table('lead_pipeline_stages', function (Blueprint $table) use ($tablePrefix) {
             $table->dropForeign($tablePrefix.'lead_pipeline_stages_lead_stage_id_foreign');
@@ -37,11 +29,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::table('lead_pipeline_stages', function (Blueprint $table) {

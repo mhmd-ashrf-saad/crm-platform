@@ -280,8 +280,9 @@ test: ## Run the Pest suite against the test database (refuses if it would reach
 	# dashboard needs the default lead pipeline), so the test database is migrated and seeded first.
 	# Both are idempotent, they touch '$$test_db' only, and they fail loudly when the database is
 	# missing rather than letting a test fall back to the live one.
-	echo "test: migrating and seeding '$$test_db' (only that database)"
+	echo "test: migrating, patching and seeding '$$test_db' (only that database)"
 	DB_DATABASE="$$test_db" php artisan migrate --force
+	DB_DATABASE="$$test_db" php artisan sijilna:data-patches
 	DB_DATABASE="$$test_db" php artisan db:seed --force
 	echo "test: Pest suite against '$$test_db' on $$container (the live database '$$live' is not reachable from it)"
 	php artisan test --compact
@@ -385,6 +386,7 @@ db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreat
 	export DB_DATABASE="$$db" DB_HOST="$$db_host" DB_PORT="$$db_port" DB_CONNECTION="$$db_conn"
 	php artisan db:wipe --force
 	php artisan migrate --force
+	php artisan sijilna:data-patches
 	php artisan db:seed --force
 	echo "db-reset: '$$db' rebuilt from migrations and seeders; creating the administrator (the seeder's placeholder is replaced)"
 	# Always runs, because the credentials were required up front: a permitted reset must not leave a

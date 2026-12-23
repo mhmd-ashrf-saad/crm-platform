@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Core\DataPatch\DataPatchRegistry;
+use Webkul\WebForm\DataPatches\DetachPipelineAttributesFromWebFormsPatch;
+use Webkul\WebForm\DataPatches\DetachUserAndSourceAttributesFromWebFormsPatch;
 
 class WebFormServiceProvider extends ServiceProvider
 {
@@ -28,6 +31,11 @@ class WebFormServiceProvider extends ServiceProvider
         $this->registerVueSafeDirective();
 
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register([
+            DetachPipelineAttributesFromWebFormsPatch::class,
+            DetachUserAndSourceAttributesFromWebFormsPatch::class,
+        ]);
 
         RateLimiter::for('web-form-submit', fn (Request $request) => Limit::perMinute(10)
             ->by($request->ip().'|'.$request->route('id')));

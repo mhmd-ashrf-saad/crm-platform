@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\Bouncer;
+use Webkul\Admin\DataPatches\ExpectedCloseDateAttributePatch;
 use Webkul\Admin\Exceptions\Handler;
 use Webkul\Admin\Http\Middleware\Bouncer as BouncerMiddleware;
 use Webkul\Admin\Http\Middleware\ForcePdfContentType;
@@ -18,6 +19,7 @@ use Webkul\Admin\Http\Middleware\SanitizeUrl;
 use Webkul\Admin\Http\Middleware\VerifyInboundEmailToken;
 use Webkul\Contact\Models\Organization;
 use Webkul\Contact\Models\Person;
+use Webkul\Core\DataPatch\DataPatchRegistry;
 use Webkul\Lead\Models\Lead;
 use Webkul\Product\Models\Product;
 use Webkul\Quote\Models\Quote;
@@ -57,6 +59,8 @@ class AdminServiceProvider extends ServiceProvider
             ->group(__DIR__.'/../Routes/Front/web.php');
 
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register(ExpectedCloseDateAttributePatch::class);
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'admin');
 

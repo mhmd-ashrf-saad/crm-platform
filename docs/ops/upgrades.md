@@ -17,7 +17,7 @@ three kinds of change, and you cannot get one without the others:
 | Change | What it means for your instance |
 | --- | --- |
 | Code | The application files, replaced whole. Never a patch applied by hand |
-| Schema, when the release has one | Migrations run by the container's entrypoint at start (`migrate --force`), before the app answers. Nothing is run by you, and there is no separate migration step to forget |
+| Schema and repeatable data patches, when the release has one | Migrations run by the container's entrypoint at start (`migrate --force`), then `sijilna:data-patches`, before the app answers. Patches are idempotent and recorded in `data_patches`; nothing is run by you, and there is no separate migration step to forget |
 | Assets | Built into the container image, so a stylesheet or a translation cannot arrive out of step with the PHP it belongs to |
 
 A release that touches none of the three is deployed as documentation only, in
@@ -55,17 +55,20 @@ migration.
 
 ### If a migration fails partway
 
-Migrations run at container start under `set -eu`, so a migration that fails
-exits the container instead of serving a half-migrated schema. What follows is
+Migrations and data patches run at container start under `set -eu`, so a
+migration or patch that fails exits the container instead of serving a
+half-migrated schema. What follows is
 mechanical and needs nothing from you:
 
 1. The health gate never passes, so the deploy fails rather than reporting
    success.
 2. The rollback puts the previous tag and the previous image back, so the
    instance answers again on the version it was running before the upgrade.
-3. Because the failed release **added migration files**, the rollback also
+3. Because the failed release **added migration files or changed data patches**,
+   the rollback also
    restores the dump taken before the deploy started — the new code has already
-   re-run `migrate --force`, so the schema has to be put back with the data, not
+   re-run `migrate --force` and `sijilna:data-patches`, so the schema and any
+   patched data have to be put back with the dump, not
    before it.
 4. You are notified, once, and the log names what was restored.
 
@@ -156,7 +159,8 @@ not a default here.
 `deploy/README.md` — the pipeline, the deploy-and-rollback code path and the
 2026-10-20 drill table (2 s docs-only, 366 s and 500 s rebuilds while the site
 answered, 3.6 s for an `app` recreate, 7 s rollback, one notification per
-failure). `deploy/docker/entrypoint.sh` — migrations at start, the
+failure). `deploy/docker/entrypoint.sh` — migrations and data patches at start,
+the
 `storage/installed` marker. `deploy/deploy.sh` — the health gate, the pre-deploy
 dump, the state file. `app/Http/Controllers/HealthController.php` and
 `app/Support/Health/LocalProbe.php` — the `/up` body and the rule that withholds

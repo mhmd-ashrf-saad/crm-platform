@@ -170,6 +170,10 @@ class Installer extends Command
 
         $this->call('migrate:fresh');
 
+        if ($this->call('sijilna:data-patches') !== self::SUCCESS) {
+            return self::FAILURE;
+        }
+
         $this->warn('Step: Seeding basic data for Sijilna kickstart...');
         $this->info(app(SijilnaDatabaseSeeder::class)->run([
             /*

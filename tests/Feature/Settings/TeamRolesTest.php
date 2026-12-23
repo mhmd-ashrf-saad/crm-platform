@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Installer\Database\Seeders\User\RoleSeeder;
 use Webkul\Lead\Models\Lead;
+use Webkul\User\DataPatches\SeedManagerAndRestrictedRolesPatch;
 use Webkul\User\Models\Group;
 use Webkul\User\Models\Role;
 use Webkul\User\Models\User;
@@ -49,9 +50,7 @@ function teamRolesSeededRole(array $permissions): Role
         }
     }
 
-    $migration = require base_path('packages/Webkul/User/src/Database/Migrations/2026_12_13_000000_seed_manager_and_restricted_roles.php');
-
-    $migration->up();
+    app(SeedManagerAndRestrictedRolesPatch::class)->apply();
 
     foreach (Role::where('permission_type', 'custom')->get() as $role) {
         $held = $role->permissions ?? [];
@@ -118,14 +117,14 @@ it('seeds manager and restricted roles with no delete permission and exports onl
         ->and($manager->permissions)->toContain('leads.export', 'quotes.export', 'contacts.persons.export')
         ->and($restricted->permissions)->not->toContain('leads.export');
 
-    $migration = require base_path('packages/Webkul/User/src/Database/Migrations/2026_12_13_000000_seed_manager_and_restricted_roles.php');
+    $patch = app(SeedManagerAndRestrictedRolesPatch::class);
 
-    $migration->up();
+    $patch->apply();
 
     expect(Role::where('name', $manager->name)->count())->toBe(1)
         ->and(Role::where('name', $restricted->name)->count())->toBe(1);
 
-    $migration->down();
+    $patch->revert();
 
     expect(Role::where('name', $manager->name)->count())->toBe(0)
         ->and(Role::where('name', $restricted->name)->count())->toBe(0);

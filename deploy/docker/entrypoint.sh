@@ -152,6 +152,9 @@ fi
 log "running migrations"
 run_artisan migrate --force
 
+log "running data patches"
+run_artisan sijilna:data-patches
+
 # --------------------------------------------------- 6. first-boot installation
 # storage/installed lives in the bind-mounted storage/, so it survives a rebuild.
 if [ -f "$APP_DIR/storage/installed" ]; then

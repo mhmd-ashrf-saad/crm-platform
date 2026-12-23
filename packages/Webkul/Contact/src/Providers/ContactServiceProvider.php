@@ -4,6 +4,8 @@ namespace Webkul\Contact\Providers;
 
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Contact\DataPatches\BackfillPersonUniqueIdPatch;
+use Webkul\Core\DataPatch\DataPatchRegistry;
 
 class ContactServiceProvider extends ServiceProvider
 {
@@ -15,6 +17,8 @@ class ContactServiceProvider extends ServiceProvider
     public function boot(Router $router)
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register(BackfillPersonUniqueIdPatch::class);
     }
 
     /**

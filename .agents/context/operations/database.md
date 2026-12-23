@@ -25,8 +25,17 @@ env trap that once allowed it is documented in
 - Module migrations: `packages/Webkul/<Module>/src/Database/Migrations/`, one
   directory per module (Lead, Contact, User, Core, Installer, …).
 - Seeders: the `Installer` package runs them; `make test-db` and `make test`
-  migrate and seed the test database so it matches a fresh install. The seeders
-  are idempotent.
+  migrate, run the data patches and seed the test database so it matches a fresh
+  install. The seeders are idempotent.
+- Data patches: `packages/Webkul/<Module>/src/DataPatches/`, registered with
+  `Webkul\Core\DataPatch\DataPatchRegistry` by each module provider. `php artisan
+  sijilna:data-patches` runs unrecorded patches and records their keys in the
+  `data_patches` table; `--force` re-applies all of them. Every fresh-install,
+  test-database and deployment entrypoint runs the command after `migrate` and
+  before seeders, and the few migrations that cannot add a constraint or drop a
+  source column until their data is copied invoke the same patch class as a
+  guarded precondition. Patches must be idempotent because `--force` and the
+  guarded migration path can run them again.
 
 All schema changes go through migrations — never edit the database directly.
 

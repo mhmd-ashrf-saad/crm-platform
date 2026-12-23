@@ -367,8 +367,9 @@ export DB_CONNECTION DB_HOST DB_PORT DB_USERNAME DB_PASSWORD
 export DB_DATABASE="$TEST_DB"
 
 echo "prepare-test-db: '$TEST_DB' on $DB_HOST:$DB_PORT as '$DB_USERNAME' (route: $ROUTE, created: ${CREATED:-0})"
-echo "prepare-test-db: migrating and seeding '$TEST_DB' (only that database)"
+echo "prepare-test-db: migrating, patching and seeding '$TEST_DB' (only that database)"
 php artisan migrate --force
+php artisan sijilna:data-patches
 php artisan db:seed --force
 
 TABLES="?"

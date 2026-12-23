@@ -4,6 +4,10 @@ namespace Webkul\Lead\Providers;
 
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Core\DataPatch\DataPatchRegistry;
+use Webkul\Lead\DataPatches\BackfillLeadPipelineStageIdsPatch;
+use Webkul\Lead\DataPatches\BackfillLeadPipelineStageNamesPatch;
+use Webkul\Lead\DataPatches\RenameSeededArabicValuesPatch;
 
 class LeadServiceProvider extends ServiceProvider
 {
@@ -15,6 +19,12 @@ class LeadServiceProvider extends ServiceProvider
     public function boot(Router $router)
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register([
+            BackfillLeadPipelineStageNamesPatch::class,
+            BackfillLeadPipelineStageIdsPatch::class,
+            RenameSeededArabicValuesPatch::class,
+        ]);
     }
 
     /**
