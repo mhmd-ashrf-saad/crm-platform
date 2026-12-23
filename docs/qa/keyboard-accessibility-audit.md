@@ -5,11 +5,12 @@ Arabic RTL admin, before and after the fixes in this change.
 
 > **How this was checked.** Markup and wiring were inspected surface by surface
 > and pinned by `tests/Feature/KeyboardAccessibilityTest.php` (rendered-page
-> assertions on `/admin/contacts/persons` plus blade-contract assertions),
-> and the modal/drawer module scripts pass `node --check`. **No browser
-> executed a keyboard-only pass in this change** — tab order against the
-> visual RTL layout and live trap behaviour are recorded as not run below and
-> filed as crm-bo4q, rather than claimed from the markup.
+> assertions on `/admin/contacts/persons` and the legacy datagrid settings
+> pages, plus blade-contract assertions), and the modal/drawer module scripts
+> pass `node --check`. **No browser executed a keyboard-only pass in this
+> change** — tab order against the visual RTL layout, the served accessibility
+> tree and live trap behaviour are recorded as not run below and filed as
+> crm-bo4q, rather than claimed from the markup.
 
 | Surface | Check | Before | After |
 | --- | --- | --- | --- |
@@ -18,7 +19,8 @@ Arabic RTL admin, before and after the fixes in this change.
 | Modal (`components/modal`) | Trap, Escape, focus return | Fail — no trap, no Escape handler, closing returned focus nowhere | Pass (wiring) — panel is `role="dialog" aria-modal="true"`, Tab wraps inside, Escape closes, focus returns to the trigger; close icon is a focusable button with a translated label |
 | Drawer (`components/drawer`) | Trap, Escape, focus return | Fail — same as modal | Pass (wiring) — same treatment as the modal |
 | Inline email/phone controls | Keyboard operation | Fail — the display span carried no handler and the edit/delete icons were click-only | Pass — edit and delete icons are focusable buttons (Enter/Space) with translated labels; the pencil is revealed on `focus-within`, not only on hover |
-| Datagrid sortable headers | Keyboard toggle, announced direction | Fail — click-only `div`, direction shown only as an icon | Pass — focusable when sortable, Enter/Space toggles, direction announced via sr-only text; proper `columnheader`/`aria-sort` semantics remain open as crm-42p8 |
+| Datagrid sortable headers | Keyboard toggle, announced direction, grid semantics | Fail — click-only `div`, direction shown only as an icon, header cells were plain divs | Pass — the legacy table is `role="grid"`, header cells are `role="columnheader"` with `aria-sort` (`none`/`ascending`/`descending`), and sortable labels sit in native `<button type="button">` controls (`crm-42p8`) |
+| Legacy datagrid body rows and cells | Grid row/cell semantics | Fail — plain divs with no row or cell roles | Pass (markup) — desktop rows are `role="row"` with `role="gridcell"` cells, mobile cards are rows with gridcell wrappers, and the rebuilt Vue record table already carries `role="grid"`/`row`/`columnheader`/`gridcell` with bound `aria-sort` |
 | Datagrid select-all + per-row checkboxes | Keyboard toggle | Fail — `peer hidden` is `display:none`, unreachable by Tab | Pass — `peer sr-only` (focusable) with a visible ring on the paired icon via the layout CSS |
 | Datagrid column-settings | Toggle and options | Fail — icon `div` toggle was click-only; option checkboxes `display:none` | Pass — toggle is a focusable button activating through the dropdown wrapper; checkboxes focusable as above |
 | Datagrid per-page selector | Keyboard operation | Partial — toggle was a real `<button>`, menu items were click-only `li`s | Pass — menu items are focusable `menuitem`s activated by Enter/Space |
@@ -29,13 +31,12 @@ Arabic RTL admin, before and after the fixes in this change.
 | Remaining `peer hidden` checkboxes/radios (activities, persons page copies, mail, settings indexes, tree) | Keyboard toggle | Fail — same `display:none` pattern | **Fail — filed as crm-lts2** |
 | Generic dropdown toggle/menu semantics | `aria-expanded`, menu keyboard model | Fail outside the datagrid sites fixed above | **Fail — filed as crm-w9i4** |
 | Focus order vs visual order in RTL | Tab from top of each audited page | Not measured | **Not run — filed as crm-bo4q** (needs a browser pass; the skip link removes the sidebar walk regardless) |
-| Vue `<xl` card views beyond the datagrid (activities, persons copies) | Card action buttons from keyboard | Not measured | **Not run — filed as crm-42p8 / crm-bo4q** |
+| Settings index `<xl` card views (the legacy datagrid body copies) | Card action buttons from keyboard | Fail — click-only `<a>` wrappers with no role, tabindex or keyboard handler | Pass (markup) — edit and delete controls in table and card copies are `role="button"` with `tabindex="0"`, Enter/Space handlers and translated labels (`crm-42p8`); the old activities/persons copies no longer exist — those pages render the rebuilt record-table island |
 
 ## Remaining failures
 
 - crm-lts2 — remaining hidden peer checkboxes and toolbar click-only controls.
 - crm-w9i4 — dropdown menu items and non-button toggles.
-- crm-42p8 — datagrid grid semantics (`columnheader`, `aria-sort`) and the
-  non-datagrid card layouts.
 - crm-bo4q — browser keyboard audit (tab order in RTL, live trap/Escape,
-  focus-ring visibility in both themes).
+  focus-ring visibility in both themes, and accessibility-tree confirmation of
+  the added grid semantics; `crm-42p8` fixed the markup and Pest assertions).

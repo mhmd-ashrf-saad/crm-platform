@@ -75,11 +75,12 @@
                             v-for="record in available.records"
                             class="row grid items-center gap-2.5 border-b px-4 py-4 text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-xl:hidden"
                             data-testid="datagrid.row"
+                            role="row"
                             :data-row-id="record.id"
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                         >
                             <!-- Mass Actions, Title and Created By -->
-                            <div class="flex select-none items-center gap-16">
+                            <div class="flex select-none items-center gap-16" role="gridcell">
                                 <input
                                     type="checkbox"
                                     :name="`mass_action_select_record_${record.id}`"
@@ -96,10 +97,10 @@
                             </div>
                             
                             <!-- ID -->
-                            <p>@{{ record.id }}</p>
+                            <p role="gridcell">@{{ record.id }}</p>
         
                             <!-- Name and Color -->
-                            <p class="flex items-center gap-2">
+                            <p class="flex items-center gap-2" role="gridcell">
                                 <span 
                                     class="block h-6 w-6 cursor-pointer rounded-full shadow-md transition duration-200 ease-in-out peer-checked:border-4 peer-checked:border-solid peer-checked:border-white"
                                     :style="`background-color: ${record.color}`"
@@ -109,14 +110,23 @@
                             </p>
 
                             <!-- User Name -->
-                            <p>@{{ record.user_name }}</p>
+                            <p role="gridcell">@{{ record.user_name }}</p>
 
                             <!-- Created Date -->
-                            <p>@{{ record.created_at }}</p>
+                            <p role="gridcell">@{{ record.created_at }}</p>
 
                             <!-- Actions -->
-                            <div class="flex justify-end">
-                                <a data-testid="datagrid.action.edit" @click="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)">
+                            <div class="flex justify-end" role="gridcell">
+                                <a
+                                    data-testid="datagrid.action.edit"
+                                    role="button"
+                                    tabindex="0"
+                                    aria-label="@lang('admin::app.common.edit')"
+                                    title="@lang('admin::app.common.edit')"
+                                    @click="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                    @keydown.enter.prevent="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                    @keydown.space.prevent="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                >
                                     <span
                                         :class="record.actions.find(action => action.index === 'edit')?.icon"
                                         class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -124,7 +134,16 @@
                                     </span>
                                 </a>
     
-                                <a data-testid="datagrid.action.delete" @click="performAction(record.actions.find(action => action.index === 'delete'))">
+                                <a
+                                    data-testid="datagrid.action.delete"
+                                    role="button"
+                                    tabindex="0"
+                                    aria-label="@lang('admin::app.common.delete')"
+                                    title="@lang('admin::app.common.delete')"
+                                    @click="performAction(record.actions.find(action => action.index === 'delete'))"
+                                    @keydown.enter.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                    @keydown.space.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                >
                                     <span
                                         :class="record.actions.find(action => action.index === 'delete')?.icon"
                                         class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -137,9 +156,10 @@
                         <!-- Mobile Card View -->
                         <div
                             class="hidden border-b px-4 py-4 text-black dark:border-gray-800 dark:text-gray-300 max-xl:block"
+                            role="row"
                             v-for="record in available.records"
                         >
-                            <div class="mb-2 flex items-center justify-between">
+                            <div class="mb-2 flex items-center justify-between" role="gridcell">
                                 <!-- Mass Actions for Mobile Cards -->
                                 <div class="flex w-full items-center justify-between gap-2">
                                     <p v-if="available.massActions.length">
@@ -163,7 +183,15 @@
                                         class="flex w-full items-center justify-end"
                                         v-if="available.actions.length"
                                     >
-                                        <a @click="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)">
+                                        <a
+                                            role="button"
+                                            tabindex="0"
+                                            aria-label="@lang('admin::app.common.edit')"
+                                            title="@lang('admin::app.common.edit')"
+                                            @click="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                            @keydown.enter.prevent="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                            @keydown.space.prevent="selectedTag=true; editModal(record.actions.find(action => action.index === 'edit')?.url)"
+                                        >
                                             <span
                                                 :class="record.actions.find(action => action.index === 'edit')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -171,7 +199,15 @@
                                             </span>
                                         </a>
             
-                                        <a @click="performAction(record.actions.find(action => action.index === 'delete'))">
+                                        <a
+                                            role="button"
+                                            tabindex="0"
+                                            aria-label="@lang('admin::app.common.delete')"
+                                            title="@lang('admin::app.common.delete')"
+                                            @click="performAction(record.actions.find(action => action.index === 'delete'))"
+                                            @keydown.enter.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                            @keydown.space.prevent="performAction(record.actions.find(action => action.index === 'delete'))"
+                                        >
                                             <span
                                                 :class="record.actions.find(action => action.index === 'delete')?.icon"
                                                 class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-200 dark:hover:bg-gray-800 max-sm:place-self-center"
@@ -183,7 +219,7 @@
                             </div>
 
                             <!-- Card Content -->
-                            <div class="grid gap-2">
+                            <div class="grid gap-2" role="gridcell">
                                 <template v-for="column in available.columns">
                                     <div class="flex flex-wrap items-baseline gap-x-2">
                                         <span class="text-slate-600 dark:text-gray-300" v-html="column.label + ':'"></span>

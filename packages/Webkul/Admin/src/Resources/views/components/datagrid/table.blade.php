@@ -18,7 +18,12 @@
     >
         <div class="w-full">
             <!-- Table view for larger screens, Card view for mobile -->
-            <div class="table-responsive box-shadow rounded-t-0 grid w-full overflow-hidden border border-gray-300 bg-white dark:border-gray-800 dark:bg-gray-900">
+            <div
+                class="table-responsive box-shadow rounded-t-0 grid w-full overflow-hidden border border-gray-300 bg-white dark:border-gray-800 dark:bg-gray-900"
+                role="grid"
+                :aria-rowcount="(available.meta.total ?? available.records.length) + 1"
+                aria-label="@lang('admin::app.components.datagrid.table.label')"
+            >
                 <!-- Table Header - Always visible on all screens -->
                 <slot
                     name="header"
@@ -36,10 +41,11 @@
                     <template v-else>
                         <div
                             class="row grid min-h-[47px] items-center gap-2.5 border-b bg-gray-50 px-4 py-2.5 text-black dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 max-xl:hidden"
+                            role="row"
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                         >
                             <!-- Mass Actions -->
-                            <p v-if="available.massActions.length">
+                            <p v-if="available.massActions.length" role="columnheader">
                                 <label for="mass_action_select_all_records">
                                     <input
                                         type="checkbox"
@@ -68,37 +74,43 @@
                             <template v-for="column in available.columns">
                                 <div
                                     class="flex items-center gap-1.5 break-words"
-                                    :class="{'cursor-pointer select-none hover:text-gray-800 dark:hover:text-white': column.sortable}"
-                                    :tabindex="column.sortable ? 0 : -1"
-                                    :role="column.sortable ? 'button' : undefined"
-                                    @click="sort(column)"
-                                    @keydown.enter.prevent="column.sortable && sort(column)"
-                                    @keydown.space.prevent="column.sortable && sort(column)"
+                                    role="columnheader"
+                                    :aria-sort="sortState(column)"
                                     v-if="column.visibility"
-                                > 
-                                    <p v-html="column.label"></p>
+                                >
+                                    <button
+                                        v-if="column.sortable"
+                                        type="button"
+                                        class="flex cursor-pointer select-none items-center gap-1.5 break-words hover:text-gray-800 dark:hover:text-white"
+                                        @click="sort(column)"
+                                    >
+                                        <span v-html="column.label"></span>
 
-                                    <span
-                                        class="sr-only"
-                                        v-if="column.index == applied.sort.column && applied.sort.order === 'asc'"
-                                    >@lang('admin::app.common.sorted-ascending')</span>
+                                        <span
+                                            class="sr-only"
+                                            v-if="column.index == applied.sort.column && applied.sort.order === 'asc'"
+                                        >@lang('admin::app.common.sorted-ascending')</span>
 
-                                    <span
-                                        class="sr-only"
-                                        v-if="column.index == applied.sort.column && applied.sort.order === 'desc'"
-                                    >@lang('admin::app.common.sorted-descending')</span>
+                                        <span
+                                            class="sr-only"
+                                            v-if="column.index == applied.sort.column && applied.sort.order === 'desc'"
+                                        >@lang('admin::app.common.sorted-descending')</span>
 
-                                    <i
-                                        class="align-text-bottom text-base text-gray-600 dark:text-gray-300"
-                                        :class="[applied.sort.order === 'asc' ? 'icon-stats-down': 'icon-stats-up']"
-                                        v-if="column.index == applied.sort.column"
-                                    ></i>
+                                        <i
+                                            class="align-text-bottom text-base text-gray-600 dark:text-gray-300"
+                                            :class="[applied.sort.order === 'asc' ? 'icon-stats-down': 'icon-stats-up']"
+                                            v-if="column.index == applied.sort.column"
+                                        ></i>
+                                    </button>
+
+                                    <p v-else v-html="column.label"></p>
                                 </div>
                             </template>
 
                             <!-- Actions -->
                             <p
                                 class="text-end"
+                                role="columnheader"
                                 v-if="available.actions.length"
                             >
                                 @lang('admin::app.components.datagrid.table.actions')
@@ -106,10 +118,13 @@
                         </div>
                         
                         <!-- Mobile Sort/Filter Header -->
-                        <div class="hidden border-b bg-gray-50 px-4 py-3 text-black dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 max-xl:block">
-                            <div class="flex items-center justify-between">
+                        <div
+                            class="hidden border-b bg-gray-50 px-4 py-3 text-black dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 max-xl:block"
+                            role="row"
+                        >
+                            <div class="flex items-center justify-between" role="presentation">
                                 <!-- Mass Actions for Mobile -->
-                                <div v-if="available.massActions.length">
+                                <div v-if="available.massActions.length" role="gridcell">
                                     <label for="mass_action_select_all_records">
                                         <input
                                             type="checkbox"
@@ -134,7 +149,7 @@
                                 </div>
                                 
                                 <!-- Mobile Sort Dropdown -->
-                                <div class="flex w-full justify-end" v-if="available.columns.some(column => column.sortable)">
+                                <div class="flex w-full justify-end" role="gridcell" v-if="available.columns.some(column => column.sortable)">
                                     <x-admin::dropdown position="bottom-{{ in_array(app()->getLocale(), ['fa', 'ar']) ? 'left' : 'right' }}">
                                         <x-slot:toggle>
                                             <div class="flex items-center gap-1">
@@ -196,12 +211,13 @@
                             <div
                                 class="row grid items-center gap-2.5 border-b px-4 py-4 text-black transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 max-xl:hidden"
                                 data-testid="datagrid.row"
+                                role="row"
                                 :data-row-id="record[available.meta.primary_column]"
                                 v-for="record in available.records"
                                 :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                             >
                                 <!-- Mass Actions -->
-                                <p v-if="available.massActions.length">
+                                <p v-if="available.massActions.length" role="gridcell">
                                     <label :for="`mass_action_select_record_${record[available.meta.primary_column]}`">
                                         <input
                                             type="checkbox"
@@ -221,6 +237,7 @@
                                 <template v-for="column in available.columns">
                                     <p
                                         class="break-words"
+                                        role="gridcell"
                                         v-html="formatDatagridCell(record[column.index], column)"
                                         v-if="column.visibility"
                                     >
@@ -230,6 +247,7 @@
                                 <!-- Actions -->
                                 <p
                                     class="flex h-full items-center place-self-end"
+                                    role="gridcell"
                                     v-if="available.actions.length"
                                 >
                                     <span
@@ -253,9 +271,10 @@
                             <!-- Mobile Card View -->
                             <div
                                 class="hidden border-b px-4 py-4 text-black dark:border-gray-800 dark:text-gray-300 max-xl:block"
+                                role="row"
                                 v-for="record in available.records"
                             >
-                                <div class="mb-2 flex items-center justify-between">
+                                <div class="mb-2 flex items-center justify-between" role="gridcell">
                                     <!-- Mass Actions for Mobile Cards -->
                                     <div class="flex w-full items-center justify-between gap-2">
                                         <p v-if="available.massActions.length">
@@ -299,7 +318,7 @@
                                 </div>
 
                                 <!-- Card Content -->
-                                <div class="grid gap-2">
+                                <div class="grid gap-2" role="gridcell">
                                     <template v-for="column in available.columns">
                                         <div class="flex flex-wrap items-baseline gap-x-2">
                                             <span class="text-slate-600 dark:text-gray-300" v-html="column.label + ':'"></span>
@@ -311,8 +330,8 @@
                         </template>
 
                         <template v-else>
-                            <div class="row grid border-b px-4 py-4 text-center text-gray-600 dark:border-gray-800 dark:text-gray-300">
-                                <p>
+                            <div class="row grid border-b px-4 py-4 text-center text-gray-600 dark:border-gray-800 dark:text-gray-300" role="row">
+                                <p role="gridcell">
                                     @lang('admin::app.components.datagrid.table.no-records-available')
                                 </p>
                             </div>
@@ -431,12 +450,14 @@
                     this.$emit('selectAll');
                 },
 
-                /**
-                 * Perform a sorting operation on the specified column.
-                 *
-                 * @param {object} column
-                 * @returns {void}
-                 */
+                sortState(column) {
+                    if (column.index !== this.applied.sort.column || ! this.applied.sort.order) {
+                        return 'none';
+                    }
+
+                    return this.applied.sort.order === 'desc' ? 'descending' : 'ascending';
+                },
+
                 sort(column) {
                     this.$emit('sort', column);
                 },
