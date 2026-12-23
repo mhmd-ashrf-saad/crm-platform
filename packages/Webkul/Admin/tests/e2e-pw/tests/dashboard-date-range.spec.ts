@@ -480,6 +480,9 @@ test.describe("dashboard date range filter", () => {
 
         await control(adminPage).click();
 
+        // The calendar opens on today's month, where days after today are disabled; step back for a full month of past days.
+        await adminPage.locator(".flatpickr-prev-month").first().click();
+
         const days = adminPage.locator(".flatpickr-days").first();
         const selectable = '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.flatpickr-disabled)';
 
@@ -500,6 +503,21 @@ test.describe("dashboard date range filter", () => {
             );
             expect(url).toMatch(/end=\d{4}-\d{2}-\d{2}/);
         }
+    });
+
+    test("the calendar opens on the end date's month", async ({ adminPage }) => {
+        await control(adminPage).click();
+
+        const firstMonth = adminPage
+            .locator(".flatpickr-days")
+            .first()
+            .locator(".dayContainer")
+            .first();
+
+        await expect(
+            firstMonth.locator(".flatpickr-day.today"),
+            "the calendar should open on today's month, the month of the range's end date"
+        ).toBeAttached();
     });
 
     /**

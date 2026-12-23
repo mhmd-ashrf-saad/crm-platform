@@ -296,6 +296,10 @@
                         },
                     });
 
+                    if (this.end) {
+                        this.datepicker.jumpToDate(this.end);
+                    }
+
                     this.isActivating = false;
                 },
 
