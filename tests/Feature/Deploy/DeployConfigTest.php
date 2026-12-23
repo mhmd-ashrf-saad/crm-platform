@@ -656,3 +656,13 @@ test('the live proofs runbook states every operator proof and its evidence', fun
         ->and($doc)->toContain('--require-live')
         ->and($doc)->toContain('must never be recorded as closing the bead');
 });
+
+test('deploy.sh statically wires changed data patches as a rollback dump trigger', function () {
+    $script = deploy_source('deploy/deploy.sh');
+    $function = deploy_shell_function($script, 'data_patches_changed');
+
+    expect($function)->toContain('*src/DataPatches/*.php')
+        ->and($function)->toContain('*src/DataPatch/*.php')
+        ->and($function)->toContain('packages/Webkul/Core/src/Console/Commands/DataPatches.php')
+        ->and($script)->toContain('data_patches_changed "$PREV_REF" "$TARGET"');
+});

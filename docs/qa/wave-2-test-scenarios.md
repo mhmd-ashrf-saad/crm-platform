@@ -43,8 +43,10 @@ never consults the permission list, so every export keeps working for them.
 
 - **Server:** `http://127.0.0.1:8000`, started with `make serve`. It serves the merged `main` at
   `250fbc7f`. MySQL is the `crm-platform-mysql` container, already running.
-- **Migration applied:** `2026_11_29_000000_grant_export_permissions_to_custom_roles` was run
-  against the local `sijilna` database (it was the only pending migration).
+- **Data patch applied:** `GrantExportPermissionsToCustomRolesPatch` (the data moved out of the
+  schema-only `2026_11_29_000000_grant_export_permissions_to_custom_roles` migration) was run
+  against the local `sijilna` database through `php artisan sijilna:data-patches` (it was the only
+  pending data patch).
 - **Two accounts exist for this UAT** (password for both is given to you in the session that
   delivered this file — treat it as throwaway, local, and never reuse it anywhere):
 
@@ -397,22 +399,23 @@ the code in this wave works.
 
 ---
 
-## Optional, only if you want to see the migration's promise hold
+## Optional, only if you want to see the data patch's promise hold
 
-The migration exists so an existing `custom` role that could already export does not lose that ability
-silently. It cannot be re-run with `migrate:rollback` (its `down()` is deliberately a no-op), so this
-is the way to watch it work. It edits a role row and nothing else.
+The patch exists so an existing `custom` role that could already export does not lose that ability
+silently. The schema migration's `up()` is empty, and `sijilna:data-patches` records the patch, so
+this is the way to watch it work without `--force` re-running every patch. It edits a role row and
+nothing else.
 
 ```bash
 # 1. take the export key away from UAT Viewer by hand
 php artisan tinker --execute='$r = Webkul\User\Models\Role::find(2); $r->permissions = ["leads","leads.view"]; $r->save(); echo json_encode($r->fresh()->permissions), "\n";'
 
-# 2. run the migration's up() again
-php artisan tinker --execute='$m = require base_path("packages/Webkul/User/src/Database/Migrations/2026_11_29_000000_grant_export_permissions_to_custom_roles.php"); $m->up(); $m->up(); echo json_encode(Webkul\User\Models\Role::find(2)->permissions), "\n";'
+# 2. apply the patch twice (or run: php artisan sijilna:data-patches --force)
+php artisan tinker --execute='$p = new Webkul\User\DataPatches\GrantExportPermissionsToCustomRolesPatch(); $p->apply(); $p->apply(); echo json_encode(Webkul\User\Models\Role::find(2)->permissions), "\n";'
 ```
 
 **Must see:** step 1 prints `["leads","leads.view"]`; step 2 prints
-`["leads","leads.view","leads.export"]` even though `up()` ran twice (idempotent).
+`["leads","leads.view","leads.export"]` even though `apply()` ran twice (idempotent).
 
 **Already verified on your behalf:** exactly those two outputs.
 

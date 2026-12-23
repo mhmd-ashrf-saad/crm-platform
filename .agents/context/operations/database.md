@@ -25,8 +25,17 @@ env trap that once allowed it is documented in
 - Module migrations: `packages/Webkul/<Module>/src/Database/Migrations/`, one
   directory per module (Lead, Contact, User, Core, Installer, …).
 - Seeders: the `Installer` package runs them; `make test-db` and `make test`
-  migrate and seed the test database so it matches a fresh install. The seeders
-  are idempotent.
+  migrate, run the data patches and seed the test database so it matches a fresh
+  install. The seeders are idempotent.
+- Data patches: `packages/Webkul/<Module>/src/DataPatches/`, registered with
+  `Webkul\Core\DataPatch\DataPatchRegistry` by each module provider. `php artisan
+  sijilna:data-patches` runs unrecorded patches and records their keys in the
+  `data_patches` table; `--force` re-applies all of them. Every fresh-install,
+  test-database and deployment entrypoint runs the command after `migrate` and
+  before seeders, and the migrations that cannot add a constraint, drop a source
+  column or let a later migration read seeded rows until their data is written
+  invoke the same patch class as a guarded precondition. Patches must be
+  idempotent because `--force` and the guarded migration path can run them again.
 
 All schema changes go through migrations — never edit the database directly.
 
@@ -67,7 +76,7 @@ wipe cannot disagree about which database is at stake. That also makes a scratch
 target safe:
 `SIJILNA_ADMIN_EMAIL=... SIJILNA_ADMIN_PASSWORD=... DB_DATABASE=sijilna_scratch
 CONFIRM=sijilna_scratch make db-reset` destroys only that database. It wipes,
-migrates, re-seeds and then runs `scripts/create-admin.php`, so every permitted
+migrates, runs the data patches, re-seeds and then runs `scripts/create-admin.php`, so every permitted
 reset ends fully installed: one administrator row for the supplied email,
 `storage/installed`, and `core_config installation.completed=1` — never a
 half-installed instance. Equivalent route with a new `APP_KEY`:

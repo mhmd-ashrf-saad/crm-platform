@@ -203,6 +203,10 @@ class DatabaseManager
         try {
             Artisan::call('migrate:fresh');
 
+            if (Artisan::call('sijilna:data-patches') !== 0) {
+                throw new Exception('The data patches command failed.');
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Tables is migrated successfully.',

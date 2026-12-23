@@ -14,9 +14,11 @@ administrator can edit any role's permissions in Settings → Roles afterwards.
 | Restricted User | `custom` | Read-only lookout: sees own-scope leads, contacts, products and the activities list. Creates, edits, deletes and exports nothing, and has no mailbox or quotes. |
 
 A fresh install seeds all three (`RoleSeeder` inserts them as ids 1, 2, 3).
-An existing install gains Manager and Restricted User from the
-`2026_12_13_000000_seed_manager_and_restricted_roles` migration, which inserts
-each role only when a role with its translated name is not already present.
+An existing install gains Manager and Restricted User from
+`SeedManagerAndRestrictedRolesPatch`, which `php artisan sijilna:data-patches`
+runs (the `2026_12_13_000000_seed_manager_and_restricted_roles` migration is
+schema-only and carries no data writes) and which inserts each role only when a
+role with its translated name is not already present.
 No user is moved onto the new roles automatically: creating a manager or
 restricted account and assigning the role is the operator's step.
 
@@ -115,5 +117,5 @@ permission list without updating this document fails the suite.
 - `packages/Webkul/Admin/src/Config/acl.php` — the permission vocabulary and route mapping.
 - `packages/Webkul/Admin/src/Config/menu.php` — menu keys; every seeded menu leaf carries its menu ancestors so the admin menu renders at login.
 - `packages/Webkul/Installer/src/Database/Seeders/User/RoleSeeder.php` — the three roles a fresh install seeds.
-- `packages/Webkul/User/src/Database/Migrations/2026_12_13_000000_seed_manager_and_restricted_roles.php` — the same two custom roles for existing installs.
+- `packages/Webkul/User/src/DataPatches/SeedManagerAndRestrictedRolesPatch.php` — the same two custom roles for existing installs, run through `php artisan sijilna:data-patches`.
 - `packages/Webkul/Admin/src/Http/Middleware/Bouncer.php` and `packages/Webkul/Admin/src/Bouncer.php` — action gate and data-scope resolution.

@@ -3,9 +3,9 @@
 # Homelab Deployment
 
 The one instance that is neither this checkout nor a client machine: a demo
-deployment of Sijilna on the user's homelab, public at
-`https://crm.mohamedlabs.com`. Verified live on 2026-10-20 from commit
-`7e8e64af`. Runbook: `deploy/README.md` (canonical detail, kept in the repo).
+deployment of Sijilna on the user's homelab, public at `https://crm.mohamedlabs.com`.
+Verified live on 2026-10-20 from commit `7e8e64af`. Runbook: `deploy/README.md`
+(canonical detail, kept in the repo).
 
 ## Where it runs
 
@@ -57,19 +57,18 @@ would emit `http://` asset URLs the browser blocks as mixed content — what
 `deploy/docker/entrypoint.sh` runs on every start, in order: require a non-empty
 `APP_KEY` → `chown -R 33:33 storage bootstrap/cache` → wait for MySQL TCP
 (60 × 2 s) → `package:discover` → `storage:link` if missing → `migrate --force`
-→ install only if `storage/installed` is absent → `sijilna:brand` → `exec
-php-fpm`. Artisan always runs as `www-data` via `setpriv`, so what it writes is
-owned by the FPM user.
+→ `sijilna:data-patches` → install only if `storage/installed` is absent → `sijilna:brand` → `exec php-fpm`. Artisan always runs as `www-data` via `setpriv`, so what it writes is owned by the FPM user.
 
 **`storage/installed` is the idempotency marker.** It lives in the bind-mounted
 `storage/`, so it survives image rebuilds; while it exists the installer — whose
-internal step is `migrate:fresh` — never runs again. It is not a kill-switch any
-more: deleting that one file (or wiping the host's `storage/`, which `git clean
--xfd` will do) makes the next start ask the installer to build the schema, the
-installer **refuses** on a populated database, and the container exits 1 and
-crash-loops with the recovery in its log (`touch storage/installed`) — the
-instance is down, not wiped. Every step checks before acting, so `restart`,
-`up -d` and `up -d --build` are safe repeats.
+internal step is `migrate:fresh` — never runs again. On that install path the
+command itself runs `sijilna:data-patches` after `migrate:fresh` before seeders.
+It is not a kill-switch any more: deleting that one file (or wiping the host's
+`storage/`, which `git clean -xfd` will do) makes the next start ask the installer
+to build the schema, the installer **refuses** on a populated database, and the
+container exits 1 and crash-loops with the recovery in its log (`touch
+storage/installed`) — the instance is down, not wiped. Every step checks before
+acting, so `restart`, `up -d` and `up -d --build` are safe repeats.
 
 The install itself uses the same two-step path as
 [provisioning.md](provisioning.md): unattended

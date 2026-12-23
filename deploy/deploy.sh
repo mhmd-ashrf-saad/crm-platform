@@ -672,6 +672,17 @@ migrations_added() {
     ((${#added[@]} > 0))
 }
 
+data_patches_changed() {
+    local from="$1" to="$2" path
+    local -a changed=()
+    while IFS= read -r path; do
+        [[ -n "$path" ]] && changed+=("$path")
+    done < <(git_sijilna diff --name-only --diff-filter=AM "$from" "$to" \
+        -- '*src/DataPatches/*.php' '*src/DataPatch/*.php' \
+        'packages/Webkul/Core/src/Console/Commands/DataPatches.php')
+    ((${#changed[@]} > 0))
+}
+
 # -------------------------------------------------------------- health gate
 health_probe() {
     local code
@@ -1227,9 +1238,9 @@ main() {
     else
         log "diff: no image inputs changed since $PREV_REF"
     fi
-    if migrations_added "$PREV_REF" "$TARGET"; then
+    if migrations_added "$PREV_REF" "$TARGET" || data_patches_changed "$PREV_REF" "$TARGET"; then
         MIGRATIONS_ADDED=1
-        log "diff: this deploy adds migrations - a rollback will restore the dump"
+        log "diff: this deploy changes schema or data patches - a rollback will restore the dump"
     fi
 
     # The image the app container is running right now -- captured before

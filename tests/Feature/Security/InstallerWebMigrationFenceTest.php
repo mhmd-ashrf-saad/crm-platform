@@ -223,9 +223,17 @@ it('migrates an empty scratch database and leaves every other database alone', f
 
         $migrated = $tables->fetchAll(PDO::FETCH_COLUMN);
 
+        $patches = (int) rkfScratchServer()->query("SELECT COUNT(*) FROM `{$scratch}`.`data_patches`")->fetchColumn();
+        $warehouseAttributes = (int) rkfScratchServer()->query(
+            "SELECT COUNT(*) FROM `{$scratch}`.`attributes` WHERE entity_type = 'warehouses'"
+        )->fetchColumn();
+
         expect($migrated)->toContain('users')
             ->and($migrated)->toContain('leads')
             ->and($migrated)->toContain('migrations')
+            ->and($migrated)->toContain('data_patches')
+            ->and($patches)->toBeGreaterThanOrEqual(18)
+            ->and($warehouseAttributes)->toBe(6)
             ->and(rkfCountTables(rkfDotEnvDatabase()))->toBe($liveTables)
             ->and(rkfCountTables(rkfPinnedDatabase()))->toBe($testTables);
     } finally {

@@ -5,6 +5,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Email\DataPatches\DeleteStoredImapPasswordPatch;
 use Webkul\Email\Helpers\Attachment as HelperAttachment;
 use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
 use Webkul\Email\InboundEmailProcessor\InboundMessageStore;
@@ -191,11 +192,10 @@ it('has no IMAP password field in the email settings', function () {
         ->and($fieldNames)->toContain('email.imap.account.username');
 });
 
-it('deletes a stored IMAP password row when the migration runs', function () {
+it('deletes a stored IMAP password row when the patch runs', function () {
     imapHardeningSetCoreConfig('email.imap.account.password', 'plaintext-9682');
 
-    $migration = require base_path('packages/Webkul/Email/src/Database/Migrations/2026_12_16_000000_delete_imap_password_from_core_config.php');
-    $migration->up();
+    app(DeleteStoredImapPasswordPatch::class)->apply();
 
     expect(DB::table('core_config')->where('code', 'email.imap.account.password')->count())->toBe(0);
 });

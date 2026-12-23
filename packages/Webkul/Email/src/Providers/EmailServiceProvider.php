@@ -3,7 +3,10 @@
 namespace Webkul\Email\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Webkul\Core\DataPatch\DataPatchRegistry;
 use Webkul\Email\Console\Commands\ProcessInboundEmails;
+use Webkul\Email\DataPatches\DeleteStoredImapPasswordPatch;
+use Webkul\Email\DataPatches\FlattenNestedEmailThreadsPatch;
 use Webkul\Email\InboundEmailProcessor\Contracts\InboundEmailProcessor;
 use Webkul\Email\InboundEmailProcessor\SendgridEmailProcessor;
 use Webkul\Email\InboundEmailProcessor\WebklexImapEmailProcessor;
@@ -18,6 +21,11 @@ class EmailServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register([
+            FlattenNestedEmailThreadsPatch::class,
+            DeleteStoredImapPasswordPatch::class,
+        ]);
 
         $this->app->bind(InboundEmailProcessor::class, function ($app) {
             $driver = config('mail-receiver.default');

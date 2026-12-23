@@ -5,7 +5,13 @@ namespace Webkul\Installer\Providers;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Core\DataPatch\DataPatchRegistry;
 use Webkul\Installer\Console\Commands\Installer as InstallerCommand;
+use Webkul\Installer\DataPatches\LeadsStageAndPipelineAttributesPatch;
+use Webkul\Installer\DataPatches\OrganizationSalesOwnerAttributePatch;
+use Webkul\Installer\DataPatches\PersonJobTitleAttributePatch;
+use Webkul\Installer\DataPatches\PersonSalesOwnerAttributePatch;
+use Webkul\Installer\DataPatches\WarehouseAttributesPatch;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Installer\Http\Middleware\Locale;
 
@@ -28,6 +34,14 @@ class InstallerServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
 
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register([
+            WarehouseAttributesPatch::class,
+            OrganizationSalesOwnerAttributePatch::class,
+            PersonJobTitleAttributePatch::class,
+            PersonSalesOwnerAttributePatch::class,
+            LeadsStageAndPipelineAttributesPatch::class,
+        ]);
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'installer');
 

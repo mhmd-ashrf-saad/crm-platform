@@ -4,14 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Webkul\Core\DataPatch\DataPatchRunner;
+use Webkul\Lead\DataPatches\BackfillLeadPipelineStageIdsPatch;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
         $tablePrefix = DB::getTablePrefix();
@@ -21,10 +18,7 @@ return new class extends Migration
             $table->foreign('lead_pipeline_stage_id')->references('id')->on('lead_pipeline_stages')->onDelete('cascade');
         });
 
-        DB::table('leads')
-            ->update([
-                'leads.lead_pipeline_stage_id' => DB::raw($tablePrefix.'leads.lead_stage_id'),
-            ]);
+        app(DataPatchRunner::class)->run(BackfillLeadPipelineStageIdsPatch::class);
 
         Schema::table('leads', function (Blueprint $table) use ($tablePrefix) {
             $table->dropForeign($tablePrefix.'leads_lead_stage_id_foreign');
@@ -32,11 +26,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::table('leads', function (Blueprint $table) {

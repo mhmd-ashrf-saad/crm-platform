@@ -19,7 +19,7 @@ make serve      # start the dev server (idempotent)
 make stop       # stop this checkout's dev server
 make status     # server, port owner, health codes, both databases, container
 make test       # Pest suite against the test database
-make test-db    # create/grant/migrate/seed the test database
+make test-db    # create/grant/migrate/patch/seed the test database
 make assets     # rebuild every Vite bundle from the pinned lockfiles (npm ci)
 make lint       # ./vendor/bin/pint
 make e2e-selector-check  # Playwright selector lint against the data-testid contract
@@ -40,14 +40,14 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `stop` | Stops the dev server this checkout is running. |
 | `restart` | `stop` followed by `serve`. |
 | `status` | One screen of state: listener pid, `GET /` and `/admin/login` codes, live database counts, test database table count, container state. |
-| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
-| `test` | Migrates and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
+| `test-db` | Provisions the database `phpunit.xml` pins (via `scripts/prepare-test-db.sh`): create, grant the `.env` user access, migrate, run the data patches and seed, and drop stale parallel worker databases (`{pin}_test_*`) that have no live connection. Idempotent. Run one at a time per MySQL server: it refuses while another lane's parallel workers hold a worker database. |
+| `test` | Migrates, runs the data patches and seeds the test database, then runs `php artisan test --compact`. Refuses when the test database is missing or when it would reach the live one. |
 | `assets` | Rebuilds every Vite bundle from the tracked lockfiles (`npm ci`, never `npm install`): root `public/build`, Admin, Installer, WebForm and Sijilna/Ui with its four surfaces. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `e2e-selector-check` | Runs `scripts/lint-e2e-selectors.mjs` over the Playwright specs and page objects, failing on new class/text/structural selectors or a grown allowlist. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
 | `logs` | `tail -f storage/logs/serve.log`; `LOG=storage/logs/laravel.log` for application errors. |
-| `db-reset` | Drops every table in the development database, re-migrates it, re-seeds it and recreates the administrator from `SIJILNA_ADMIN_EMAIL`/`SIJILNA_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=sijilna`) and both credentials must be set. See the guards below. |
+| `db-reset` | Drops every table in the development database, re-migrates it, runs the data patches, re-seeds it and recreates the administrator from `SIJILNA_ADMIN_EMAIL`/`SIJILNA_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=sijilna`) and both credentials must be set. See the guards below. |
 | `db-shell` | A MySQL shell on the live database as the `.env` user. |
 | `backup` | Runs `scripts/backup-db.sh`: a consistent gzipped dump of the live database into `$HOME/backups/crm-platform/` with a sibling manifest (sha256, sizes, database, table and row counts), then enforces retention. Reads the live database; writes only the dump. See [Backups](#backups-dump-verify-rehearse). |
 | `backup-verify` | Runs `scripts/backup-db.sh --verify`: re-checks the newest dump's sha256, byte size, gzip integrity, `-- Dump completed` trailer and table count against its manifest. Writes nothing. |
@@ -110,7 +110,7 @@ unless all of the following hold:
   wiped A. Clear the cache with `php artisan config:clear`.
 
 Only then does it print the database, host, port and container it is about to destroy, and run
-`db:wipe`, `migrate`, `db:seed` and finally `scripts/create-admin.php` with the supplied credentials.
+`db:wipe`, `migrate`, `sijilna:data-patches`, `db:seed` and finally `scripts/create-admin.php` with the supplied credentials.
 Because the same resolved name feeds the guard and the wipe, a
 scratch database can be exercised safely, with the guard and the wipe aimed at the same name:
 
@@ -123,7 +123,7 @@ That wipes and rebuilds exactly that database, which is how this rule is verifie
 pointing the target at the development database. A permitted reset always ends **fully installed**:
 one administrator row for `SIJILNA_ADMIN_EMAIL` (the installer's placeholder admin is replaced),
 `storage/installed`, and `core_config installation.completed=1`. That is deliberately more than the
-test database's migrated-and-seeded baseline, which never carries an administrator. The provisioning
+test database's migrated, patched-and-seeded baseline, which never carries an administrator. The provisioning
 path can erase and rebuild too — including a new `APP_KEY` — but only when the wipe is asked for
 outright: `bash scripts/provision-dev.sh --reinstall --discard-existing-data`. `--reinstall` on its
 own refuses before doing anything (see "Reinstall: the wipe needs an explicit opt-in").
@@ -161,7 +161,7 @@ editing `phpunit.xml`.
 
 ```bash
 make test-db          # -> bash scripts/prepare-test-db.sh
-make test             # migrate + seed, then run the suite
+make test             # migrate + patch + seed, then run the suite
 ```
 
 Both `make test-db` and the CI workflow call **`scripts/prepare-test-db.sh`**, so the local gate and
@@ -169,7 +169,7 @@ the CI gate use the same provisioning path and cannot drift apart. The script re
 name from `phpunit.xml` — the pin above is the single source of truth — and resolves the connection
 the way the application does: the caller's environment first, then `.env`. It creates the database
 if it is absent, grants the application user (`DB_USERNAME`, `sijilna` here) full access to it, then
-migrates and seeds it. The application's database user is created by the container with a grant on
+migrates, runs the registered data patches and seeds it. The application's database user is created by the container with a grant on
 `sijilna` only, which is why the create-and-grant step exists and why it needs a privileged user.
 
 Creation is attempted over PDO first, because PDO behaves identically on a CI runner and on this
@@ -195,9 +195,9 @@ use, not stale, and dropping them mid-run is the failure this guards (crm-z9s). 
 run to finish and re-run `make test-db`; `--check` reports `active_worker_databases` so a lane
 can tell beforehand whether an ensure run would refuse.
 
-The script is idempotent, and both targets can be re-run at any time. `make test` migrates and seeds
-before it runs because the suite uses `DatabaseTransactions` against a migrated, seeded database —
-the schema and seed data a freshly provisioned instance has, administrator row included
+The script is idempotent, and both targets can be re-run at any time. `make test` migrates, runs the data patches and seeds
+before it runs because the suite uses `DatabaseTransactions` against a migrated, patched, seeded database —
+the schema, data patches and seed data a freshly provisioned instance has, administrator row included
 (`UserSeeder` inserts admin id=1, and `sijilna_test.users` holds exactly that row). The script
 refuses, before it creates or migrates anything, when `bootstrap/cache/config.php` exists (a cached
 config beats both `.env` and `phpunit.xml`) and when the pin names the live database.

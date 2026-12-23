@@ -4,6 +4,8 @@ namespace Webkul\Attribute\Providers;
 
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Attribute\DataPatches\BackfillAttributeValuesUniqueIdPatch;
+use Webkul\Core\DataPatch\DataPatchRegistry;
 
 class AttributeServiceProvider extends ServiceProvider
 {
@@ -15,6 +17,8 @@ class AttributeServiceProvider extends ServiceProvider
     public function boot(Router $router)
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+
+        $this->app->make(DataPatchRegistry::class)->register(BackfillAttributeValuesUniqueIdPatch::class);
     }
 
     /**

@@ -14,7 +14,7 @@
 #     same variables) and hands exactly that to artisan, so the guard and the action can never
 #     disagree about which database is at stake. It refuses while bootstrap/cache/config.php exists,
 #     because a cached config beats .env and artisan would then wipe whatever the cache names. A
-#     permitted run ends fully installed: the wipe, migrate and seed, then the administrator from
+#     permitted run ends fully installed: the wipe, migrate, data patches and seed, then the administrator from
 #     scripts/create-admin.php (one admin row, storage/installed, installation.completed=1).
 #   * No target uses `pkill -f 'php artisan serve'`. That pattern is unanchored, re-reads the full
 #     command line of every process, and has already killed the shell that mentioned it. Server
@@ -229,7 +229,7 @@ status: ## Show the server, the databases and the app's health
 	    echo "container: $$container missing or stopped (start it with: make setup)"
 	fi
 
-test-db: ## Provision the phpunit.xml-pinned test database (scripts/prepare-test-db.sh; idempotent)
+test-db: ## Provision the phpunit.xml-pinned test database: create/grant, migrate, data patches, seed (scripts/prepare-test-db.sh; idempotent)
 	@cd '$(ROOT)'
 	bash scripts/prepare-test-db.sh
 
@@ -256,7 +256,7 @@ tokens-check: ## Regenerate tokens and fail if any generated token file drifts f
 	    packages/Webkul/Installer/tailwind.config.js \
 	    .agents/context/guides/palette-token-map.md
 
-test: ## Run the Pest suite against the test database (refuses if it would reach the live one)
+test: ## Migrate, run data patches and seed the test database, then run the Pest suite (refuses if it would reach the live one)
 	@cd '$(ROOT)'
 	set -eu
 	test_db='$(TEST_DB)'
@@ -277,11 +277,12 @@ test: ## Run the Pest suite against the test database (refuses if it would reach
 	    echo "test: note - phpunit.xml pins DB_PORT=$$test_port while .env has DB_PORT=$$live_port; the suite uses $$test_port" >&2
 	fi
 	# The suite asserts against real tables (DatabaseTransactions) and reads seeded rows (the admin
-	# dashboard needs the default lead pipeline), so the test database is migrated and seeded first.
-	# Both are idempotent, they touch '$$test_db' only, and they fail loudly when the database is
+	# dashboard needs the default lead pipeline), so the test database is migrated, patched and seeded first.
+	# All three are idempotent, they touch '$$test_db' only, and they fail loudly when the database is
 	# missing rather than letting a test fall back to the live one.
-	echo "test: migrating and seeding '$$test_db' (only that database)"
+	echo "test: migrating, running data patches and seeding '$$test_db' (only that database)"
 	DB_DATABASE="$$test_db" php artisan migrate --force
+	DB_DATABASE="$$test_db" php artisan sijilna:data-patches
 	DB_DATABASE="$$test_db" php artisan db:seed --force
 	echo "test: Pest suite against '$$test_db' on $$container (the live database '$$live' is not reachable from it)"
 	php artisan test --compact
@@ -341,7 +342,7 @@ logs: ## Tail the dev server log (LOG=storage/logs/laravel.log for application e
 	printf 'tail -n 50 -f %s  (Ctrl-C to stop)\n' '$(LOG)'
 	tail -n 50 -f '$(LOG)'
 
-db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreate the admin (needs CONFIRM=<db name> and the SIJILNA_ADMIN_* credentials)
+db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, run data patches, re-seed and recreate the admin (needs CONFIRM=<db name> and the SIJILNA_ADMIN_* credentials)
 	@cd '$(ROOT)'
 	set -eu
 	# The connection is resolved once, here, at run time: the caller's environment first (Laravel reads
@@ -385,8 +386,9 @@ db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreat
 	export DB_DATABASE="$$db" DB_HOST="$$db_host" DB_PORT="$$db_port" DB_CONNECTION="$$db_conn"
 	php artisan db:wipe --force
 	php artisan migrate --force
+	php artisan sijilna:data-patches
 	php artisan db:seed --force
-	echo "db-reset: '$$db' rebuilt from migrations and seeders; creating the administrator (the seeder's placeholder is replaced)"
+	echo "db-reset: '$$db' rebuilt from migrations, data patches and seeders; creating the administrator (the seeder's placeholder is replaced)"
 	# Always runs, because the credentials were required up front: a permitted reset must not leave a
 	# half-installed instance. create-admin.php writes all three of the admin row, storage/installed
 	# and the core_config installation.completed=1 row.

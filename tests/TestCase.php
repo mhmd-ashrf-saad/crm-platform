@@ -24,6 +24,15 @@ abstract class TestCase extends BaseTestCase
                 );
             }
 
+            $exitCode = Artisan::call('sijilna:data-patches');
+
+            if ($exitCode !== 0) {
+                throw new RuntimeException(
+                    "Running data patches on parallel test database '{$database}' (token {$token}) failed with exit code {$exitCode}; ".
+                    'run `make test-db`.'
+                );
+            }
+
             $exitCode = Artisan::call('db:seed', ['--force' => true]);
 
             if ($exitCode !== 0) {
