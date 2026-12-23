@@ -3,33 +3,19 @@
 namespace Webkul\Admin\DataGrids\Contact;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\OrganizationQuery;
 use Webkul\DataGrid\DataGrid;
 
 class OrganizationDataGrid extends DataGrid
 {
+    public function __construct(protected OrganizationQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('organizations')
-            ->addSelect(
-                'organizations.id',
-                'organizations.name',
-                'organizations.address',
-                'organizations.created_at'
-            )
-            ->selectSub(
-                DB::table('persons')
-                    ->selectRaw('count(*)')
-                    ->whereColumn('persons.organization_id', 'organizations.id'),
-                'persons_count'
-            );
-
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->whereIn('organizations.user_id', $userIds);
-        }
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'organizations.id');
 

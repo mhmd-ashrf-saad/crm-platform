@@ -3,11 +3,13 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\WarehouseQuery;
 use Webkul\DataGrid\DataGrid;
 
 class WarehouseDataGrid extends DataGrid
 {
+    public function __construct(protected WarehouseQuery $query) {}
+
     /**
      * Prepare query builder.
      *
@@ -15,18 +17,7 @@ class WarehouseDataGrid extends DataGrid
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('warehouses')
-            ->leftJoin('product_inventories', 'warehouses.id', '=', 'product_inventories.warehouse_id')
-            ->select(
-                'warehouses.id',
-                'warehouses.name',
-                'warehouses.contact_name',
-                'warehouses.contact_emails',
-                'warehouses.contact_numbers',
-                'warehouses.created_at',
-            )
-            ->addSelect(DB::raw('count(DISTINCT '.DB::getTablePrefix().'product_inventories.product_id) as products'))
-            ->groupBy('warehouses.id');
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'warehouses.id');
         $this->addFilter('created_at', 'warehouses.created_at');

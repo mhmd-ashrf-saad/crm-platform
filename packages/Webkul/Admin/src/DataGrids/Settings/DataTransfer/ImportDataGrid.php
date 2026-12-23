@@ -3,28 +3,20 @@
 namespace Webkul\Admin\DataGrids\Settings\DataTransfer;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\ImportQuery;
 use Webkul\DataGrid\DataGrid;
 use Webkul\DataTransfer\Helpers\Import;
 
 class ImportDataGrid extends DataGrid
 {
+    public function __construct(protected ImportQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        return DB::table('imports')
-            ->select(
-                'id',
-                'state',
-                'file_path',
-                'error_file_path',
-                'started_at',
-                'completed_at',
-                'type',
-                'summary',
-            );
+        return $this->query->build();
     }
 
     /**

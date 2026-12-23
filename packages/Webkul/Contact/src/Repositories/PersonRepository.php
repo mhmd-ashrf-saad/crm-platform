@@ -6,6 +6,7 @@ use Illuminate\Container\Container;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
 use Webkul\Contact\Contracts\Person;
+use Webkul\Contact\Queries\PersonEmailQuery;
 use Webkul\Core\Eloquent\Repository;
 
 class PersonRepository extends Repository
@@ -33,6 +34,7 @@ class PersonRepository extends Repository
         protected AttributeRepository $attributeRepository,
         protected AttributeValueRepository $attributeValueRepository,
         protected OrganizationRepository $organizationRepository,
+        protected PersonEmailQuery $emailQuery,
         Container $container
     ) {
         parent::__construct($container);
@@ -140,9 +142,8 @@ class PersonRepository extends Repository
             return null;
         }
 
-        return $this
-            ->getModel()
-            ->whereRaw('LOWER(CAST(emails AS CHAR)) LIKE ?', ['%'.addcslashes($email, '%_\\').'%'])
+        return $this->emailQuery
+            ->matchingAddress($email)
             ->get()
             ->first(fn ($person) => collect($person->emails)->contains(
                 fn ($personEmail) => mb_strtolower(trim($personEmail['value'] ?? '')) === $email

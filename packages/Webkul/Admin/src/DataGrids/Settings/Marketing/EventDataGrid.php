@@ -2,23 +2,19 @@
 
 namespace Webkul\Admin\DataGrids\Settings\Marketing;
 
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\EventQuery;
 use Webkul\DataGrid\DataGrid;
 
 class EventDataGrid extends DataGrid
 {
+    public function __construct(protected EventQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('marketing_events')
-            ->addSelect(
-                'marketing_events.id',
-                'marketing_events.name',
-                'marketing_events.description',
-                'marketing_events.date',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'marketing_events.id');
 

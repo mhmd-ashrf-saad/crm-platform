@@ -3,22 +3,16 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\GroupQuery;
 use Webkul\DataGrid\DataGrid;
 
 class GroupDataGrid extends DataGrid
 {
-    /**
-     * Prepare query builder.
-     */
+    public function __construct(protected GroupQuery $query) {}
+
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('groups')
-            ->addSelect(
-                'groups.id',
-                'groups.name',
-                'groups.description'
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'groups.id');
 

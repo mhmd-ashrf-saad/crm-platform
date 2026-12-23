@@ -3,23 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\PipelineQuery;
 use Webkul\DataGrid\DataGrid;
 
 class PipelineDataGrid extends DataGrid
 {
+    public function __construct(protected PipelineQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('lead_pipelines')
-            ->addSelect(
-                'lead_pipelines.id',
-                'lead_pipelines.name',
-                'lead_pipelines.rotten_days',
-                'lead_pipelines.is_default',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'lead_pipelines.id');
 

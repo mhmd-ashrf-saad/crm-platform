@@ -2,23 +2,19 @@
 
 namespace Webkul\Admin\DataGrids\Settings\Marketing;
 
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\CampaignQuery;
 use Webkul\DataGrid\DataGrid;
 
 class CampaignDatagrid extends DataGrid
 {
+    public function __construct(protected CampaignQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('marketing_campaigns')
-            ->addSelect(
-                'marketing_campaigns.id',
-                'marketing_campaigns.name',
-                'marketing_campaigns.subject',
-                'marketing_campaigns.status',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'marketing_campaigns.id');
 

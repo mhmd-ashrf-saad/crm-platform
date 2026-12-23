@@ -3,8 +3,8 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Admin\Queries\DataGrid\UserQuery;
 use Webkul\DataGrid\DataGrid;
 use Webkul\User\Repositories\GroupRepository;
 
@@ -15,48 +15,18 @@ class UserDataGrid extends DataGrid
      *
      * @return void
      */
-    public function __construct(protected GroupRepository $groupRepository) {}
+    public function __construct(
+        protected GroupRepository $groupRepository,
+        protected UserQuery $query
+    ) {}
 
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $tablePrefix = DB::getTablePrefix();
+        $queryBuilder = $this->query->build();
 
-        $queryBuilder = DB::table('users')
-            ->addSelect(
-                'users.id',
-                'users.name',
-                'users.email',
-                'users.image',
-                'users.status',
-                'users.created_at',
-                DB::raw('GROUP_CONCAT(DISTINCT '.$tablePrefix.'groups.name ORDER BY '.$tablePrefix.'groups.name SEPARATOR \', \') as group_name')
-            )
-            ->leftJoin('user_groups', 'users.id', '=', 'user_groups.user_id')
-            ->leftJoin('groups', 'user_groups.group_id', '=', 'groups.id')
-            ->groupBy('users.id');
-
-        /**
-         * Scope the listing to the acting user's data scope, mirroring how Sijilna scopes lead and
-         * contact records by their owner. A `global` scope (or a full administrator) returns null and
-         * sees every user; a `group` scope sees the users belonging to their group; an `individual`
-         * scope sees the users they created together with their own account. What a user may then edit
-         * or delete is further constrained by the role hierarchy enforced in the controller.
-         */
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->where(function ($query) use ($userIds) {
-                $query->whereIn('users.created_by', $userIds)
-                    ->orWhereIn('users.id', $userIds);
-            });
-        }
-
-        /**
-         * The `groups` join introduces columns that also exist on `users` (e.g. `name`,
-         * `created_at`), so the searchable and filterable columns are qualified to keep the
-         * generated where clauses unambiguous.
-         */
         $this->addFilter('name', 'users.name');
         $this->addFilter('email', 'users.email');
         $this->addFilter('created_at', 'users.created_at');

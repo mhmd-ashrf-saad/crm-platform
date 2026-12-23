@@ -3,21 +3,19 @@
 namespace Webkul\Admin\DataGrids\Settings;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\TypeQuery;
 use Webkul\DataGrid\DataGrid;
 
 class TypeDataGrid extends DataGrid
 {
+    public function __construct(protected TypeQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('lead_types')
-            ->addSelect(
-                'lead_types.id',
-                'lead_types.name'
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'lead_types.id');
 

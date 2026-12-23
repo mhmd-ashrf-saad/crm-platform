@@ -2,22 +2,19 @@
 
 namespace Webkul\Admin\DataGrids\Settings;
 
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\EmailTemplateQuery;
 use Webkul\DataGrid\DataGrid;
 
 class EmailTemplateDataGrid extends DataGrid
 {
+    public function __construct(protected EmailTemplateQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder()
     {
-        $queryBuilder = DB::table('email_templates')
-            ->addSelect(
-                'email_templates.id',
-                'email_templates.name',
-                'email_templates.subject',
-            );
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'email_templates.id');
 

@@ -3,8 +3,8 @@
 namespace Webkul\Admin\DataGrids\Quote;
 
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Webkul\Admin\DataGrids\Concerns\FormatsMoneyCells;
+use Webkul\Admin\Queries\DataGrid\QuoteQuery;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\DataGrid\DataGrid;
 use Webkul\User\Repositories\UserRepository;
@@ -13,36 +13,14 @@ class QuoteDataGrid extends DataGrid
 {
     use FormatsMoneyCells;
 
+    public function __construct(protected QuoteQuery $query) {}
+
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $tablePrefix = DB::getTablePrefix();
-
-        $queryBuilder = DB::table('quotes')
-            ->addSelect(
-                'quotes.id',
-                'quotes.subject',
-                'quotes.expired_at',
-                'quotes.sub_total',
-                'quotes.discount_amount',
-                'quotes.tax_amount',
-                'quotes.adjustment_amount',
-                'quotes.grand_total',
-                'quotes.created_at',
-                'users.id as user_id',
-                'users.name as sales_person',
-                'persons.id as person_id',
-                'persons.name as person_name',
-                'quotes.expired_at as expired_quotes'
-            )
-            ->leftJoin('users', 'quotes.user_id', '=', 'users.id')
-            ->leftJoin('persons', 'quotes.person_id', '=', 'persons.id');
-
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->whereIn('quotes.user_id', $userIds);
-        }
+        $queryBuilder = $this->query->build();
 
         $this->addFilter('id', 'quotes.id');
         $this->addFilter('user', 'quotes.user_id');
@@ -52,9 +30,9 @@ class QuoteDataGrid extends DataGrid
         $this->addFilter('created_at', 'quotes.created_at');
 
         if (request()->input('expired_quotes.in') == 1) {
-            $this->addFilter('expired_quotes', DB::raw('DATEDIFF(NOW(), '.$tablePrefix.'quotes.expired_at) >= '.$tablePrefix.'NOW()'));
+            $this->addFilter('expired_quotes', $this->query->expiredQuotesFilter(true));
         } else {
-            $this->addFilter('expired_quotes', DB::raw('DATEDIFF(NOW(), '.$tablePrefix.'quotes.expired_at) < '.$tablePrefix.'NOW()'));
+            $this->addFilter('expired_quotes', $this->query->expiredQuotesFilter(false));
         }
 
         return $queryBuilder;

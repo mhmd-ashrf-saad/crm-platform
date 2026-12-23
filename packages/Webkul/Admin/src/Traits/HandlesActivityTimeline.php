@@ -3,8 +3,8 @@
 namespace Webkul\Admin\Traits;
 
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\DB;
 use Webkul\Admin\Http\Resources\ActivityResource;
+use Webkul\Admin\Queries\ActivityTimelineQuery;
 
 /**
  * Builds a paginated activity timeline for a record (lead, person, product,
@@ -65,7 +65,7 @@ trait HandlesActivityTimeline
             return;
         }
 
-        $ownerId = DB::table($table)->where('id', $id)->value('user_id');
+        $ownerId = app(ActivityTimelineQuery::class)->ownerIdFor($table, $id);
 
         /**
          * A record that does not exist, or that nobody owns, is treated as out of scope rather
@@ -110,43 +110,12 @@ trait HandlesActivityTimeline
      */
     protected function timelineReferences($id, string $type)
     {
-        $pivot = $this->timelinePivot();
-
-        $references = [];
-
-        if ($type !== 'email') {
-            $references[] = DB::table('activities')
-                ->join($pivot['table'], 'activities.id', '=', $pivot['table'].'.activity_id')
-                ->where($pivot['table'].'.'.$pivot['foreign'], $id)
-                ->when($type === 'planned', fn ($query) => $query->where('activities.is_done', 0))
-                ->when(
-                    ! in_array($type, ['all', 'planned'], true),
-                    fn ($query) => $query->where('activities.type', $type)
-                )
-                ->select('activities.id as ref_id', 'activities.created_at', DB::raw("'activity' as source"));
-        }
-
-        if (($emailColumn = $this->timelineEmailColumn()) && in_array($type, ['all', 'email'], true)) {
-            $references[] = DB::table('emails')
-                ->where($emailColumn, $id)
-                ->orWhereIn('parent_id', fn ($query) => $query
-                    ->select('id')
-                    ->from('emails')
-                    ->where($emailColumn, $id)
-                )
-                ->select('emails.id as ref_id', 'emails.created_at', DB::raw("'email' as source"));
-        }
-
-        $union = array_shift($references);
-
-        foreach ($references as $reference) {
-            $union->unionAll($reference);
-        }
-
-        return DB::query()
-            ->fromSub($union, 'timeline')
-            ->orderByDesc('created_at')
-            ->orderByDesc('ref_id');
+        return app(ActivityTimelineQuery::class)->references(
+            $id,
+            $type,
+            $this->timelinePivot(),
+            $this->timelineEmailColumn()
+        );
     }
 
     /**
@@ -168,7 +137,7 @@ trait HandlesActivityTimeline
 
         $emails = empty($emailIds)
             ? collect()
-            : DB::table('emails')->whereIn('id', $emailIds)->get()->keyBy('id');
+            : app(ActivityTimelineQuery::class)->emailsByIds($emailIds);
 
         $attachments = empty($emailIds)
             ? collect()

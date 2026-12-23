@@ -4,47 +4,24 @@ namespace Webkul\Admin\DataGrids\Mail;
 
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\EmailQuery;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Tag\Repositories\TagRepository;
 
 class EmailDataGrid extends DataGrid
 {
-    /**
-     * Default sort column of datagrid.
-     *
-     * @var ?string
-     */
     protected $sortColumn = 'created_at';
 
-    /**
-     * Tags of the current page's emails, keyed by email id.
-     */
     protected array $emailTags = [];
+
+    public function __construct(protected EmailQuery $query) {}
 
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('emails')
-            ->select(
-                'emails.id',
-                'emails.name',
-                'emails.from',
-                'emails.subject',
-                'emails.reply',
-                'emails.is_read',
-                'emails.created_at',
-                'tags.name as tags',
-                DB::raw('COUNT(DISTINCT '.DB::getTablePrefix().'email_attachments.id) as attachments')
-            )
-            ->leftJoin('email_attachments', 'emails.id', '=', 'email_attachments.email_id')
-            ->leftJoin('email_tags', 'emails.id', '=', 'email_tags.email_id')
-            ->leftJoin('tags', 'tags.id', '=', 'email_tags.tag_id')
-            ->groupBy('emails.id')
-            ->where('folders', 'like', '%"'.request('route').'"%')
-            ->whereNull('parent_id');
+        $queryBuilder = $this->query->build((string) request('route'));
 
         $this->addFilter('id', 'emails.id');
         $this->addFilter('name', 'emails.name');
@@ -81,13 +58,7 @@ class EmailDataGrid extends DataGrid
     /** Tags of the given emails, keyed by email id. */
     protected function loadEmailTags(array $emailIds): void
     {
-        $this->emailTags = $emailIds === [] ? [] : DB::table('email_tags')
-            ->join('tags', 'tags.id', '=', 'email_tags.tag_id')
-            ->whereIn('email_tags.email_id', $emailIds)
-            ->orderBy('tags.name')
-            ->get(['email_tags.email_id', 'tags.name', 'tags.color'])
-            ->groupBy('email_id')
-            ->toArray();
+        $this->emailTags = $emailIds === [] ? [] : $this->query->tagsFor($emailIds);
     }
 
     /** Prepare Columns. */

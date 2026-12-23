@@ -4,9 +4,8 @@ namespace Webkul\Admin\DataGrids\Contact;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Queries\DataGrid\PersonQuery;
 use Webkul\Attribute\Models\Attribute;
-use Webkul\Attribute\Models\AttributeValue;
 use Webkul\Contact\Repositories\OrganizationRepository;
 use Webkul\DataGrid\DataGrid;
 use Webkul\Tag\Repositories\TagRepository;
@@ -18,53 +17,19 @@ class PersonDataGrid extends DataGrid
      *
      * @return void
      */
-    public function __construct(protected OrganizationRepository $organizationRepository) {}
+    public function __construct(
+        protected OrganizationRepository $organizationRepository,
+        protected PersonQuery $query
+    ) {}
 
     /**
      * Prepare query builder.
      */
     public function prepareQueryBuilder(): Builder
     {
-        $queryBuilder = DB::table('persons')
-            ->addSelect(
-                'persons.id',
-                'persons.name as person_name',
-                'persons.emails',
-                'persons.contact_numbers',
-                'organizations.name as organization',
-                'organizations.id as organization_id',
-                'tags.name as tag_name'
-            )
-            ->leftJoin('organizations', 'persons.organization_id', '=', 'organizations.id')
-            ->leftJoin('person_tags', 'persons.id', '=', 'person_tags.person_id')
-            ->leftJoin('tags', 'tags.id', '=', 'person_tags.tag_id')
-            ->groupBy('persons.id');
-
-        /**
-         * Custom (user defined) attribute values live in the EAV `attribute_values` table, so they
-         * are pulled in as correlated sub-selects only when exporting. They are hidden from the
-         * grid display (see prepareColumns) but included in the exported file.
-         */
-        if (request()->boolean('export')) {
-            $tablePrefix = DB::getTablePrefix();
-
-            foreach ($this->getCustomAttributes() as $attribute) {
-                $valueColumn = AttributeValue::$attributeTypeFields[$attribute->type] ?? 'text_value';
-
-                $queryBuilder->addSelect(DB::raw(
-                    '(SELECT '.$tablePrefix.'attribute_values.'.$valueColumn.
-                    ' FROM '.$tablePrefix.'attribute_values'.
-                    ' WHERE '.$tablePrefix.'attribute_values.entity_id = '.$tablePrefix.'persons.id'.
-                    ' AND '.$tablePrefix.'attribute_values.attribute_id = '.(int) $attribute->id.
-                    ' AND '.$tablePrefix."attribute_values.entity_type = 'persons'".
-                    ' LIMIT 1) as '.$attribute->code
-                ));
-            }
-        }
-
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
-            $queryBuilder->whereIn('persons.user_id', $userIds);
-        }
+        $queryBuilder = $this->query->build(
+            request()->boolean('export') ? $this->getCustomAttributes() : collect()
+        );
 
         $this->addFilter('id', 'persons.id');
         $this->addFilter('person_name', 'persons.name');
