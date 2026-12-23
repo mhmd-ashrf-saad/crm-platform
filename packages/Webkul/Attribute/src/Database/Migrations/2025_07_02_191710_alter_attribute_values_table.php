@@ -3,6 +3,8 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Webkul\Attribute\DataPatches\BackfillAttributeValuesUniqueIdPatch;
+use Webkul\Core\DataPatch\DataPatchRunner;
 
 return new class extends Migration
 {
@@ -11,6 +13,8 @@ return new class extends Migration
         Schema::table('attribute_values', function (Blueprint $table) {
             $table->string('unique_id')->nullable();
         });
+
+        app(DataPatchRunner::class)->run(BackfillAttributeValuesUniqueIdPatch::class);
 
         Schema::table('attribute_values', function (Blueprint $table) {
             $table->unique('unique_id');

@@ -32,10 +32,10 @@ env trap that once allowed it is documented in
   sijilna:data-patches` runs unrecorded patches and records their keys in the
   `data_patches` table; `--force` re-applies all of them. Every fresh-install,
   test-database and deployment entrypoint runs the command after `migrate` and
-  before seeders, and the few migrations that cannot add a constraint or drop a
-  source column until their data is copied invoke the same patch class as a
-  guarded precondition. Patches must be idempotent because `--force` and the
-  guarded migration path can run them again.
+  before seeders, and the migrations that cannot add a constraint, drop a source
+  column or let a later migration read seeded rows until their data is written
+  invoke the same patch class as a guarded precondition. Patches must be
+  idempotent because `--force` and the guarded migration path can run them again.
 
 All schema changes go through migrations — never edit the database directly.
 

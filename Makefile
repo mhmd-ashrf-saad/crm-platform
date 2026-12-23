@@ -277,10 +277,10 @@ test: ## Run the Pest suite against the test database (refuses if it would reach
 	    echo "test: note - phpunit.xml pins DB_PORT=$$test_port while .env has DB_PORT=$$live_port; the suite uses $$test_port" >&2
 	fi
 	# The suite asserts against real tables (DatabaseTransactions) and reads seeded rows (the admin
-	# dashboard needs the default lead pipeline), so the test database is migrated and seeded first.
-	# Both are idempotent, they touch '$$test_db' only, and they fail loudly when the database is
+	# dashboard needs the default lead pipeline), so the test database is migrated, patched and seeded first.
+	# All three are idempotent, they touch '$$test_db' only, and they fail loudly when the database is
 	# missing rather than letting a test fall back to the live one.
-	echo "test: migrating, patching and seeding '$$test_db' (only that database)"
+	echo "test: migrating, running data patches and seeding '$$test_db' (only that database)"
 	DB_DATABASE="$$test_db" php artisan migrate --force
 	DB_DATABASE="$$test_db" php artisan sijilna:data-patches
 	DB_DATABASE="$$test_db" php artisan db:seed --force
@@ -388,7 +388,7 @@ db-reset: ## DESTRUCTIVE: wipe the dev database, re-migrate, re-seed and recreat
 	php artisan migrate --force
 	php artisan sijilna:data-patches
 	php artisan db:seed --force
-	echo "db-reset: '$$db' rebuilt from migrations and seeders; creating the administrator (the seeder's placeholder is replaced)"
+	echo "db-reset: '$$db' rebuilt from migrations, data patches and seeders; creating the administrator (the seeder's placeholder is replaced)"
 	# Always runs, because the credentials were required up front: a permitted reset must not leave a
 	# half-installed instance. create-admin.php writes all three of the admin row, storage/installed
 	# and the core_config installation.completed=1 row.

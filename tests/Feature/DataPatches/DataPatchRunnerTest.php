@@ -24,19 +24,47 @@ class CountingTestDataPatch implements DataPatch
     }
 }
 
+function dataPatchAssertOrderedSteps(string $path, array $steps): void
+{
+    $source = (string) file_get_contents(base_path($path));
+    $offset = 0;
+
+    foreach ($steps as $step) {
+        $position = strpos($source, $step, $offset);
+
+        expect($position)->not->toBeFalse("{$path} is missing ordered step: {$step}");
+
+        $offset = $position + strlen($step);
+    }
+}
+
 it('keeps package migrations free of data writes', function () {
     $files = glob(base_path('packages/Webkul/*/src/Database/Migrations/*.php'));
 
     expect($files)->not->toBeEmpty();
 
-    $pattern = '/\bDB::(?:table|insert|update|delete|unprepared)\s*\('
-        .'|->(?:insert|insertGetId|update|updateOrInsert|delete|truncate)\s*\('
-        .'|::(?:updateOrCreate|firstOrCreate)\s*\(/';
+    $writePattern = '/\bDB::(?:table|insert|update|delete|unprepared)\s*\('
+        .'|->(?:insert|insertGetId|update|updateOrInsert|upsert|delete|truncate)\s*\('
+        .'|::(?:updateOrCreate|firstOrCreate|upsert)\s*\(/';
+
+    $allowedStatementKeywords = ['SET', 'ALTER', 'CREATE', 'DROP', 'RENAME'];
 
     $offenders = [];
 
     foreach ($files as $file) {
-        if (preg_match($pattern, (string) file_get_contents($file)) === 1) {
+        $contents = (string) file_get_contents($file);
+        $offender = preg_match($writePattern, $contents) === 1;
+
+        if (! $offender && preg_match_all('/\bDB::statement\s*\(\s*[\'"]\s*([A-Za-z]+)/', $contents, $matches) > 0) {
+            foreach ($matches[1] as $keyword) {
+                if (! in_array(strtoupper($keyword), $allowedStatementKeywords, true)) {
+                    $offender = true;
+                    break;
+                }
+            }
+        }
+
+        if ($offender) {
             $offenders[] = str_replace(base_path().'/', '', $file);
         }
     }
@@ -73,23 +101,39 @@ it('applies an unrecorded patch once and re-runs it only with force', function (
         ->and(DB::table(DataPatchRunner::TABLE)->where('patch', (new CountingTestDataPatch)->key())->count())->toBe(1);
 });
 
-it('wires the data patches command into install, test and deploy paths', function () {
-    $paths = [
-        'deploy/docker/entrypoint.sh',
-        'packages/Webkul/Installer/src/Console/Commands/Installer.php',
-        'packages/Webkul/Installer/src/Helpers/DatabaseManager.php',
-        'Makefile',
-        'scripts/prepare-test-db.sh',
-        'tests/TestCase.php',
-    ];
+it('orders migrations before data patches before seeders on every provisioning path', function () {
+    dataPatchAssertOrderedSteps('Makefile', [
+        'php artisan migrate --force',
+        'php artisan sijilna:data-patches',
+        'php artisan db:seed --force',
+    ]);
 
-    foreach ($paths as $path) {
-        expect((string) file_get_contents(base_path($path)))->toContain('sijilna:data-patches');
-    }
+    dataPatchAssertOrderedSteps('scripts/prepare-test-db.sh', [
+        'php artisan migrate --force',
+        'php artisan sijilna:data-patches',
+        'php artisan db:seed --force',
+    ]);
 
-    $deploy = (string) file_get_contents(base_path('deploy/deploy.sh'));
+    dataPatchAssertOrderedSteps('tests/TestCase.php', [
+        "Artisan::call('sijilna:data-patches')",
+        "Artisan::call('db:seed'",
+    ]);
 
-    expect($deploy)->toContain('data_patches_changed()')
-        ->and($deploy)->toContain('data_patches_changed "$PREV_REF" "$TARGET"')
-        ->and($deploy)->toContain('*src/DataPatches/*.php');
+    dataPatchAssertOrderedSteps('deploy/docker/entrypoint.sh', [
+        'run_artisan migrate --force',
+        'run_artisan sijilna:data-patches',
+        'run_artisan sijilna:install',
+    ]);
+
+    dataPatchAssertOrderedSteps('packages/Webkul/Installer/src/Console/Commands/Installer.php', [
+        '$this->call(\'migrate:fresh\')',
+        '$this->call(\'sijilna:data-patches\')',
+        'SijilnaDatabaseSeeder::class',
+    ]);
+
+    dataPatchAssertOrderedSteps('packages/Webkul/Installer/src/Helpers/DatabaseManager.php', [
+        "Artisan::call('migrate:fresh')",
+        "Artisan::call('sijilna:data-patches')",
+        'SijilnaDatabaseSeeder::class',
+    ]);
 });

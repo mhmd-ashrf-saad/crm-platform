@@ -9,6 +9,7 @@ class SeedManagerAndRestrictedRolesPatch implements DataPatch
 {
     public const KEY = 'user.seed-manager-and-restricted-roles';
 
+    // Parent module keys sit beside their children because menu and permission checks need the ancestors.
     protected array $managerPermissions = [
         'dashboard',
         'leads', 'leads.create', 'leads.create.quick-create', 'leads.view', 'leads.edit', 'leads.export',
@@ -22,6 +23,7 @@ class SeedManagerAndRestrictedRolesPatch implements DataPatch
         'help',
     ];
 
+    // Parent module keys sit beside their children because menu and permission checks need the ancestors.
     protected array $restrictedUserPermissions = [
         'dashboard',
         'leads', 'leads.view',

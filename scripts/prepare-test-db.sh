@@ -4,7 +4,7 @@
 #
 # `make test-db` and the CI workflow both call this script, so the local gate and the CI gate can
 # never drift apart: whichever database `phpunit.xml` pins is the database both of them create,
-# grant, migrate and seed.
+# grant, migrate, run the data patches on and seed.
 #
 # CONTRACT
 #   * The database name comes FROM phpunit.xml, never from the command line, so the pin stays the
@@ -12,9 +12,8 @@
 #   * The connection details are resolved the way the application resolves them: the caller's
 #     environment first, then .env as fallback. Laravel's dotenv repository is immutable, so an
 #     exported DB_* value wins over .env -- what artisan is handed below is exactly what it reads.
-#   * The database is created if absent, the application user is granted access, and the migrations
-#     and seeders run against it.
-#   * Ensure mode drops every stale parallel worker database ({pin}_test_<token>), but refuses
+#   * The database is created if absent, the app user is granted access, then it is migrated, patched and seeded.
+#   * Ensure mode drops stale parallel worker databases ({pin}_test_<token>; each is migrated, patched and seeded by tests), but refuses
 #     first when any worker database has a live connection (information_schema.processlist):
 #     every worktree pins the same test database and shares one MySQL server, so another lane's
 #     `pest --parallel` workers are in use, not stale. --check only reports the counts.
@@ -311,10 +310,10 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
         active_workers="$(printf '%s\n' "$check_output" | sed -nE 's/^ACTIVE_WORKERS=//p')"
         if [ "$existed" = "1" ]; then
             echo "check: exists=yes tables=$tables route=$route"
-            echo "check: action=migrate and seed '$TEST_DB' (the database already exists)"
+            echo "check: action=migrate, run data patches and seed '$TEST_DB' (the database already exists)"
         else
             echo "check: exists=no route=$route"
-            echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed"
+            echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate, run data patches and seed"
         fi
         echo "check: stale_worker_databases=${workers:-unknown} (dropped on ensure / make test-db)"
         if [ "${active_workers:-0}" != "0" ]; then
@@ -328,7 +327,7 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
         fi
     else
         echo "check: exists=unknown route=none"
-        echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate and seed (existence could not be verified read-only)"
+        echo "check: action=create '$TEST_DB', grant '$DB_USERNAME', migrate, run data patches and seed (existence could not be verified read-only)"
         echo "check: stale_worker_databases=unknown (could not be counted read-only)"
         echo "check: active_worker_databases=unknown (could not be counted read-only)"
     fi
@@ -367,7 +366,7 @@ export DB_CONNECTION DB_HOST DB_PORT DB_USERNAME DB_PASSWORD
 export DB_DATABASE="$TEST_DB"
 
 echo "prepare-test-db: '$TEST_DB' on $DB_HOST:$DB_PORT as '$DB_USERNAME' (route: $ROUTE, created: ${CREATED:-0})"
-echo "prepare-test-db: migrating, patching and seeding '$TEST_DB' (only that database)"
+echo "prepare-test-db: migrating, running data patches and seeding '$TEST_DB' (only that database)"
 php artisan migrate --force
 php artisan sijilna:data-patches
 php artisan db:seed --force

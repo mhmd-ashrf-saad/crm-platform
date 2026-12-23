@@ -8,16 +8,17 @@ one.
 ## How to run
 
 ```bash
-make test      # migrate + seed sijilna_test, then php artisan test --compact
+make test      # migrate + data patches + seed sijilna_test, then php artisan test --compact
 make test-db   # -> bash scripts/prepare-test-db.sh (idempotent)
 bash scripts/prepare-test-db.sh --check   # read-only: resolved db/host/port/user + action
 ```
 
 `make test-db` and CI call the **same** script, `scripts/prepare-test-db.sh`. It reads
 `sijilna_test` from `phpunit.xml` (the pin, not the command line), resolves the connection from the
-caller's environment then `.env`, creates the database and grants the `.env` user, then migrates and
-seeds it. Because both gates run one path, adding a database name to `phpunit.xml` without
-provisioning it is the exact failure mode that turned the CI Pest job red once — do not repeat it.
+caller's environment then `.env`, creates the database and grants the `.env` user, then migrates it,
+runs `sijilna:data-patches` and seeds it. Because both gates run one path, adding a database name to
+`phpunit.xml` without provisioning it is the exact failure mode that turned the CI Pest job red once —
+do not repeat it.
 
 `make test` refuses to start when the test database is missing, when
 `phpunit.xml` pins the live database name or pins nothing, when the container is
@@ -57,23 +58,23 @@ CI runs `vendor/bin/pest --parallel` (`.github/workflows/ci.yml`). `make test` i
 sequential on this machine's PHP, so a green `make test` has shipped a red CI
 more than once. Three ways that happens:
 
-- **Parallel clones are migrated and seeded at creation.** Each worker gets
+- **Parallel clones are migrated, patched and seeded at creation.** Each worker gets
   `{db}_test_{token}`; `Tests\TestCase::createApplication()` registers a
-  `ParallelTesting::setUpTestDatabase` callback that runs `db:seed` when the
-  worker database is created (after `migrate`, before the test's transaction
-  opens), so every worker starts from the same seeded baseline as
-  `sijilna_test`. `ParallelSeedBaselineTest` pins that baseline. The callback
-  only fires on creation, so a worker database left over from before seeding
+  `ParallelTesting::setUpTestDatabase` callback that runs `sijilna:data-patches`
+  then `db:seed` when the worker database is created (after `migrate`, before the
+  test's transaction opens), so every worker starts from the same patched and
+  seeded baseline as `sijilna_test`. `ParallelSeedBaselineTest` pins that baseline. The
+  callback only fires on creation, so a worker database left over from before seeding
   existed stays unseeded: `make test-db` (ensure mode) drops every
   `{pin}_test_*` database that has no live connection and prints each name;
   `--check` only reports the stale and active counts. Never put a literal
   seeded id in a fixture: interpolate `getDefaultAdmin()->id`.
-- **Two files must never take `DatabaseTransactions`.**
-  `InstallerTargetDatabaseTest` and `InstallerWebMigrationFenceTest` open
-  their own PDO connection and CREATE/DROP DATABASE, and DDL implicit-commits,
-  so a surrounding transaction would corrupt their setup. The remaining
-  trait-free Feature files touch no database (file reads, pure rendering,
-  mocked transports), so there is nothing to roll back.
+- **Scratch-database files must never take `DatabaseTransactions`.**
+  `InstallerTargetDatabaseTest`, `InstallerWebMigrationFenceTest` and
+  `FreshInstallDataPatchesTest` open their own connection and CREATE/DROP
+  DATABASE, and DDL implicit-commits, so a surrounding transaction would corrupt
+  their setup. The remaining trait-free Feature files touch no database (file
+  reads, pure rendering, mocked transports), so there is nothing to roll back.
 - **PHP version moves constants.** `PDO::MYSQL_ATTR_SSL_CA` is `1008` on 8.5 and
   `1009` before it, and `symfony/polyfill-php84` defines `Pdo\Mysql` on PHP < 8.4
   by aliasing that same constant. Derive an option key from the constants at

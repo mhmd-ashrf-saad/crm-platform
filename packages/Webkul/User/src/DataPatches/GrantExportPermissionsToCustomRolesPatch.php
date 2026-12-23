@@ -9,6 +9,7 @@ class GrantExportPermissionsToCustomRolesPatch implements DataPatch
 {
     public const KEY = 'user.grant-export-permissions-to-custom-roles';
 
+    // Carry export over only from the matching view key, never grant it to a role without view.
     protected array $exportPermissions = [
         'leads' => 'leads.export',
         'quotes' => 'quotes.export',
