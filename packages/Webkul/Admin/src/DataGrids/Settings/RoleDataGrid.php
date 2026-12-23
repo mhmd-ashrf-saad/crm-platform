@@ -27,7 +27,7 @@ class RoleDataGrid extends DataGrid
          * within their group; an `individual` scope sees only the roles they created. In every case
          * the user's own assigned role is included, so they can always see the role they belong to.
          */
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $ownRoleId = auth()->guard('user')->user()?->role_id;
 
             $queryBuilder->where(function ($query) use ($userIds, $ownRoleId) {

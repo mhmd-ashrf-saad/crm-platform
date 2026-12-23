@@ -144,7 +144,7 @@ class PersonController extends Controller
             });
         }
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $persons = $personRepository->findWhereIn('user_id', $userIds);
         } else {
             $persons = $personRepository->all();

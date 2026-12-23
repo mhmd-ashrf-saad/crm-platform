@@ -123,7 +123,7 @@ class ActivityRepository extends Repository
             ->whereIn('type', ['call', 'meeting', 'lunch'])
             ->whereBetween('activities.schedule_from', $dateRange)
             ->where(function ($query) {
-                if ($userIds = bouncer()->getAuthorizedUserIds()) {
+                if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
                     $query->whereIn('activities.user_id', $userIds)
                         ->orWhereIn('activity_participants.user_id', $userIds);
                 }

@@ -112,7 +112,7 @@ class LeadController extends Controller
                     'lead_pipeline_stage_id' => $stage->id,
                 ]);
 
-            if ($userIds = bouncer()->getAuthorizedUserIds()) {
+            if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
                 $query->whereIn('leads.user_id', $userIds);
             }
 
@@ -255,7 +255,7 @@ class LeadController extends Controller
         $userIds = bouncer()->getAuthorizedUserIds();
 
         if (
-            $userIds
+            $userIds !== null
             && ! in_array($lead->user_id, $userIds)
         ) {
             return redirect()->route('admin.leads.index');
@@ -376,7 +376,7 @@ class LeadController extends Controller
      */
     public function search(): AnonymousResourceCollection
     {
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $results = $this->leadRepository
                 ->pushCriteria(app(RequestCriteria::class))
                 ->findWhereIn('user_id', $userIds);

@@ -108,7 +108,7 @@ class LeadDataGrid extends DataGrid
             }
         }
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->whereIn('leads.user_id', $userIds);
         }
 

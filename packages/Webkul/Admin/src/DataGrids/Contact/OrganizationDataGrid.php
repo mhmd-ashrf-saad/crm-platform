@@ -27,7 +27,7 @@ class OrganizationDataGrid extends DataGrid
                 'persons_count'
             );
 
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->whereIn('organizations.user_id', $userIds);
         }
 

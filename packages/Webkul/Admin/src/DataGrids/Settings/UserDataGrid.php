@@ -45,7 +45,7 @@ class UserDataGrid extends DataGrid
          * scope sees the users they created together with their own account. What a user may then edit
          * or delete is further constrained by the role hierarchy enforced in the controller.
          */
-        if ($userIds = bouncer()->getAuthorizedUserIds()) {
+        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
             $queryBuilder->where(function ($query) use ($userIds) {
                 $query->whereIn('users.created_by', $userIds)
                     ->orWhereIn('users.id', $userIds);

@@ -145,7 +145,7 @@ class AttributeRepository extends Repository
                 $userIds = bouncer()->getAuthorizedUserIds();
 
                 return $userRepository
-                    ->when(! empty($userIds), fn ($queryBuilder) => $queryBuilder->whereIn('users.id', $userIds))
+                    ->when($userIds !== null, fn ($queryBuilder) => $queryBuilder->whereIn('users.id', $userIds))
                     ->when(! empty($query), fn ($queryBuilder) => $queryBuilder->where(function ($users) use ($query) {
                         $users->where('users.name', 'like', "%{$query}%")
                             ->orWhere('users.email', 'like', "%{$query}%");
