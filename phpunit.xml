@@ -26,7 +26,11 @@
         <env name="APP_ENV" value="testing" />
         <env name="APP_MAINTENANCE_DRIVER" value="file" />
         <env name="BCRYPT_ROUNDS" value="4" />
-        <env name="CACHE_STORE" value="array" />
+        <!-- config/cache.php reads CACHE_DRIVER, not CACHE_STORE. The array store keeps each
+             parallel worker's rate-limiter state private; the file store shares one directory
+             across workers. -->
+        <env name="CACHE_DRIVER" value="array" force="true" />
+        <server name="CACHE_DRIVER" value="array" force="true" />
 
         <!--
             An empty DSN disables the SDK. Without it the suite would inherit the DSN

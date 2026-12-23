@@ -57,7 +57,7 @@ beforeEach(function () {
     URL::forceRootUrl('http://localhost');
 
     /**
-     * Rate limiter state lives in the cache; phpunit.xml pins CACHE_STORE=array, so flushing here
+     * Rate limiter state lives in the cache; phpunit.xml pins CACHE_DRIVER=array, so flushing here
      * isolates each test without touching any real cache.
      */
     Cache::flush();
