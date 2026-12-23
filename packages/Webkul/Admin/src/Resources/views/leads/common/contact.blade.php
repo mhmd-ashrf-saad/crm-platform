@@ -75,15 +75,6 @@
                 @lang('admin::app.leads.common.contact.organization')
             </x-admin::form.control-group.label>
 
-            @php
-                $organizationAttribute = app('Webkul\Attribute\Repositories\AttributeRepository')->findOneWhere([
-                    'entity_type' => 'persons',
-                    'code' => 'organization_id'
-                ]);
-
-                $organizationAttribute->code = 'person[' . $organizationAttribute->code . ']';
-            @endphp
-
             <x-admin::attributes.edit.lookup />
 
             <v-lookup-component

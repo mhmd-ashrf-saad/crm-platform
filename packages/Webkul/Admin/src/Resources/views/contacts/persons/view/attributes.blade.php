@@ -30,10 +30,7 @@
             {!! view_render_event('admin.contacts.persons.view.attributes.form_controls.attributes_view.before', ['person' => $person]) !!}
 
             <x-admin::attributes.view
-                :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                    'entity_type' => 'persons',
-                    ['code', 'NOTIN', ['name']]
-                ])"
+                :custom-attributes="$personAttributes"
                 :entity="$person"
                 :url="route('admin.contacts.persons.update', $person->id)"
                 :allow-edit="true"

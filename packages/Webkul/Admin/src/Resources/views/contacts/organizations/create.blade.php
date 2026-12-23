@@ -56,9 +56,7 @@
 
                 <div class="t-form-grid t-form-grid--wide">
                     <x-admin::attributes
-                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                            'entity_type' => 'organizations',
-                        ])"
+                        :custom-attributes="$organizationAttributes"
                         :custom-validations="[
                             'name' => [
                                 'max:100',

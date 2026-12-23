@@ -32,7 +32,7 @@
             {!! view_render_event('admin.leads.index.view_switcher.pipeline.content.header.after') !!}
             
             <!-- Pipeline Links -->
-            @foreach (app('Webkul\Lead\Repositories\PipelineRepository')->all() as $tempPipeline)
+            @foreach ($pipelines as $tempPipeline)
                 {!! view_render_event('admin.leads.index.view_switcher.pipeline.content.before', ['tempPipeline' => $tempPipeline]) !!}
 
                 <a

@@ -15,10 +15,7 @@
             <div>
                 <!-- Default Attributes --> 
                 <x-admin::attributes.view
-                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                        'entity_type' => 'products',
-                        ['code', 'IN', ['SKU', 'price', 'quantity', 'status']]
-                    ])->sortBy('sort_order')"
+                    :custom-attributes="$productDefaultAttributes"
                     :entity="$product"
                     :url="route('admin.products.update', $product->id)"   
                     :allow-edit="true"
@@ -26,10 +23,7 @@
         
                 <!-- Custom Attributes --> 
                 <x-admin::attributes.view
-                    :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                        'entity_type' => 'products',
-                        ['code', 'NOTIN', ['SKU', 'price', 'quantity', 'status']]
-                    ])->sortBy('sort_order')"
+                    :custom-attributes="$productCustomAttributes"
                     :entity="$product"
                     :url="route('admin.products.update', $product->id)"   
                     :allow-edit="true"

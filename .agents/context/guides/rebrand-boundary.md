@@ -1,4 +1,4 @@
-<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.2 | Updated: 2026-12-20 -->
+<!-- Context: guides/rebrand-boundary.md | Priority: high | Version: 2.2 | Updated: 2026-12-23 -->
 
 # Rebrand Boundary
 
@@ -224,6 +224,10 @@ regression.
 **crm-941 is satisfied in substance — operator ruling, 2026-10-17.** The layer
 exists (`packages/Sijilna/Brand` plus the provider) and per-client branding is
 configuration, so these 21 core Webkul edits are unavoidable, not an oversight.
+
+## Core edits outside the rebrand — P3/P8 view data and Kanban read model (crm-dkbh.1)
+
+`packages/Webkul/Admin/src/Providers/AdminServiceProvider.php` registers `AdminViewComposer` for the admin and web-form views; `packages/Webkul/Admin/src/Http/Controllers/Lead/LeadController.php` delegates `get()` to the new `LeadKanbanBoard` read model and sets `entity_type` explicitly in `store()`, `update()` and `updateAttributes()`; `packages/Webkul/Admin/src/Http/Controllers/Settings/WebFormController.php` supplies the web-form edit attribute rows. Repository calls were removed from 28 Admin/WebForm Blade views, and relationship queries were moved out of `leads/view/quotes.blade.php` and `settings/web-forms/edit.blade.php` (two additional views). No override could reach these: the repository and relationship calls sat in shared page and component views, and the Kanban query and serialization contract live in the controller/read model. Full details and verification are in `CHANGELOG.md`.
 
 ## Core edits outside the rebrand — the shared inbound email store (crm-968.1)
 

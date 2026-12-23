@@ -7,17 +7,6 @@
             'symbol' => core()->currencySymbol(config('app.currency')),
         ];
 
-        $leadQuoteRows = $lead->quotes()->with(['person', 'user'])->get()->map(fn ($quote) => [
-            'id' => $quote->id,
-            'subject' => $quote->subject,
-            'expired_at' => $quote->expired_at ? \Illuminate\Support\Carbon::parse($quote->expired_at)->format('Y-m-d') : '',
-            'sub_total' => $quote->sub_total,
-            'discount_amount' => $quote->discount_amount,
-            'tax_amount' => $quote->tax_amount,
-            'adjustment_amount' => $quote->adjustment_amount,
-            'grand_total' => $quote->grand_total,
-        ])->values()->all();
-
         $leadQuoteConfig = [
             'quotes' => $leadQuoteRows,
             'routes' => [

@@ -5,10 +5,6 @@
 ])
 
 @php
-    $options = $attribute->lookup_type
-        ? app('Webkul\Attribute\Repositories\AttributeRepository')->getLookUpOptions($attribute->lookup_type)
-        : $attribute->options()->orderBy('sort_order')->get();
-
     $selectedOption = old($attribute->code) ?: $value;
     $selectedOption = is_array($selectedOption) ? $selectedOption : explode(',', (string) $selectedOption);
     $selectedOption = array_map('strval', $selectedOption);

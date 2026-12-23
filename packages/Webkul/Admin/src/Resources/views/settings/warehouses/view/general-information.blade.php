@@ -19,10 +19,7 @@
                     {!! view_render_event('admin.leads.view.person.attributes.view.before', ['warehouse' => $warehouse]) !!}
 
                     <x-admin::attributes.view
-                        :custom-attributes="app('Webkul\Attribute\Repositories\AttributeRepository')->findWhere([
-                            'entity_type' => 'warehouses',
-                            ['code', 'NOTIN', ['contact_name', 'contact_emails', 'contact_numbers', 'contact_address']]
-                        ])"
+                        :custom-attributes="$warehouseGeneralAttributes"
                         :entity="$warehouse"
                         :url="route('admin.settings.warehouses.update', $warehouse->id)"        
                         :allow-edit="true"
