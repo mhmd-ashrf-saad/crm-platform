@@ -102,6 +102,13 @@
     {
       "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
       "rule": "class-selector",
+      "selector": ".dayContainer",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
       "selector": ".flatpickr-day.flatpickr-disabled",
       "count": 1,
       "reason": "third-party flatpickr markup has no data-testid hook"
@@ -109,8 +116,15 @@
     {
       "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
       "rule": "class-selector",
-      "selector": ".flatpickr-days",
+      "selector": ".flatpickr-day.today",
       "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
+      "selector": ".flatpickr-days",
+      "count": 2,
       "reason": "third-party flatpickr markup has no data-testid hook"
     },
     {
@@ -122,8 +136,22 @@
     },
     {
       "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "class-selector",
+      "selector": ".flatpickr-prev-month",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
       "rule": "tag-class-selector",
       "selector": ".flatpickr-day.flatpickr-disabled",
+      "count": 1,
+      "reason": "third-party flatpickr markup has no data-testid hook"
+    },
+    {
+      "file": "packages/Webkul/Admin/tests/e2e-pw/tests/dashboard-date-range.spec.ts",
+      "rule": "tag-class-selector",
+      "selector": ".flatpickr-day.today",
       "count": 1,
       "reason": "third-party flatpickr markup has no data-testid hook"
     },
