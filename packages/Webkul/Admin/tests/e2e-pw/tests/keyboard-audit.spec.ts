@@ -318,6 +318,19 @@ async function waitForProductView(page: Page): Promise<void> {
     await expect(page.getByRole("tab").first()).toBeVisible();
 }
 
+async function waitForDashboardReady(page: Page): Promise<void> {
+    await expect.poll(() => page.evaluate(() => {
+        const widgets = [...document.querySelectorAll("[data-dashboard-ready]")];
+
+        return widgets.length > 0
+            && widgets.every((widget) => widget.getAttribute("data-dashboard-ready") === "true");
+    })).toBe(true);
+}
+
+async function waitForKanbanBoard(page: Page): Promise<void> {
+    await expect(page.getByTestId("record-board")).toBeVisible();
+}
+
 async function resetKeyboardStart(page: Page): Promise<void> {
     await page.evaluate(() => {
         (document.activeElement as HTMLElement | null)?.blur();
@@ -532,6 +545,7 @@ test.describe("keyboard-only accessibility audit", () => {
 
         await openAdmin(adminPage, "admin/dashboard");
         await expect(adminPage.getByTestId("date-range.control").first()).toBeVisible();
+        await waitForDashboardReady(adminPage);
         await startInMain(adminPage);
 
         const dir = await direction(adminPage);
@@ -615,6 +629,7 @@ test.describe("keyboard-only accessibility audit", () => {
 
         await openAdmin(adminPage, "admin/leads?view_type=kanban");
         await expect(adminPage.getByTestId("board.toolbar.filter")).toBeVisible();
+        await waitForKanbanBoard(adminPage);
         await startInMain(adminPage);
 
         const dir = await direction(adminPage);
@@ -649,6 +664,7 @@ test.describe("keyboard-only accessibility audit", () => {
 
         await openAdmin(adminPage, "admin/leads?view_type=kanban");
         await expect(adminPage.getByTestId("board.toolbar.filter")).toBeVisible();
+        await waitForKanbanBoard(adminPage);
         await startInMain(adminPage);
 
         const filterTrigger = await tabUntil(adminPage, (stop) => stop.testid === "board.toolbar.filter");
