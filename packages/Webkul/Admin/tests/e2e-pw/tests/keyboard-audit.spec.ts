@@ -362,9 +362,7 @@ async function openInventoryDrawer(page: Page, productId: number): Promise<{ add
     await waitForProductView(page);
     await openInventoryPanel(page);
 
-    await page.keyboard.press("Tab");
-
-    const addWarehouse = asStop(await snapshot(page));
+    const addWarehouse = await tabUntil(page, (stop) => stop.testid === "inventory.add-warehouse");
 
     expect(addWarehouse.inActivityPanel).toBe("inventory");
     expect(addWarehouse.tag).toBe("BUTTON");
@@ -1025,8 +1023,46 @@ test.describe("keyboard-only accessibility audit", () => {
     }) => {
         test.setTimeout(180 * 1000);
 
-        for (let attempt = 0; attempt < 15; attempt++) {
-            const { addWarehouse } = await openInventoryDrawer(adminPage, productId);
+        await openAdmin(adminPage, `admin/products/view/${ productId }`);
+        await waitForProductView(adminPage);
+        await openInventoryPanel(adminPage);
+
+        const menuItems = adminPage.locator('[data-activity-panel="inventory"] [role="menuitem"]');
+
+        await expect.poll(() => menuItems.count()).toBeGreaterThanOrEqual(WAREHOUSE_COUNT);
+
+        const unassignedWarehouses = await menuItems.count();
+
+        let assigned = 0;
+
+        for (let attempt = 0; attempt < unassignedWarehouses; attempt++) {
+            if ((asStop(await snapshot(adminPage))).testid !== "inventory.add-warehouse") {
+                await tabUntil(adminPage, (stop) => stop.testid === "inventory.add-warehouse");
+            }
+
+            const trigger = asStop(await snapshot(adminPage));
+
+            expect(trigger.inActivityPanel).toBe("inventory");
+            expect(trigger.tag).toBe("BUTTON");
+
+            await adminPage.keyboard.press("Enter");
+            await expect.poll(async () => {
+                const stop = await snapshot(adminPage);
+
+                return ! stop.ended && stop.role === "menuitem";
+            }).toBe(true);
+
+            const menuItem = asStop(await snapshot(adminPage));
+
+            expect(menuItem.accessibleName.length).toBeGreaterThan(0);
+
+            await adminPage.keyboard.press("Enter");
+            await expect.poll(() => hasOpenModal(adminPage)).toBe(true);
+            await expect.poll(async () => {
+                const stop = await snapshot(adminPage);
+
+                return ! stop.ended && stop.inDialog;
+            }).toBe(true);
 
             await adminPage.keyboard.press("Escape");
             await expect.poll(() => hasOpenModal(adminPage)).toBe(false);
@@ -1034,19 +1070,22 @@ test.describe("keyboard-only accessibility audit", () => {
             const focused = asStop(await snapshot(adminPage));
 
             expect(focused.inActivityPanel).toBe("inventory");
+            assigned++;
 
             const triggerStillMounted = await adminPage.evaluate(() => {
                 return !! document.querySelector('[data-activity-panel="inventory"] [data-testid="inventory.add-warehouse"]');
             });
 
             if (triggerStillMounted) {
-                expect(focused.tag).toBe(addWarehouse.tag);
-                expect(focused.accessibleName).toBe(addWarehouse.accessibleName);
+                expect(focused.testid).toBe("inventory.add-warehouse");
+                expect(focused.tag).toBe(trigger.tag);
+                expect(focused.accessibleName).toBe(trigger.accessibleName);
 
                 continue;
             }
 
             expect(focused.testid).toBe("inventory.panel");
+            expect(assigned).toBe(unassignedWarehouses);
 
             return;
         }

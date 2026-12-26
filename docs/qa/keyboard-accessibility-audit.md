@@ -75,8 +75,10 @@ run reported **19 passed, 5 skipped**; the 5 skipped tests were the explicit
 `test.fixme` cases for the findings KB-01, KB-02, KB-03a, KB-03b and KB-04
 below (the legacy `crm-lts2` gap was fixed and already passed). `crm-7722.4`
 fixes those findings and un-pins all five, so the spec now declares 25 cases
-with none skipped (it adds a focused last-warehouse focus-return case). The
-existing `crm-w9i4` contract spec
+with none skipped (it adds a focused last-warehouse focus-return case that
+adds each warehouse from the Add Warehouse menu and closes the drawer with
+Escape in a single page load, so the final close exercises the inventory-panel
+fallback). The existing `crm-w9i4` contract spec
 `packages/Webkul/Admin/tests/e2e-pw/tests/dropdown-keyboard.spec.ts` was also
 rerun against the same scratch instance with its English locale pin: **5 passed**. No product code changed
 in this audit; the only changes are the new spec, the seeding helpers it calls,
