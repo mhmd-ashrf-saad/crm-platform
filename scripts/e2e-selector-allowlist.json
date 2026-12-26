@@ -9,13 +9,6 @@
       "reason": "asserts translated message text (error or flash copy); the text is the contract"
     },
     {
-      "file": "packages/Webkul/Admin/tests/e2e-pw/pages/LeadPage.ts",
-      "rule": "fixed-sleep",
-      "selector": "waitForTimeout",
-      "count": 2,
-      "reason": "legacy lead-form person lookup debounces the search XHR and then branches on whether a matching person exists; no positive signal distinguishes found from not found"
-    },
-    {
       "file": "packages/Webkul/Admin/tests/e2e-pw/pages/OrganizationPage.ts",
       "rule": "has-text",
       "selector": ".filter({ hasText: 'Example' }",

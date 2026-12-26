@@ -45,7 +45,7 @@ make backup-rehearse # restore the newest dump into a throwaway database, prove 
 | `assets` | Rebuilds every Vite bundle from the tracked lockfiles (`npm ci`, never `npm install`): root `public/build`, Admin, Installer, WebForm and Sijilna/Ui with its four surfaces. |
 | `lint` / `lint-check` | Pint formatting / Pint in check-only mode. |
 | `php-lint` | Syntax-checks every tracked project PHP file with `php -l` under PHP 8.3 (Docker `php:8.3-cli` when usable, falling back to local PHP with a version warning). |
-| `e2e-selector-check` | Runs `scripts/lint-e2e-selectors.mjs` over the Playwright specs and page objects, failing on new class/text/structural selectors or a grown allowlist. |
+| `e2e-selector-check` | Runs `scripts/lint-e2e-selectors.mjs` over the Playwright specs and page objects (`tests/`, `pages/`) and scans `visual/` for fixed sleeps too, failing on new class/text/structural selectors, a banned `waitForTimeout(` (rule `fixed-sleep`) or a grown allowlist. |
 | `admin` | Runs `scripts/create-admin.php`. Requires `SIJILNA_ADMIN_EMAIL` and `SIJILNA_ADMIN_PASSWORD`; with either missing it prints both names and exits 1. |
 | `logs` | `tail -f storage/logs/serve.log`; `LOG=storage/logs/laravel.log` for application errors. |
 | `db-reset` | Drops every table in the development database, re-migrates it, runs the data patches, re-seeds it and recreates the administrator from `SIJILNA_ADMIN_EMAIL`/`SIJILNA_ADMIN_PASSWORD`, so it always ends fully installed. Its confirmation must be that database's name (`CONFIRM=sijilna`) and both credentials must be set. See the guards below. |

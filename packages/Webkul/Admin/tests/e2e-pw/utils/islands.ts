@@ -11,6 +11,7 @@ export async function waitForIsland(page: Page, name: string): Promise<void> {
 }
 
 export async function waitForAllIslands(page: Page): Promise<void> {
+    // A page with no island host must fail rather than pass vacuously; callers assert a surface that renders islands.
     await expect.poll(() => page.evaluate(() => {
         const hosts = [...document.querySelectorAll("[data-sijilna-island]")];
 

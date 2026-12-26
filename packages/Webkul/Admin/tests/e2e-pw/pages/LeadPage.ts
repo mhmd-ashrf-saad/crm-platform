@@ -66,14 +66,22 @@ export class LeadPage extends CoreLocators {
         await this.leadValueInput.fill(leadData.value);
 
         await this.addPersonButton.click();
+
+        const personSearch = this.page.waitForResponse(
+            (response) => response.url().includes("/admin/contacts/persons/search")
+                && response.request().method() === "GET"
+                && new URL(response.url()).searchParams.get("query") === leadData.person.name
+        );
+
         await this.leadPersonSearchInput.fill(leadData.person.name);
-        await this.page.waitForTimeout(1000);
-        const personItem = (await this.selectListItmeByName(leadData.person.name)).first();
-        await this.page.waitForTimeout(1000);
-        const isPersonAlreadyPresent = await personItem.isVisible();
+
+        const personResults = ((await (await personSearch).json())?.data ?? []) as Array<{ name?: string }>;
+        const isPersonAlreadyPresent = personResults.some(
+            (person) => person.name === leadData.person.name
+        );
 
         if (isPersonAlreadyPresent) {
-            await personItem.click();
+            await (await this.selectListItmeByName(leadData.person.name)).first().click();
             console.log("person allready present");
         }
         else {
