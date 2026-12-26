@@ -100,8 +100,9 @@ be reproducible by a command:
 
 ## Rule → check map
 
-Every architecture rule has a check that runs in CI, so review verifies rather
-than hunts. Add the check beside its rule; a rule with no check is not done.
+Every statically checkable architecture rule has a check that runs in CI, so
+review verifies rather than hunts; rules without one are recorded below. Add
+the check beside its rule.
 
 | Rule | Check | Runs in |
 | --- | --- | --- |

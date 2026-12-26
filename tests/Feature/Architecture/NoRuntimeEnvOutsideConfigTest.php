@@ -83,7 +83,7 @@ function runtimeEnvCallsInBlade(string $source): array
     $source = runtimeEnvBlankComments($source, '/\{\{--.*?--\}\}/s');
     $source = runtimeEnvBlankComments($source, '/<!--.*?-->/s');
 
-    if (! preg_match_all('/(?<![A-Za-z0-9_$>:\\\\])\benv\s*\(/i', $source, $matches, PREG_OFFSET_CAPTURE)) {
+    if (! preg_match_all('/(?<![A-Za-z0-9_$>:\\\\])\\\\?\benv\s*\(/i', $source, $matches, PREG_OFFSET_CAPTURE)) {
         return [];
     }
 
@@ -147,9 +147,11 @@ it('detects env() calls in blade expressions but ignores blade and HTML comments
         <!-- env('HTML_COMMENT') -->
         <p>{{ env('MIXED_IN_VIEW') }}</p>
         @php($x = env('PHP_DIRECTIVE'))
+        <p>{{ \env('FULLY_QUALIFIED_VIEW') }}</p>
+        <p>{{ \Foo\env('NAMESPACED_VIEW') }}</p>
         BLADE;
 
-    expect(runtimeEnvCallsInBlade($source))->toBe([3, 4]);
+    expect(runtimeEnvCallsInBlade($source))->toBe([3, 4, 5]);
 });
 
 it('finds no runtime env() calls outside configuration files', function () {
