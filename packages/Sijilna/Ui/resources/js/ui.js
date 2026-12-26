@@ -81,6 +81,27 @@ function readConfig(name) {
     return config;
 }
 
+function islandMounted(name) {
+    if (! name) {
+        return false;
+    }
+
+    return Array.from(document.querySelectorAll(`[data-sijilna-island='${CSS.escape(name)}']`))
+        .some((host) => host.dataset.mounted === 'true');
+}
+
+function gateRequiresIsland(root = document) {
+    root.querySelectorAll('[data-requires-island]').forEach((control) => {
+        control.disabled = ! islandMounted(control.dataset.requiresIsland);
+    });
+}
+
+function enableRequiresIsland(name) {
+    document.querySelectorAll(`[data-requires-island='${CSS.escape(name)}']`).forEach((control) => {
+        control.disabled = false;
+    });
+}
+
 function mount(host) {
     if (host.__siIsland) {
         return;
@@ -102,8 +123,11 @@ function mount(host) {
             const app = createApp(module.default, config);
             app.config.globalProperties.$emitter = window.emitter;
             app.mount(host);
+            host.dataset.mounted = 'true';
+            enableRequiresIsland(name);
         })
         .catch((error) => {
+            delete host.dataset.mounted;
             host.__siIsland = false;
             console.error('[SijilnaUi] failed to mount island', name, error);
         });
@@ -172,6 +196,7 @@ function observeLateHosts() {
 }
 
 function boot() {
+    gateRequiresIsland();
     mountAll(document);
 
     observeLateHosts();

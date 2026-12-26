@@ -66,14 +66,22 @@ export class LeadPage extends CoreLocators {
         await this.leadValueInput.fill(leadData.value);
 
         await this.addPersonButton.click();
+
+        const personSearch = this.page.waitForResponse(
+            (response) => response.url().includes("/admin/contacts/persons/search")
+                && response.request().method() === "GET"
+                && new URL(response.url()).searchParams.get("query") === leadData.person.name
+        );
+
         await this.leadPersonSearchInput.fill(leadData.person.name);
-        await this.page.waitForTimeout(1000);
-        const personItem = (await this.selectListItmeByName(leadData.person.name)).first();
-        await this.page.waitForTimeout(1000);
-        const isPersonAlreadyPresent = await personItem.isVisible();
+
+        const personResults = ((await (await personSearch).json())?.data ?? []) as Array<{ name?: string }>;
+        const isPersonAlreadyPresent = personResults.some(
+            (person) => person.name === leadData.person.name
+        );
 
         if (isPersonAlreadyPresent) {
-            await personItem.click();
+            await (await this.selectListItmeByName(leadData.person.name)).first().click();
             console.log("person allready present");
         }
         else {
@@ -89,8 +97,9 @@ export class LeadPage extends CoreLocators {
         // await this.leadProductAddMoreButton.click();
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
-        await this.page.waitForTimeout(1000);
-        await this.page.getByTestId("lookup.option").first().click();
+        const productOption = this.page.getByTestId("lookup.option").first();
+        await expect(productOption).toBeVisible();
+        await productOption.click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
@@ -117,8 +126,9 @@ export class LeadPage extends CoreLocators {
              // await this.leadProductAddMoreButton.click();
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
-        await this.page.waitForTimeout(1000);
-        await this.page.getByTestId("lookup.option").first().click();
+        const productOption = this.page.getByTestId("lookup.option").first();
+        await expect(productOption).toBeVisible();
+        await productOption.click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
@@ -130,11 +140,9 @@ export class LeadPage extends CoreLocators {
 
     async deleteLead(leadData: LeadData) {
         await this.listViewButton.click();
-        await this.page.waitForTimeout(1000);
 
         await this.listViewLeadSearch.fill(leadData.title);
         await this.page.keyboard.press('Enter');
-        await this.page.waitForTimeout(1000);
 
         await this.deleteLeadButton.isVisible();
         await this.deleteLeadButton.click();
@@ -148,7 +156,6 @@ export class LeadPage extends CoreLocators {
         await this.navigateToLeadList();
         await this.searchInput.fill(title);
         await this.page.keyboard.press('Enter');
-        await this.page.waitForTimeout(1000);
 
         await (await this.getLeadByTitle(title)).first().click();
         await this.page.waitForLoadState('domcontentloaded');

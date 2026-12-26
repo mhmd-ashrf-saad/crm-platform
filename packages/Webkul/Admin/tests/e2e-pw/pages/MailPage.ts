@@ -3,6 +3,7 @@ import { Page, Locator, FrameLocator, expect } from '@playwright/test';
 
 import CoreLocators from '../locator/CoreLocators';
 import { generateDescription, generateEmail, generateName } from '../utils/faker';
+import { waitForIsland } from '../utils/islands';
 
 export type MailData = {
     replyTo: string;
@@ -69,10 +70,7 @@ export class MailPage extends CoreLocators {
     }
 
     private async openComposer() {
-        await expect(
-            this.page.getByTestId("mail.list"),
-            "the mail island must be mounted before Compose Mail is clicked"
-        ).toBeVisible();
+        await waitForIsland(this.page, "mail-inbox");
 
         await this.composeEmailButton.click();
 

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SUITE_DIRS = ["packages/Webkul/Admin/tests/e2e-pw/tests", "packages/Webkul/Admin/tests/e2e-pw/pages"];
+const SLEEP_SCAN_DIRS = [...SUITE_DIRS, "packages/Webkul/Admin/tests/e2e-pw/visual"];
 const ALLOWLIST = join(ROOT, "scripts/e2e-selector-allowlist.json");
 
 const RULES = [
@@ -112,6 +113,18 @@ function extractCalls(source) {
     return out;
 }
 
+function extractSleeps(source) {
+    const out = [];
+    const re = /\bwaitForTimeout\s*\(/g;
+    let match;
+
+    while ((match = re.exec(source)) !== null) {
+        out.push({ selector: "waitForTimeout", line: lineAt(source, match.index), index: match.index });
+    }
+
+    return out;
+}
+
 function maskAttributeValues(selector) {
     return selector.replace(/\[[^\]]*\]/g, "[]").replace(/"[^"]*"|'[^']*'/g, '""');
 }
@@ -141,23 +154,39 @@ function ruleNamesFor(call) {
 
 function collectViolations() {
     const counts = new Map();
-    const files = SUITE_DIRS.flatMap((dir) => listFiles(join(ROOT, dir))).sort();
+    const selectorFiles = SUITE_DIRS.flatMap((dir) => listFiles(join(ROOT, dir)));
+    const sleepFiles = SLEEP_SCAN_DIRS.flatMap((dir) => listFiles(join(ROOT, dir)));
+    const selectorSet = new Set(selectorFiles);
+    const sleepSet = new Set(sleepFiles);
+    const files = [...new Set([...selectorFiles, ...sleepFiles])].sort();
+
+    const add = (rel, rule, selector, line) => {
+        const key = JSON.stringify([rel, rule, selector]);
+
+        if (!counts.has(key)) {
+            counts.set(key, { file: rel, rule, selector, count: 0, lines: [] });
+        }
+
+        const entry = counts.get(key);
+        entry.count++;
+        entry.lines.push(line);
+    };
 
     for (const full of files) {
         const rel = relative(ROOT, full).split("\\").join("/");
         const source = readFileSync(full, "utf8");
 
-        for (const call of extractCalls(source)) {
-            for (const rule of ruleNamesFor(call)) {
-                const key = JSON.stringify([rel, rule, call.selector]);
-
-                if (!counts.has(key)) {
-                    counts.set(key, { file: rel, rule, selector: call.selector, count: 0, lines: [] });
+        if (selectorSet.has(full)) {
+            for (const call of extractCalls(source)) {
+                for (const rule of ruleNamesFor(call)) {
+                    add(rel, rule, call.selector, call.line);
                 }
+            }
+        }
 
-                const entry = counts.get(key);
-                entry.count++;
-                entry.lines.push(call.line);
+        if (sleepSet.has(full)) {
+            for (const call of extractSleeps(source)) {
+                add(rel, "fixed-sleep", call.selector, call.line);
             }
         }
     }

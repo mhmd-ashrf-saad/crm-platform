@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "../fixtures/AdminFixtures";
+import { waitForAllIslands, waitForIsland } from "../utils/islands";
 import { AdminSeeder } from "../utils/seeding";
 
 type Finished = {
@@ -113,6 +114,14 @@ async function snapshot(page: Page): Promise<Active> {
             || placeholder
         ).trim();
 
+        let side: "side" | "main" | "page" = "page";
+
+        if (el.closest('[data-testid="record-show.side"]')) {
+            side = "side";
+        } else if (el.closest('[data-testid="record-show.main"]')) {
+            side = "main";
+        }
+
         return {
             ended: false as const,
             tag: el.tagName,
@@ -127,11 +136,7 @@ async function snapshot(page: Page): Promise<Active> {
             accessibleName,
             text,
             href: el.getAttribute("href"),
-            side: el.closest('[data-testid="record-show.side"]')
-                ? "side"
-                : el.closest('[data-testid="record-show.main"]')
-                    ? "main"
-                    : "page",
+            side,
             column: columnRect ? columnRect.left + columnRect.width / 2 : null,
             inMain: !! main?.contains(el),
             inDialog: !! dialog,
@@ -319,6 +324,9 @@ async function waitForProductView(page: Page): Promise<void> {
 }
 
 async function waitForDashboardReady(page: Page): Promise<void> {
+    await waitForAllIslands(page);
+
+    // Mount precedes the widgets' own stats fetch; the sweep needs the loaded controls, not the skeleton.
     await expect.poll(() => page.evaluate(() => {
         const widgets = [...document.querySelectorAll("[data-dashboard-ready]")];
 
@@ -328,6 +336,7 @@ async function waitForDashboardReady(page: Page): Promise<void> {
 }
 
 async function waitForKanbanBoard(page: Page): Promise<void> {
+    await waitForIsland(page, "record-board");
     await expect(page.getByTestId("record-board")).toBeVisible();
 }
 
