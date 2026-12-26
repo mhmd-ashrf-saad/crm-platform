@@ -1,4 +1,4 @@
-<!-- Context: guides/testing.md | Priority: high | Version: 1.5 | Updated: 2026-12-26 -->
+<!-- Context: guides/testing.md | Priority: high | Version: 1.6 | Updated: 2026-12-26 -->
 
 # Testing
 
@@ -17,8 +17,8 @@ bash scripts/prepare-test-db.sh --check   # read-only: resolved db/host/port/use
 `make php-lint` syntax-checks every tracked project PHP file with `php:8.3-cli` when Docker is
 usable, falling back to local PHP with a version warning: local PHP is 8.5 while CI is 8.3, so
 8.4-only syntax can pass locally and break CI. CI runs the same `php -l` sweep before Pest, and
-`Php83SyntaxTest` tokenizes the same files for unparenthesised new-expression method calls
-(`new Foo()->bar()`).
+`Php83SyntaxTest` tokenizes the same files for unparenthesised new-expression dereferences
+(`new Foo()->bar()`, `new $class()->method()`, `new Foo()::CONST`).
 
 `make test-db` and CI call the **same** script, `scripts/prepare-test-db.sh`. It reads
 `sijilna_test` from `phpunit.xml` (the pin, not the command line), resolves the connection from the
