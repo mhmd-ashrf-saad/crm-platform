@@ -505,7 +505,8 @@ scope to the user-aware `User/src/Repositories/UserRepository.php::getCurrentUse
 `filterAuthorizedRecords()` to the policy with a `recordAccessUser()` seam; `Admin/src/Http/Controllers/Mail/EmailController.php`
 delegates `preventUnauthorizedMailAccess()` and `filterAuthorizedMails()` with `allowUnowned: true` so
 unlinked mail stays writable; and `Admin/src/Http/Controllers/Api/LeadApiController.php` drops its private
-scope duplicate and asks the policy for the token-authenticated user's ids. Fail-closed scope guards
+scope duplicate and constrains the leads query with `bouncer()->constrain($query, 'leads.user_id', $user)`
+for the token-authenticated user. Fail-closed scope guards
 now compare the authorized-user-id result against `null` instead of truthiness, so an empty scope (`[]`)
 still applies `whereIn` instead of unrestricted access in the repositories `Activity/src/Repositories/ActivityRepository.php`,
 `Attribute/src/Repositories/AttributeRepository.php` and `Lead/src/Repositories/LeadRepository.php`;

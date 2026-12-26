@@ -1,4 +1,4 @@
-<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.4 | Updated: 2026-12-19 -->
+<!-- Context: guides/agent-workflow-rules.md | Priority: critical | Version: 1.5 | Updated: 2026-12-26 -->
 
 # Agent Workflow Rules
 
@@ -97,6 +97,34 @@ be reproducible by a command:
   [testing.md](testing.md).
 - Count rows, not just tables: `make db-shell` then `SELECT COUNT(*) FROM users;`
 - `make status` bundles the HTTP, table-count and container checks.
+
+## Rule → check map
+
+Every architecture rule has a check that runs in CI, so review verifies rather
+than hunts. Add the check beside its rule; a rule with no check is not done.
+
+| Rule | Check | Runs in |
+| --- | --- | --- |
+| Static translation keys resolve in the English catalogue | `tests/Feature/Lang/LocaleParityTest.php` (four Webkul packages), `tests/Feature/Architecture/LocaleKeyUsageTest.php` (routes, app, packages/Sijilna and every other shipped PHP/Blade) | `ci.yml` Pest |
+| No runtime `env()` outside configuration files | `tests/Feature/Architecture/NoRuntimeEnvOutsideConfigTest.php`; targeted `tests/Feature/ConfigCacheSafeEnvTest.php` | `ci.yml` Pest |
+| No repository, model or relationship query in Blade | `tests/Feature/Admin/BladeViewDataTest.php` | `ci.yml` Pest |
+| Authorized scope goes through `Bouncer::constrain()` | `tests/Feature/Architecture/AuthorizedScopeGuardTest.php` | `ci.yml` Pest |
+| PHP 8.3 syntax (no PHP 8.4-only new-expression dereference) | `tests/Feature/Architecture/Php83SyntaxTest.php`, `php -l` sweep | `ci.yml` PHP 8.3 job |
+| `phpunit.xml` env/server pins agree and force the test database | `tests/Feature/Architecture/PhpunitPinParityTest.php` | `ci.yml` Pest |
+| Package manifests match PSR-4, providers and cross-package requires | `tests/Feature/Architecture/PackageBoundariesTest.php` | `ci.yml` Pest |
+| Every change ships a fragment that assembles | `tests/Feature/Architecture/ChangeFragmentTest.php`, `php scripts/assemble-changes.php --check` | `ci.yml`, `fragments.yml` |
+| Generated tokens are current | `make tokens-check` | `ci.yml` |
+| Built assets exist and are untracked | Verify Built Assets Are Untracked step | `ci.yml` |
+| Design tokens stay inside the recorded baseline | `tests/Feature/DesignTokenGuardTest.php` | `ci.yml` Pest |
+| No fixed sleeps, text locators or brittle selectors in e2e | `node scripts/lint-e2e-selectors.mjs` (`make e2e-selector-check`) | `admin_playwright_tests.yml` |
+| Islands mount before their controls act, dialogs keyboard-trap, fixture passes axe | `visual/components/{island-mount,dialog-keyboard,axe,components}.spec.ts` | `visual.yml` |
+| Shared agent skills stay consistent with their symlinks | `bash bin/validate-skills.sh` | `skills-consistency.yml` |
+
+Not statically checked: the island label-prop contract (a Vue island reading
+`labels.key` while the supplying PHP array spells it differently, as in
+`crm-d7g2`) has no reliable seam; `tests/Feature/KeyboardAccessibilityTest.php`
+pins the detach label at its two views. PHPStan/Larastan is not adopted in this
+round; the static-analysis debt has no baseline and is recorded as not taken.
 
 ## Tooling gates on your own writing
 
