@@ -285,13 +285,21 @@ function assembleChangesAppendCoreRows(string $content, array $rows, ?string &$e
         return null;
     }
 
-    $end = $header + 2;
+    $lastRow = $header + 1;
 
-    while ($end < $count && str_starts_with(ltrim($parts[$end]), '|')) {
-        $end++;
+    for ($i = $header + 2; $i < $count; $i++) {
+        $line = ltrim($parts[$i]);
+
+        if (str_starts_with($line, '#')) {
+            break;
+        }
+
+        if (str_starts_with($line, '|')) {
+            $lastRow = $i;
+        }
     }
 
-    array_splice($parts, $end, 0, $rows);
+    array_splice($parts, $lastRow + 1, 0, $rows);
 
     $result = implode("\n", $parts);
 

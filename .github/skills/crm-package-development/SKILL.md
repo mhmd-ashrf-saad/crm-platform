@@ -191,8 +191,8 @@ After assembly, entries live at the top of [CHANGELOG.md](../../../CHANGELOG.md)
 newest version first, under the topmost unreleased heading, with one blank line
 between every entry — the file is read as rendered markdown.
 - Every fragment line starts with `* [tag] ` (no space between `*` and `[tag]`,
-one space after `]`); an issue or PR number, when one exists, is a legacy
-prefix and is never invented.
+  one space after `]`). Fragments never carry an issue or PR prefix; a legacy
+  `#NNNN` prefix exists only on already-assembled `CHANGELOG.md` entries.
 - Write the description as a complete sentence ending in a period, phrased from
   the user's point of view, not the implementation's.
 
@@ -220,10 +220,9 @@ released headings show the expected style: `## **v2.2.4 (20th of July 2026)** *R
 
 ### Two things not to do
 
-- **Never invent an issue or PR number.** They point at real GitHub PRs, so a
-  guessed number creates a false reference. If the PR does not exist yet, omit
-  the `#NNNN` prefix and leave the tag, then fill the number in once it is
-  opened.
+- **Never add an issue or PR number to a fragment.** They point at real GitHub
+  PRs, so a guessed number creates a false reference; a legacy `#NNNN` prefix
+  exists only on already-assembled `CHANGELOG.md` entries.
 - **Do not bump the version constant as part of a feature or fix.**
   `SIJILNA_VERSION` in `packages/Webkul/Core/src/Core.php` is incremented in the
   release commit, together with dating the changelog heading — not per change.

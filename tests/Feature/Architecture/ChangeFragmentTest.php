@@ -207,6 +207,45 @@ it('appends core rows to the Recorded core edits table before its end', function
     }
 });
 
+it('appends core rows after the final pipe block of a blank-line-separated table', function () {
+    $ledger = "# Rebrand Boundary\n\n## Recorded core edits\n\nIntro.\n\n"
+        ."| File | Change | Why it could not be an override |\n"
+        ."| ---- | ------ | ------------------------------- |\n"
+        ."| `README.md` | Rewritten | Not a loadable surface. |\n"
+        ."\n"
+        ."| `composer.json` | Name only | Project identity. |\n"
+        ."\n"
+        ."| `AGENTS.md` | Fork identity | Agent instructions. |\n"
+        ."\n"
+        ."The table lists the rebrand's own core edits.\n"
+        ."\n"
+        ."## Core edits outside the rebrand\n\nMore text.\n";
+
+    $root = changeFragmentRoot(changeFragmentBaseFiles(
+        ['changes/crm-1111.1.core.md' => "| `packages/Webkul/Lead/src/Models/Lead.php` | Changed one accessor | The accessor has no override seam. |\n"],
+        null,
+        $ledger
+    ));
+
+    try {
+        [$exit, $output, $error] = changeFragmentRun($root);
+
+        expect($exit)->toBe(0)
+            ->and($error)->toBe('')
+            ->and($output)->toContain('appended 1 core row(s)');
+
+        $lines = file($root.'/.agents/context/guides/rebrand-boundary.md', FILE_IGNORE_NEW_LINES);
+        $agents = array_search('| `AGENTS.md` | Fork identity | Agent instructions. |', $lines, true);
+        $lead = array_search('| `packages/Webkul/Lead/src/Models/Lead.php` | Changed one accessor | The accessor has no override seam. |', $lines, true);
+        $after = array_search("The table lists the rebrand's own core edits.", $lines, true);
+
+        expect($lead)->toBe($agents + 1)
+            ->and($after)->toBe($lead + 2);
+    } finally {
+        changeFragmentRemove($root);
+    }
+});
+
 it('removes consumed fragments, keeps README, and is a no-op on a second run', function () {
     $root = changeFragmentRoot(changeFragmentBaseFiles([
         'changes/crm-1111.1.md' => "* [feature] Added one thing.\n",
