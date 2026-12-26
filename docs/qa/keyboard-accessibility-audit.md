@@ -90,7 +90,8 @@ returns focus to Add more. The existing `crm-w9i4` contract spec
 rerun against the same scratch instance with its English locale pin: **5 passed**. The `crm-bo4q` audit itself changed no product code;
 its changes were the spec, the seeding helpers it calls, this record and
 `CHANGELOG.md`. `crm-7722.4` fixes the findings in product code and records
-them in `changes/crm-7722.4.md`.
+them in `CHANGELOG.md` and the Recorded core edits table in
+`.agents/context/guides/rebrand-boundary.md`.
 
 Focus-ring measurement: `expectVisibleRing` asserts that keyboard focus leaves
 `:focus-visible` true with an outline style other than `none` and an outline
