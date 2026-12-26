@@ -10,7 +10,7 @@
         type="text/x-template"
         id="v-product-inventories-template"
     >
-        <div class="p-4">
+        <div class="p-4" ref="inventoryPanel" tabindex="-1" data-testid="inventory.panel">
             <div class="flex flex-col gap-4">
                 {!! view_render_event('admin.products.view.inventory.table.before', ['product' => $product]) !!}
 
@@ -114,6 +114,7 @@
                             <button
                                 type="button"
                                 ref="addWarehouseButton"
+                                data-testid="inventory.add-warehouse"
                                 class="flex max-w-max items-center gap-2 text-brandColor"
                             >
                                 <i class="icon-add text-md !text-brandColor"></i>
@@ -380,7 +381,14 @@
 
                     this.productWarehouses.push(warehouse);
 
-                    this.selectWarehouse(warehouse, this.$refs.addWarehouseButton);
+                    this.$nextTick(() => {
+                        const trigger = this.$refs.addWarehouseButton;
+
+                        // The Add Warehouse block unmounts once the last unassigned warehouse is added.
+                        const opener = trigger && trigger.isConnected ? trigger : this.$refs.inventoryPanel;
+
+                        this.selectWarehouse(warehouse, opener);
+                    });
                 },
 
                 selectWarehouse(warehouse, opener = null) {

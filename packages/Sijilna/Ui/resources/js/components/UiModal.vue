@@ -1,9 +1,8 @@
 <script setup>
 import { ref } from 'vue';
+import { nextId } from '../lib/unique-id';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import UiIcon from './UiIcon.vue';
-
-let modalSequence = 0;
 
 const props = defineProps({
     modelValue: { type: Boolean, default: false },
@@ -19,7 +18,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const panel = ref(null);
-const titleId = `ui-modal-title-${ ++modalSequence }`;
+const titleId = nextId('ui-modal-title');
 
 function close() {
     emit('update:modelValue', false);

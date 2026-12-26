@@ -1,7 +1,6 @@
 <script setup>
+import { nextId } from '../lib/unique-id';
 import UiModal from './UiModal.vue';
-
-let confirmSequence = 0;
 
 defineProps({
     modelValue: { type: Boolean, default: false },
@@ -15,7 +14,7 @@ defineProps({
 
 const emit = defineEmits(['update:modelValue', 'confirm', 'cancel']);
 
-const messageId = `ui-confirm-message-${ ++confirmSequence }`;
+const messageId = nextId('ui-confirm-message');
 
 function cancel() {
     emit('update:modelValue', false);

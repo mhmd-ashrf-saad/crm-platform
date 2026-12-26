@@ -55,16 +55,7 @@ function keyboardAccessibilitySortState(string $template): Closure
     return $evaluator;
 }
 
-/**
- * Keyboard accessibility pass on the admin UI (crm-uk0).
- *
- * The rendered-page case pins what the browser executes: the skip link must
- * precede the main region it targets, in the Brand layout override that
- * actually renders, and the modal/drawer templates shipped on the page must
- * carry the trap wiring. The remaining cases pin the blade contracts of the
- * click-only controls the pass made keyboard-operable, following the
- * InlineEmail/InlinePhone control tests.
- */
+// Rendered-DOM and blade contracts; dialog keyboard behaviour: visual/components/dialog-keyboard.spec.ts.
 it('renders a skip link to the main region before the sidebar content', function () {
     $response = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/contacts/persons');
 
@@ -86,20 +77,6 @@ it('renders a skip link to the main region before the sidebar content', function
     $body = substr($html, strpos($html, '<body'));
     expect(preg_match('/<a\b[^>]*class="skip-to-content"/', $body, $matches, PREG_OFFSET_CAPTURE))->toBe(1);
     expect(substr($body, 0, $matches[0][1]))->not->toMatch('/<(?:a|button|input|select|textarea|summary)\b/i');
-});
-
-it('ships focus-trap wiring in the modal and drawer templates', function () {
-    $response = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/contacts/persons');
-
-    $html = $response->getContent();
-
-    expect($html)
-        ->toContain('role="dialog"')
-        ->toContain('aria-modal="true"')
-        ->toContain('@keydown="onKeydown"')
-        ->toContain("event.key === 'Escape'")
-        ->toContain('event.key !== \'Tab\'')
-        ->toContain('returnFocusTo');
 });
 
 it('keeps the skip link and main region in both layout copies', function () {
@@ -543,51 +520,6 @@ it('routes datagrid per-page and sort menu items through the shared menuitem def
     }
 });
 
-it('drives the Ui kit dialog primitives from one shared focus trap', function () {
-    $root = dirname(__DIR__, 2).'/packages/Sijilna/Ui/resources/js';
-
-    $trap = file_get_contents($root.'/lib/useFocusTrap.js');
-    $modal = file_get_contents($root.'/components/UiModal.vue');
-    $confirm = file_get_contents($root.'/components/UiConfirmModal.vue');
-    $sidePanel = file_get_contents($root.'/components/UiSidePanel.vue');
-
-    expect($trap)
-        ->toContain("event.key === 'Escape'")
-        ->toContain("event.key !== 'Tab'")
-        ->toContain('trapStack')
-        ->toContain('target.focus()');
-
-    expect($modal)
-        ->toContain("import { useFocusTrap } from '../lib/useFocusTrap'")
-        ->toContain('useFocusTrap({')
-        ->toContain(':role="role"')
-        ->toContain('aria-modal="true"')
-        ->toContain(':aria-labelledby="title ? titleId : undefined"')
-        ->toContain(':aria-label="title ? undefined : (ariaLabel || \'Dialog\')"')
-        ->toContain(':data-testid="testid"')
-        ->toContain(':data-testid="testid + \'.backdrop\'"')
-        ->toContain(':data-testid="testid + \'.title\'"')
-        ->toContain(':data-testid="testid + \'.close\'"')
-        ->toContain(':data-testid="testid + \'.body\'"')
-        ->toContain(':data-testid="testid + \'.footer\'"');
-
-    expect($confirm)
-        ->toContain('role="alertdialog"')
-        ->toContain(':described-by="messageId"')
-        ->toContain('testid="modal.confirm"')
-        ->toContain('data-testid="modal.confirm.cancel"')
-        ->toContain('data-testid="modal.confirm.submit"');
-
-    expect($sidePanel)
-        ->toContain("import { useFocusTrap } from '../lib/useFocusTrap'")
-        ->toContain('useFocusTrap({')
-        ->toContain('role="dialog"')
-        ->toContain('aria-modal="true"')
-        ->toContain(':aria-label="title || labels.title || \'Side panel\'"')
-        ->toContain(':data-testid="testid"')
-        ->toContain(':data-testid="testid + \'.close\'"');
-});
-
 it('renders the global confirm modal with dialog semantics, a focus trap and focus return wiring', function () {
     $html = $this->actingAs(getDefaultAdmin(), 'user')
         ->get('/admin/settings/users')
@@ -603,14 +535,9 @@ it('renders the global confirm modal with dialog semantics, a focus trap and foc
         ->and($xpath->query('//*[@id="v-modal-confirm-message"]')->length)->toBe(1)
         ->and($xpath->query('//button[@type="button" and @*[name()="@click" and .="disagree"]]')->length)->toBe(1)
         ->and($xpath->query('//button[@type="button" and @*[name()="@click" and .="agree"]]')->length)->toBe(1);
-
-    expect($html)
-        ->toContain('returnFocusTo')
-        ->toContain('document.contains(trigger)')
-        ->toContain("event.key === 'Escape'")->toContain('this.disagree()');
 });
 
-it('renders the product inventory assign and remove controls as keyboard buttons and returns drawer focus', function () {
+it('renders the product inventory assign and remove controls as keyboard buttons with a stable drawer opener', function () {
     $product = Product::create([
         'sku' => 'KBD-'.uniqid(),
         'name' => 'Keyboard inventory product',
@@ -627,24 +554,15 @@ it('renders the product inventory assign and remove controls as keyboard buttons
 
     expect($inventory->query('//button[@type="button" and @*[name()="@click" and contains(., "selectWarehouse(warehouse")]]')->length)->toBe(1)
         ->and($inventory->query('//*[(self::div or self::span or self::i or self::p) and @*[name()="@click" and contains(., "selectWarehouse")]]')->length)->toBe(0)
-        ->and($inventory->query('//button[@type="button" and @ref="addWarehouseButton"]')->length)->toBeGreaterThanOrEqual(1)
-        ->and($inventory->query('//*[@ref="assignLocationDrawer"]')->length)->toBe(1);
-
-    expect($html)
-        ->toContain('this.selectWarehouse(warehouse, this.$refs.addWarehouseButton)')
-        ->toContain('this.$refs.assignLocationDrawer.open(opener)')
-        ->not->toContain('this.selectWarehouse(warehouse);');
+        ->and($inventory->query('//button[@type="button" and @ref="addWarehouseButton" and @data-testid="inventory.add-warehouse"]')->length)->toBeGreaterThanOrEqual(1)
+        ->and($inventory->query('//*[@ref="assignLocationDrawer"]')->length)->toBe(1)
+        ->and($inventory->query('//*[@ref="inventoryPanel" and @tabindex="-1" and @data-testid="inventory.panel"]')->length)->toBe(1);
 
     $drawer = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-drawer-template'));
     $drawerDialog = $drawer->query('//*[@role="dialog" and @aria-modal="true" and @tabindex="-1" and @*[name()="@keydown" and .="onKeydown"]]')->item(0);
 
     expect($drawerDialog)->not->toBeNull()
         ->and($drawerDialog->getAttribute(':aria-label'))->toContain('dialogLabel');
-
-    expect($html)
-        ->toContain('open(returnFocusTo = null)')
-        ->toContain('this.pendingReturnFocus')
-        ->toContain('this.returnFocusTo = this.pendingReturnFocus || document.activeElement');
 
     $item = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-warehouse-location-inventory-item-template'));
     $removeLabel = trans('admin::app.products.view.inventory.remove-location');
@@ -670,10 +588,6 @@ it('labels the modal and dropdown blade primitives with accessible names', funct
 
     expect($toggle)->not->toBeNull()
         ->and($toggle->getAttribute(':aria-label'))->toBe('hasToggleControl ? undefined : (ariaLabel || undefined)');
-
-    expect($html)
-        ->toContain('ariaLabel: {')
-        ->toContain("toggle.setAttribute('aria-label', this.ariaLabel)");
 });
 
 it('gives the leads view switcher links a translated accessible name', function () {

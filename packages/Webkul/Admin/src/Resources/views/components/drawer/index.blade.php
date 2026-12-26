@@ -248,7 +248,7 @@
                 },
 
                 focusFirstElement() {
-                    if (this.$refs.panel && ! this.dialogLabel) {
+                    if (this.$refs.panel) {
                         const label = this.$refs.panel.querySelector('h1, h2, h3, h4, p');
 
                         this.dialogLabel = label?.textContent?.trim() || '';

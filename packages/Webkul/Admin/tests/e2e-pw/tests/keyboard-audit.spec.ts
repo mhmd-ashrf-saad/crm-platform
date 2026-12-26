@@ -443,6 +443,7 @@ test.describe("keyboard-only accessibility audit", () => {
     const suffix = Date.now();
     const tagName = `Kbd Audit Tag ${ suffix }`;
     const productTagName = `Kbd Product Tag ${ suffix }`;
+    const WAREHOUSE_COUNT = 6;
     const warehouseName = `Kbd Audit Warehouse ${ suffix }`;
     let productId = 0;
     let leadId = 0;
@@ -487,10 +488,12 @@ test.describe("keyboard-only accessibility audit", () => {
 
             await seeder.attachTagToProduct(productId, productTag.id);
 
-            await seeder.createWarehouse({
-                name: warehouseName,
-                email: `audit-warehouse-${ suffix }@example.invalid`,
-            });
+            for (let index = 0; index < WAREHOUSE_COUNT; index++) {
+                await seeder.createWarehouse({
+                    name: index === 0 ? warehouseName : `${ warehouseName } ${ index + 1 }`,
+                    email: `audit-warehouse-${ index }-${ suffix }@example.invalid`,
+                });
+            }
         } finally {
             await seeder.close();
         }
@@ -1015,6 +1018,40 @@ test.describe("keyboard-only accessibility audit", () => {
 
         await adminPage.keyboard.press("Space");
         await expect(rows).toHaveCount(0);
+    });
+
+    test("finding KB-02: assigning the last unassigned warehouse returns drawer focus to the inventory panel", async ({
+        adminPage,
+    }) => {
+        test.setTimeout(180 * 1000);
+
+        for (let attempt = 0; attempt < 15; attempt++) {
+            const { addWarehouse } = await openInventoryDrawer(adminPage, productId);
+
+            await adminPage.keyboard.press("Escape");
+            await expect.poll(() => hasOpenModal(adminPage)).toBe(false);
+
+            const focused = asStop(await snapshot(adminPage));
+
+            expect(focused.inActivityPanel).toBe("inventory");
+
+            const triggerStillMounted = await adminPage.evaluate(() => {
+                return !! document.querySelector('[data-activity-panel="inventory"] [data-testid="inventory.add-warehouse"]');
+            });
+
+            if (triggerStillMounted) {
+                expect(focused.tag).toBe(addWarehouse.tag);
+                expect(focused.accessibleName).toBe(addWarehouse.accessibleName);
+
+                continue;
+            }
+
+            expect(focused.testid).toBe("inventory.panel");
+
+            return;
+        }
+
+        throw new Error("the Add Warehouse trigger never went away");
     });
 
     test("persons listing tab order follows the visual reading order", async ({ adminPage }) => {

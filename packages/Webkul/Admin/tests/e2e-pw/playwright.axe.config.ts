@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
     testDir: path.resolve(__dirname, "visual/components"),
 
-    testMatch: "axe.spec.ts",
+    testMatch: ["axe.spec.ts", "dialog-keyboard.spec.ts"],
 
     timeout: 60 * 1000,
 
