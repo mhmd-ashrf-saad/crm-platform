@@ -142,10 +142,7 @@ class AttributeRepository extends Repository
             if ($currentUser?->view_permission === 'group') {
                 $query = urldecode($query);
 
-                $userIds = bouncer()->getAuthorizedUserIds();
-
-                return $userRepository
-                    ->when($userIds !== null, fn ($queryBuilder) => $queryBuilder->whereIn('users.id', $userIds))
+                return bouncer()->constrain($userRepository, 'users.id')
                     ->when(! empty($query), fn ($queryBuilder) => $queryBuilder->where(function ($users) use ($query) {
                         $users->where('users.name', 'like', "%{$query}%")
                             ->orWhere('users.email', 'like', "%{$query}%");

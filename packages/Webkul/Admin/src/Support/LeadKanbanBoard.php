@@ -26,11 +26,7 @@ class LeadKanbanBoard
             ->where('leads.lead_pipeline_id', $pipeline->id)
             ->whereIn('leads.lead_pipeline_stage_id', $stages->pluck('id')->all());
 
-        $userIds = bouncer()->getAuthorizedUserIds();
-
-        if ($userIds !== null) {
-            $query->whereIn('leads.user_id', $userIds);
-        }
+        bouncer()->constrain($query, 'leads.user_id');
 
         $this->applyDateRangeFilters($query);
 

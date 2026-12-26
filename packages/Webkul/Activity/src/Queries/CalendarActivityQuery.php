@@ -29,10 +29,10 @@ class CalendarActivityQuery
             ->whereIn('type', ['call', 'meeting', 'lunch'])
             ->whereBetween('activities.schedule_from', $dateRange)
             ->where(function ($query) {
-                if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
+                bouncer()->constrain($query, function ($query, array $userIds) {
                     $query->whereIn('activities.user_id', $userIds)
                         ->orWhereIn('activity_participants.user_id', $userIds);
-                }
+                });
             })
             ->distinct()
             ->get();

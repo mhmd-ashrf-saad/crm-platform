@@ -127,18 +127,11 @@ class TagController extends Controller
      */
     public function search()
     {
-        $tagRepository = $this->tagRepository->pushCriteria(app(RequestCriteria::class));
-
-        /**
-         * Match the tag datagrid: a user without global visibility only sees tags they own (or that
-         * their group owns). Without this, search returned every tag and leaked the ids of records
-         * hidden from the scoped listing, which the edit/update/delete handlers could then act on.
-         */
-        $userIds = bouncer()->getAuthorizedUserIds();
-
-        $tags = $userIds !== null
-            ? $tagRepository->findWhereIn('user_id', $userIds)
-            : $tagRepository->all();
+        // Match the tag datagrid: a user without global visibility only sees tags they own or their group owns.
+        $tags = $this->tagRepository
+            ->pushCriteria(app(RequestCriteria::class))
+            ->scopeQuery(fn ($query) => bouncer()->constrain($query, 'user_id'))
+            ->all();
 
         return TagResource::collection($tags);
     }

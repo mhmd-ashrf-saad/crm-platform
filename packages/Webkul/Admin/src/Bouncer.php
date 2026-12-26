@@ -58,4 +58,22 @@ class Bouncer
             return [$user->id];
         }
     }
+
+    public function constrain($query, string|callable $column, ?User $user = null)
+    {
+        $userIds = $this->getAuthorizedUserIds($user);
+
+        // null is global; [] must still reach whereIn so it denies every row.
+        if ($userIds === null) {
+            return $query;
+        }
+
+        if (is_string($column)) {
+            return $query->whereIn($column, $userIds);
+        }
+
+        $column($query, $userIds);
+
+        return $query;
+    }
 }
