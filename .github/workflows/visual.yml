@@ -14,6 +14,7 @@ on:
       - 'package-lock.json'
       - 'packages/**/package-lock.json'
       - 'packages/Webkul/Admin/tests/e2e-pw/playwright.components.config.ts'
+      - 'packages/Webkul/Admin/tests/e2e-pw/playwright.axe.config.ts'
       - 'packages/Webkul/Admin/tests/e2e-pw/visual/**'
       - '.github/workflows/visual.yml'
   pull_request:
@@ -53,6 +54,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+
+      - name: Axe Component Accessibility
+        run: npm run axe:components
 
       - name: Capture Component Baselines
         if: github.event_name != 'pull_request'

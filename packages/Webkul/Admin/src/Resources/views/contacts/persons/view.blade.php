@@ -22,6 +22,7 @@
                 'addNew' => trans('admin::app.contacts.persons.view.tags.add-new'),
                 'noResults' => trans('admin::app.contacts.persons.view.tags.no-results'),
                 'attached' => trans('admin::app.contacts.persons.view.tags.attached'),
+                'detach' => trans('admin::app.contacts.persons.view.tags.detach'),
                 'detached' => trans('admin::app.contacts.persons.view.tags.detached'),
                 'empty' => trans('admin::app.contacts.persons.view.tags.empty'),
             ],

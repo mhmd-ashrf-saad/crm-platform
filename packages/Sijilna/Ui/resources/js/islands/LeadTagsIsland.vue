@@ -37,7 +37,7 @@ function closePopup(returnFocus = false) {
 }
 
 function onPopupEscape(event) {
-    if (! open.value || confirmOpen.value) {
+    if (! open.value || confirmOpen.value || event.defaultPrevented) {
         return;
     }
 

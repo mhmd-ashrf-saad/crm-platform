@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Webkul\Contact\Models\Person;
+use Webkul\Lead\Models\Lead;
 use Webkul\Product\Models\Product;
+use Webkul\Tag\Models\Tag;
 use Webkul\WebForm\Models\WebForm;
 
 uses(DatabaseTransactions::class);
@@ -24,6 +27,15 @@ function keyboardAccessibilityXPath(string $markup): DOMXPath
     return new DOMXPath($document);
 }
 
+function keyboardAccessibilityIslandConfig(string $html, string $island): array
+{
+    $pattern = '/<script type="application\/json" data-island-config="'.preg_quote($island, '/').'">(.*?)<\/script>/s';
+
+    expect(preg_match($pattern, $html, $matches))->toBe(1, "missing island config for {$island}");
+
+    return json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR);
+}
+
 function keyboardAccessibilitySortState(string $template): Closure
 {
     expect(preg_match('/sortState\(column\)\s*\{(.*?)\n\s*\},/s', $template, $matches))->toBe(1);
@@ -43,16 +55,7 @@ function keyboardAccessibilitySortState(string $template): Closure
     return $evaluator;
 }
 
-/**
- * Keyboard accessibility pass on the admin UI (crm-uk0).
- *
- * The rendered-page case pins what the browser executes: the skip link must
- * precede the main region it targets, in the Brand layout override that
- * actually renders, and the modal/drawer templates shipped on the page must
- * carry the trap wiring. The remaining cases pin the blade contracts of the
- * click-only controls the pass made keyboard-operable, following the
- * InlineEmail/InlinePhone control tests.
- */
+// Rendered-DOM and blade contracts; dialog keyboard behaviour: visual/components/dialog-keyboard.spec.ts.
 it('renders a skip link to the main region before the sidebar content', function () {
     $response = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/contacts/persons');
 
@@ -74,20 +77,6 @@ it('renders a skip link to the main region before the sidebar content', function
     $body = substr($html, strpos($html, '<body'));
     expect(preg_match('/<a\b[^>]*class="skip-to-content"/', $body, $matches, PREG_OFFSET_CAPTURE))->toBe(1);
     expect(substr($body, 0, $matches[0][1]))->not->toMatch('/<(?:a|button|input|select|textarea|summary)\b/i');
-});
-
-it('ships focus-trap wiring in the modal and drawer templates', function () {
-    $response = $this->actingAs(getDefaultAdmin(), 'user')->get('/admin/contacts/persons');
-
-    $html = $response->getContent();
-
-    expect($html)
-        ->toContain('role="dialog"')
-        ->toContain('aria-modal="true"')
-        ->toContain('@keydown="onKeydown"')
-        ->toContain("event.key === 'Escape'")
-        ->toContain('event.key !== \'Tab\'')
-        ->toContain('returnFocusTo');
 });
 
 it('keeps the skip link and main region in both layout copies', function () {
@@ -529,4 +518,152 @@ it('routes datagrid per-page and sort menu items through the shared menuitem def
                 ->and($item->getAttribute('@keydown.space.prevent'))->toBe('$event.currentTarget.click()');
         }
     }
+});
+
+it('renders the global confirm modal with dialog semantics, a focus trap and focus return wiring', function () {
+    $html = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/settings/users')
+        ->assertOk()
+        ->getContent();
+
+    $xpath = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-modal-confirm-template'));
+
+    $panel = $xpath->query('//*[@role="dialog" and @aria-modal="true" and @aria-labelledby="v-modal-confirm-title" and @aria-describedby="v-modal-confirm-message" and @tabindex="-1" and @*[name()="@keydown" and .="onKeydown"]]')->item(0);
+
+    expect($panel)->not->toBeNull()
+        ->and($xpath->query('//*[@id="v-modal-confirm-title"]')->length)->toBe(1)
+        ->and($xpath->query('//*[@id="v-modal-confirm-message"]')->length)->toBe(1)
+        ->and($xpath->query('//button[@type="button" and @*[name()="@click" and .="disagree"]]')->length)->toBe(1)
+        ->and($xpath->query('//button[@type="button" and @*[name()="@click" and .="agree"]]')->length)->toBe(1);
+});
+
+it('renders the product inventory assign and remove controls as keyboard buttons with a stable drawer opener', function () {
+    $product = Product::create([
+        'sku' => 'KBD-'.uniqid(),
+        'name' => 'Keyboard inventory product',
+        'price' => 10,
+        'quantity' => 1,
+    ]);
+
+    $html = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get(route('admin.products.view', $product->id))
+        ->assertOk()
+        ->getContent();
+
+    $inventory = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-product-inventories-template'));
+
+    expect($inventory->query('//button[@type="button" and @*[name()="@click" and contains(., "selectWarehouse(warehouse")]]')->length)->toBe(1)
+        ->and($inventory->query('//*[(self::div or self::span or self::i or self::p) and @*[name()="@click" and contains(., "selectWarehouse")]]')->length)->toBe(0)
+        ->and($inventory->query('//button[@type="button" and @ref="addWarehouseButton" and @data-testid="inventory.add-warehouse"]')->length)->toBeGreaterThanOrEqual(1)
+        ->and($inventory->query('//*[@ref="assignLocationDrawer"]')->length)->toBe(1)
+        ->and($inventory->query('//*[@ref="inventoryPanel" and @tabindex="-1" and @data-testid="inventory.panel"]')->length)->toBe(1);
+
+    $drawer = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-drawer-template'));
+    $drawerDialog = $drawer->query('//*[@role="dialog" and @aria-modal="true" and @tabindex="-1" and @*[name()="@keydown" and .="onKeydown"]]')->item(0);
+
+    expect($drawerDialog)->not->toBeNull()
+        ->and($drawerDialog->getAttribute(':aria-label'))->toContain('dialogLabel');
+
+    $item = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-warehouse-location-inventory-item-template'));
+    $removeLabel = trans('admin::app.products.view.inventory.remove-location');
+
+    expect($item->query('//button[@type="button" and @*[name()="@click" and .="remove"] and @aria-label="'.$removeLabel.'" and @title="'.$removeLabel.'"]')->length)->toBe(1)
+        ->and($item->query('//i[@*[name()="@click" and .="remove"]]')->length)->toBe(0);
+});
+
+it('labels the modal and dropdown blade primitives with accessible names', function () {
+    $html = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/settings/users')
+        ->assertOk()
+        ->getContent();
+
+    $modal = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-modal-template'));
+    $modalDialog = $modal->query('//*[@role="dialog" and @aria-modal="true" and @tabindex="-1" and @*[name()="@keydown" and .="onKeydown"]]')->item(0);
+
+    expect($modalDialog)->not->toBeNull()
+        ->and($modalDialog->getAttribute(':aria-label'))->toContain('dialogLabel');
+
+    $dropdown = keyboardAccessibilityXPath(keyboardAccessibilityTemplate($html, 'v-dropdown-template'));
+    $toggle = $dropdown->query('//*[@ref="toggleBlock"]')->item(0);
+
+    expect($toggle)->not->toBeNull()
+        ->and($toggle->getAttribute(':aria-label'))->toBe('hasToggleControl ? undefined : (ariaLabel || undefined)');
+});
+
+it('gives the leads view switcher links a translated accessible name', function () {
+    $pipeline = securityTestPipeline();
+
+    request()->query->remove('view_type');
+
+    $tableLink = $this->blade("@include('admin::leads.index.view-switcher', ['pipeline' => \$pipeline, 'pipelines' => \$pipelines])", [
+        'pipeline' => $pipeline,
+        'pipelines' => collect([$pipeline]),
+    ]);
+    $tableLinkXPath = keyboardAccessibilityXPath($tableLink);
+    $tableLabel = trans('admin::app.leads.index.kanban.table-view');
+
+    expect($tableLinkXPath->query('//a[@aria-label="'.$tableLabel.'" and contains(@href, "view_type=table")]')->length)->toBe(1)
+        ->and($tableLinkXPath->query('//a[@aria-label="'.$tableLabel.'"]//span[@aria-hidden="true"]')->length)->toBe(1);
+
+    $tableHtml = $this->actingAs(getDefaultAdmin(), 'user')
+        ->get('/admin/leads?view_type=table')
+        ->assertOk()
+        ->getContent();
+
+    $tableXPath = keyboardAccessibilityXPath($tableHtml);
+    $kanbanLabel = trans('admin::app.leads.index.kanban.kanban-view');
+    $kanbanLink = $tableXPath->query('//a[@aria-label="'.$kanbanLabel.'" and contains(@href, "admin/leads") and not(contains(@href, "view_type"))]')->item(0);
+
+    expect($kanbanLink)->not->toBeNull()
+        ->and($tableXPath->query('//a[@aria-label="'.$kanbanLabel.'"]//span[@aria-hidden="true"]')->length)->toBe(1);
+});
+
+it('supplies the detach label the tag island reads on lead and person views', function () {
+    $pipeline = securityTestPipeline();
+
+    $lead = Lead::create([
+        'title' => 'Keyboard tags lead '.uniqid(),
+        'lead_value' => 1000,
+        'status' => 1,
+        'user_id' => getDefaultAdmin()->id,
+        'lead_pipeline_id' => $pipeline->id,
+        'lead_pipeline_stage_id' => $pipeline->stages()->first()->id,
+    ]);
+
+    $tag = Tag::create([
+        'name' => 'Keyboard tag '.uniqid(),
+        'color' => '#FF0000',
+        'user_id' => getDefaultAdmin()->id,
+    ]);
+
+    $lead->tags()->attach($tag->id);
+
+    $leadLabels = keyboardAccessibilityIslandConfig(
+        $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.leads.view', $lead->id))->assertOk()->getContent(),
+        'record-tags',
+    )['labels'];
+
+    expect($leadLabels['detach'])
+        ->toBe(trans('admin::app.leads.view.tags.detach'))
+        ->not->toBe($leadLabels['detached'])
+        ->not->toBe('')
+        ->not->toContain('undefined');
+
+    $person = Person::create([
+        'name' => 'Keyboard tags person '.uniqid(),
+        'emails' => [['value' => uniqid().'@example.invalid', 'label' => 'work']],
+        'user_id' => getDefaultAdmin()->id,
+    ]);
+
+    $person->tags()->attach($tag->id);
+
+    $personLabels = keyboardAccessibilityIslandConfig(
+        $this->actingAs(getDefaultAdmin(), 'user')->get(route('admin.contacts.persons.view', $person->id))->assertOk()->getContent(),
+        'record-tags',
+    )['labels'];
+
+    expect($personLabels['detach'])
+        ->toBe(trans('admin::app.contacts.persons.view.tags.detach'))
+        ->not->toBe($personLabels['detached'])
+        ->not->toBe('');
 });

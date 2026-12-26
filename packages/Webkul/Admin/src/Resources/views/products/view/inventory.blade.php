@@ -10,7 +10,7 @@
         type="text/x-template"
         id="v-product-inventories-template"
     >
-        <div class="p-4">
+        <div class="p-4" ref="inventoryPanel" tabindex="-1" data-testid="inventory.panel">
             <div class="flex flex-col gap-4">
                 {!! view_render_event('admin.products.view.inventory.table.before', ['product' => $product]) !!}
 
@@ -65,12 +65,13 @@
                                     </x-admin::table.td>
 
                                     <x-admin::table.td>
-                                        <div
-                                            @click="selectWarehouse(warehouse)"
+                                        <button
+                                            type="button"
+                                            @click="selectWarehouse(warehouse, $event.currentTarget)"
                                             class="cursor-pointer text-brandColor"
                                         >
                                             @lang('admin::app.products.view.inventory.assign')
-                                        </div>
+                                        </button>
                                     </x-admin::table.td>
                                 </x-admin::table.tbody.tr>
 
@@ -112,6 +113,8 @@
                         <x-slot:toggle>
                             <button
                                 type="button"
+                                ref="addWarehouseButton"
+                                data-testid="inventory.add-warehouse"
                                 class="flex max-w-max items-center gap-2 text-brandColor"
                             >
                                 <i class="icon-add text-md !text-brandColor"></i>
@@ -239,6 +242,7 @@
             <!-- Add more button for location -->
             <button
                 type="button"
+                ref="addMoreButton"
                 class="flex max-w-max items-center gap-2 text-brandColor"
                 @click="addLocation"
             >
@@ -306,10 +310,13 @@
             </x-admin::table.td>
 
             <x-admin::table.td class="!px-2 !py-[22px]">
-                <i
+                <button
+                    type="button"
                     @click="remove"
                     class="icon-delete cursor-pointer text-2xl"
-                ></i>
+                    aria-label="@lang('admin::app.products.view.inventory.remove-location')"
+                    title="@lang('admin::app.products.view.inventory.remove-location')"
+                ></button>
             </x-admin::table.td>
         </x-admin::table.tbody.tr>
     </script>
@@ -375,16 +382,21 @@
 
                     this.productWarehouses.push(warehouse);
 
-                    this.selectWarehouse(warehouse);
+                    this.$nextTick(() => {
+                        const trigger = this.$refs.addWarehouseButton;
 
-                    this.$refs.assignLocationDrawer.open();
+                        // The Add Warehouse block unmounts once the last unassigned warehouse is added.
+                        const opener = trigger && trigger.isConnected ? trigger : this.$refs.inventoryPanel;
+
+                        this.selectWarehouse(warehouse, opener);
+                    });
                 },
 
-                selectWarehouse(warehouse) {
+                selectWarehouse(warehouse, opener = null) {
                     this.selectedWarehouse = warehouse;
 
                     setTimeout(() => {
-                        this.$refs.assignLocationDrawer.open();
+                        this.$refs.assignLocationDrawer.open(opener);
                     }, 0);
                 },
 
@@ -447,6 +459,11 @@
                     if (index !== -1) {
                         this.warehouseLocations.splice(index, 1);
                     }
+
+                    // The removed row held focus; return it to the drawer's next action.
+                    this.$nextTick(() => {
+                        this.$refs.addMoreButton?.focus();
+                    });
                 },
             },
         });
@@ -464,7 +481,7 @@
 
             computed: {
                 src() {
-                    return '{{ route('admin.settings.locations.search') }}';
+                    return "{{ route('admin.settings.locations.search') }}";
                 },
 
                 params() {

@@ -1,5 +1,7 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { ref } from 'vue';
+import { nextId } from '../lib/unique-id';
+import { useFocusTrap } from '../lib/useFocusTrap';
 import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
@@ -8,75 +10,25 @@ const props = defineProps({
     title: { type: String, default: '' },
     labels: { type: Object, default: () => ({}) },
     testid: { type: String, default: 'modal' },
+    role: { type: String, default: 'dialog' },
+    ariaLabel: { type: String, default: '' },
+    describedBy: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue']);
 
 const panel = ref(null);
-let lastActive = null;
+const titleId = nextId('ui-modal-title');
 
 function close() {
     emit('update:modelValue', false);
 }
 
-function focusables() {
-    if (! panel.value) {
-        return [];
-    }
-
-    return Array.from(panel.value.querySelectorAll('input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'))
-        .filter((el) => ! el.disabled && el.offsetParent !== null);
-}
-
-function onKeydown(event) {
-    if (event.key === 'Escape') {
-        event.stopPropagation();
-        close();
-
-        return;
-    }
-
-    if (event.key !== 'Tab') {
-        return;
-    }
-
-    const items = focusables();
-
-    if (! items.length) {
-        event.preventDefault();
-
-        return;
-    }
-
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-
-    if (event.shiftKey && (active === first || ! panel.value.contains(active))) {
-        event.preventDefault();
-        last.focus();
-    } else if (! event.shiftKey && (active === last || ! panel.value.contains(active))) {
-        event.preventDefault();
-        first.focus();
-    }
-}
-
-watch(() => props.modelValue, async (open) => {
-    if (open) {
-        lastActive = document.activeElement;
-        document.addEventListener('keydown', onKeydown, true);
-        await nextTick();
-        const focusable = panel.value?.querySelector('input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])');
-        (focusable || panel.value)?.focus();
-    } else {
-        document.removeEventListener('keydown', onKeydown, true);
-        if (lastActive && typeof lastActive.focus === 'function') {
-            lastActive.focus();
-        }
-    }
+useFocusTrap({
+    container: panel,
+    active: () => props.modelValue,
+    onEscape: close,
 });
-
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true));
 </script>
 
 <template>
@@ -87,13 +39,15 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true));
                 :data-testid="testid"
                 class="t-modal"
                 :class="`t-modal--${size}`"
-                role="dialog"
+                :role="role"
                 aria-modal="true"
-                :aria-label="title || undefined"
+                :aria-labelledby="title ? titleId : undefined"
+                :aria-label="title ? undefined : (ariaLabel || 'Dialog')"
+                :aria-describedby="describedBy || undefined"
                 tabindex="-1"
             >
                 <header class="t-modal__header">
-                    <h2 class="t-modal__title" :data-testid="testid + '.title'">{{ title }}</h2>
+                    <h2 :id="titleId" class="t-modal__title" :data-testid="testid + '.title'">{{ title }}</h2>
                     <button type="button" class="t-icon-btn t-icon-btn--sm" :data-testid="testid + '.close'" :aria-label="labels.close || 'Close'" @click="close">
                         <UiIcon name="close" :size="16" />
                     </button>

@@ -140,6 +140,7 @@
                             ref="panel"
                             role="dialog"
                             aria-modal="true"
+                            :aria-label="dialogLabel || undefined"
                             tabindex="-1"
                             class="box-shadow z-[999] flex max-h-[80vh] w-full flex-col overflow-hidden rounded-lg bg-white dark:bg-gray-900 sm:absolute"
                             :class="[finalPositionClass, sizeClass]"
@@ -186,6 +187,8 @@
                     isOpen: this.isActive,
 
                     returnFocusTo: null,
+
+                    dialogLabel: '',
 
                     isMobile: window.innerWidth < 640,
                 };
@@ -280,9 +283,48 @@
                 },
 
                 focusFirstElement() {
+                    if (this.$refs.panel) {
+                        const label = this.$refs.panel.querySelector('h1, h2, h3, h4, p');
+
+                        this.dialogLabel = label?.textContent?.trim() || '';
+                    }
+
                     const focusable = this.focusableElements();
 
                     (focusable[0] || this.$refs.panel)?.focus();
+                },
+
+                tabbableElements() {
+                    const panel = this.$refs.panel;
+
+                    if (! panel) {
+                        return [];
+                    }
+
+                    const items = new Set(this.focusableElements());
+
+                    // Chromium tabs onto a scrollable region with no focusable child; the trap must count it.
+                    for (const element of panel.querySelectorAll('*')) {
+                        if (element.getAttribute('aria-hidden') === 'true' || element.getAttribute('tabindex') === '-1') {
+                            continue;
+                        }
+
+                        if (! element.getClientRects().length || element.querySelector('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')) {
+                            continue;
+                        }
+
+                        const styles = getComputedStyle(element);
+
+                        if (! /(auto|scroll)/.test(styles.overflowX + ' ' + styles.overflowY)) {
+                            continue;
+                        }
+
+                        if (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1) {
+                            items.add(element);
+                        }
+                    }
+
+                    return [...items].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
                 },
 
                 onKeydown(event) {
@@ -292,6 +334,7 @@
 
                     if (event.key === 'Escape') {
                         event.preventDefault();
+                        event.stopPropagation();
 
                         this.close();
 
@@ -302,7 +345,7 @@
                         return;
                     }
 
-                    const focusable = this.focusableElements();
+                    const focusable = this.tabbableElements();
 
                     if (! focusable.length) {
                         event.preventDefault();
@@ -323,7 +366,7 @@
                         event.preventDefault();
 
                         first.focus();
-                    } else if (! focusable.includes(document.activeElement)) {
+                    } else if (! this.$refs.panel?.contains(document.activeElement)) {
                         event.preventDefault();
 
                         first.focus();

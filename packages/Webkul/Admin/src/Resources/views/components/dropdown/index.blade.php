@@ -54,6 +54,7 @@
                 :aria-haspopup="hasToggleControl ? undefined : popupRole()"
                 :aria-expanded="hasToggleControl ? undefined : (isActive ? 'true' : 'false')"
                 :aria-controls="hasToggleControl ? undefined : menuId"
+                :aria-label="hasToggleControl ? undefined : (ariaLabel || undefined)"
                 @click="toggle()"
                 @keydown="onToggleKeydown"
             >
@@ -104,6 +105,12 @@
                     type: Boolean,
                     required: false,
                     default: true
+                },
+
+                ariaLabel: {
+                    type: String,
+                    required: false,
+                    default: ''
                 },
             },
 
@@ -234,6 +241,10 @@
                     }
 
                     this.toggleLabelId = toggle.id;
+
+                    if (this.ariaLabel && ! toggle.hasAttribute('aria-label') && ! toggle.getAttribute('aria-labelledby')) {
+                        toggle.setAttribute('aria-label', this.ariaLabel);
+                    }
 
                     if (! control) {
                         return;

@@ -334,6 +334,19 @@ async function waitForKanbanBoard(page: Page): Promise<void> {
 async function resetKeyboardStart(page: Page): Promise<void> {
     await page.evaluate(() => {
         (document.activeElement as HTMLElement | null)?.blur();
+
+        // Blurring keeps Chromium's focus starting point on the old element; focusing the body resets it to the top.
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+        document.body.removeAttribute("tabindex");
+    });
+}
+
+function inventoryPanelVisible(page: Page): Promise<boolean> {
+    return page.evaluate(() => {
+        const panel = document.querySelector('[data-activity-panel="inventory"]');
+
+        return !! panel && ! panel.hasAttribute("hidden") && panel.getBoundingClientRect().height > 0;
     });
 }
 
@@ -343,16 +356,14 @@ async function openInventoryPanel(page: Page): Promise<Stop> {
 
     const dir = await direction(page);
     const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const tabCount = await page.getByRole("tab").count();
 
-    for (let index = 0; index < 4; index++) {
+    // The tab that holds the roving tab stop is the selected one, so walk arrows until Inventory is selected.
+    for (let index = 0; index < tabCount && ! (await inventoryPanelVisible(page)); index++) {
         await page.keyboard.press(forward);
     }
 
-    await expect.poll(() => page.evaluate(() => {
-        const panel = document.querySelector('[data-activity-panel="inventory"]');
-
-        return !! panel && ! panel.hasAttribute("hidden") && panel.getBoundingClientRect().height > 0;
-    })).toBe(true);
+    await expect.poll(() => inventoryPanelVisible(page)).toBe(true);
 
     return asStop(await snapshot(page));
 }
@@ -362,9 +373,7 @@ async function openInventoryDrawer(page: Page, productId: number): Promise<{ add
     await waitForProductView(page);
     await openInventoryPanel(page);
 
-    await page.keyboard.press("Tab");
-
-    const addWarehouse = asStop(await snapshot(page));
+    const addWarehouse = await tabUntil(page, (stop) => stop.testid === "inventory.add-warehouse");
 
     expect(addWarehouse.inActivityPanel).toBe("inventory");
     expect(addWarehouse.tag).toBe("BUTTON");
@@ -443,6 +452,7 @@ test.describe("keyboard-only accessibility audit", () => {
     const suffix = Date.now();
     const tagName = `Kbd Audit Tag ${ suffix }`;
     const productTagName = `Kbd Product Tag ${ suffix }`;
+    const WAREHOUSE_COUNT = 6;
     const warehouseName = `Kbd Audit Warehouse ${ suffix }`;
     let productId = 0;
     let leadId = 0;
@@ -487,10 +497,12 @@ test.describe("keyboard-only accessibility audit", () => {
 
             await seeder.attachTagToProduct(productId, productTag.id);
 
-            await seeder.createWarehouse({
-                name: warehouseName,
-                email: `audit-warehouse-${ suffix }@example.invalid`,
-            });
+            for (let index = 0; index < WAREHOUSE_COUNT; index++) {
+                await seeder.createWarehouse({
+                    name: index === 0 ? warehouseName : `${ warehouseName } ${ index + 1 }`,
+                    email: `audit-warehouse-${ index }-${ suffix }@example.invalid`,
+                });
+            }
         } finally {
             await seeder.close();
         }
@@ -608,7 +620,7 @@ test.describe("keyboard-only accessibility audit", () => {
         assertReadingOrder(stops, dir, "leads table");
     });
 
-    test.fixme("finding KB-04: leads view switcher link has an accessible name", async ({ adminPage }) => {
+    test("finding KB-04: leads view switcher link has an accessible name", async ({ adminPage }) => {
         test.setTimeout(120 * 1000);
 
         await openAdmin(adminPage, "admin/leads?view_type=table");
@@ -932,7 +944,7 @@ test.describe("keyboard-only accessibility audit", () => {
         })).toBe(true);
     });
 
-    test.fixme("finding KB-02: product inventory drawer returns focus to the Add Warehouse trigger on Escape", async ({
+    test("finding KB-02: product inventory drawer returns focus to the Add Warehouse trigger on Escape", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -949,7 +961,7 @@ test.describe("keyboard-only accessibility audit", () => {
         expect(focused.accessibleName).toBe(addWarehouse.accessibleName);
     });
 
-    test.fixme("finding KB-03a: product inventory row Assign control is reachable from the keyboard", async ({
+    test("finding KB-03a: product inventory row Assign control is reachable from the keyboard", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -994,7 +1006,7 @@ test.describe("keyboard-only accessibility audit", () => {
         await expect.poll(() => hasOpenModal(adminPage)).toBe(true);
     });
 
-    test.fixme("finding KB-03b: product inventory location remove control is reachable from the keyboard", async ({
+    test("finding KB-03b: product inventory location remove control is reachable from the keyboard", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -1015,6 +1027,81 @@ test.describe("keyboard-only accessibility audit", () => {
 
         await adminPage.keyboard.press("Space");
         await expect(rows).toHaveCount(0);
+    });
+
+    test("finding KB-02: assigning the last unassigned warehouse returns drawer focus to the inventory panel", async ({
+        adminPage,
+    }) => {
+        test.setTimeout(180 * 1000);
+
+        await openAdmin(adminPage, `admin/products/view/${ productId }`);
+        await waitForProductView(adminPage);
+        await openInventoryPanel(adminPage);
+
+        const menuItems = adminPage.locator('[data-activity-panel="inventory"] [role="menuitem"]');
+
+        await expect.poll(() => menuItems.count()).toBeGreaterThanOrEqual(WAREHOUSE_COUNT);
+
+        const unassignedWarehouses = await menuItems.count();
+
+        let assigned = 0;
+
+        for (let attempt = 0; attempt < unassignedWarehouses; attempt++) {
+            if ((asStop(await snapshot(adminPage))).testid !== "inventory.add-warehouse") {
+                await tabUntil(adminPage, (stop) => stop.testid === "inventory.add-warehouse");
+            }
+
+            const trigger = asStop(await snapshot(adminPage));
+
+            expect(trigger.inActivityPanel).toBe("inventory");
+            expect(trigger.tag).toBe("BUTTON");
+
+            await adminPage.keyboard.press("Enter");
+            await expect.poll(async () => {
+                const stop = await snapshot(adminPage);
+
+                return ! stop.ended && stop.role === "menuitem";
+            }).toBe(true);
+
+            const menuItem = asStop(await snapshot(adminPage));
+
+            expect(menuItem.accessibleName.length).toBeGreaterThan(0);
+
+            await adminPage.keyboard.press("Enter");
+            await expect.poll(() => hasOpenModal(adminPage)).toBe(true);
+            await expect.poll(async () => {
+                const stop = await snapshot(adminPage);
+
+                return ! stop.ended && stop.inDialog;
+            }).toBe(true);
+
+            await adminPage.keyboard.press("Escape");
+            await expect.poll(() => hasOpenModal(adminPage)).toBe(false);
+
+            const focused = asStop(await snapshot(adminPage));
+
+            expect(focused.inActivityPanel).toBe("inventory");
+            assigned++;
+
+            const triggerStillMounted = await adminPage.evaluate(() => {
+                return !! document.querySelector('[data-activity-panel="inventory"] [data-testid="inventory.add-warehouse"]');
+            });
+
+            if (triggerStillMounted) {
+                expect(focused.testid).toBe("inventory.add-warehouse");
+                expect(focused.tag).toBe(trigger.tag);
+                expect(focused.accessibleName).toBe(trigger.accessibleName);
+
+                continue;
+            }
+
+            expect(focused.testid).toBe("inventory.panel");
+            expect(assigned).toBe(unassignedWarehouses);
+
+            return;
+        }
+
+        throw new Error("the Add Warehouse trigger never went away");
     });
 
     test("persons listing tab order follows the visual reading order", async ({ adminPage }) => {
@@ -1260,7 +1347,7 @@ test.describe("keyboard-only accessibility audit", () => {
         await expect.poll(() => confirmIsVisible(adminPage)).toBe(true);
     });
 
-    test.fixme("finding KB-01: confirm modal exposes dialog semantics, traps focus, closes on Escape, and returns focus", async ({
+    test("finding KB-01: confirm modal exposes dialog semantics, traps focus, closes on Escape, and returns focus", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
