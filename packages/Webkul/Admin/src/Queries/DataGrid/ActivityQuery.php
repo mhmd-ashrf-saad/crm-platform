@@ -25,10 +25,10 @@ class ActivityQuery
             ->leftJoin('users', 'activities.user_id', '=', 'users.id')
             ->whereIn('type', ['call', 'meeting', 'lunch'])
             ->where(function ($query) {
-                if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
+                bouncer()->constrain($query, function ($query, array $userIds) {
                     $query->whereIn('activities.user_id', $userIds)
                         ->orWhereIn('activity_participants.user_id', $userIds);
-                }
+                });
             })->groupBy('activities.id', 'leads.id', 'users.id');
 
         return $queryBuilder;

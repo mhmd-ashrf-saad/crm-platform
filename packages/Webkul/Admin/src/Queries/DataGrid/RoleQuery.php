@@ -18,15 +18,15 @@ class RoleQuery
             );
 
         // Data scope: `null` is global; an empty scope still hides every role except the user's own.
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
+        bouncer()->constrain($queryBuilder, function ($query, array $userIds) {
             // The user's own role stays visible so they can see the role they belong to.
             $ownRoleId = auth()->guard('user')->user()?->role_id;
 
-            $queryBuilder->where(function ($query) use ($userIds, $ownRoleId) {
+            $query->where(function ($query) use ($userIds, $ownRoleId) {
                 $query->whereIn('roles.created_by', $userIds)
                     ->orWhere('roles.id', $ownRoleId);
             });
-        }
+        });
 
         return $queryBuilder;
     }

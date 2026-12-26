@@ -79,6 +79,7 @@ Acl::getAuthorizedItems()
 Bouncer::hasPermission()
 Bouncer::allow()
 Bouncer::getAuthorizedUserIds()
+Bouncer::constrain()
 Middleware\Bouncer::isPermissionsEmpty()
 Middleware\Bouncer::checkIfAuthorized()
 Middleware\Bouncer::isAllowlistedRoute()
@@ -518,6 +519,7 @@ The implementation should be traced through:
 
 ```text
 Bouncer::getAuthorizedUserIds()
+bouncer()->constrain()
 ```
 
 before changing behavior.
@@ -547,39 +549,44 @@ Important:
 `getAuthorizedUserIds(?User $user = null)` resolves for the signed-in admin
 user by default; callers authenticated through another guard, such as the
 leads API token guard, pass the acting user in. No signed-in user yields `[]`
-(no scope), never `null`.
+(no scope), never `null`. `RecordAccessPolicy` passes its acting user through
+the same method.
 
-`null` must be interpreted according to the actual call site.
-
-Do not automatically add:
-
-```php
-whereIn('user_id', null)
-```
-
-for global access.
-
-Check how each repository/datagrid/controller handles the
-authorized-ID result. The old branch 2.2 idiom relied on truthiness:
+Every repository, controller, datagrid and query call site enters the scope
+through one helper:
 
 ```php
-if ($userIds = bouncer()->getAuthorizedUserIds()) {
-    $query->whereIn('leads.user_id', $userIds);
-}
+bouncer()->constrain($query, $column, ?User $user);
 ```
 
-That idiom is wrong: `[]` (no scope, including a signed-in user whose
-scope resolves to no ids) is falsy in PHP, so it was treated like `null`
-and dropped the constraint, falling back to unrestricted access. Callers
-must compare explicitly against `null`: `null` means global/unrestricted,
-while any array (including `[]`) means restrict, and an empty array must
-still apply the `whereIn`/scope so it matches no records:
+Its contract is the whole scope vocabulary:
+
+```text
+null       -> unrestricted; no clause is added
+[]         -> deny all; whereIn([]) is still added so nothing matches
+ids        -> whereIn($column, $ids)
+```
+
+Do not re-implement that null/empty/ids branch at a call site, and do not
+decode the helper result with a truthiness test or an inline `!== null`
+comparison. For a custom predicate over several columns (for example the
+activity owner-or-participant or the users created-by-or-self scope), pass a
+callback as the second argument; it receives the query and ids only when the
+scope is restricted, and receives `[]` for an empty scope:
 
 ```php
-if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-    $query->whereIn('leads.user_id', $userIds);
-}
+bouncer()->constrain($query, function ($query, array $userIds) {
+    $query->where(fn ($q) => $q
+        ->whereIn('activities.user_id', $userIds)
+        ->orWhereIn('activity_participants.user_id', $userIds));
+});
 ```
+
+`getAuthorizedUserIds()` stays public for `RecordAccessPolicy` and tests, but
+other code calls `constrain()`; `tests/Feature/Architecture/AuthorizedScopeGuardTest.php`
+forbids direct calls to `getAuthorizedUserIds()` or `authorizedUserIds()` and
+inline `!== null` comparisons on those call expressions outside the helper and
+policy.
 
 ---
 
@@ -592,7 +599,7 @@ Data scope can be enforced in several ways.
 Example:
 
 ```php
-$query->whereIn('user_id', $authorizedUserIds);
+bouncer()->constrain($query, 'user_id');
 ```
 
 Potential locations include datagrids and repositories.

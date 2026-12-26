@@ -23,10 +23,9 @@ class ProductReportingQuery
             ->select('*')
             ->addSelect(DB::raw('SUM('.$tablePrefix.'lead_products.amount) as revenue'))
             ->whereBetween('leads.closed_at', [$startDate, $endDate])
-            ->when(
-                ($userIds = bouncer()->getAuthorizedUserIds()) !== null,
-                fn ($query) => $query->whereIn('leads.user_id', $userIds)
-            )
+            ->where(function ($query) {
+                bouncer()->constrain($query, 'leads.user_id');
+            })
             ->having(DB::raw('SUM('.$tablePrefix.'lead_products.amount)'), '>', 0)
             ->groupBy('product_id')
             ->orderBy('revenue', 'DESC')

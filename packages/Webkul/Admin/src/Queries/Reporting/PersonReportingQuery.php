@@ -21,10 +21,9 @@ class PersonReportingQuery
             ->select('*', 'persons.id as id')
             ->addSelect(DB::raw('SUM('.$tablePrefix.'leads.lead_value) as revenue'))
             ->whereBetween('leads.closed_at', [$startDate, $endDate])
-            ->when(
-                ($userIds = bouncer()->getAuthorizedUserIds()) !== null,
-                fn ($query) => $query->whereIn('leads.user_id', $userIds)
-            )
+            ->where(function ($query) {
+                bouncer()->constrain($query, 'leads.user_id');
+            })
             ->having(DB::raw('SUM('.$tablePrefix.'leads.lead_value)'), '>', 0)
             ->groupBy('person_id')
             ->orderBy('revenue', 'DESC')

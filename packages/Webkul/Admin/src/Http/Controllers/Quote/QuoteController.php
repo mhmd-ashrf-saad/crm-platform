@@ -180,20 +180,11 @@ class QuoteController extends Controller
      */
     public function search(): AnonymousResourceCollection
     {
-        $quoteRepository = $this->quoteRepository
-            ->pushCriteria(app(RequestCriteria::class));
-
-        /**
-         * Scope the result to the acting user's data scope, the same way the listing and the data
-         * grid already are. Without it this endpoint returned every quote — subject, description,
-         * billing and shipping address, totals, and the linked person's contact details — to any
-         * user with quote access, regardless of who owned the record.
-         */
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $quotes = $quoteRepository->findWhereIn('user_id', $userIds);
-        } else {
-            $quotes = $quoteRepository->all();
-        }
+        // This endpoint backs the quotes listing search, so it must carry the listing's user scope.
+        $quotes = $this->quoteRepository
+            ->pushCriteria(app(RequestCriteria::class))
+            ->scopeQuery(fn ($query) => bouncer()->constrain($query, 'user_id'))
+            ->all();
 
         return QuoteResource::collection($quotes);
     }

@@ -45,9 +45,7 @@ class PersonQuery
         }
 
         // Scope to the acting user's data scope; `null` is global, an empty scope hides every person.
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->whereIn('persons.user_id', $userIds);
-        }
+        bouncer()->constrain($queryBuilder, 'persons.user_id');
 
         return $queryBuilder;
     }

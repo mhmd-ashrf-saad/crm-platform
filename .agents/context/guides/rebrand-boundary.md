@@ -517,7 +517,8 @@ and `Admin/src/Http/Controllers/Settings/TagController.php`; and the datagrids
 `Admin/src/DataGrids/Quote/QuoteDataGrid.php`, `Admin/src/DataGrids/Settings/RoleDataGrid.php`,
 `Admin/src/DataGrids/Settings/TagDataGrid.php` and `Admin/src/DataGrids/Settings/UserDataGrid.php`.
 The shared base controller, Bouncer, providers and every repository/datagrid/controller in the query
-path are core classes with no view or config override seam.
+path are core classes with no view or config override seam. The current entry point for that scope is
+`Bouncer::constrain()`, one helper that owns the `null`/`[]`/ids contract.
 
 ## Core edits outside the rebrand — thin controllers and explicit input requests (crm-e0ck)
 

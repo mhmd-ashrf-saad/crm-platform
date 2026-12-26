@@ -16,6 +16,7 @@ use Webkul\Admin\Http\Requests\LeadForm;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\LeadResource;
+use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Admin\Support\LeadKanbanBoard;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Contact\Repositories\PersonRepository;
@@ -204,12 +205,7 @@ class LeadController extends Controller
     {
         $lead = $this->leadRepository->findOrFail($id);
 
-        $userIds = bouncer()->getAuthorizedUserIds();
-
-        if (
-            $userIds !== null
-            && ! in_array($lead->user_id, $userIds)
-        ) {
+        if (! app(RecordAccessPolicy::class)->allows(null, $lead->user_id)) {
             return redirect()->route('admin.leads.index');
         }
 
@@ -332,15 +328,10 @@ class LeadController extends Controller
      */
     public function search(): AnonymousResourceCollection
     {
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $results = $this->leadRepository
-                ->pushCriteria(app(RequestCriteria::class))
-                ->findWhereIn('user_id', $userIds);
-        } else {
-            $results = $this->leadRepository
-                ->pushCriteria(app(RequestCriteria::class))
-                ->all();
-        }
+        $results = $this->leadRepository
+            ->pushCriteria(app(RequestCriteria::class))
+            ->scopeQuery(fn ($query) => bouncer()->constrain($query, 'user_id'))
+            ->all();
 
         return LeadResource::collection($results);
     }

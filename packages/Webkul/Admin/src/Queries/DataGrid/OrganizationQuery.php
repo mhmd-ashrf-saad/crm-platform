@@ -23,9 +23,7 @@ class OrganizationQuery
                 'persons_count'
             );
 
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->whereIn('organizations.user_id', $userIds);
-        }
+        bouncer()->constrain($queryBuilder, 'organizations.user_id');
 
         return $queryBuilder;
     }

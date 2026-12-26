@@ -133,25 +133,20 @@ class PersonController extends Controller
     public function search(): JsonResource
     {
         $personRepository = $this->personRepository
-            ->pushCriteria(app(RequestCriteria::class));
+            ->pushCriteria(app(RequestCriteria::class))
+            ->scopeQuery(function ($query) {
+                if ($searchTerm = request()->query('query')) {
+                    $query = $query->where(function ($q) use ($searchTerm) {
+                        $q->where('name', 'like', '%'.$searchTerm.'%')
+                            ->orWhere('emails', 'like', '%'.$searchTerm.'%')
+                            ->orWhere('contact_numbers', 'like', '%'.$searchTerm.'%');
+                    });
+                }
 
-        if ($searchTerm = request()->query('query')) {
-            $personRepository = $personRepository->scopeQuery(function ($query) use ($searchTerm) {
-                return $query->where(function ($q) use ($searchTerm) {
-                    $q->where('name', 'like', '%'.$searchTerm.'%')
-                        ->orWhere('emails', 'like', '%'.$searchTerm.'%')
-                        ->orWhere('contact_numbers', 'like', '%'.$searchTerm.'%');
-                });
+                return bouncer()->constrain($query, 'user_id');
             });
-        }
 
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $persons = $personRepository->findWhereIn('user_id', $userIds);
-        } else {
-            $persons = $personRepository->all();
-        }
-
-        return PersonResource::collection($persons);
+        return PersonResource::collection($personRepository->all());
     }
 
     /**

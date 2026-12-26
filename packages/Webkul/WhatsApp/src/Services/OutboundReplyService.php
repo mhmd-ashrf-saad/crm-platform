@@ -3,7 +3,7 @@
 namespace Webkul\WhatsApp\Services;
 
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Email\Models\Email;
 use Webkul\Email\Repositories\EmailRepository;
 use Webkul\User\Models\User;
@@ -69,9 +69,7 @@ class OutboundReplyService
             return;
         }
 
-        $authorizedIds = $this->authorizedUserIds($actor);
-
-        if ($authorizedIds !== null && ! array_intersect($ownerIds, $authorizedIds)) {
+        if (! app(RecordAccessPolicy::class)->allows($actor, $ownerIds)) {
             throw new AuthorizationException('This action is unauthorized.');
         }
     }
@@ -91,32 +89,5 @@ class OutboundReplyService
         $from = is_array($email->from) ? ($email->from[0] ?? null) : $email->from;
 
         return $from ? (string) $from : null;
-    }
-
-    /**
-     * User ids the actor's view scope covers, or null for a global actor who
-     * may see every owner. Mirrors Bouncer::getAuthorizedUserIds() for an
-     * explicit actor instead of the authenticated one.
-     *
-     * @return array<int, int>|null
-     */
-    protected function authorizedUserIds(User $actor): ?array
-    {
-        if ($actor->view_permission === 'global') {
-            return null;
-        }
-
-        if ($actor->view_permission === 'group') {
-            $groupIds = $actor->groups()->pluck('groups.id');
-
-            return DB::table('users')
-                ->join('user_groups', 'users.id', '=', 'user_groups.user_id')
-                ->whereIn('user_groups.group_id', $groupIds)
-                ->pluck('users.id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
-        }
-
-        return [(int) $actor->id];
     }
 }

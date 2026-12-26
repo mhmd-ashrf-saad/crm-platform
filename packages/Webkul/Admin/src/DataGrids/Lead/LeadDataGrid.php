@@ -108,9 +108,7 @@ class LeadDataGrid extends DataGrid
             }
         }
 
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->whereIn('leads.user_id', $userIds);
-        }
+        bouncer()->constrain($queryBuilder, 'leads.user_id');
 
         if (! is_null(request()->input('rotten_lead.in'))) {
             $queryBuilder->havingRaw($tablePrefix.'rotten_lead = ?', [

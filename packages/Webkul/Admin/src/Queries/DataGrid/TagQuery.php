@@ -19,9 +19,7 @@ class TagQuery
             )
             ->leftJoin('users', 'tags.user_id', '=', 'users.id');
 
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->whereIn('tags.user_id', $userIds);
-        }
+        bouncer()->constrain($queryBuilder, 'tags.user_id');
 
         return $queryBuilder;
     }

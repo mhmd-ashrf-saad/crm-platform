@@ -26,12 +26,12 @@ class UserQuery
             ->groupBy('users.id');
 
         // Scope to the acting user's data scope; `null` is global, an empty scope hides every user.
-        if (($userIds = bouncer()->getAuthorizedUserIds()) !== null) {
-            $queryBuilder->where(function ($query) use ($userIds) {
+        bouncer()->constrain($queryBuilder, function ($query, array $userIds) {
+            $query->where(function ($query) use ($userIds) {
                 $query->whereIn('users.created_by', $userIds)
                     ->orWhereIn('users.id', $userIds);
             });
-        }
+        });
 
         return $queryBuilder;
     }
