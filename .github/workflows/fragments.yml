@@ -1,0 +1,25 @@
+name: Change Fragments
+
+# ci.yml ignores markdown paths, so a docs-only fragment commit skips its check.
+on:
+  push:
+    paths:
+      - 'changes/**'
+      - 'scripts/assemble-changes.php'
+      - '.github/workflows/fragments.yml'
+  pull_request:
+    paths:
+      - 'changes/**'
+      - 'scripts/assemble-changes.php'
+      - '.github/workflows/fragments.yml'
+
+jobs:
+  fragments:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Checking Change Fragments
+        run: php scripts/assemble-changes.php --check

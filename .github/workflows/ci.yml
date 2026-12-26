@@ -158,5 +158,8 @@ jobs:
       - name: Preparing Test Database
         run: bash scripts/prepare-test-db.sh
 
+      - name: Checking Change Fragments
+        run: php scripts/assemble-changes.php --check
+
       - name: Running Pest Test
         run: vendor/bin/pest --parallel --colors=always
