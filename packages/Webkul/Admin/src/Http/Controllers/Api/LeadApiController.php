@@ -5,7 +5,6 @@ namespace Webkul\Admin\Http\Controllers\Api;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
-use Webkul\Admin\Policies\RecordAccessPolicy;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\User\Models\User;
 
@@ -21,9 +20,7 @@ class LeadApiController extends Controller
             abort(403, trans('admin::app.errors.unauthorized'));
         }
 
-        $userIds = app(RecordAccessPolicy::class)->authorizedUserIds($user);
-
-        $leads = $this->leadRepository->scopeQuery(function ($model) use ($userIds) {
+        $leads = $this->leadRepository->scopeQuery(function ($model) use ($user) {
             $query = $model->newQuery();
 
             $query->select([
@@ -41,9 +38,7 @@ class LeadApiController extends Controller
                 'leads.updated_at',
             ]);
 
-            if ($userIds !== null) {
-                $query->whereIn('leads.user_id', $userIds);
-            }
+            bouncer()->constrain($query, 'leads.user_id', $user);
 
             return $query->orderByDesc('leads.id')->limit(100);
         })->get();

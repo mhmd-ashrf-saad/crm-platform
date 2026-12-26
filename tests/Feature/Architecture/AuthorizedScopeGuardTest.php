@@ -71,13 +71,15 @@ function authorizedScopePrevious(array $tokens, int $index): ?int
     return null;
 }
 
-function authorizedScopeName($token): ?string
+function authorizedScopeCallName($token): ?string
 {
     if (! is_array($token) || ! in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true)) {
         return null;
     }
 
-    return basename(str_replace('\\', '/', $token[1]));
+    $name = basename(str_replace('\\', '/', $token[1]));
+
+    return in_array($name, ['getAuthorizedUserIds', 'authorizedUserIds'], true) ? $name : null;
 }
 
 function authorizedScopeCallIndexes(array $tokens): array
@@ -85,7 +87,9 @@ function authorizedScopeCallIndexes(array $tokens): array
     $calls = [];
 
     foreach ($tokens as $index => $token) {
-        if (authorizedScopeName($token) !== 'getAuthorizedUserIds') {
+        $name = authorizedScopeCallName($token);
+
+        if ($name === null) {
             continue;
         }
 
@@ -105,7 +109,7 @@ function authorizedScopeCallIndexes(array $tokens): array
             continue;
         }
 
-        $calls[] = $index;
+        $calls[] = ['index' => $index, 'name' => $name];
     }
 
     return $calls;
@@ -166,6 +170,57 @@ function authorizedScopeComparesToNull(array $tokens, int $callIndex): bool
         && strtolower($tokens[$literal][1]) === 'null';
 }
 
+function authorizedScopeAllowedCallers(): array
+{
+    return [
+        'getAuthorizedUserIds' => [
+            'packages/Webkul/Admin/src/Bouncer.php',
+            'packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php',
+        ],
+        'authorizedUserIds' => [
+            'packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php',
+        ],
+    ];
+}
+
+function authorizedScopeNullExemptPaths(): array
+{
+    return [
+        'packages/Webkul/Admin/src/Bouncer.php',
+        'packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php',
+    ];
+}
+
+function authorizedScopeViolations(array $sources): array
+{
+    $allowedCallers = authorizedScopeAllowedCallers();
+    $nullExemptPaths = authorizedScopeNullExemptPaths();
+
+    $directCalls = [];
+    $nullComparisons = [];
+
+    foreach ($sources as $path => $source) {
+        $tokens = token_get_all($source);
+
+        foreach (authorizedScopeCallIndexes($tokens) as ['index' => $index, 'name' => $name]) {
+            $line = is_array($tokens[$index]) ? $tokens[$index][2] : 0;
+
+            if (! in_array($path, $allowedCallers[$name], true)) {
+                $directCalls[] = "{$path}:{$line}";
+            }
+
+            if (! in_array($path, $nullExemptPaths, true) && authorizedScopeComparesToNull($tokens, $index)) {
+                $nullComparisons[] = "{$path}:{$line}";
+            }
+        }
+    }
+
+    return [
+        'directCalls' => $directCalls,
+        'nullComparisons' => $nullComparisons,
+    ];
+}
+
 it('keeps every authorized scope lookup behind Bouncer::constrain', function () {
     $files = authorizedScopeFiles();
 
@@ -174,27 +229,43 @@ it('keeps every authorized scope lookup behind Bouncer::constrain', function () 
         'packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php',
     ];
 
-    $directCalls = [];
-    $nullComparisons = [];
+    $sources = [];
 
     foreach ($files as $path) {
-        $tokens = token_get_all((string) file_get_contents(base_path($path)));
-
-        foreach (authorizedScopeCallIndexes($tokens) as $index) {
-            $line = is_array($tokens[$index]) ? $tokens[$index][2] : 0;
-
-            if (! in_array($path, $allowedCallers, true)) {
-                $directCalls[] = "{$path}:{$line}";
-            }
-
-            if ($path !== 'packages/Webkul/Admin/src/Bouncer.php' && authorizedScopeComparesToNull($tokens, $index)) {
-                $nullComparisons[] = "{$path}:{$line}";
-            }
-        }
+        $sources[$path] = (string) file_get_contents(base_path($path));
     }
+
+    $violations = authorizedScopeViolations($sources);
 
     expect($files)->not->toBeEmpty()
         ->and($files)->toContain(...$allowedCallers)
-        ->and($directCalls)->toBe([])
-        ->and($nullComparisons)->toBe([]);
+        ->and($violations['directCalls'])->toBe([])
+        ->and($violations['nullComparisons'])->toBe([]);
+});
+
+it('flags an inline RecordAccessPolicy authorizedUserIds lookup', function () {
+    $violations = authorizedScopeViolations([
+        'app/Http/Fixture.php' => <<<'PHP'
+            <?php
+
+            $userIds = app(\Webkul\Admin\Policies\RecordAccessPolicy::class)->authorizedUserIds($user);
+
+            if ($userIds !== null) {
+                $query->whereIn('leads.user_id', $userIds);
+            }
+            PHP,
+    ]);
+
+    expect($violations['directCalls'])->toBe(['app/Http/Fixture.php:3'])
+        ->and($violations['nullComparisons'])->toBe([]);
+});
+
+it('allows the helper and policy to call their own scope accessors', function () {
+    $violations = authorizedScopeViolations([
+        'packages/Webkul/Admin/src/Bouncer.php' => '<?php $this->getAuthorizedUserIds($user);',
+        'packages/Webkul/Admin/src/Policies/RecordAccessPolicy.php' => '<?php $this->authorizedUserIds($user); $this->bouncer->getAuthorizedUserIds($user);',
+    ]);
+
+    expect($violations['directCalls'])->toBe([])
+        ->and($violations['nullComparisons'])->toBe([]);
 });

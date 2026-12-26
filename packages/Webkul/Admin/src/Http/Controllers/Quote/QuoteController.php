@@ -180,7 +180,7 @@ class QuoteController extends Controller
      */
     public function search(): AnonymousResourceCollection
     {
-        // Without this scope the search returned every quote to any user with quote access.
+        // This endpoint backs the quotes listing search, so it must carry the listing's user scope.
         $quotes = $this->quoteRepository
             ->pushCriteria(app(RequestCriteria::class))
             ->scopeQuery(fn ($query) => bouncer()->constrain($query, 'user_id'))

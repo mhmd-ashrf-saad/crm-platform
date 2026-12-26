@@ -576,14 +576,16 @@ scope is restricted, and receives `[]` for an empty scope:
 
 ```php
 bouncer()->constrain($query, function ($query, array $userIds) {
-    $query->whereIn('activities.user_id', $userIds)
-        ->orWhereIn('activity_participants.user_id', $userIds);
+    $query->where(fn ($q) => $q
+        ->whereIn('activities.user_id', $userIds)
+        ->orWhereIn('activity_participants.user_id', $userIds));
 });
 ```
 
 `getAuthorizedUserIds()` stays public for `RecordAccessPolicy` and tests, but
 other code calls `constrain()`; `tests/Feature/Architecture/AuthorizedScopeGuardTest.php`
-forbids direct calls and manual `!== null` comparisons outside the helper and
+forbids direct calls to `getAuthorizedUserIds()` or `authorizedUserIds()` and
+inline `!== null` comparisons on those call expressions outside the helper and
 policy.
 
 ---
