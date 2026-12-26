@@ -1,4 +1,4 @@
-<!-- Context: guides/e2e-test-hooks.md | Priority: high | Version: 1.0 | Updated: 2026-12-22 -->
+<!-- Context: guides/e2e-test-hooks.md | Priority: high | Version: 1.1 | Updated: 2026-12-26 -->
 
 # E2E test hooks (`data-testid`)
 
@@ -44,15 +44,24 @@ Vue components expose an optional `testid` prop. The root receives `data-testid=
 - Mail: `mail.list`, `mail.toolbar`, `mail.search-box`, `mail.search`, `mail.grid`, `mail.row[data-record-id][data-subject]`, `mail.row-checkbox`, `mail.row.subject`, `mail.head-checkbox`, `mail.empty`, `mail.massbar`, `mail.mass-count`, `mail.mass-action`, `mail.pagination`, `mail.thread`, `mail.thread.list`, `mail.thread.item`, `mail.thread.time`, `mail.thread.body`, `mail.thread.bar`, `mail.thread.reply`, `mail.thread.reply-all`, `mail.thread.forward`, `mail.composer.modal`, `mail.composer`, `mail.composer.reply-to`, `mail.composer.cc`, `mail.composer.cc-toggle`, `mail.composer.bcc`, `mail.composer.bcc-toggle`, `mail.composer.subject`, `mail.composer.reply`, `mail.composer.draft`, `mail.composer.send`, `mail.links`, `mail.links.panel`, `mail.links.person.trigger`, `mail.links.lead.trigger`.
 - Shell: `header.logo`, `login.submit`, `page-header`, `page-layout`, `theme-toggle`, `profile-menu` (`.trigger`, `.panel`, `.account`, `.signout`), `flash.message[data-type]`, `notifications.*` (`.bell`, `.count`, `.panel`, `.title`, `.mark-all-read`, `.feed`, `.row`, `.unread-dot`, `.toasts`, `.toast`, `.toast.icon`, `.toast.dismiss`), `quick-add.trigger`, `quick-add.title`, `quick-add.tab.<name>`, `form.toggle.<field>`, `lookup.option`, `date-range.control`, `date-range.preset.<key>`, `dashboard.export`, `dashboard-card`, `users.create`, `settings.card`, `quote-items`, `quote-items.product.<index>` (plus `.trigger`, `.search`, `.option`), `page-header`.
 
+## Island mount contract
+
+`<x-sijilna-ui::island name="<name>">` renders `data-sijilna-island="<name>"` on the host. `mount()` in `packages/Sijilna/Ui/resources/js/ui.js` sets `data-mounted="true"` on the host after `app.mount(host)` succeeds and clears it on failure; every host mounted through `mountAll()` or the late-host observer gets it.
+
+- `data-requires-island="<island-name>"` marks a server-rendered control whose handler the named island binds on mount. `ui.js` disables it at boot until that host is mounted and enables it on mount; it stays disabled if the island never mounts. Render the control `disabled` in Blade as well so a click before the bundle runs is not lost. Example: the mail Compose button carries `data-requires-island="mail-inbox"`.
+- Tests wait on the mount state, never a clock: `waitForIsland(page, name)` waits for `[data-sijilna-island="<name>"][data-mounted="true"]`; `waitForAllIslands(page)` waits until every island host on the page is mounted. Both live in `packages/Webkul/Admin/tests/e2e-pw/utils/islands.ts`.
+- Converted callers: `pages/MailPage.ts` (`openComposer()`) and `tests/keyboard-audit.spec.ts` (`waitForDashboardReady`, `waitForKanbanBoard`).
+
 ## Selector lint
 
-`make e2e-selector-check` runs `node scripts/lint-e2e-selectors.mjs` over `packages/Webkul/Admin/tests/e2e-pw/{tests,pages}`. It fails on new or grown:
+`make e2e-selector-check` runs `node scripts/lint-e2e-selectors.mjs` over `packages/Webkul/Admin/tests/e2e-pw/{tests,pages}`, and scans `visual/` for fixed sleeps too. It fails on new or grown:
 
 - class/tag-class selectors (`div.row.grid`, `.t-datagrid`, `<tag>.<class>`),
 - XPath `@class` lookups,
 - nth-child / first-child / last-child pseudo selectors,
 - child combinators (`>`), `:text-is`/`:text`/`:text-matches`, `:has-text` and `.filter({ hasText })`,
-- `getByText` literal/regex locators.
+- `getByText` literal/regex locators,
+- fixed sleeps: `waitForTimeout(` anywhere under `tests/`, `pages/` or `visual/` (rule `fixed-sleep`). Wait on a real state instead (island mount, element visibility, response), or allowlist with a one-line reason.
 
 `getByRole`, `getByLabel`, `getByPlaceholder`, `getByTestId`, and contract attribute selectors (`[data-row-id]`, `[data-testid=...]`, `input[name=...]`, `[data-sijilna-island=...]`) are allowed. Inputs and labels that are API contracts (field `name`, `id`/`for` where the id is generated deterministically) are allowed; do not encode a random or token-prefixed id.
 

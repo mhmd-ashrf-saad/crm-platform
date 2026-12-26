@@ -93,6 +93,8 @@
                     type="button"
                     class="t-btn t-btn--primary"
                     data-mail-compose
+                    data-requires-island="mail-inbox"
+                    disabled
                 >
                     @lang('admin::app.mail.index.compose-mail-btn')
                 </button>

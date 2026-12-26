@@ -89,8 +89,9 @@ export class LeadPage extends CoreLocators {
         // await this.leadProductAddMoreButton.click();
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
-        await this.page.waitForTimeout(1000);
-        await this.page.getByTestId("lookup.option").first().click();
+        const productOption = this.page.getByTestId("lookup.option").first();
+        await expect(productOption).toBeVisible();
+        await productOption.click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
@@ -117,8 +118,9 @@ export class LeadPage extends CoreLocators {
              // await this.leadProductAddMoreButton.click();
         await this.leadProductSelect.click();
         await this.leadProductSearchInput.fill(leadData.product.name);
-        await this.page.waitForTimeout(1000);
-        await this.page.getByTestId("lookup.option").first().click();
+        const productOption = this.page.getByTestId("lookup.option").first();
+        await expect(productOption).toBeVisible();
+        await productOption.click();
         (await this.getElementByTypeAndName('button', "Save")).click();
         await this.searchInput.fill(leadData.title);
         await this.page.keyboard.press('Enter');
@@ -130,11 +132,9 @@ export class LeadPage extends CoreLocators {
 
     async deleteLead(leadData: LeadData) {
         await this.listViewButton.click();
-        await this.page.waitForTimeout(1000);
 
         await this.listViewLeadSearch.fill(leadData.title);
         await this.page.keyboard.press('Enter');
-        await this.page.waitForTimeout(1000);
 
         await this.deleteLeadButton.isVisible();
         await this.deleteLeadButton.click();
@@ -148,7 +148,6 @@ export class LeadPage extends CoreLocators {
         await this.navigateToLeadList();
         await this.searchInput.fill(title);
         await this.page.keyboard.press('Enter');
-        await this.page.waitForTimeout(1000);
 
         await (await this.getLeadByTitle(title)).first().click();
         await this.page.waitForLoadState('domcontentloaded');
