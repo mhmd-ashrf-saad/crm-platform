@@ -4,6 +4,42 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## **v2.2.8 (Upcoming)**
 
+* [feature] Added per-change fragment files under `changes/` and `scripts/assemble-changes.php` to fold them into `CHANGELOG.md` and the `Recorded core edits` table in `.agents/context/guides/rebrand-boundary.md` (`crm-7722.1`): parallel lanes write `changes/<bead>.md` bullets or `changes/<bead>.core.md` core-edit rows instead of editing either shared ledger, `make changes` assembles fragments and removes them, `make changes-check` validates them in CI without writing, and `AGENTS.md`, the `crm-package-development` skill and the workflow rules point at the new convention.
+
+* [test] Made the test environment hermetic: `phpunit.xml` now pins all 14 environment keys in both the `<env>` and `<server>` forms with `force="true"`, enforced by `tests/Feature/Architecture/PhpunitPinParityTest.php`; added a PHP 8.3 `php -l` sweep over tracked project PHP to CI and to `make php-lint` (Docker `php:8.3-cli`, falling back to local PHP with a version warning), plus `tests/Feature/Architecture/Php83SyntaxTest.php` to reject PHP 8.4-only unparenthesised new-expression dereferences (`->`, `?->`, `::`), and documented the parity rule and target in `.agents/context/guides/testing.md`.
+
+* [enhancement] Moved every authorized-user-id scope constraint behind one helper (`crm-7722.3`): `Webkul\Admin\Bouncer::constrain($query, $column, ?User $user = null)` owns the null, empty and ids contract (null adds no clause, an empty array still adds `whereIn` so every row is denied, ids filter by `whereIn`) and accepts a callback for multi-column predicates; the repository, reporting query, datagrid, calendar and controller call sites now use it while preserving RoleQuery's own-role visibility, PersonQuery's export-only custom attributes and the scoped search and lookup branches, the leads API index constrains through it with the token-authenticated user and the WhatsApp reply check asks `RecordAccessPolicy::allows()`, and `LeadController::view()` asks `RecordAccessPolicy`; `tests/Feature/Architecture/AuthorizedScopeGuardTest.php` token-scans `app/` and `packages/**/src` for direct `getAuthorizedUserIds()`/`authorizedUserIds()` calls and inline `!== null` comparisons outside the helper and policy, and `.github/skills/sijilna-authorization/SKILL.md` documents the contract.
+
+* [fixed] Confirm dialogs and drawers now expose dialog semantics with accessible names, trap keyboard focus, close on Escape, and return focus to the control that opened them (`crm-68gj`, `crm-d05o`).
+
+* [fixed] Inventory row Assign and location remove controls are native keyboard buttons with translated names, and the leads view-switcher links carry translated accessible labels (`crm-usyf`, `crm-cm5a`).
+
+* [fixed] Lead and contact tag islands now receive the detach action label their chip remove buttons read (`crm-d7g2`).
+
+* [enhancement] A shared focus-trap composable now drives the Ui kit modal, confirm, and side-panel surfaces (`crm-7722.4`).
+
+* [test] Added a Playwright axe-core accessibility gate over the Ui kit component fixture plus a data-free dialog keyboard spec, wired both into the Visual workflow, and un-pinned the five keyboard-audit e2e cases covering these fixes (`crm-7722.4`).
+
+* [fixed] The inventory assign-location drawer returns focus to the Add Warehouse trigger, or to the always-mounted inventory panel once the last unassigned warehouse is added, and every modal/drawer re-reads its accessible name from its current heading on open (`crm-7722.4`).
+
+* [fixed] Each Ui kit modal and confirm modal instance now gets its own title/message id (`crm-7722.4`).
+
+* [fixed] Escape inside the shared confirm, modal and drawer dialogs no longer closes a popover behind them, and their Tab traps now step through scrollable regions Chromium makes focusable instead of bouncing back to the first control (`crm-7722.4`).
+
+* [fixed] Removing an inventory location row in the assign-location drawer returns focus to the drawer's Add more control instead of dropping it to the page (`crm-7722.4`).
+
+* [test] The keyboard audit selects the Inventory activity tab by walking the tablist's arrows and resets keyboard start through the page body, so the inventory Assign case starts from a real document-start Tab position and the remove-location case reaches its control by Shift+Tab after adding a row (`crm-7722.4`).
+
+* [enhancement] Ui islands now publish `data-mounted="true"` after their Vue app mounts, and server-rendered controls marked `data-requires-island="<name>"` stay disabled until that island mounts — the mail Compose button waits for `mail-inbox` instead of racing its click handler (`crm-7722.5`).
+
+* [test] Added the `waitForIsland`/`waitForAllIslands` Playwright helpers, moved the mail compose and keyboard-audit dashboard/kanban waits onto the island mount contract, replaced both `LeadPage` fixed sleeps with a wait on the person-search response, added a data-free Playwright spec covering the mount contract's disabled, enabled and failed-mount branches to the component gate, and extended `make e2e-selector-check` with a `fixed-sleep` rule banning `waitForTimeout(` (`crm-7722.5`).
+
+* [enhancement] Added architecture checks for runtime `env()` calls outside configuration files and for static translation keys used outside the four Webkul catalogues, so every static key resolves in the English catalogue and every statically checkable architecture rule maps to a CI check.
+
+* [fixed] Breadcrumb labels and the Magic AI file-extraction error now reference existing English catalogue keys instead of missing ones, and the WhatsApp package manifest declares its Admin dependency so the package boundary check passes.
+
+* [test] Recorded the rule-to-check map in the agent workflow guide, including the deferred PHPStan/Larastan decision.
+
 * [test] Fixed a PHP 8.3 parse error in `tests/Feature/ConfigCacheSafeEnvTest.php`: `new AppServiceProvider($this->app)->boot()` now wraps the new-expression as `(new AppServiceProvider($this->app))->boot()`, since unparenthesized method calls on a new-expression only parsed from PHP 8.4 onward while CI runs PHP 8.3. A `php -l` sweep of all 1341 tracked PHP files under `php:8.3-cli` reported 0 failures. Verified: `./vendor/bin/pest tests/Feature/ConfigCacheSafeEnvTest.php --compact` 6 passed (11 assertions), exit 0; `./vendor/bin/pint --test` passed; `npm run build` exit 0.
 * [test] Fixed the full-suite-only failure in `tests/Feature/Settings/DataTransfer/DatabaseQueueImportTest.php`: the in-process `queue:work` call now passes `--memory=1024`, so the worker's 128 MB default no longer exits with `EXIT_MEMORY_LIMIT` (12) once Pest has accumulated over 128 MB across the suite. All assertions are unchanged. Verified: `php artisan test --compact tests/Feature/Settings/DataTransfer/DatabaseQueueImportTest.php` 3 passed; `flock /var/tmp/pi-scratch/crm-test.lock -c 'make test'` full suite 1028 passed (5564 assertions); `./vendor/bin/pint --test` and `npm run build` exit 0.
 
