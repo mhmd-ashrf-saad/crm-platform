@@ -161,5 +161,25 @@ jobs:
       - name: Checking Change Fragments
         run: php scripts/assemble-changes.php --check
 
+      - name: Checking PHP 8.3 Syntax
+        run: |
+          set -euo pipefail
+          failed=0
+          count=0
+          while IFS= read -r file; do
+            count=$((count + 1))
+            if ! php -l "$file" >/dev/null 2>&1; then
+              php -l "$file" >&2 || true
+              failed=1
+            fi
+          done < <(
+            git ls-files -- '*.php' \
+              | grep -Ev '^(vendor|node_modules|storage)/' || true
+          )
+          php_version=$(php -r 'echo PHP_VERSION;')
+          echo "php -l checked $count file(s) with PHP $php_version"
+          echo "php-lint: failed=$failed"
+          exit "$failed"
+
       - name: Running Pest Test
         run: vendor/bin/pest --parallel --colors=always
