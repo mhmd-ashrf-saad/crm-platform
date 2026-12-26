@@ -95,6 +95,7 @@ const Harness = {
     setup() {
         const first = ref(false);
         const second = ref(false);
+        const scroll = ref(false);
         const confirmOne = ref(false);
         const confirmTwo = ref(false);
         const side = ref(false);
@@ -104,6 +105,7 @@ const Harness = {
         return () => h('div', { id: 'harness' }, [
             button('open-first', 'Open first dialog', () => { first.value = true; }),
             button('open-second', 'Open second dialog', () => { second.value = true; }),
+            button('open-scroll', 'Open scroll dialog', () => { scroll.value = true; }),
             button('open-confirm', 'Open confirm', () => { confirmOne.value = true; }),
             button('open-confirm-two', 'Open second confirm', () => { confirmTwo.value = true; }),
             button('open-side', 'Open side panel', () => { side.value = true; }),
@@ -125,6 +127,22 @@ const Harness = {
                 testid: 'harness.second',
             }, {
                 default: () => h('p', 'Second body'),
+            }),
+            h(UiModal, {
+                modelValue: scroll.value,
+                'onUpdate:modelValue': (value) => { scroll.value = value; },
+                title: 'Scroll dialog',
+                testid: 'harness.scroll',
+            }, {
+                default: () => [
+                    h('div', { id: 'scroll-region', style: 'max-height: 40px; overflow-y: auto;' }, [
+                        h('div', { style: 'height: 200px;' }, 'Scrollable body'),
+                    ]),
+                    h('button', { id: 'scroll-apply', type: 'button' }, 'Apply scroll'),
+                    h('div', { id: 'scroll-tail', style: 'max-height: 40px; overflow-y: auto;' }, [
+                        h('div', { style: 'height: 200px;' }, 'Scrollable footer'),
+                    ]),
+                ],
             }),
             h(UiConfirmModal, {
                 modelValue: confirmOne.value,
@@ -243,6 +261,50 @@ test.describe("accessibility — Ui kit dialog keyboard behaviour", () => {
 
             await expect(page.getByRole("dialog")).toHaveCount(0);
             await expect(page.locator("#open-first")).toBeFocused();
+        } finally {
+            await context.close();
+        }
+    });
+
+    test("UiModal tabs through scrollable regions and still wraps at the dialog edge", async ({
+        browser,
+    }) => {
+        const { context, page } = await openHarness(browser);
+
+        try {
+            await page.locator("#open-scroll").focus();
+            await page.keyboard.press("Enter");
+
+            await expect(page.getByRole("dialog", { name: "Scroll dialog" })).toBeVisible();
+            await expect.poll(() => focusInsideDialog(page)).toBe(true);
+
+            let reached = false;
+
+            for (let index = 0; index < 8; index++) {
+                await page.keyboard.press("Tab");
+
+                if (await page.locator("#scroll-apply").evaluate((el) => el === document.activeElement)) {
+                    reached = true;
+                    break;
+                }
+
+                expect(await focusInsideDialog(page), `Tab stop ${ index } stays inside the dialog`).toBe(true);
+            }
+
+            expect(reached, "Tab reaches the control after the scrollable region").toBe(true);
+
+            await page.keyboard.press("Tab");
+
+            expect(
+                await page.locator("#scroll-tail").evaluate((el) => el === document.activeElement),
+                "Tab reaches the scrollable region after the control"
+            ).toBe(true);
+
+            for (let index = 0; index < 6; index++) {
+                await page.keyboard.press("Tab");
+
+                expect(await focusInsideDialog(page), `Tab stop after the trailing region ${ index } stays inside the dialog`).toBe(true);
+            }
         } finally {
             await context.close();
         }

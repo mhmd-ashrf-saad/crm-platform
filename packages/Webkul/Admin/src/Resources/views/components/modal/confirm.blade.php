@@ -124,6 +124,39 @@
                     (focusable[0] || this.$refs.panel)?.focus();
                 },
 
+                tabbableElements() {
+                    const panel = this.$refs.panel;
+
+                    if (! panel) {
+                        return [];
+                    }
+
+                    const items = new Set(this.focusableElements());
+
+                    // Chromium tabs onto a scrollable region with no focusable child; the trap must count it.
+                    for (const element of panel.querySelectorAll('*')) {
+                        if (element.getAttribute('aria-hidden') === 'true' || element.getAttribute('tabindex') === '-1') {
+                            continue;
+                        }
+
+                        if (! element.getClientRects().length || element.querySelector('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')) {
+                            continue;
+                        }
+
+                        const styles = getComputedStyle(element);
+
+                        if (! /(auto|scroll)/.test(styles.overflowX + ' ' + styles.overflowY)) {
+                            continue;
+                        }
+
+                        if (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1) {
+                            items.add(element);
+                        }
+                    }
+
+                    return [...items].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+                },
+
                 onKeydown(event) {
                     if (! this.isOpen) {
                         return;
@@ -131,6 +164,7 @@
 
                     if (event.key === 'Escape') {
                         event.preventDefault();
+                        event.stopPropagation();
                         this.disagree();
 
                         return;
@@ -140,7 +174,7 @@
                         return;
                     }
 
-                    const focusable = this.focusableElements();
+                    const focusable = this.tabbableElements();
 
                     if (! focusable.length) {
                         event.preventDefault();
@@ -158,7 +192,7 @@
                     } else if (! event.shiftKey && document.activeElement === last) {
                         event.preventDefault();
                         first.focus();
-                    } else if (! focusable.includes(document.activeElement)) {
+                    } else if (! this.$refs.panel?.contains(document.activeElement)) {
                         event.preventDefault();
                         first.focus();
                     }

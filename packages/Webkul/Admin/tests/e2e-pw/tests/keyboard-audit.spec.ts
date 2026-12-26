@@ -334,6 +334,19 @@ async function waitForKanbanBoard(page: Page): Promise<void> {
 async function resetKeyboardStart(page: Page): Promise<void> {
     await page.evaluate(() => {
         (document.activeElement as HTMLElement | null)?.blur();
+
+        // Blurring keeps Chromium's focus starting point on the old element; focusing the body resets it to the top.
+        document.body.setAttribute("tabindex", "-1");
+        document.body.focus();
+        document.body.removeAttribute("tabindex");
+    });
+}
+
+function inventoryPanelVisible(page: Page): Promise<boolean> {
+    return page.evaluate(() => {
+        const panel = document.querySelector('[data-activity-panel="inventory"]');
+
+        return !! panel && ! panel.hasAttribute("hidden") && panel.getBoundingClientRect().height > 0;
     });
 }
 
@@ -343,16 +356,14 @@ async function openInventoryPanel(page: Page): Promise<Stop> {
 
     const dir = await direction(page);
     const forward = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const tabCount = await page.getByRole("tab").count();
 
-    for (let index = 0; index < 4; index++) {
+    // The tab that holds the roving tab stop is the selected one, so walk arrows until Inventory is selected.
+    for (let index = 0; index < tabCount && ! (await inventoryPanelVisible(page)); index++) {
         await page.keyboard.press(forward);
     }
 
-    await expect.poll(() => page.evaluate(() => {
-        const panel = document.querySelector('[data-activity-panel="inventory"]');
-
-        return !! panel && ! panel.hasAttribute("hidden") && panel.getBoundingClientRect().height > 0;
-    })).toBe(true);
+    await expect.poll(() => inventoryPanelVisible(page)).toBe(true);
 
     return asStop(await snapshot(page));
 }

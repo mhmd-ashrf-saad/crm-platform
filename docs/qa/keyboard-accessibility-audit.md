@@ -78,7 +78,13 @@ fixes those findings and un-pins all five, so the spec now declares 25 cases
 with none skipped (it adds a focused last-warehouse focus-return case that
 adds each warehouse from the Add Warehouse menu and closes the drawer with
 Escape in a single page load, so the final close exercises the inventory-panel
-fallback). The existing `crm-w9i4` contract spec
+fallback). The branch rerun on scratch database `sijilna_p4_e2e`,
+`http://127.0.0.1:8079`, `E2E_UI_LOCALE=ar` reported **25 passed, 0 skipped**;
+the confirm dialog consumes Escape so the pending confirm keeps the tags
+popover open, the inventory Assign control and drawer location remove control
+are reached by Tab from the start of the document, the drawer trap steps
+through Chromium-focusable scrollable regions, and removing a location row
+returns focus to Add more. The existing `crm-w9i4` contract spec
 `packages/Webkul/Admin/tests/e2e-pw/tests/dropdown-keyboard.spec.ts` was also
 rerun against the same scratch instance with its English locale pin: **5 passed**. No product code changed
 in this audit; the only changes are the new spec, the seeding helpers it calls,

@@ -33,6 +33,35 @@ export function focusableWithin(container) {
         .filter((element) => element.getClientRects().length > 0);
 }
 
+// Chromium tabs onto a scrollable region with no focusable child; the trap must count it.
+function scrollableWithin(container) {
+    return Array.from(container.querySelectorAll('*'))
+        .filter((element) => element.getAttribute('aria-hidden') !== 'true')
+        .filter((element) => element.getAttribute('tabindex') !== '-1')
+        .filter((element) => element.getClientRects().length > 0)
+        .filter((element) => ! element.querySelector(FOCUSABLE_SELECTOR))
+        .filter((element) => {
+            const styles = getComputedStyle(element);
+
+            return /(auto|scroll)/.test(styles.overflowX + ' ' + styles.overflowY)
+                && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+        });
+}
+
+function tabbableWithin(container) {
+    if (! container) {
+        return [];
+    }
+
+    const items = new Set(focusableWithin(container));
+
+    for (const scrollable of scrollableWithin(container)) {
+        items.add(scrollable);
+    }
+
+    return Array.from(items).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+}
+
 export function useFocusTrap({ container, active, onEscape = null, initialFocus = null, returnFocus = null }) {
     let opener = null;
     let engaged = false;
@@ -81,7 +110,7 @@ export function useFocusTrap({ container, active, onEscape = null, initialFocus 
             return;
         }
 
-        const items = focusableWithin(root);
+        const items = tabbableWithin(root);
 
         if (! items.length) {
             event.preventDefault();

@@ -242,6 +242,7 @@
             <!-- Add more button for location -->
             <button
                 type="button"
+                ref="addMoreButton"
                 class="flex max-w-max items-center gap-2 text-brandColor"
                 @click="addLocation"
             >
@@ -458,6 +459,11 @@
                     if (index !== -1) {
                         this.warehouseLocations.splice(index, 1);
                     }
+
+                    // The removed row held focus; return it to the drawer's next action.
+                    this.$nextTick(() => {
+                        this.$refs.addMoreButton?.focus();
+                    });
                 },
             },
         });
