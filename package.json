@@ -8,7 +8,8 @@
     "vr:compare": "cd packages/Webkul/Admin && npx playwright test --config=tests/e2e-pw/playwright.visual.config.ts",
     "vr:coverage": "node packages/Webkul/Admin/tests/e2e-pw/visual/check-coverage.mjs",
     "vr:components:baseline": "cd packages/Webkul/Admin && npx playwright test --config=tests/e2e-pw/playwright.components.config.ts --update-snapshots",
-    "vr:components": "cd packages/Webkul/Admin && npx playwright test --config=tests/e2e-pw/playwright.components.config.ts"
+    "vr:components": "cd packages/Webkul/Admin && npx playwright test --config=tests/e2e-pw/playwright.components.config.ts",
+    "axe:components": "cd packages/Webkul/Admin && npx playwright test --config=tests/e2e-pw/playwright.axe.config.ts"
   },
   "devDependencies": {
     "@fast-csv/format": "^5.0.7",

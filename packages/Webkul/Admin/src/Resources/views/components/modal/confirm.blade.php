@@ -37,12 +37,27 @@
                     v-if="isOpen"
                 >
                     <div class="flex min-h-full items-end justify-center p-5 sm:items-center sm:p-0">
-                        <div class="box-shadow absolute left-1/2 top-1/2 z-[999] w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white dark:bg-gray-900 max-md:w-[90%]">
-                            <div class="flex items-center justify-between gap-2.5 border-b px-4 py-3 text-lg font-bold text-gray-800 dark:border-gray-800 dark:text-white">
+                        <div
+                            ref="panel"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="v-modal-confirm-title"
+                            aria-describedby="v-modal-confirm-message"
+                            tabindex="-1"
+                            @keydown="onKeydown"
+                            class="box-shadow absolute left-1/2 top-1/2 z-[999] w-full max-w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white dark:bg-gray-900 max-md:w-[90%]"
+                        >
+                            <div
+                                id="v-modal-confirm-title"
+                                class="flex items-center justify-between gap-2.5 border-b px-4 py-3 text-lg font-bold text-gray-800 dark:border-gray-800 dark:text-white"
+                            >
                                 @{{ title }}
                             </div>
 
-                            <div class="px-4 py-3 text-start text-gray-600 dark:text-gray-300">
+                            <div
+                                id="v-modal-confirm-message"
+                                class="px-4 py-3 text-start text-gray-600 dark:text-gray-300"
+                            >
                                 @{{ message }}
                             </div>
 
@@ -82,6 +97,8 @@
                     agreeCallback: null,
 
                     disagreeCallback: null,
+
+                    returnFocusTo: null,
                 };
             },
 
@@ -90,6 +107,63 @@
             },
 
             methods: {
+                focusableElements() {
+                    const panel = this.$refs.panel;
+
+                    if (! panel) {
+                        return [];
+                    }
+
+                    return [...panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+                        .filter((element) => element.getClientRects().length);
+                },
+
+                focusFirstElement() {
+                    const focusable = this.focusableElements();
+
+                    (focusable[0] || this.$refs.panel)?.focus();
+                },
+
+                onKeydown(event) {
+                    if (! this.isOpen) {
+                        return;
+                    }
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        this.disagree();
+
+                        return;
+                    }
+
+                    if (event.key !== 'Tab') {
+                        return;
+                    }
+
+                    const focusable = this.focusableElements();
+
+                    if (! focusable.length) {
+                        event.preventDefault();
+                        this.$refs.panel?.focus();
+
+                        return;
+                    }
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (! event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    } else if (! focusable.includes(document.activeElement)) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                },
+
                 open({
                     title = "@lang('admin::app.components.modal.confirm.title')",
                     message = "@lang('admin::app.components.modal.confirm.message')",
@@ -100,6 +174,8 @@
                     agree = () => {},
                     disagree = () => {},
                 }) {
+                    this.returnFocusTo = document.activeElement;
+
                     this.isOpen = true;
 
                     document.body.style.overflow = 'hidden';
@@ -113,22 +189,44 @@
                     this.agreeCallback = agree;
 
                     this.disagreeCallback = disagree;
+
+                    this.$nextTick(() => this.focusFirstElement());
+                },
+
+                close() {
+                    this.isOpen = false;
+
+                    document.body.style.overflow = 'auto';
+
+                    const trigger = this.returnFocusTo;
+
+                    this.returnFocusTo = null;
+
+                    if (trigger && document.contains(trigger)) {
+                        trigger.focus();
+                    }
                 },
 
                 disagree() {
-                    this.isOpen = false;
+                    const callback = this.disagreeCallback;
 
-                    document.body.style.overflow = 'auto';
+                    this.disagreeCallback = null;
+                    this.agreeCallback = null;
 
-                    this.disagreeCallback();
+                    this.close();
+
+                    callback?.();
                 },
 
                 agree() {
-                    this.isOpen = false;
+                    const callback = this.agreeCallback;
 
-                    document.body.style.overflow = 'auto';
+                    this.agreeCallback = null;
+                    this.disagreeCallback = null;
 
-                    this.agreeCallback();
+                    this.close();
+
+                    callback?.();
                 },
 
                 registerGlobalEvents() {

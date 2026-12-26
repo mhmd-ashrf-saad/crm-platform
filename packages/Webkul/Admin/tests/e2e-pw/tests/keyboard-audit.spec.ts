@@ -608,7 +608,7 @@ test.describe("keyboard-only accessibility audit", () => {
         assertReadingOrder(stops, dir, "leads table");
     });
 
-    test.fixme("finding KB-04: leads view switcher link has an accessible name", async ({ adminPage }) => {
+    test("finding KB-04: leads view switcher link has an accessible name", async ({ adminPage }) => {
         test.setTimeout(120 * 1000);
 
         await openAdmin(adminPage, "admin/leads?view_type=table");
@@ -932,7 +932,7 @@ test.describe("keyboard-only accessibility audit", () => {
         })).toBe(true);
     });
 
-    test.fixme("finding KB-02: product inventory drawer returns focus to the Add Warehouse trigger on Escape", async ({
+    test("finding KB-02: product inventory drawer returns focus to the Add Warehouse trigger on Escape", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -949,7 +949,7 @@ test.describe("keyboard-only accessibility audit", () => {
         expect(focused.accessibleName).toBe(addWarehouse.accessibleName);
     });
 
-    test.fixme("finding KB-03a: product inventory row Assign control is reachable from the keyboard", async ({
+    test("finding KB-03a: product inventory row Assign control is reachable from the keyboard", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -994,7 +994,7 @@ test.describe("keyboard-only accessibility audit", () => {
         await expect.poll(() => hasOpenModal(adminPage)).toBe(true);
     });
 
-    test.fixme("finding KB-03b: product inventory location remove control is reachable from the keyboard", async ({
+    test("finding KB-03b: product inventory location remove control is reachable from the keyboard", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);
@@ -1260,7 +1260,7 @@ test.describe("keyboard-only accessibility audit", () => {
         await expect.poll(() => confirmIsVisible(adminPage)).toBe(true);
     });
 
-    test.fixme("finding KB-01: confirm modal exposes dialog semantics, traps focus, closes on Escape, and returns focus", async ({
+    test("finding KB-01: confirm modal exposes dialog semantics, traps focus, closes on Escape, and returns focus", async ({
         adminPage,
     }) => {
         test.setTimeout(120 * 1000);

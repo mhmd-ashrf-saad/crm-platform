@@ -65,12 +65,13 @@
                                     </x-admin::table.td>
 
                                     <x-admin::table.td>
-                                        <div
-                                            @click="selectWarehouse(warehouse)"
+                                        <button
+                                            type="button"
+                                            @click="selectWarehouse(warehouse, $event.currentTarget)"
                                             class="cursor-pointer text-brandColor"
                                         >
                                             @lang('admin::app.products.view.inventory.assign')
-                                        </div>
+                                        </button>
                                     </x-admin::table.td>
                                 </x-admin::table.tbody.tr>
 
@@ -112,6 +113,7 @@
                         <x-slot:toggle>
                             <button
                                 type="button"
+                                ref="addWarehouseButton"
                                 class="flex max-w-max items-center gap-2 text-brandColor"
                             >
                                 <i class="icon-add text-md !text-brandColor"></i>
@@ -306,10 +308,13 @@
             </x-admin::table.td>
 
             <x-admin::table.td class="!px-2 !py-[22px]">
-                <i
+                <button
+                    type="button"
                     @click="remove"
                     class="icon-delete cursor-pointer text-2xl"
-                ></i>
+                    aria-label="@lang('admin::app.products.view.inventory.remove-location')"
+                    title="@lang('admin::app.products.view.inventory.remove-location')"
+                ></button>
             </x-admin::table.td>
         </x-admin::table.tbody.tr>
     </script>
@@ -375,16 +380,14 @@
 
                     this.productWarehouses.push(warehouse);
 
-                    this.selectWarehouse(warehouse);
-
-                    this.$refs.assignLocationDrawer.open();
+                    this.selectWarehouse(warehouse, this.$refs.addWarehouseButton);
                 },
 
-                selectWarehouse(warehouse) {
+                selectWarehouse(warehouse, opener = null) {
                     this.selectedWarehouse = warehouse;
 
                     setTimeout(() => {
-                        this.$refs.assignLocationDrawer.open();
+                        this.$refs.assignLocationDrawer.open(opener);
                     }, 0);
                 },
 
@@ -464,7 +467,7 @@
 
             computed: {
                 src() {
-                    return '{{ route('admin.settings.locations.search') }}';
+                    return "{{ route('admin.settings.locations.search') }}";
                 },
 
                 params() {

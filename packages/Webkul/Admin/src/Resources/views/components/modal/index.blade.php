@@ -140,6 +140,7 @@
                             ref="panel"
                             role="dialog"
                             aria-modal="true"
+                            :aria-label="dialogLabel || undefined"
                             tabindex="-1"
                             class="box-shadow z-[999] flex max-h-[80vh] w-full flex-col overflow-hidden rounded-lg bg-white dark:bg-gray-900 sm:absolute"
                             :class="[finalPositionClass, sizeClass]"
@@ -186,6 +187,8 @@
                     isOpen: this.isActive,
 
                     returnFocusTo: null,
+
+                    dialogLabel: '',
 
                     isMobile: window.innerWidth < 640,
                 };
@@ -280,6 +283,12 @@
                 },
 
                 focusFirstElement() {
+                    if (this.$refs.panel && ! this.dialogLabel) {
+                        const label = this.$refs.panel.querySelector('h1, h2, h3, h4, p');
+
+                        this.dialogLabel = label?.textContent?.trim() || '';
+                    }
+
                     const focusable = this.focusableElements();
 
                     (focusable[0] || this.$refs.panel)?.focus();

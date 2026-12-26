@@ -24,6 +24,7 @@
                 'addNew' => trans('admin::app.leads.view.tags.add-new'),
                 'noResults' => trans('admin::app.leads.view.tags.no-results'),
                 'attached' => trans('admin::app.leads.view.tags.attached'),
+                'detach' => trans('admin::app.leads.view.tags.detach'),
                 'detached' => trans('admin::app.leads.view.tags.detached'),
                 'empty' => trans('admin::app.leads.view.tags.empty'),
             ],

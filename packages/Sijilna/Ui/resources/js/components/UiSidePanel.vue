@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
+import { useFocusTrap } from '../lib/useFocusTrap';
 import UiGlyph from './UiGlyph.vue';
 
 /* Side panel with two contracts: the inline sticky aside (default, used by
@@ -38,7 +39,6 @@ function initialWidth() {
 
 const panel = ref(null);
 const widthPx = ref(initialWidth());
-let trigger = null;
 
 const panelStyle = computed(() => {
     if (isDrawer.value) {
@@ -52,71 +52,16 @@ const panelStyle = computed(() => {
     return { '--si-side-panel-width': typeof props.width === 'number' ? `${props.width}px` : props.width };
 });
 
-watch(
-    () => props.open,
-    (isOpen) => {
-        if (! isDrawer.value) {
-            return;
-        }
-
-        if (isOpen) {
-            trigger = document.activeElement;
-            nextTick(() => {
-                const first = panel.value?.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-                (first || panel.value)?.focus();
-            });
-        } else if (trigger && typeof trigger.focus === 'function') {
-            trigger.focus();
-        }
-    }
-);
-
 function close() {
     emit('update:open', false);
     emit('close');
 }
 
-function focusable() {
-    if (! panel.value) {
-        return [];
-    }
-
-    return Array.from(
-        panel.value.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter((el) => ! el.disabled && el.offsetParent !== null);
-}
-
-function onKeydown(event) {
-    if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-
-        return;
-    }
-
-    if (event.key !== 'Tab') {
-        return;
-    }
-
-    const items = focusable();
-
-    if (! items.length) {
-        event.preventDefault();
-
-        return;
-    }
-
-    const first = items[0];
-    const last = items[items.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-    } else if (! event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-    }
-}
+useFocusTrap({
+    container: panel,
+    active: () => isDrawer.value && Boolean(props.open),
+    onEscape: close,
+});
 
 function startResize(event) {
     const startX = event.clientX;
@@ -137,12 +82,6 @@ function startResize(event) {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', stop, { once: true });
 }
-
-onBeforeUnmount(() => {
-    if (trigger && typeof trigger.focus === 'function') {
-        trigger.focus();
-    }
-});
 </script>
 
 <template>
@@ -157,10 +96,9 @@ onBeforeUnmount(() => {
                     class="t-side-panel t-side-panel--open"
                     role="dialog"
                     aria-modal="true"
-                    :aria-label="title"
+                    :aria-label="title || labels.title || 'Side panel'"
                     :style="panelStyle"
                     tabindex="-1"
-                    @keydown="onKeydown"
                 >
                     <div
                         class="t-side-panel__resize"

@@ -80,7 +80,7 @@
     >
         <div>
             <!-- Toggler -->
-            <div @click="open">
+            <div @click="open()">
                 <slot name="toggle">
                 </slot>
             </div>
@@ -117,6 +117,7 @@
                     ref="panel"
                     role="dialog"
                     aria-modal="true"
+                    :aria-label="dialogLabel || undefined"
                     tabindex="-1"
                     @keydown="onKeydown"
                     class="fixed z-[10003] m-3 rounded-lg bg-white dark:bg-gray-900 max-sm:!w-[calc(100%-24px)]"
@@ -177,6 +178,10 @@
                     isOpen: this.isActive,
 
                     returnFocusTo: null,
+
+                    pendingReturnFocus: null,
+
+                    dialogLabel: '',
                 };
             },
 
@@ -195,7 +200,9 @@
 
                 isOpen(newVal) {
                     if (newVal) {
-                        this.returnFocusTo = document.activeElement;
+                        this.returnFocusTo = this.pendingReturnFocus || document.activeElement;
+
+                        this.pendingReturnFocus = null;
 
                         this.$nextTick(() => this.focusFirstElement());
                     } else {
@@ -241,6 +248,12 @@
                 },
 
                 focusFirstElement() {
+                    if (this.$refs.panel && ! this.dialogLabel) {
+                        const label = this.$refs.panel.querySelector('h1, h2, h3, h4, p');
+
+                        this.dialogLabel = label?.textContent?.trim() || '';
+                    }
+
                     const focusable = this.focusableElements();
 
                     (focusable[0] || this.$refs.panel)?.focus();
@@ -303,7 +316,11 @@
                     this.$emit('toggle', { isActive: this.isOpen });
                 },
 
-                open() {
+                open(returnFocusTo = null) {
+                    if (returnFocusTo instanceof HTMLElement) {
+                        this.pendingReturnFocus = returnFocusTo;
+                    }
+
                     this.isOpen = true;
 
                     document.body.style.overflow = 'hidden';

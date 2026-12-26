@@ -72,19 +72,21 @@
             <a
                 class="flex"
                 href="{{ route('admin.leads.index') }}"
+                aria-label="@lang('admin::app.leads.index.kanban.kanban-view')"
             >
-                <span class="icon-kanban p-2 text-2xl"></span>
+                <span class="icon-kanban p-2 text-2xl" aria-hidden="true"></span>
             </a>
 
-            <span class="icon-list rounded-md bg-gray-100 p-2 text-2xl dark:bg-gray-950"></span>
+            <span class="icon-list rounded-md bg-gray-100 p-2 text-2xl dark:bg-gray-950" aria-hidden="true"></span>
         @else
-            <span class="icon-kanban rounded-md bg-white p-2 text-2xl dark:bg-gray-900"></span>
+            <span class="icon-kanban rounded-md bg-white p-2 text-2xl dark:bg-gray-900" aria-hidden="true"></span>
 
             <a
                 href="{{ route('admin.leads.index', ['view_type' => 'table']) }}"
                 class="flex"
+                aria-label="@lang('admin::app.leads.index.kanban.table-view')"
             >
-                <span class="icon-list p-2 text-2xl"></span>
+                <span class="icon-list p-2 text-2xl" aria-hidden="true"></span>
             </a>
         @endif
 
