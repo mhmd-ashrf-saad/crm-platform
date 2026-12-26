@@ -52,7 +52,7 @@ records both.
 
 ## Recorded core edits
 
-Every core upstream file this tree changes on purpose is listed here; merge debt is no longer a reason to refuse one, recording it still is.
+Every core upstream file this tree changes on purpose is listed here; merge debt is no longer a reason to refuse one, recording it still is. New entries arrive as `changes/<bead>.core.md` fragments, which `make changes` folds into this table.
 
 | File | Change | Why it could not be an override |
 | ---- | ------ | ------------------------------- |

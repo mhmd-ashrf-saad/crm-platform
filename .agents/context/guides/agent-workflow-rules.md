@@ -54,8 +54,9 @@ Use `bd` for durable project work, not markdown TODO files. Do not use
 - **Never** edit a core file by accident. The never-modify rule was retired on
   2026-11-01 and the `upstream` remote on 2026-12-19, so no upstream merge
   constrains design — a deliberate edit under `packages/Webkul/**` is allowed:
-  prefer overrides for branding, and record the edit in
-  [rebrand-boundary.md](rebrand-boundary.md).
+  prefer overrides for branding, and record the edit as a
+  `changes/<bead>.core.md` fragment folded into
+  [rebrand-boundary.md](rebrand-boundary.md) by `make changes`.
 - **Never** commit `.env` or any credential. A credential has already been
   hardcoded in a committable script once.
 - **Never** use `pkill -f 'php artisan serve'`; it is unanchored and killed the

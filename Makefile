@@ -77,7 +77,7 @@ LOG ?= storage/logs/serve.log
 # operator can actually receive it, and a hardcoded address would prove nothing.
 MAIL_TO ?=
 
-.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic e2e-selector-check tokens tokens-check admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
+.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic changes changes-check e2e-selector-check tokens tokens-check admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
 
 help: ## List the make targets (default target)
 	@printf '\nSijilna CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
@@ -295,6 +295,12 @@ lint-check: ## Check PHP formatting with Pint without changing files
 
 lint-arabic: ## Check Arabic strings against the terminology glossary (scripts/check-arabic-glossary.php)
 	@cd '$(ROOT)' && php scripts/check-arabic-glossary.php
+
+changes: ## Fold changes/*.md fragments into CHANGELOG.md and the rebrand-boundary core-edit table
+	@cd '$(ROOT)' && php scripts/assemble-changes.php
+
+changes-check: ## Validate changes/*.md fragments without writing (CI check)
+	@cd '$(ROOT)' && php scripts/assemble-changes.php --check
 
 e2e-selector-check: ## Check Playwright selectors against the data-testid contract (scripts/lint-e2e-selectors.mjs)
 	@cd '$(ROOT)' && node scripts/lint-e2e-selectors.mjs

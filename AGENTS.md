@@ -42,7 +42,8 @@ skill content here — keep details in the skills.
   2026-12-19, so no upstream merge constrains design. Branding still prefers an
   override under `packages/Sijilna/`; a targeted edit under `packages/Webkul/`
   is allowed when it is deliberate and recorded in
-  `.agents/context/guides/rebrand-boundary.md`.
+  `.agents/context/guides/rebrand-boundary.md` via a `changes/<bead>.core.md`
+  fragment.
 - **All schema changes go through migrations** — never edit the database directly.
 - **Follow the existing module layout** (Providers, Models, Contracts,
   Repositories, Http/Controllers, Routes, Database/Migrations, Resources/views,
@@ -53,10 +54,12 @@ skill content here — keep details in the skills.
   **only if** it also has `Resources/views/`. Every view-less package keeps its
   strings in the Admin package under `admin::app.*` — no lang directory, no
   `loadTranslationsFrom()`. See the `crm-package-development` skill.
-- **Every fix and feature updates `CHANGELOG.md`** in the same change, under the
-  topmost unreleased version heading. Never invent a `#PR` number and never bump
-  `SIJILNA_VERSION` outside a release commit. See the `crm-package-development`
-  skill for the entry format and tags.
+- **Every fix and feature adds `changes/<bead>.md`** in the same change,
+  instead of editing `CHANGELOG.md`; `make changes` folds the fragment under
+  the topmost unreleased version heading. Never invent a `#PR` number and never
+  bump `SIJILNA_VERSION` outside a release commit. Core edits are recorded as
+  `changes/<bead>.core.md` fragments; see [changes/README.md](changes/README.md)
+  and the `crm-package-development` skill for the entry format and tags.
 - **Preserve backward compatibility** so the CRM stays upgrade-safe.
 
 ---
@@ -262,7 +265,8 @@ one. See `scripts/README.md` for the full runbook.
   when it is deliberate; branding still prefers a whole-file view override in
   `packages/Sijilna/Brand/resources/views/**` prepended by
   `BrandingServiceProvider`'s view namespace, and every core edit goes on the
-  record in `.agents/context/guides/rebrand-boundary.md`.
+  record in `.agents/context/guides/rebrand-boundary.md` as a
+  `changes/<bead>.core.md` fragment.
 - **Never commit `.env` or any credential.** `.env` is gitignored; a hardcoded
   credential in a committable script was already found and removed once. If a
   default is convenient, that is the reason it is forbidden.

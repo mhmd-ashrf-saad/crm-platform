@@ -1,6 +1,6 @@
 ---
 name: crm-package-development
-description: Use when creating a new Sijilna package or module, extending CRM functionality via a package, or adding custom business logic without modifying core files. Also use for any translation work — adding or moving lang files, adding a locale, or deciding whether a package gets its own Resources/lang directory — and whenever a fix or feature needs a CHANGELOG.md entry. Covers Laravel package structure, service providers, migrations, models, repositories, routes, controllers, views, localization, changelog entries, config, ACL, and menus.
+description: Use when creating a new Sijilna package or module, extending CRM functionality via a package, or adding custom business logic without modifying core files. Also use for any translation work — adding or moving lang files, adding a locale, or deciding whether a package gets its own Resources/lang directory — and whenever a fix or feature needs a change fragment in changes/. Covers Laravel package structure, service providers, migrations, models, repositories, routes, controllers, views, localization, changelog fragments, config, ACL, and menus.
 ---
 
 # Skill: CRM Package Development (Sijilna)
@@ -17,7 +17,8 @@ Activate this skill when the user wants to:
 - Extend CRM functionality via a package
 - Add custom business logic without modifying core files
 - Add, move, or delete translation (lang) files, or add a new locale
-- Fix a bug or ship a feature — the change needs a `CHANGELOG.md` entry
+- Fix a bug or ship a feature — the change needs a `changes/<bead>.md` fragment (folded into `CHANGELOG.md` at release)
+- Record a deliberate core edit — add a `changes/<bead>.core.md` row for the recorded core edits table
 
 ---
 
@@ -162,10 +163,14 @@ A key that resolves to its own name (`admin::app.foo.bar`) is missing.
 
 ### The rule
 
-**Every bug fix and every feature gets a `CHANGELOG.md` entry, in the same
-change.** Do not leave it for someone else and do not treat it as optional
-follow-up work — a fix that is not in the changelog is invisible to the release
-notes.
+**Every bug fix and every feature gets a `changes/<bead>.md` fragment, in the
+same change; never edit `CHANGELOG.md` directly.** Do not leave it for someone
+else and do not treat it as optional follow-up work — a fix that is not in the
+changelog is invisible to the release notes. `make changes` folds the fragments
+into `CHANGELOG.md` and removes them, and `make changes-check` validates them
+in CI without writing. A deliberate core edit is recorded as a
+`changes/<bead>.core.md` row, folded into the recorded core edits table in
+`.agents/context/guides/rebrand-boundary.md`.
 
 Add an entry when the change is user-visible or operator-visible: a bug fix, a
 new feature, an enhancement, a security fix, a configuration option, or a
@@ -174,19 +179,20 @@ no observable effect at all — a typo in a code comment, a pure test refactor.
 
 ### Format
 
-Entries live at the top of [CHANGELOG.md](../../../CHANGELOG.md), newest version
-first, and use exactly this shape:
+The fragment is a file at [changes/](../../../changes/README.md): one or more
+CHANGELOG bullets, one per line, in the shape `CHANGELOG.md` uses:
 
 ```markdown
-## **v2.2.5 (Upcoming)**
-
-* #2601[fixed] Fixed lead value not saved when the currency is changed.
-
-* #2604[feature] Added Chinese (Simplified) translation.
+* [fixed] Fixed lead value not saved when the currency is changed.
+* [feature] Added Chinese (Simplified) translation.
 ```
 
-- One blank line between every entry — the file is read as rendered markdown.
-- No space between the issue number and the tag: `#2601[fixed]`, not `#2601 [fixed]`.
+After assembly, entries live at the top of [CHANGELOG.md](../../../CHANGELOG.md),
+newest version first, under the topmost unreleased heading, with one blank line
+between every entry — the file is read as rendered markdown.
+- Every fragment line starts with `* [tag] ` (no space between `*` and `[tag]`,
+one space after `]`); an issue or PR number, when one exists, is a legacy
+prefix and is never invented.
 - Write the description as a complete sentence ending in a period, phrased from
   the user's point of view, not the implementation's.
 
@@ -201,8 +207,9 @@ Valid tags, and when each applies:
 
 ### Which version section
 
-Add to the topmost section if it is still unreleased. If the top section is
-already tagged `*Release*`, open a new one above it:
+Assembly inserts the fragment under the topmost `(Upcoming)` heading. If that
+section is already tagged `*Release*`, open a new one above it before running
+`make changes`:
 
 ```markdown
 ## **v<next patch version> (Upcoming)**
