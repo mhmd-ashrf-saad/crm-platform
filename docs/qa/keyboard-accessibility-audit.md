@@ -81,14 +81,16 @@ Escape in a single page load, so the final close exercises the inventory-panel
 fallback). The branch rerun on scratch database `sijilna_p4_e2e`,
 `http://127.0.0.1:8079`, `E2E_UI_LOCALE=ar` reported **25 passed, 0 skipped**;
 the confirm dialog consumes Escape so the pending confirm keeps the tags
-popover open, the inventory Assign control and drawer location remove control
-are reached by Tab from the start of the document, the drawer trap steps
+popover open, the inventory Assign control is reached by Tab from the start of
+the document and the drawer location remove control by Shift+Tab after adding
+a row (it does not exist until then), the drawer trap steps
 through Chromium-focusable scrollable regions, and removing a location row
 returns focus to Add more. The existing `crm-w9i4` contract spec
 `packages/Webkul/Admin/tests/e2e-pw/tests/dropdown-keyboard.spec.ts` was also
-rerun against the same scratch instance with its English locale pin: **5 passed**. No product code changed
-in this audit; the only changes are the new spec, the seeding helpers it calls,
-this record and `CHANGELOG.md`.
+rerun against the same scratch instance with its English locale pin: **5 passed**. The `crm-bo4q` audit itself changed no product code;
+its changes were the spec, the seeding helpers it calls, this record and
+`CHANGELOG.md`. `crm-7722.4` fixes the findings in product code and records
+them in `changes/crm-7722.4.md`.
 
 Focus-ring measurement: `expectVisibleRing` asserts that keyboard focus leaves
 `:focus-visible` true with an outline style other than `none` and an outline

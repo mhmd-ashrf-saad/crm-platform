@@ -607,9 +607,10 @@ Potential locations include datagrids and repositories.
 ## Single-record authorization
 
 The shared `RecordAccessPolicy` answers ownership for a record and its
-collection from the acting user's scope; the base controller, the mail record
-checks and the leads API delegate to it (the `access-record` gate ability
-carries the same rule). A controller may check ownership before returning a
+collection from the acting user's scope; the base controller and the mail
+record checks delegate to it, and the leads API constrains its query with
+`bouncer()->constrain()` for the token-authenticated user (the `access-record`
+gate ability carries the same rule). A controller may check ownership before returning a
 record.
 
 Conceptually:

@@ -88,7 +88,7 @@ class MagicAIService
             }
 
             if (empty($data)) {
-                throw new Exception(trans('admin::app.leads.file.data-extraction-failed'));
+                throw new Exception(trans('admin::app.leads.file.empty-content'));
             }
 
             return $data;

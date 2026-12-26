@@ -167,13 +167,13 @@ Breadcrumbs::for('settings.groups', function (BreadcrumbTrail $trail) {
 // Dashboard > Groups > Create Group
 Breadcrumbs::for('settings.groups.create', function (BreadcrumbTrail $trail) {
     $trail->parent('settings.groups');
-    $trail->push(trans('admin::app.settings.groups.create-title'), route('admin.settings.groups.create'));
+    $trail->push(trans('admin::app.settings.groups.index.create.title'), route('admin.settings.groups.create'));
 });
 
 // Dashboard > Groups > Edit Group
 Breadcrumbs::for('settings.groups.edit', function (BreadcrumbTrail $trail, $role) {
     $trail->parent('settings.groups');
-    $trail->push(trans('admin::app.settings.groups.edit-title'), route('admin.settings.groups.edit', $role->id));
+    $trail->push(trans('admin::app.settings.groups.index.edit.title'), route('admin.settings.groups.edit', $role->id));
 });
 
 // Settings > Roles
@@ -215,13 +215,13 @@ Breadcrumbs::for('settings.api_tokens.create', function (BreadcrumbTrail $trail)
 // Dashboard > Users > Create Role
 Breadcrumbs::for('settings.users.create', function (BreadcrumbTrail $trail) {
     $trail->parent('settings.users');
-    $trail->push(trans('admin::app.settings.users.create-title'), route('admin.settings.users.create'));
+    $trail->push(trans('admin::app.settings.users.index.create.title'), route('admin.settings.users.create'));
 });
 
 // Dashboard > Users > Edit Role
 Breadcrumbs::for('settings.users.edit', function (BreadcrumbTrail $trail, $user) {
     $trail->parent('settings.users');
-    $trail->push(trans('admin::app.settings.users.edit-title'), route('admin.settings.users.edit', $user->id));
+    $trail->push(trans('admin::app.settings.users.index.edit.title'), route('admin.settings.users.edit', $user->id));
 });
 
 // Settings > Attributes
@@ -269,7 +269,7 @@ Breadcrumbs::for('settings.sources', function (BreadcrumbTrail $trail) {
 // Dashboard > Sources > Edit Source
 Breadcrumbs::for('settings.sources.edit', function (BreadcrumbTrail $trail, $source) {
     $trail->parent('settings.sources');
-    $trail->push(trans('admin::app.settings.sources.edit-title'), route('admin.settings.sources.edit', $source->id));
+    $trail->push(trans('admin::app.settings.sources.index.edit.title'), route('admin.settings.sources.edit', $source->id));
 });
 
 // Settings > Types
@@ -281,7 +281,7 @@ Breadcrumbs::for('settings.types', function (BreadcrumbTrail $trail) {
 // Dashboard > Types > Edit Type
 Breadcrumbs::for('settings.types.edit', function (BreadcrumbTrail $trail, $type) {
     $trail->parent('settings.types');
-    $trail->push(trans('admin::app.settings.types.edit-title'), route('admin.settings.types.edit', $type->id));
+    $trail->push(trans('admin::app.settings.types.index.edit.title'), route('admin.settings.types.edit', $type->id));
 });
 
 // Settings > Email Templates
@@ -358,7 +358,7 @@ Breadcrumbs::for('settings.tags', function (BreadcrumbTrail $trail) {
 // Dashboard > Tags > Edit Tag
 Breadcrumbs::for('settings.tags.edit', function (BreadcrumbTrail $trail, $tag) {
     $trail->parent('settings.tags');
-    $trail->push(trans('admin::app.settings.tags.edit-title'), route('admin.settings.tags.edit', $tag->id));
+    $trail->push(trans('admin::app.settings.tags.index.edit.title'), route('admin.settings.tags.edit', $tag->id));
 });
 
 // Settings > Google Contacts
@@ -419,24 +419,6 @@ Breadcrumbs::for('settings.warehouses.view', function (BreadcrumbTrail $trail, $
 Breadcrumbs::for('settings.warehouses.view.products', function (BreadcrumbTrail $trail, $warehouse) {
     $trail->parent('settings.warehouses.view', $warehouse);
     $trail->push(trans('admin::app.settings.warehouses.products'), route('admin.settings.warehouses.products.index', $warehouse->id));
-});
-
-// Dashboard > Settings > Locations
-Breadcrumbs::for('settings.locations', function (BreadcrumbTrail $trail) {
-    $trail->parent('settings');
-    $trail->push(trans('admin::app.settings.locations.title'), route('admin.settings.locations.index'));
-});
-
-// Dashboard > Settings > Locations > Create Warehouse
-Breadcrumbs::for('settings.locations.create', function (BreadcrumbTrail $trail) {
-    $trail->parent('settings.locations');
-    $trail->push(trans('admin::app.settings.locations.create-title'), route('admin.settings.locations.create'));
-});
-
-// Dashboard > Settings > Locations > Edit Warehouse
-Breadcrumbs::for('settings.locations.edit', function (BreadcrumbTrail $trail, $location) {
-    $trail->parent('settings.locations');
-    $trail->push(trans('admin::app.settings.locations.edit-title'), route('admin.settings.locations.edit', $location->id));
 });
 
 // Dashboard > Settings > Data Transfers
