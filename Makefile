@@ -77,7 +77,7 @@ LOG ?= storage/logs/serve.log
 # operator can actually receive it, and a hardcoded address would prove nothing.
 MAIL_TO ?=
 
-.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic changes changes-check e2e-selector-check tokens tokens-check admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
+.PHONY: help setup serve stop restart status assets test test-db lint lint-check lint-arabic php-lint changes changes-check e2e-selector-check tokens tokens-check admin logs db-reset db-shell mail-test backup backup-verify backup-rehearse
 
 help: ## List the make targets (default target)
 	@printf '\nSijilna CRM dev commands  (checkout: %s)\n\n' '$(ROOT)'
@@ -295,6 +295,59 @@ lint-check: ## Check PHP formatting with Pint without changing files
 
 lint-arabic: ## Check Arabic strings against the terminology glossary (scripts/check-arabic-glossary.php)
 	@cd '$(ROOT)' && php scripts/check-arabic-glossary.php
+
+php-lint: ## Syntax-check tracked project PHP with PHP 8.3 (Docker when usable, else local PHP with a mismatch warning)
+	@cd '$(ROOT)'
+	set -u
+	list_files() { git ls-files -- '*.php' | grep -Ev '^(vendor|node_modules|storage)/' || true; }
+	count="$$(list_files | wc -l)"
+	if [ "$$count" -eq 0 ]; then
+	    echo "php-lint: refusing - no tracked project PHP files found" >&2
+	    exit 1
+	fi
+	status=0
+	docker_ready=0
+	if command -v docker >/dev/null 2>&1 && timeout 10 docker info >/dev/null 2>&1; then
+	    if ! docker image inspect php:8.3-cli >/dev/null 2>&1; then
+	        timeout 90 docker pull php:8.3-cli >/dev/null || true
+	    fi
+	    if docker image inspect php:8.3-cli >/dev/null 2>&1; then
+	        docker_ready=1
+	    fi
+	fi
+	if [ "$$docker_ready" -eq 1 ]; then
+	    list_files | timeout 90 docker run --rm -i -v "$(ROOT)":/app -w /app php:8.3-cli sh -c '
+	        failed=0
+	        count=0
+	        while IFS= read -r file; do
+	            count=$$((count + 1))
+	            if ! php -l "$$file" >/dev/null 2>&1; then
+	                php -l "$$file" >&2 || true
+	                failed=1
+	            fi
+	        done
+	        echo "php-lint: checked $$count file(s) with PHP $$(php -r "echo PHP_VERSION;") in docker (failed=$$failed)"
+	        exit $$failed
+	    ' || status="$$?"
+	    if [ "$$status" -eq 0 ]; then
+	        exit 0
+	    fi
+	    if [ "$$status" -eq 1 ]; then
+	        exit 1
+	    fi
+	fi
+	echo "php-lint: warning - docker PHP 8.3 unavailable or timed out; falling back to local PHP $$(php -r 'echo PHP_VERSION;') which may differ from CI PHP 8.3" >&2
+	failed=0
+	while IFS= read -r file; do
+	    if ! php -l "$$file" >/dev/null 2>&1; then
+	        php -l "$$file" >&2 || true
+	        failed=1
+	    fi
+	done < <(list_files)
+	echo "php-lint: checked $$count file(s) with local PHP $$(php -r 'echo PHP_VERSION;') (failed=$$failed)"
+	if [ "$$failed" -ne 0 ]; then
+	    exit 1
+	fi
 
 changes: ## Fold changes/*.md fragments into CHANGELOG.md and the rebrand-boundary core-edit table
 	@cd '$(ROOT)' && php scripts/assemble-changes.php

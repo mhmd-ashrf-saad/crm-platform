@@ -23,49 +23,51 @@
     </source>
 
     <php>
-        <env name="APP_ENV" value="testing" />
-        <env name="APP_MAINTENANCE_DRIVER" value="file" />
-        <env name="BCRYPT_ROUNDS" value="4" />
+        <!--
+            Every pinned key appears twice with force="true": <env> sets the process
+            environment and $_ENV, <server> sets $_SERVER, and Laravel's dotenv repository
+            reads $_SERVER first. Without the <server> twin an inherited variable would still
+            win: with only <env force="true">, `DB_DATABASE=sijilna php artisan test`
+            resolved to sijilna and would have run migrate:fresh against the live
+            development database. force="true" stops PHPUnit deferring to a variable that is
+            already present, so the pins change by editing this file, not the shell.
+        -->
+        <env name="APP_ENV" value="testing" force="true" />
+        <server name="APP_ENV" value="testing" force="true" />
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true" />
+        <server name="APP_MAINTENANCE_DRIVER" value="file" force="true" />
+        <env name="BCRYPT_ROUNDS" value="4" force="true" />
+        <server name="BCRYPT_ROUNDS" value="4" force="true" />
         <!-- config/cache.php reads CACHE_DRIVER, not CACHE_STORE. The array store keeps each
              parallel worker's rate-limiter state private; the file store shares one directory
              across workers. -->
         <env name="CACHE_DRIVER" value="array" force="true" />
         <server name="CACHE_DRIVER" value="array" force="true" />
-
-        <!--
-            An empty DSN disables the SDK. Without it the suite would inherit the DSN
-            from .env and ship every reported exception to the Sentry project as it runs.
-        -->
+        <!-- An empty DSN disables the SDK; otherwise the suite would inherit the DSN from .env
+             and ship every reported exception to the Sentry project as it runs. -->
         <env name="SENTRY_LARAVEL_DSN" value="" force="true" />
-
-        <!--
-            The test database. Without these keys the suite inherits DB_DATABASE=sijilna from .env
-            and every RefreshDatabase test runs migrate:fresh against the live development
-            database. The values are non-secret, which is why they can be committed; DB_PASSWORD
-            and DB_USERNAME are deliberately left out and still come from .env, where the
-            credential lives. `make test-db` creates this database and grants the .env user
-            access to it; see scripts/README.md.
-
-            Each key appears twice on purpose. `<env>` sets the process environment and $_ENV, and
-            `<server>` sets $_SERVER. Laravel's dotenv repository reads $_SERVER first, so without
-            the `<server>` half an inherited variable would still win: with only `<env force="true">`,
-            `DB_DATABASE=sijilna php artisan test` resolved to sijilna and would have run migrate:fresh
-            against the live development database. `force="true"` additionally stops PHPUnit from
-            deferring to a variable that is already present.
-        -->
-        <server name="DB_CONNECTION" value="mysql" force="true" />
-        <server name="DB_HOST" value="127.0.0.1" force="true" />
-        <server name="DB_PORT" value="3306" force="true" />
-        <server name="DB_DATABASE" value="sijilna_test" force="true" />
+        <server name="SENTRY_LARAVEL_DSN" value="" force="true" />
+        <!-- The test database. The values are non-secret, which is why they can be committed;
+             DB_PASSWORD and DB_USERNAME are deliberately left out and still come from .env,
+             where the credential lives. `make test-db` creates this database and grants the
+             .env user access to it; see scripts/README.md. -->
         <env name="DB_CONNECTION" value="mysql" force="true" />
+        <server name="DB_CONNECTION" value="mysql" force="true" />
         <env name="DB_HOST" value="127.0.0.1" force="true" />
+        <server name="DB_HOST" value="127.0.0.1" force="true" />
         <env name="DB_PORT" value="3306" force="true" />
+        <server name="DB_PORT" value="3306" force="true" />
         <env name="DB_DATABASE" value="sijilna_test" force="true" />
-
-        <env name="MAIL_MAILER" value="array" />
-        <env name="PULSE_ENABLED" value="false" />
-        <env name="QUEUE_CONNECTION" value="sync" />
-        <env name="SESSION_DRIVER" value="array" />
-        <env name="TELESCOPE_ENABLED" value="false" />
+        <server name="DB_DATABASE" value="sijilna_test" force="true" />
+        <env name="MAIL_MAILER" value="array" force="true" />
+        <server name="MAIL_MAILER" value="array" force="true" />
+        <env name="PULSE_ENABLED" value="false" force="true" />
+        <server name="PULSE_ENABLED" value="false" force="true" />
+        <env name="QUEUE_CONNECTION" value="sync" force="true" />
+        <server name="QUEUE_CONNECTION" value="sync" force="true" />
+        <env name="SESSION_DRIVER" value="array" force="true" />
+        <server name="SESSION_DRIVER" value="array" force="true" />
+        <env name="TELESCOPE_ENABLED" value="false" force="true" />
+        <server name="TELESCOPE_ENABLED" value="false" force="true" />
     </php>
 </phpunit>
